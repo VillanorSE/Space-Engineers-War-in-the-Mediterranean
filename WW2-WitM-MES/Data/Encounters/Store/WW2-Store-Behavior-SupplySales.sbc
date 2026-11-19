@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+
+<!-- 2026-11-11 (owner, D-081): refreshes the Store-Supply block (WW2-Store-Profile-Supply) every 60 s at the
+     installations whose owner never changes: ground and plane factories, the large hangar (owner: no ammo depot store). Shared by
+     their behaviors. Airfields and the depot follow ownership flips instead, so their supply store rides on the
+     gated vehicle-store -Clear / Depot actions (AirfieldSales, DepotSales) and is emptied on BecomeUnowned. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Trigger-UpdateSales-Supply</SubtypeId>
+			</Id>
+			<Description>
+			[MES AI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60001]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Store-Action-UpdateSales-Supply]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Action-UpdateSales-Supply</SubtypeId>
+			</Id>
+			<Description>
+			[MES AI Action]
+			[ApplyStoreProfiles:true]
+			[ClearStoreContentsFirst:true]
+			[StoreBlocks:Store-Supply]
+			[StoreProfiles:WW2-Store-Profile-Supply]
+			</Description>
+		</EntityComponent>
+
+	</EntityComponents>
+</Definitions>

@@ -34,6 +34,38 @@
 			</Description>
         </EntityComponent>
 
+<!-- Gray Light Tanks (no UnStatic until the owner has checked the offsets) -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-GarageVehicle-L640</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Behavior]
+			[BehaviorName:Passive]
+			
+			[Triggers:WW2-Trigger-ShareAll]
+
+			</Description>
+        </EntityComponent>
+
+<!-- Gray Heavy Tanks (no UnStatic until the owner has checked the offsets) -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-GarageVehicle-P2640</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Behavior]
+			[BehaviorName:Passive]
+			
+			[Triggers:WW2-Trigger-ShareAll]
+
+			</Description>
+        </EntityComponent>
+
 <!-- Gray Utility Trucks -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
@@ -126,6 +158,20 @@
 			[BehaviorName:Passive]
 
 			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-ShareAll]
+
+			</Description>
+		</EntityComponent>
+<!-- Green Heavy Tanks (no UnStatic until the owner has checked the offsets) -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Behavior-GarageVehicle-CharB1</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Behavior]
+			[BehaviorName:Passive]
 			[Triggers:WW2-Trigger-ShareAll]
 
 			</Description>

@@ -451,5 +451,34 @@
 			</Order>
 		</StoreItem>
 
+		<!-- 2026-11-11 (owner): SETB SMLE Mk III rifle and its .303 clip, sold cheap at every non-vehicle store.
+		     Offer only. The rifle's blueprint is 10 Iron ingot, the clip under 1 kg of ingots. -->
+		<StoreItem>
+			<StoreItemId>WW2-Manufactory-Rifle-SMLE</StoreItemId>
+			<ItemType>Tool</ItemType>
+			<ItemSubtypeId>BoltAction</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>100</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>10</MinAmount>
+				<MaxAmount>20</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Manufactory-Ammo-SMLE</StoreItemId>
+			<ItemType>Ammo</ItemType>
+			<ItemSubtypeId>BoltActionMag</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>5</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>200</MinAmount>
+				<MaxAmount>400</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+
 	</StoreItems>
 </StoreItemsContainer>

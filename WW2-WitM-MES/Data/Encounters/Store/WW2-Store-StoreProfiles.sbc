@@ -178,8 +178,8 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
-			[MinOfferItems:20]
-			[MaxOfferItems:20]
+			[MinOfferItems:22]
+			[MaxOfferItems:22]
 			[ItemsRequireInventory:false]
 
 			[RequiredOffers:WW2-Goods-Ice]
@@ -211,6 +211,16 @@
 			[RequiredOffers:WW2-Goods-Powerkit]
 			[RequiredOffers:WW2-Goods-HydrogenBottle]
 			[RequiredOffers:WW2-Goods-OxygenBottle]
+			[RequiredOffers:WW2-Goods-Rifle-SMLE]
+			[RequiredOffers:WW2-Goods-Ammo-SMLE]
+			[RequiredOrders:WW2-Goods-Buy-SteelPlate]
+			[RequiredOrders:WW2-Goods-Buy-Construction]
+			[RequiredOrders:WW2-Goods-Buy-InteriorPlate]
+			[RequiredOrders:WW2-Goods-Buy-MetalGrid]
+			[RequiredOrders:WW2-Goods-Buy-SmallTube]
+			[RequiredOrders:WW2-Goods-Buy-LargeTube]
+			[RequiredOrders:WW2-Goods-Buy-Motor]
+			[RequiredOrders:WW2-Goods-Buy-Girder]
 			</Description>
 		</EntityComponent>
 
@@ -375,5 +385,33 @@
 			[ItemsRequireInventory:false]
 			</Description>
 		</EntityComponent>
+
+		<!-- 2026-11-11 (owner, D-081): supply store at installations (block Store-Supply). Everything required. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Profile-Supply</SubtypeId>
+			</Id>
+			<Description>
+			[MES Store]
+			[FileSource:WW2-Store-StoreItems-Supply.xml]
+			[MinOfferItems:0]
+			[MaxOfferItems:0]
+			[MinOrderItems:0]
+			[MaxOrderItems:0]
+			[ItemsRequireInventory:false]
+			[RequiredOffers:WW2-Supply-Rifle-SMLE]
+			[RequiredOffers:WW2-Supply-Ammo-SMLE]
+			[RequiredOrders:WW2-Supply-Buy-SteelPlate]
+			[RequiredOrders:WW2-Supply-Buy-Construction]
+			[RequiredOrders:WW2-Supply-Buy-InteriorPlate]
+			[RequiredOrders:WW2-Supply-Buy-MetalGrid]
+			[RequiredOrders:WW2-Supply-Buy-SmallTube]
+			[RequiredOrders:WW2-Supply-Buy-LargeTube]
+			[RequiredOrders:WW2-Supply-Buy-Motor]
+			[RequiredOrders:WW2-Supply-Buy-Girder]
+			</Description>
+		</EntityComponent>
+
 	</EntityComponents>
 </Definitions>

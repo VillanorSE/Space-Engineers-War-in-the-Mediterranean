@@ -138,7 +138,7 @@
 			[CheckCustomSandboxCounters:true]
 			[CustomSandboxCounters:WarLevel]
 			[CustomSandboxCountersTargets:3]
-			[SandboxCounterCompareTypes:GreaterOrEqual]
+			[SandboxCounterCompareTypes:Equal]
 			[PrefabSpawningMode:RandomSelectedIndexes]
 			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle]
 			[PrefabIndexGroupValues:0,1,2,3]
@@ -166,10 +166,236 @@
 			[CheckCustomSandboxCounters:true]
 			[CustomSandboxCounters:WarLevel]
 			[CustomSandboxCountersTargets:3]
-			[SandboxCounterCompareTypes:GreaterOrEqual]
+			[SandboxCounterCompareTypes:Equal]
 			[PrefabSpawningMode:RandomSelectedIndexes]
 			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle,Truck]
 			[PrefabIndexGroupValues:0,1,2,3,4]
+			</Description>
+		</EntityComponent>
+<!-- Gray garages: one more vehicle per band than Green since the L6/40 (WL2+); Gray WL3 is exactly 3 and WL4 is 4 and up
+     since the P26/40 (WL4+). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Garage1-WL2-Gray</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[PlanetaryInstallation:true]
+			[InstallationSpawnsOnDryLand:true]
+			[MaxWaterCoverage:0.6]
+			[InstallationTerrainValidation:true]
+			[DisallowedTerrainTypes:SoilDry]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[UsePlayerCountCheck:true]
+			[MinimumPlayers:1]
+			[IgnoreCombatPhase:true]
+			[CutVoxelsAtAirtightCells:true]
+			[CutVoxelSize:2.7]
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:2]
+			[SandboxCounterCompareTypes:Equal]
+			[PrefabSpawningMode:RandomSelectedIndexes]
+			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle]
+			[PrefabIndexGroupValues:0,1,2,3]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Garage2-WL2-Gray</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[PlanetaryInstallation:true]
+			[InstallationSpawnsOnDryLand:true]
+			[MaxWaterCoverage:0.6]
+			[InstallationTerrainValidation:true]
+			[DisallowedTerrainTypes:SoilDry]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[UsePlayerCountCheck:true]
+			[MinimumPlayers:1]
+			[IgnoreCombatPhase:true]
+			[CutVoxelsAtAirtightCells:true]
+			[CutVoxelSize:2.7]
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:2]
+			[SandboxCounterCompareTypes:Equal]
+			[PrefabSpawningMode:RandomSelectedIndexes]
+			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle,Truck]
+			[PrefabIndexGroupValues:0,1,2,3,4]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Garage1-WL3-Gray</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[PlanetaryInstallation:true]
+			[InstallationSpawnsOnDryLand:true]
+			[MaxWaterCoverage:0.6]
+			[InstallationTerrainValidation:true]
+			[DisallowedTerrainTypes:SoilDry]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[UsePlayerCountCheck:true]
+			[MinimumPlayers:1]
+			[IgnoreCombatPhase:true]
+			[CutVoxelsAtAirtightCells:true]
+			[CutVoxelSize:2.7]
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:3]
+			[SandboxCounterCompareTypes:Equal]
+			[PrefabSpawningMode:RandomSelectedIndexes]
+			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle,Vehicle]
+			[PrefabIndexGroupValues:0,1,2,3,4]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Garage2-WL3-Gray</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[PlanetaryInstallation:true]
+			[InstallationSpawnsOnDryLand:true]
+			[MaxWaterCoverage:0.6]
+			[InstallationTerrainValidation:true]
+			[DisallowedTerrainTypes:SoilDry]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[UsePlayerCountCheck:true]
+			[MinimumPlayers:1]
+			[IgnoreCombatPhase:true]
+			[CutVoxelsAtAirtightCells:true]
+			[CutVoxelSize:2.7]
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:3]
+			[SandboxCounterCompareTypes:Equal]
+			[PrefabSpawningMode:RandomSelectedIndexes]
+			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle,Vehicle,Truck]
+			[PrefabIndexGroupValues:0,1,2,3,4,5]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Garage1-WL4-Gray</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[PlanetaryInstallation:true]
+			[InstallationSpawnsOnDryLand:true]
+			[MaxWaterCoverage:0.6]
+			[InstallationTerrainValidation:true]
+			[DisallowedTerrainTypes:SoilDry]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[UsePlayerCountCheck:true]
+			[MinimumPlayers:1]
+			[IgnoreCombatPhase:true]
+			[CutVoxelsAtAirtightCells:true]
+			[CutVoxelSize:2.7]
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:4]
+			[SandboxCounterCompareTypes:GreaterOrEqual]
+			[PrefabSpawningMode:RandomSelectedIndexes]
+			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle,Vehicle,Vehicle]
+			[PrefabIndexGroupValues:0,1,2,3,4,5]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Garage2-WL4-Gray</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[PlanetaryInstallation:true]
+			[InstallationSpawnsOnDryLand:true]
+			[MaxWaterCoverage:0.6]
+			[InstallationTerrainValidation:true]
+			[DisallowedTerrainTypes:SoilDry]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[UsePlayerCountCheck:true]
+			[MinimumPlayers:1]
+			[IgnoreCombatPhase:true]
+			[CutVoxelsAtAirtightCells:true]
+			[CutVoxelSize:2.7]
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:4]
+			[SandboxCounterCompareTypes:GreaterOrEqual]
+			[PrefabSpawningMode:RandomSelectedIndexes]
+			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle,Vehicle,Vehicle,Truck]
+			[PrefabIndexGroupValues:0,1,2,3,4,5,6]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Garage1-WL4-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[PlanetaryInstallation:true]
+			[InstallationSpawnsOnDryLand:true]
+			[MaxWaterCoverage:0.6]
+			[InstallationTerrainValidation:true]
+			[DisallowedTerrainTypes:SoilDry]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[UsePlayerCountCheck:true]
+			[MinimumPlayers:1]
+			[IgnoreCombatPhase:true]
+			[CutVoxelsAtAirtightCells:true]
+			[CutVoxelSize:2.7]
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:4]
+			[SandboxCounterCompareTypes:GreaterOrEqual]
+			[PrefabSpawningMode:RandomSelectedIndexes]
+			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle,Vehicle]
+			[PrefabIndexGroupValues:0,1,2,3,4]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Garage2-WL4-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[PlanetaryInstallation:true]
+			[InstallationSpawnsOnDryLand:true]
+			[MaxWaterCoverage:0.6]
+			[InstallationTerrainValidation:true]
+			[DisallowedTerrainTypes:SoilDry]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[UsePlayerCountCheck:true]
+			[MinimumPlayers:1]
+			[IgnoreCombatPhase:true]
+			[CutVoxelsAtAirtightCells:true]
+			[CutVoxelSize:2.7]
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:4]
+			[SandboxCounterCompareTypes:GreaterOrEqual]
+			[PrefabSpawningMode:RandomSelectedIndexes]
+			[PrefabIndexGroupNames:Building,Vehicle,Vehicle,Vehicle,Vehicle,Truck]
+			[PrefabIndexGroupValues:0,1,2,3,4,5]
 			</Description>
 		</EntityComponent>
 	</EntityComponents>

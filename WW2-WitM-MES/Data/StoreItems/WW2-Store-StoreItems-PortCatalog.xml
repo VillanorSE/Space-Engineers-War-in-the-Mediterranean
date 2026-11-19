@@ -366,6 +366,145 @@
 			</Offer>
 		</StoreItem>
 
+		<!-- 2026-11-11 (owner): SETB SMLE Mk III rifle and its .303 clip, sold cheap at every non-vehicle store.
+		     Offer only. The rifle's blueprint is 10 Iron ingot, the clip under 1 kg of ingots. -->
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Rifle-SMLE</StoreItemId>
+			<ItemType>Tool</ItemType>
+			<ItemSubtypeId>BoltAction</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>100</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>10</MinAmount>
+				<MaxAmount>20</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Ammo-SMLE</StoreItemId>
+			<ItemType>Ammo</ItemType>
+			<ItemSubtypeId>BoltActionMag</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>5</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>200</MinAmount>
+				<MaxAmount>400</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+
+		<!-- 2026-11-11 (owner, D-081): Port Goods also buys basic components, same terms as the supply stores
+		     (WW2-Store-StoreItems-Supply.xml; keep the two in step). Component CustomPrice = the Manufactory catalog's (cost helper, D-012); the supply stores pay 45-60 % of it
+     (Manufactory 65-85 %) and buy about a tenth of its amounts, so the Manufactory stays the bulk buyer.
+     InteriorPlate raised 3 -> 4: MES truncates after each step, and at a Full-band site (WitM-StoreOrderPct 90)
+     3 -> 2 -> 0 would drop the item; 4 -> 3 -> 1 at worst. -->
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Buy-SteelPlate</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>SteelPlate</ItemSubtypeId>
+			<Order>
+				<CustomPrice>21</CustomPrice>
+				<MinPriceMultiplier>45</MinPriceMultiplier>
+				<MaxPriceMultiplier>60</MaxPriceMultiplier>
+				<MinAmount>100</MinAmount>
+				<MaxAmount>300</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOrderPct</SandboxCounterMultiplier>
+			</Order>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Buy-Construction</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>Construction</ItemSubtypeId>
+			<Order>
+				<CustomPrice>8</CustomPrice>
+				<MinPriceMultiplier>45</MinPriceMultiplier>
+				<MaxPriceMultiplier>60</MaxPriceMultiplier>
+				<MinAmount>500</MinAmount>
+				<MaxAmount>1000</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOrderPct</SandboxCounterMultiplier>
+			</Order>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Buy-InteriorPlate</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>InteriorPlate</ItemSubtypeId>
+			<Order>
+				<CustomPrice>4</CustomPrice>
+				<MinPriceMultiplier>45</MinPriceMultiplier>
+				<MaxPriceMultiplier>60</MaxPriceMultiplier>
+				<MinAmount>500</MinAmount>
+				<MaxAmount>1000</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOrderPct</SandboxCounterMultiplier>
+			</Order>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Buy-MetalGrid</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>MetalGrid</ItemSubtypeId>
+			<Order>
+				<CustomPrice>496</CustomPrice>
+				<MinPriceMultiplier>45</MinPriceMultiplier>
+				<MaxPriceMultiplier>60</MaxPriceMultiplier>
+				<MinAmount>20</MinAmount>
+				<MaxAmount>50</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOrderPct</SandboxCounterMultiplier>
+			</Order>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Buy-SmallTube</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>SmallTube</ItemSubtypeId>
+			<Order>
+				<CustomPrice>5</CustomPrice>
+				<MinPriceMultiplier>45</MinPriceMultiplier>
+				<MaxPriceMultiplier>60</MaxPriceMultiplier>
+				<MinAmount>500</MinAmount>
+				<MaxAmount>1000</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOrderPct</SandboxCounterMultiplier>
+			</Order>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Buy-LargeTube</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>LargeTube</ItemSubtypeId>
+			<Order>
+				<CustomPrice>30</CustomPrice>
+				<MinPriceMultiplier>45</MinPriceMultiplier>
+				<MaxPriceMultiplier>60</MaxPriceMultiplier>
+				<MinAmount>100</MinAmount>
+				<MaxAmount>300</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOrderPct</SandboxCounterMultiplier>
+			</Order>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Buy-Motor</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>Motor</ItemSubtypeId>
+			<Order>
+				<CustomPrice>135</CustomPrice>
+				<MinPriceMultiplier>45</MinPriceMultiplier>
+				<MaxPriceMultiplier>60</MaxPriceMultiplier>
+				<MinAmount>20</MinAmount>
+				<MaxAmount>50</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOrderPct</SandboxCounterMultiplier>
+			</Order>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Buy-Girder</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>Girder</ItemSubtypeId>
+			<Order>
+				<CustomPrice>6</CustomPrice>
+				<MinPriceMultiplier>45</MinPriceMultiplier>
+				<MaxPriceMultiplier>60</MaxPriceMultiplier>
+				<MinAmount>500</MinAmount>
+				<MaxAmount>1000</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOrderPct</SandboxCounterMultiplier>
+			</Order>
+		</StoreItem>
+
 		<!-- Industrial/Military/Advanced Military Components deliberately NOT sold here, matching
 		     GVK's own design: their equivalent "[Tech]" components and CU/RU ingots are
 		     CanPlayerOrder:true at the item-definition level but never actually listed in any of
@@ -404,6 +543,45 @@
 			<ItemSubtypeId>Player-WW2-AB43</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>2775000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>2</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-L640</StoreItemId>
+			<ItemType>Prefab</ItemType>
+			<ItemSubtypeId>Player-WW2-L6_40</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>1400000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>2</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-P2640</StoreItemId>
+			<ItemType>Prefab</ItemType>
+			<ItemSubtypeId>Player-WW2-P26_40</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>4225000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>2</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-CharB1</StoreItemId>
+			<ItemType>Prefab</ItemType>
+			<ItemSubtypeId>Player-WW2-Char_B1</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>4225000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
