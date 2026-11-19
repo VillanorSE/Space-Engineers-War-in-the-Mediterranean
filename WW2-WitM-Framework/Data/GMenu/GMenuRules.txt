@@ -85,8 +85,12 @@ rule WpnAir      2685161727 LargeGatlingTurret Ship20mm*
 rule WpnAir      3043566172 * *BOFORS*
 rule WpnAir      2883075089 * *GBU-6*
 rule WpnNaval    @NAVAL @WEAPON *
+rule WpnNaval    3793621303,WW2-WitM-Framework ConveyorSorter WitM_130Quad*
 rule WpnNaval    2685161727 * Torpedo*
+rule WpnAir      3793621303,WW2-WitM-Framework LargeGatlingTurret WitM_Breda2065_AA
 rule WpnGround   3793621303,WW2-WitM-Framework LargeGatlingTurret WitM_Breda38*
+rule WpnGround   3793621303,WW2-WitM-Framework ConveyorSorter WitM_Breda2065_Fixed*
+rule WpnGround   3793621303,WW2-WitM-Framework ConveyorSorter WitM_SA18_Fixed*
 rule WpnGround   @GROUND @WEAPON *
 rule WpnGround   2883075089 RadioAntenna,SensorBlock ECS_*,Active Protection*
 rule WpnGround   vanilla,3154371364 @WEAPON *

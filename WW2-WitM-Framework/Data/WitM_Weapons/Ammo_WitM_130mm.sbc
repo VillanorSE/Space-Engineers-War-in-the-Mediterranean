@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!-- 130 mm shell for the 130 mm/45 Mle 1932 quad (WeaponCore ammo WitM_130mm_SAP and WitM_130mm_AA share it).
+     One round per item, like the naval guns pack's shells. Mass: 32.1 kg SAP shell plus its separate cartridge,
+     about 46 kg (HISTORICAL_ESTIMATE, NavWeaps shell weights). Recipe scaled from the pack's 138.6 mm shell.
+     Uses the vanilla artillery shell model and icon. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <AmmoMagazines>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_130mmShell</SubtypeId>
+      </Id>
+      <DisplayName>130 mm Shell</DisplayName>
+      <Description>130 x 32 kg shell and cartridge for the 130 mm/45 Mle 1932 Quad.</Description>
+      <Icon>Textures\GUI\Icons\ammo\LargeCalibreShell.dds</Icon>
+      <Size>
+        <X>1.2</X>
+        <Y>0.3</Y>
+        <Z>0.3</Z>
+      </Size>
+      <Mass>46</Mass>
+      <Volume>10</Volume>
+      <Model>Models\Weapons\LargeCalibreShell.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_130mmShell</SubtypeId>
+      </Id>
+      <DisplayName>130 mm Shell</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\LargeCalibreShell.dds</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.9" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="1.7" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_130mmShell" />
+      <BaseProductionTimeInSeconds>5</BaseProductionTimeInSeconds>
+    </Blueprint>
+  </Blueprints>
+  <BlueprintClassEntries>
+    <Entry Class="Ammo" BlueprintSubtypeId="WitM_130mmShell" />
+  </BlueprintClassEntries>
+</Definitions>

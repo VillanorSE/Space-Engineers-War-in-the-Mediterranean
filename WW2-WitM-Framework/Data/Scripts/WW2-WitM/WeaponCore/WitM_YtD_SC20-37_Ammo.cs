@@ -1,4 +1,5 @@
-// WitM copy (owner 2026-11-04, D-068) of YtD 3431829641 YtD_SC20-37_Ammo.cs: unchanged; needed by the WitM tank gun overrides.
+// WitM copy (owner 2026-11-04, D-068) of YtD 3431829641 YtD_SC20-37_Ammo.cs, used by the WitM SC20-37 override and the Breda 20/65 (D-082).
+// Changed: AP 20mm BaseDamage 136 -> 60 and Heavy armor x1.5 (owner 2026-11-11). Otherwise as YtD.
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EjectionDef;
@@ -47,7 +48,7 @@ namespace Scripts
             AmmoRound = "AP 20mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
-            BaseDamage = 17*8, // Direct damage; one steel plate is worth 100.
+            BaseDamage = 60, // WitM (owner 2026-11-11): 60 against light armor and non-armor (YtD: 17*8 = 136). Direct damage; one steel plate is worth 100.
             Mass = 0.3f, // In kilograms; how much force the impact will apply to the target.
             Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
             BackKickForce = 450f, // Recoil.
@@ -142,7 +143,7 @@ namespace Scripts
 				{
 					Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
 					Light = -1f, // Multiplier for damage against light armor.
-					Heavy = -1f, // Multiplier for damage against heavy armor.
+					Heavy = 1.5f, // WitM (owner 2026-11-11): 90 against heavy armor. Multiplier for damage against heavy armor.
 					NonArmor = -1f, // Multiplier for damage against every else.
 				},
 				Shields = new ShieldDef

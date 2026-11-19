@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Sandbox.Game;
+using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
+using VRage.Game;
 using VRage.Game.Components;
 using VRage.Game.ModAPI;
 using VRage.ModAPI;
@@ -18,6 +20,10 @@ namespace WW2WitM.RespawnWheels
     // inside its box and where it sits relative to the main grid; the first sudden rotation of the main grid (Water
     // Mod's WorldMatrix set) puts them back there, in the same call, before physics steps, so the suspensions attach.
     // Server only (respawn ships spawn there).
+    // Also shares every owned block of the truck and its wheels with the player's faction: SE gives every respawn grid to
+    // the player with share mode None right after RespawnShipSpawned (MySpaceRespawnComponent.PutPlayerInRespawnGrid),
+    // so the prefab's ShareMode is lost; the blocks are set a second after the spawn. (Store-bought vehicles need nothing:
+    // the prefab spawner already sets every block to Faction.)
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
     public class RespawnWheelsSession : MySessionComponentBase
     {
@@ -42,6 +48,18 @@ namespace WW2WitM.RespawnWheels
             public readonly List<Part> Parts = new List<Part>();
         }
 
+        const int ShareDelayTicks = 60;
+
+        class PendingShare
+        {
+            public IMyCubeGrid Grid;
+            public int Ticks;
+            public readonly List<IMyCubeGrid> Parts = new List<IMyCubeGrid>();
+        }
+
+        readonly List<IMyCubeGrid> groupGrids = new List<IMyCubeGrid>();
+
+        readonly List<PendingShare> shares = new List<PendingShare>();
         readonly List<Watch> watches = new List<Watch>();
         readonly HashSet<IMyEntity> entities = new HashSet<IMyEntity>();
         readonly List<IMySlimBlock> blocks = new List<IMySlimBlock>();
@@ -62,6 +80,7 @@ namespace WW2WitM.RespawnWheels
             foreach (Watch w in watches)
                 w.Grid.PositionComp.OnPositionChanged -= PositionChanged;
             watches.Clear();
+            shares.Clear();
         }
 
         void RespawnShipSpawned(long shipEntityId, long playerId, string respawnShipPrefabName)
@@ -77,6 +96,10 @@ namespace WW2WitM.RespawnWheels
                 FindParts(w);
                 watches.Add(w);
                 grid.PositionComp.OnPositionChanged += PositionChanged;
+                PendingShare share = new PendingShare { Grid = grid };
+                foreach (Part p in w.Parts)
+                    share.Parts.Add(p.Grid);
+                shares.Add(share);
             }
             catch (Exception e)
             {
@@ -156,6 +179,52 @@ namespace WW2WitM.RespawnWheels
                 if (++w.Ticks >= WatchTicks || w.Grid.MarkedForClose)
                     Stop(w);
             }
+            for (int i = shares.Count - 1; i >= 0; i--)
+            {
+                PendingShare p = shares[i];
+                if (++p.Ticks < ShareDelayTicks)
+                    continue;
+                shares.RemoveAt(i);
+                if (p.Grid.MarkedForClose)
+                    continue;
+                try
+                {
+                    ShareWithFaction(p);
+                }
+                catch (Exception e)
+                {
+                    MyLog.Default.WriteLineAndConsole(LogPrefix + "error: " + e);
+                }
+            }
+        }
+
+        // Synced request (server applies it and broadcasts to clients); the owner stays the respawned player.
+        void ShareWithFaction(PendingShare p)
+        {
+            groupGrids.Clear();
+            MyAPIGateway.GridGroups.GetGroup(p.Grid, GridLinkTypeEnum.Mechanical, groupGrids);
+            if (!groupGrids.Contains(p.Grid))
+                groupGrids.Add(p.Grid);
+            foreach (IMyCubeGrid part in p.Parts)
+                if (!part.MarkedForClose && !groupGrids.Contains(part))
+                    groupGrids.Add(part);
+            int n = 0;
+            foreach (IMyCubeGrid g in groupGrids)
+            {
+                blocks.Clear();
+                g.GetBlocks(blocks, b => b.FatBlock != null);
+                foreach (IMySlimBlock b in blocks)
+                {
+                    MyCubeBlock block = b.FatBlock as MyCubeBlock;
+                    if (block == null || block.IDModule == null || block.OwnerId == 0 || block.IDModule.ShareMode == MyOwnershipShareModeEnum.Faction)
+                        continue;
+                    block.ChangeBlockOwnerRequest(block.OwnerId, MyOwnershipShareModeEnum.Faction);
+                    n++;
+                }
+            }
+            blocks.Clear();
+            groupGrids.Clear();
+            MyLog.Default.WriteLineAndConsole(LogPrefix + p.Grid.DisplayName + ": " + n + " block(s) shared with faction");
         }
 
         Watch Find(IMyEntity entity)

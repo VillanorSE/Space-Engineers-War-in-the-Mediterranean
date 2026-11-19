@@ -15,7 +15,11 @@ namespace Scripts
                 // CAP 20 mm (Panhard 178, AB41), Threats + Characters (D-068)
                 WitM_CAP_20mmAircraftCannon,
                 // WitM's own blocks
-                WitM_Breda38_Twin
+                WitM_Breda38_Twin,
+                WitM_Breda2065_Fixed,
+                WitM_Breda2065_AA,
+                WitM_SA18_Fixed,
+                WitM_130Quad_Mle1932
             );
         }
     }

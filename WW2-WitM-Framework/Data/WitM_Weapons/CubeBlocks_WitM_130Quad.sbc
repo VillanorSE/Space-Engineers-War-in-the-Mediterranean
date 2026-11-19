@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!-- 130 mm/45 Mle 1932 quad mount, Strasbourg's dual-purpose secondary turret (D-086). Model from se-mod-production
+     tools/130mm-quad (1:1, 3x2x3 large grid, subparts MissileTurretBase1 / MissileTurretBarrels). WeaponCore part
+     WitM_130Quad_Mle1932 (Scripts/WW2-WitM/WeaponCore); its HardWare sets the aiming limits. Components as WitM's
+     version of the naval guns pack's 152 mm/55 turret, the same footprint (owner 2026-11-18). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <CubeBlocks>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_130Quad_Mle1932</SubtypeId>
+      </Id>
+      <DisplayName>130 mm/45 Mle 1932 Quad</DisplayName>
+      <Description>Four 130 mm guns in one dual-purpose turret, as on the battleship Strasbourg. Fires SAP shells at ships and AA HE shells that burst near aircraft. Uses 130 mm Shell. Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_130Quad_Mle1932.png</Icon>
+      <CubeSize>Large</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="3" y="2" z="3" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\130Quad\WitM_130Quad_Mle1932.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="10" />
+        <Component Subtype="MetalGrid" Count="10" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="Motor" Count="15" />
+        <Component Subtype="PrototechFrame" Count="40" />
+        <Component Subtype="Computer" Count="10" />
+        <Component Subtype="Construction" Count="20" />
+        <Component Subtype="MetalGrid" Count="30" />
+        <Component Subtype="SteelPlate" Count="150" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.33" File="Models\WitM\130Quad\WitM_130Quad_Mle1932_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.67" File="Models\WitM\130Quad\WitM_130Quad_Mle1932_BS2.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\130Quad\WitM_130Quad_Mle1932_BS3.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_130Quad_Mle1932</BlockPairName>
+      <MirroringZ>Y</MirroringZ>
+      <BuildTimeSeconds>60</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>1</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+      <DestroySound>WepLrgWarheadExpl</DestroySound>
+      <PCU>150</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+  </CubeBlocks>
+</Definitions>
