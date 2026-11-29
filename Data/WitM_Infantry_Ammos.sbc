@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Ammos>
+    <Ammo xsi:type="MyObjectBuilder_ProjectileAmmoDefinition">
+      <Id>
+        <TypeId>AmmoDefinition</TypeId>
+        <SubtypeId>WitM_RifleBullet</SubtypeId>
+      </Id>
+      <BasicProperties>
+        <DesiredSpeed>810</DesiredSpeed>
+        <SpeedVariance>0</SpeedVariance>
+        <MaxTrajectory>1500</MaxTrajectory>
+        <BackkickForce>5</BackkickForce>
+        <PhysicalMaterial>RifleBullet</PhysicalMaterial>
+        <ExplosiveDamageMultiplier>0.12</ExplosiveDamageMultiplier>
+        <DeathMessage>CauseOfDeath_LightWeapons</DeathMessage>
+      </BasicProperties>
+      <ProjectileProperties>
+        <ProjectileTrailScale>0.8</ProjectileTrailScale>
+        <ProjectileTrailColor x="5" y="2.5" z="0.5" />
+        <ProjectileTrailProbability>1</ProjectileTrailProbability>
+        <ProjectileHitImpulse>3</ProjectileHitImpulse>
+        <ProjectileMassDamage>90</ProjectileMassDamage>
+        <ProjectileHealthDamage>80</ProjectileHealthDamage>
+        <HeadShot>true</HeadShot>
+        <ProjectileHeadShotDamage>100</ProjectileHeadShotDamage>
+      </ProjectileProperties>
+    </Ammo>
+
+    <Ammo xsi:type="MyObjectBuilder_ProjectileAmmoDefinition">
+      <Id>
+        <TypeId>AmmoDefinition</TypeId>
+        <SubtypeId>WitM_SMGBullet</SubtypeId>
+      </Id>
+      <BasicProperties>
+        <DesiredSpeed>400</DesiredSpeed>
+        <SpeedVariance>0</SpeedVariance>
+        <MaxTrajectory>600</MaxTrajectory>
+        <BackkickForce>2.5</BackkickForce>
+        <PhysicalMaterial>RifleBullet</PhysicalMaterial>
+        <ExplosiveDamageMultiplier>0.10</ExplosiveDamageMultiplier>
+        <DeathMessage>CauseOfDeath_LightWeapons</DeathMessage>
+      </BasicProperties>
+      <ProjectileProperties>
+        <ProjectileTrailScale>0.5</ProjectileTrailScale>
+        <ProjectileTrailColor x="5" y="2.5" z="0.5" />
+        <ProjectileTrailProbability>0.6</ProjectileTrailProbability>
+        <ProjectileHitImpulse>1.5</ProjectileHitImpulse>
+        <ProjectileMassDamage>12</ProjectileMassDamage>
+        <ProjectileHealthDamage>30</ProjectileHealthDamage>
+        <HeadShot>true</HeadShot>
+        <ProjectileHeadShotDamage>45</ProjectileHeadShotDamage>
+      </ProjectileProperties>
+    </Ammo>
+
+    <Ammo xsi:type="MyObjectBuilder_ProjectileAmmoDefinition">
+      <Id>
+        <TypeId>AmmoDefinition</TypeId>
+        <SubtypeId>WitM_LMGBullet</SubtypeId>
+      </Id>
+      <BasicProperties>
+        <DesiredSpeed>780</DesiredSpeed>
+        <SpeedVariance>0</SpeedVariance>
+        <MaxTrajectory>1400</MaxTrajectory>
+        <BackkickForce>4</BackkickForce>
+        <PhysicalMaterial>RifleBullet</PhysicalMaterial>
+        <ExplosiveDamageMultiplier>0.12</ExplosiveDamageMultiplier>
+        <DeathMessage>CauseOfDeath_LightWeapons</DeathMessage>
+      </BasicProperties>
+      <ProjectileProperties>
+        <ProjectileTrailScale>0.75</ProjectileTrailScale>
+        <ProjectileTrailColor x="5" y="2.5" z="0.5" />
+        <ProjectileTrailProbability>0.9</ProjectileTrailProbability>
+        <ProjectileHitImpulse>2.5</ProjectileHitImpulse>
+        <ProjectileMassDamage>55</ProjectileMassDamage>
+        <ProjectileHealthDamage>55</ProjectileHealthDamage>
+        <HeadShot>true</HeadShot>
+        <ProjectileHeadShotDamage>75</ProjectileHeadShotDamage>
+      </ProjectileProperties>
+    </Ammo>
+
+    <Ammo xsi:type="MyObjectBuilder_ProjectileAmmoDefinition">
+      <Id>
+        <TypeId>AmmoDefinition</TypeId>
+        <SubtypeId>WitM_ATRifleBullet</SubtypeId>
+      </Id>
+      <BasicProperties>
+        <DesiredSpeed>900</DesiredSpeed>
+        <SpeedVariance>0</SpeedVariance>
+        <MaxTrajectory>1800</MaxTrajectory>
+        <BackkickForce>12</BackkickForce>
+        <PhysicalMaterial>RifleBullet</PhysicalMaterial>
+        <ExplosiveDamageMultiplier>0.16</ExplosiveDamageMultiplier>
+        <DeathMessage>CauseOfDeath_HeavyWeapons</DeathMessage>
+      </BasicProperties>
+      <ProjectileProperties>
+        <ProjectileTrailScale>1.1</ProjectileTrailScale>
+        <ProjectileTrailColor x="5" y="2.5" z="0.5" />
+        <ProjectileTrailProbability>1</ProjectileTrailProbability>
+        <ProjectileHitImpulse>12</ProjectileHitImpulse>
+        <ProjectileMassDamage>250</ProjectileMassDamage>
+        <ProjectileHealthDamage>150</ProjectileHealthDamage>
+        <HeadShot>true</HeadShot>
+        <ProjectileHeadShotDamage>200</ProjectileHeadShotDamage>
+      </ProjectileProperties>
+    </Ammo>
+  </Ammos>
+</Definitions>

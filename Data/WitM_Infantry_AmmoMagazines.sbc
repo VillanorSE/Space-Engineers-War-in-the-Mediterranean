@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <AmmoMagazines>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_RifleAmmo</SubtypeId>
+      </Id>
+      <DisplayName>Rifle Ammo</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_RifleAmmo.dds</Icon>
+      <Size>
+        <X>0.10</X>
+        <Y>0.04</Y>
+        <Z>0.07</Z>
+      </Size>
+      <Mass>0.27</Mass>
+      <Volume>0.10</Volume>
+      <Model>Models\Weapons\WitM_RifleAmmo.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>8</Capacity>
+      <AmmoDefinitionId Subtype="WitM_RifleBullet" />
+    </AmmoMagazine>
+
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_SMGAmmo</SubtypeId>
+      </Id>
+      <DisplayName>SMG Ammo</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_SMGAmmo.dds</Icon>
+      <Size>
+        <X>0.04</X>
+        <Y>0.22</Y>
+        <Z>0.03</Z>
+      </Size>
+      <Mass>0.30</Mass>
+      <Volume>0.15</Volume>
+      <Model>Models\Weapons\WitM_SMGAmmo.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>20</Capacity>
+      <AmmoDefinitionId Subtype="WitM_SMGBullet" />
+    </AmmoMagazine>
+
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_LMGAmmo</SubtypeId>
+      </Id>
+      <DisplayName>LMG Ammo</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_LMGAmmo.dds</Icon>
+      <Size>
+        <X>0.20</X>
+        <Y>0.12</Y>
+        <Z>0.10</Z>
+      </Size>
+      <Mass>0.90</Mass>
+      <Volume>0.30</Volume>
+      <Model>Models\Weapons\WitM_LMGAmmo.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>30</Capacity>
+      <AmmoDefinitionId Subtype="WitM_LMGBullet" />
+    </AmmoMagazine>
+
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_ATRifleAmmo</SubtypeId>
+      </Id>
+      <DisplayName>AT Rifle Ammo</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_ATRifleAmmo.dds</Icon>
+      <Size>
+        <X>0.25</X>
+        <Y>0.06</Y>
+        <Z>0.13</Z>
+      </Size>
+      <Mass>0.85</Mass>
+      <Volume>0.25</Volume>
+      <Model>Models\Weapons\WitM_ATRifleAmmo.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>5</Capacity>
+      <AmmoDefinitionId Subtype="WitM_ATRifleBullet" />
+    </AmmoMagazine>
+  </AmmoMagazines>
+</Definitions>
