@@ -394,6 +394,34 @@
 				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
 			</Offer>
 		</StoreItem>
+		<!-- 2026-12-02 (owner): WitM-Hand-Weapons Carcano M91/38 and its shared Rifle Ammo, same terms as the SMLE.
+		     Needs WitM-Hand-Weapons (3848305762) in the world; without it MES has no such item to sell. -->
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Rifle-Carcano</StoreItemId>
+			<ItemType>Tool</ItemType>
+			<ItemSubtypeId>WitM_CarcanoM38</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>100</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>10</MinAmount>
+				<MaxAmount>20</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Ammo-Rifle</StoreItemId>
+			<ItemType>Ammo</ItemType>
+			<ItemSubtypeId>WitM_RifleAmmo</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>5</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>200</MinAmount>
+				<MaxAmount>400</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
 
 		<!-- 2026-11-11 (owner, D-081): Port Goods also buys basic components, same terms as the supply stores
 		     (WW2-Store-StoreItems-Supply.xml; keep the two in step). Component CustomPrice = the Manufactory catalog's (cost helper, D-012); the supply stores pay 45-60 % of it
@@ -656,8 +684,8 @@
 		</StoreItem>
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-Gabbiano</StoreItemId>
-			<ItemType>Prefab</ItemType>
-			<ItemSubtypeId>Player-WW2-Gabbiano</ItemSubtypeId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Gabbiano</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>7975000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
@@ -669,8 +697,8 @@
 		</StoreItem>
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-LaMalouine</StoreItemId>
-			<ItemType>Prefab</ItemType>
-			<ItemSubtypeId>Player-WW2-La_Malouine</ItemSubtypeId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_LaMalouine</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>11025000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
@@ -682,27 +710,27 @@
 		</StoreItem>
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-GoloItalian</StoreItemId>
-			<ItemType>Prefab</ItemType>
-			<ItemSubtypeId>Player-WW2-Golo_Italian</ItemSubtypeId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_GoloItalian</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>18500000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
-				<MaxAmount>2</MaxAmount>
+				<MaxAmount>1</MaxAmount>
 				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
 			</Offer>
 		</StoreItem>
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-GoloFrench</StoreItemId>
-			<ItemType>Prefab</ItemType>
-			<ItemSubtypeId>Player-WW2-Golo_French</ItemSubtypeId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_GoloFrench</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>18500000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
-				<MaxAmount>2</MaxAmount>
+				<MaxAmount>1</MaxAmount>
 				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
 			</Offer>
 		</StoreItem>
@@ -713,8 +741,8 @@
 		     up again. -->
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-Bougainville</StoreItemId>
-			<ItemType>Prefab</ItemType>
-			<ItemSubtypeId>Player-WW2-Bougainville</ItemSubtypeId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Bougainville</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>47075000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
@@ -726,8 +754,8 @@
 		</StoreItem>
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-FrancescoCrispi</StoreItemId>
-			<ItemType>Prefab</ItemType>
-			<ItemSubtypeId>Player-WW2-Francesco_Crispi</ItemSubtypeId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_FrancescoCrispi</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>45650000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
@@ -770,10 +798,40 @@
 		<!-- Battleship tier (War Level 5), Green Vehicle stores only. D-012 price. -->
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-Strasbourg</StoreItemId>
-			<ItemType>Prefab</ItemType>
-			<ItemSubtypeId>Player-WW2-Strasbourg</ItemSubtypeId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Strasbourg</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>169550000</CustomPrice>
+				<CustomPrice>198575000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>1</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+
+		<!-- Heavy cruiser tier (War Level 4), Gray Vehicle stores only. D-012 price. -->
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-Zara</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Zara</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>119125000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>1</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+
+		<!-- Battleship tier (War Level 5), Gray Vehicle stores only. D-012 price. -->
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-Littorio</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Littorio</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>335675000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>

@@ -127,5 +127,69 @@
         </EntityComponent>
 	<!-- End Bot Defenses 10 bots -->
 
+	<!-- Vanilla combat NPC trial (#72): 10 bots in two squads of 5 (owner 2026-11-27). Squad A spawns at the console
+	     modules (raised floor), squad B at the freight crates (main floor); both actions fire together (ActionExecution
+	     default All). 500 m keeps the player inside vanilla's 600 m encounter despawn radius. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-BotCrew-10-Vanilla</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+
+			[TargetDistance:500]
+
+			[StartsReady:false]
+			[MaxActions:1]
+
+			[Actions:WW2-Action-BotSquad-5-Vanilla-A]
+			[Actions:WW2-Action-BotSquad-5-Vanilla-B]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-BotSquad-5-Vanilla-A</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:5]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-VanillaSoldier]
+			[BotSpawnBlockOverrides:MyObjectBuilder_CubeBlock/LargeBlockConsoleModule]
+			[BotTags:WitM-Squad-A]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-BotSquad-5-Vanilla-B</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:5]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-VanillaSoldier]
+			[BotSpawnBlockOverrides:MyObjectBuilder_CubeBlock/Freight1,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3]
+			[BotTags:WitM-Squad-B]
+
+			</Description>
+        </EntityComponent>
+
+	<!-- End vanilla combat NPC trial -->
+
 	</EntityComponents>
 </Definitions>

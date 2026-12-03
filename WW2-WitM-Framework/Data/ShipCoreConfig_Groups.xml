@@ -2388,7 +2388,7 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
       <SubtypeId>WitM_130Quad_Mle1932</SubtypeId>
-      <CountWeight>1</CountWeight>
+      <CountWeight>2</CountWeight>
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
@@ -3519,12 +3519,18 @@
     </BlockTypes>
   </BlockGroup>
 
-  <!-- GridStorage -->
+  <!-- GridStorage: Gauge's Grid Garage (Workshop 1893742731) for players; the Services Terminal stays for NPC ports
+       (banned for players in BlockRestrictions.sbc). Owner 2026-12-01. -->
   <BlockGroup>
     <Name>GridStorage</Name>
     <BlockTypes>
       <TypeId>MyObjectBuilder_FunctionalBlock</TypeId>
       <SubtypeId>ServicesTerminal</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_UpgradeModule</TypeId>
+      <SubtypeId>GridStorageBlock</SubtypeId>
       <CountWeight>1</CountWeight>
     </BlockTypes>
   </BlockGroup>
@@ -3564,7 +3570,7 @@
     </BlockTypes>
   </BlockGroup>
 
-  <!-- MediumWeapons: naval guns 150-155 mm (light cruiser class); also in Weapons. Core limits count this class or bigger (D-057) -->
+  <!-- MediumWeapons: naval guns 150-155 mm (light cruiser class), and the 130 mm quad (owner 2026-11-18); also in Weapons. Core limits count this class or bigger (D-057) -->
   <BlockGroup>
     <Name>MediumWeapons</Name>
     <BlockTypes>
@@ -3590,6 +3596,11 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
       <SubtypeId>152mm55NRF</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_130Quad_Mle1932</SubtypeId>
       <CountWeight>1</CountWeight>
     </BlockTypes>
     <BlockTypes>
@@ -4405,6 +4416,31 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
       <SubtypeId>FA90mmOTOTwin</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+  </BlockGroup>
+
+  <!-- TT Naval navigation computers: banned on naval cores (D-091; 10-20x a rudder's force per point). Also in Gyros. -->
+  <BlockGroup>
+    <Name>NavigationComputers</Name>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>TTsubnavigationcpu</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>TTsubnavigationcpu1x3</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>TTNavigationcpushiprudder</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>TTNavigationcpu1x3shiprudder</SubtypeId>
       <CountWeight>1</CountWeight>
     </BlockTypes>
   </BlockGroup>

@@ -1,4 +1,4 @@
-// 130 mm/45 Mle 1932 quad (D-086): anti-aircraft HE shell with a proximity burst. From workshop 2844434226 (naval guns pack) 5-inch set, renamed
+// 130 mm/45 Mle 1932 quad (D-086): anti-aircraft HE shell (360 deg splinters). From workshop 2844434226 (naval guns pack) 5-inch set, renamed
 // for WitM and retuned (se-mod-production design/130mm-quad-design.md). Real shells 32.1 kg SAP at 800 m/s, 29.5 kg HE
 // at 840 m/s (HISTORICAL_FACT, NavWeaps); damage set between the pack's 5-inch (500) and 138.6 mm (600) (GAMEPLAY_DECISION).
 using static Scripts.Structure.WeaponDefinition;
@@ -67,11 +67,12 @@ namespace Scripts
                 Reverse = false, // Spawn projectiles backward instead of forward.
                 DropVelocity = false, // fragments will not inherit velocity from parent.
                 Offset = 0f, // Offsets the fragment spawn by this amount, in meters (positive forward, negative for backwards).
-                // proximity burst: the splinters spawn and the shell dies within 30 m of its target, armed after
-                // 0.5 s (AGENT_ASSUMPTION until seen in game: TimedSpawns.Proximity on an unguided shell)
+                // no proximity burst: CoreSystems runs TimedSpawns only for smart/drone guidance (Projectile.cs), and an
+                // enabled TimedSpawns also stops the splinters spawning on hit (AmmoConstants FragOnEnd); so off, and the
+                // splinters burst on hit or at the end of the shell's flight, as on the pack's AA shell (qa 2026-11-18)
                 TimedSpawns = new TimedSpawnDef
                 {
-                    Enable = true,
+                    Enable = false,
                     Interval = 0,
                     StartTime = 30,
                     MaxSpawns = 1,

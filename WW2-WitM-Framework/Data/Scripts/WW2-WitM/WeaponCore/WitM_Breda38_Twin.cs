@@ -59,7 +59,7 @@ namespace Scripts
                 TopTargets = 0,
                 TopBlocks = 3,
                 StopTrackingSpeed = 100,
-                MaxTrackingTime = 120, // WitM 2026-11-07 (#62): drop the target every 2 s and re-acquire. A CTC-aimed fixed gun gets WC's terrain re-check only on (re)acquisition, so without this it fires through hills.
+                MaxTrackingTime = 300, // WitM 2026-11-07 (#62), 5 s since 2026-12-02 (owner): drop the target every 5 s and re-acquire. A CTC-aimed fixed gun gets WC's terrain re-check only on (re)acquisition, so without this it fires through hills.
                 MaxTargetDistance = 200, // WitM AI MGs (owner 2026-10-31)
             },
             HardPoint = new HardPointDef

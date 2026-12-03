@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	
+	<ContainerTypes>
+	
+	<!-- Vanilla combat bot loadout (#72 trial): SETB SMLE Mk III plus .303 clips, rolled as one set -->
+		<ContainerType CountMin="1" CountMax="1">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-BotWeapons-SMLE</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="1" AmountMax="1" Set="SMLE">
+					<Frequency>1.0</Frequency>
+					<Id>
+						<TypeId>PhysicalGunObject</TypeId>
+						<SubtypeId>BoltAction</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="5" Set="SMLE">
+					<Frequency>0</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>BoltActionMag</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+		
+	</ContainerTypes>
+</Definitions>

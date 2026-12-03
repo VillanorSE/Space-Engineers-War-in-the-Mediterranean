@@ -479,6 +479,34 @@
 				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
 			</Offer>
 		</StoreItem>
+		<!-- 2026-12-02 (owner): WitM-Hand-Weapons Carcano M91/38 and its shared Rifle Ammo, same terms as the SMLE.
+		     Needs WitM-Hand-Weapons (3848305762) in the world; without it MES has no such item to sell. -->
+		<StoreItem>
+			<StoreItemId>WW2-Manufactory-Rifle-Carcano</StoreItemId>
+			<ItemType>Tool</ItemType>
+			<ItemSubtypeId>WitM_CarcanoM38</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>100</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>10</MinAmount>
+				<MaxAmount>20</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Manufactory-Ammo-Rifle</StoreItemId>
+			<ItemType>Ammo</ItemType>
+			<ItemSubtypeId>WitM_RifleAmmo</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>5</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>200</MinAmount>
+				<MaxAmount>400</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
 
 	</StoreItems>
 </StoreItemsContainer>

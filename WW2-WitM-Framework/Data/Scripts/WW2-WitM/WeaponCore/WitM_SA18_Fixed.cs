@@ -1,5 +1,5 @@
 // Puteaux SA 18 37 mm fixed gun (D-087), blocks WitM_SA18_Fixed and WitM_SA18_Fixed_Vehicle (R35 jacket) (Data/WitM_Weapons/CubeBlocks_WitM_SA18.sbc). A copy of WitM's
-// Sh.37 override (WitM_SHA_Sh37_Gun.cs: Threats + Characters, MaxTrackingTime 120) with its own block and PartName. Fires the
+// Sh.37 override (WitM_SHA_Sh37_Gun.cs: Threats + Characters, MaxTrackingTime 300) with its own block and PartName. Fires the
 // Sh.37's rounds (WitM_SHA_Sh37_Ammos.cs) at the Sh.37's 18 rpm (owner 2026-11-13: GAMEPLAY_DECISION; the real gun's maximum
 // was 15). Aiming line offset 0: the muzzle dummy sits on the bore axis.
 using static Scripts.Structure;
@@ -56,7 +56,7 @@ namespace Scripts {
                 TopTargets = 0, // 0 = unlimited, max number of top targets to randomize between.
                 TopBlocks = 4, // 0 = unlimited, max number of blocks to randomize between
                 StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
-                MaxTrackingTime = 120, // WitM 2026-11-07 (#62): drop the target every 2 s and re-acquire. A CTC-aimed fixed gun gets WC's terrain re-check only on (re)acquisition, so without this it fires through hills.
+                MaxTrackingTime = 300, // WitM 2026-11-07 (#62), 5 s since 2026-12-02 (owner): drop the target every 5 s and re-acquire. A CTC-aimed fixed gun gets WC's terrain re-check only on (re)acquisition, so without this it fires through hills.
             },
             HardPoint = new HardPointDef 
             {

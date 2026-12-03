@@ -1,8 +1,9 @@
 <?xml version="1.0"?>
 <!-- 130 mm/45 Mle 1932 quad mount, Strasbourg's dual-purpose secondary turret (D-086). Model from se-mod-production
      tools/130mm-quad (1:1, 3x2x3 large grid, subparts MissileTurretBase1 / MissileTurretBarrels). WeaponCore part
-     WitM_130Quad_Mle1932 (Scripts/WW2-WitM/WeaponCore); its HardWare sets the aiming limits. Components as WitM's
-     version of the naval guns pack's 152 mm/55 turret, the same footprint (owner 2026-11-18). -->
+     WitM_130Quad_Mle1932 (Scripts/WW2-WitM/WeaponCore); its HardWare sets the aiming limits. Components as the naval
+     guns pack's 152 mm/55 turret, the same footprint, with 14 Advanced Military Components (owner 2026-11-18; the 5"/38
+     twin carries 8). Ship Core: weight 2 in Weapons and in the MediumWeapons tier (owner). -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <CubeBlocks>
     <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
@@ -23,7 +24,7 @@
         <Component Subtype="MetalGrid" Count="10" />
         <Component Subtype="LargeTube" Count="20" />
         <Component Subtype="Motor" Count="15" />
-        <Component Subtype="PrototechFrame" Count="40" />
+        <Component Subtype="PrototechCircuitry" Count="14" />
         <Component Subtype="Computer" Count="10" />
         <Component Subtype="Construction" Count="20" />
         <Component Subtype="MetalGrid" Count="30" />

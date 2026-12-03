@@ -213,6 +213,8 @@
 			[RequiredOffers:WW2-Goods-OxygenBottle]
 			[RequiredOffers:WW2-Goods-Rifle-SMLE]
 			[RequiredOffers:WW2-Goods-Ammo-SMLE]
+			[RequiredOffers:WW2-Goods-Rifle-Carcano]
+			[RequiredOffers:WW2-Goods-Ammo-Rifle]
 			[RequiredOrders:WW2-Goods-Buy-SteelPlate]
 			[RequiredOrders:WW2-Goods-Buy-Construction]
 			[RequiredOrders:WW2-Goods-Buy-InteriorPlate]
@@ -261,10 +263,40 @@
 			[RequiredOffers:WW2-Vehicle-FrancescoCrispi]
 			</Description>
 		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Profile-Vehicles-Gray-Tier4</SubtypeId>
+			</Id>
+			<Description>
+			[MES Store]
+			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
+			[MinOfferItems:1]
+			[MaxOfferItems:1]
+			[ItemsRequireInventory:false]
+
+			[RequiredOffers:WW2-Vehicle-Zara]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Profile-Vehicles-Gray-Tier5</SubtypeId>
+			</Id>
+			<Description>
+			[MES Store]
+			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
+			[MinOfferItems:1]
+			[MaxOfferItems:1]
+			[ItemsRequireInventory:false]
+
+			[RequiredOffers:WW2-Vehicle-Littorio]
+			</Description>
+		</EntityComponent>
 
 		
-		<!-- War Level 1 (always available): RenaultAHN/Panhard178/R35/LaMalouine/GoloFrench/F222. Bougainville (Level 2)
-		     moved to the Tier2 profile below, applied by a separately-gated trigger. -->
+		<!-- War Level 1 (always available): RenaultAHN/Panhard178/LaMalouine/GoloFrench/F222. Bougainville and R35
+		     (Level 2, D-063) are in the Tier2 profile below, applied by a separately-gated trigger. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -273,13 +305,12 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
-			[MinOfferItems:6]
-			[MaxOfferItems:6]
+			[MinOfferItems:5]
+			[MaxOfferItems:5]
 			[ItemsRequireInventory:false]
 
 			[RequiredOffers:WW2-Vehicle-RenaultAHN]
 			[RequiredOffers:WW2-Vehicle-Panhard178]
-			[RequiredOffers:WW2-Vehicle-R35]
 			[RequiredOffers:WW2-Vehicle-LaMalouine]
 			[RequiredOffers:WW2-Vehicle-GoloFrench]
 			[RequiredOffers:WW2-Vehicle-F222]
@@ -293,11 +324,12 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
-			[MinOfferItems:1]
-			[MaxOfferItems:1]
+			[MinOfferItems:2]
+			[MaxOfferItems:2]
 			[ItemsRequireInventory:false]
 
 			[RequiredOffers:WW2-Vehicle-Bougainville]
+			[RequiredOffers:WW2-Vehicle-R35]
 			</Description>
 		</EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -402,6 +434,8 @@
 			[ItemsRequireInventory:false]
 			[RequiredOffers:WW2-Supply-Rifle-SMLE]
 			[RequiredOffers:WW2-Supply-Ammo-SMLE]
+			[RequiredOffers:WW2-Supply-Rifle-Carcano]
+			[RequiredOffers:WW2-Supply-Ammo-Rifle]
 			[RequiredOrders:WW2-Supply-Buy-SteelPlate]
 			[RequiredOrders:WW2-Supply-Buy-Construction]
 			[RequiredOrders:WW2-Supply-Buy-InteriorPlate]

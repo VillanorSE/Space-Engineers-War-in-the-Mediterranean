@@ -29,5 +29,28 @@
 			</Description>
         </EntityComponent>
 
+		<!-- Vanilla combat NPC trial (#72), Manufactory only: spawns at console modules and freight crates (each squad action narrows this with BotSpawnBlockOverrides). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-BotSpawnProfile-VanillaSoldier</SubtypeId>
+            </Id>
+            <Description>
+
+			[MES Bot Spawn]
+
+			[BotDisplayName:Soldier]
+			[Color:{X:100 Y:100 Z:100}]
+
+			[UseAiEnabled:false]
+			[BotType:MyObjectBuilder_HumanoidBot/CombatAstronaut]
+			[BotFactionTag:{Faction}]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-SMLE]
+			[SpawnSeated:false]
+			[SpawnBlocks:MyObjectBuilder_CubeBlock/LargeBlockConsoleModule,MyObjectBuilder_CubeBlock/Freight1,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3]
+
+			</Description>
+        </EntityComponent>
+
 	</EntityComponents>
 </Definitions>

@@ -73,6 +73,42 @@
 	</SpawnGroup>
 <!-- End Gray Trento Heavy Cruiser -->
 
+<!-- Gray Zara Heavy Cruiser -->
+	<SpawnGroup>
+		<Id>
+			<TypeId>SpawnGroupDefinition</TypeId>
+			<SubtypeId>NPC-WW2-Zara</SubtypeId>
+		</Id>
+		<Description>
+
+		[Modular Encounters SpawnGroup]
+
+		[SpawnConditionsProfiles:WW2-SpawnConditions-Ships-Cruisers-WL4]
+		[ReplenishSystems:true]
+		[PersistentConditions:WW2-SpawnConditions-Territory-Gray]
+		[ManipulationProfiles:MES-Manipulation-RivalAi]
+		[ManipulationProfiles:WW2-Manipulation-Loot-Large]
+		[ManipulationProfiles:WW2-Manipulation-ShipsBasicLoot]
+		[FactionOverride:GRAY]
+
+		</Description>
+		<Icon>Textures\GUI\Icons\Fake.dds</Icon>
+		<Frequency>6.0</Frequency>
+		<IsPirate>true</IsPirate>
+		<Prefabs>
+			<Prefab SubtypeId="NPC-WW2-Zara">
+				<Position>
+					<X>0.0</X>
+					<Y>0.0</Y>
+					<Z>0.0</Z>
+				</Position>
+				<Behaviour>WW2-Behavior-HeavyCruiser-Zara</Behaviour>
+				<Speed>12.0</Speed>
+			</Prefab>
+		</Prefabs>
+	</SpawnGroup>
+<!-- End Gray Zara Heavy Cruiser -->
+
 <!-- Green Algerie Heavy Cruiser -->
 	<SpawnGroup>
 		<Id>

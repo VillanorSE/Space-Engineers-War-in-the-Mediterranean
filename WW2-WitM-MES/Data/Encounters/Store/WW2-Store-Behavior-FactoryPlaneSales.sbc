@@ -10,7 +10,9 @@
      is reused across multiple factories - each spawned instance runs its own independent
      Behavior/Trigger, so a Gray shell spawned as the Re2000 Factory only ever applies the Re2000
      profile to its own Store block, never another factory's. Until the Store block exists, these
-     triggers/actions are harmless no-ops. -->
+     triggers/actions are harmless no-ops.
+     The -Torpedo triggers are [Type:Manual], fired by their -Bomber action right after it clears the
+     store (2026-12-02; separate timers drifted and wiped the torpedo variant for a minute at a time). -->
 	<EntityComponents>
 
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -130,6 +132,8 @@
 			[ClearStoreContentsFirst:true]
 			[StoreBlocks:Store-FactoryPlane]
 			[StoreProfiles:WW2-Store-Profile-SM79Bomber]
+			[ManuallyActivateTrigger:true]
+			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-SM79Torpedo]
 			</Description>
 		</EntityComponent>
 
@@ -141,9 +145,7 @@
 			<Description>
 			[MES AI Trigger]
 			[UseTrigger:true]
-			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[Type:Manual]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Actions:WW2-Store-Action-UpdateSales-SM79Torpedo]
@@ -190,6 +192,8 @@
 			[ClearStoreContentsFirst:true]
 			[StoreBlocks:Store-FactoryPlane]
 			[StoreProfiles:WW2-Store-Profile-V156FBomber]
+			[ManuallyActivateTrigger:true]
+			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-V156FTorpedo]
 			</Description>
 		</EntityComponent>
 
@@ -201,9 +205,7 @@
 			<Description>
 			[MES AI Trigger]
 			[UseTrigger:true]
-			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[Type:Manual]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Actions:WW2-Store-Action-UpdateSales-V156FTorpedo]

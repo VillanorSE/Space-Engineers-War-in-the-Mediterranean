@@ -13,10 +13,15 @@
      War Level gated (2026-09-22): Gray and Green each split into a -Base pair (always runs, the
      3 guaranteed level-1 items) plus a -Tier2 pair gated by [Conditions:WW2-WarLevel-Condition-
      AtLeast2] (War-Level-Gating.sbc), since exactly one item in each roster (Francesco Crispi /
-     Bougainville) is level 2 and everything else there is level 1. Both pairs run every 60s
-     independently and re-check their own Condition each cycle, same self-correcting pattern as
+     Bougainville) is level 2 and everything else there is level 1. The -Base pair runs every 60s
+     and the tiers re-check their own Condition each cycle (see below), same self-correcting pattern as
      WW2-Store-Behavior-AirfieldSales.sbc. Valencia is untouched - every item it sells is level 1.
-     Green also has a -Tier5 pair (Strasbourg), gated by WW2-WarLevel-Condition-AtLeast5. -->
+     Green also has a -Tier5 pair (Strasbourg), gated by WW2-WarLevel-Condition-AtLeast5; Gray has
+     -Tier4 (Zara, AtLeast4) and -Tier5 (Littorio, AtLeast5) pairs.
+     2026-12-02 (owner test): the tier triggers are [Type:Manual] now, fired by the clearing action itself
+     ([ManuallyActivateTrigger], MES runs ApplyStoreProfiles before it in the same action). As separate 60 s timers
+     they drifted apart, and a cycle where the clear ran after a tier wiped that tier's item for a minute (the
+     Strasbourg came and went from the Green port list). Each tier still checks its War Level condition. -->
 	<EntityComponents>
 
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -76,6 +81,10 @@
 			[ClearStoreContentsFirst:true]
 			[StoreBlocks:Store-Port-Vehicles]
 			[StoreProfiles:WW2-Store-Profile-Vehicles-Gray-Base]
+			[ManuallyActivateTrigger:true]
+			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-Vehicles-Gray-Tier2]
+			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-Vehicles-Gray-Tier4]
+			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-Vehicles-Gray-Tier5]
 			</Description>
 		</EntityComponent>
 
@@ -87,9 +96,7 @@
 			<Description>
 			[MES AI Trigger]
 			[UseTrigger:true]
-			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[Type:Manual]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Conditions:WW2-WarLevel-Condition-AtLeast2]
@@ -137,6 +144,9 @@
 			[ClearStoreContentsFirst:true]
 			[StoreBlocks:Store-Port-Vehicles]
 			[StoreProfiles:WW2-Store-Profile-Vehicles-Green-Base]
+			[ManuallyActivateTrigger:true]
+			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-Vehicles-Green-Tier2]
+			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-Vehicles-Green-Tier5]
 			</Description>
 		</EntityComponent>
 
@@ -148,9 +158,7 @@
 			<Description>
 			[MES AI Trigger]
 			[UseTrigger:true]
-			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[Type:Manual]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Conditions:WW2-WarLevel-Condition-AtLeast2]
@@ -179,9 +187,7 @@
 			<Description>
 			[MES AI Trigger]
 			[UseTrigger:true]
-			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[Type:Manual]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Conditions:WW2-WarLevel-Condition-AtLeast5]
@@ -199,6 +205,64 @@
 			[ClearStoreContentsFirst:false]
 			[StoreBlocks:Store-Port-Vehicles]
 			[StoreProfiles:WW2-Store-Profile-Vehicles-Green-Tier5]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Trigger-UpdateSales-Vehicles-Gray-Tier4</SubtypeId>
+			</Id>
+			<Description>
+			[MES AI Trigger]
+			[UseTrigger:true]
+			[Type:Manual]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Conditions:WW2-WarLevel-Condition-AtLeast4]
+			[Actions:WW2-Store-Action-UpdateSales-Vehicles-Gray-Tier4]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Action-UpdateSales-Vehicles-Gray-Tier4</SubtypeId>
+			</Id>
+			<Description>
+			[MES AI Action]
+			[ApplyStoreProfiles:true]
+			[ClearStoreContentsFirst:false]
+			[StoreBlocks:Store-Port-Vehicles]
+			[StoreProfiles:WW2-Store-Profile-Vehicles-Gray-Tier4]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Trigger-UpdateSales-Vehicles-Gray-Tier5</SubtypeId>
+			</Id>
+			<Description>
+			[MES AI Trigger]
+			[UseTrigger:true]
+			[Type:Manual]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Conditions:WW2-WarLevel-Condition-AtLeast5]
+			[Actions:WW2-Store-Action-UpdateSales-Vehicles-Gray-Tier5]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Action-UpdateSales-Vehicles-Gray-Tier5</SubtypeId>
+			</Id>
+			<Description>
+			[MES AI Action]
+			[ApplyStoreProfiles:true]
+			[ClearStoreContentsFirst:false]
+			[StoreBlocks:Store-Port-Vehicles]
+			[StoreProfiles:WW2-Store-Profile-Vehicles-Gray-Tier5]
 			</Description>
 		</EntityComponent>
 
