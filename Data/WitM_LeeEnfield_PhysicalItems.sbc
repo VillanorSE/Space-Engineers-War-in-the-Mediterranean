@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <PhysicalItems>
+    <PhysicalItem xsi:type="MyObjectBuilder_WeaponItemDefinition">
+      <Id>
+        <TypeId>PhysicalGunObject</TypeId>
+        <SubtypeId>WitM_LeeEnfieldSMLE</SubtypeId>
+      </Id>
+      <DisplayName>Lee-Enfield No. 1 Mk III* Rifle</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_LeeEnfieldSMLE.dds</Icon>
+      <Size>
+        <X>0.08</X>
+        <Y>0.20</Y>
+        <Z>1.13</Z>
+      </Size>
+      <Mass>3.9</Mass>
+      <Volume>12</Volume>
+      <Description>1918 Enfield Lee-Enfield SMLE No. 1 Mk III* service rifle. Chambered in 8-round Rifle Ammo.</Description>
+      <Model>Models\Weapons\WitM_LeeEnfieldSMLE.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <WeaponDefinitionId Subtype="WitM_LeeEnfieldSMLE_Weapon" />
+      <ShowAmmoCount>true</ShowAmmoCount>
+    </PhysicalItem>
+  </PhysicalItems>
+</Definitions>

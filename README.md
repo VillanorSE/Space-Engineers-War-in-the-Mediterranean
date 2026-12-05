@@ -6,6 +6,7 @@ Standalone WW2 Mediterranean small-arms mod for Space Engineers, built for **War
 
 ### Rifles
 - **Carcano M91/38 Rifle (WitM_CarcanoM38)** — 1939 Terni short rifle chambered in 8-round WitM_RifleAmmo clips (60 rpm, 810 m/s, 1,500 m max trajectory, 80 body / 100 headshot damage, vanilla-tuned recoil, and 2.1 s reload). Found in the **Character Weapons** G-menu tab and craftable in Assemblers under **SimpleWeapons** / **EliteWeapons**.
+- **Lee-Enfield No. 1 Mk III* Rifle (WitM_LeeEnfieldSMLE)** — 1918 Enfield SMLE service rifle chambered in 8-round WitM_RifleAmmo clips (60 rpm, 810 m/s, 1,500 m max trajectory, 80 body / 100 headshot damage, vanilla-tuned recoil, and 2.1 s reload). Found in the **Character Weapons** G-menu tab and craftable in Assemblers under **SimpleWeapons** / **EliteWeapons**.
 
 ### Shared Infantry Ammunition
 Four standardized ammo types built to be shared across upcoming Italian, French, and British small arms:
@@ -21,4 +22,4 @@ Assembler ammo costs and build times are scaled by total magazine damage against
 
 ## Local Development Setup
 
-%APPDATA%\SpaceEngineers\Mods\WitM-Hand-Weapons is linked to this repository via a Windows Directory Junction, so Space Engineers loads directly from the working tree. Source .blend files, textures, and generation scripts live in VillanorSE/se-mod-production under 	ools/carcano/ and 	ools/infantry-ammo/.
+%APPDATA%\SpaceEngineers\Mods\WitM-Hand-Weapons is linked to this repository via a Windows Directory Junction, so Space Engineers loads directly from the working tree. Source .blend files, textures, and generation scripts live in VillanorSE/se-mod-production under tools/carcano/, tools/lee-enfield/, and tools/infantry-ammo/.
