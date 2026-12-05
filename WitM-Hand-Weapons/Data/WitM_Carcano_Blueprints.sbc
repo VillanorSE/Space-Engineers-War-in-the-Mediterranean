@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_CarcanoM38_BP</SubtypeId>
+      </Id>
+      <DisplayName>Carcano M91/38 Rifle</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_CarcanoM38.dds</Icon>
+      <Prerequisites>
+        <Item Amount="4" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="1" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="1" TypeId="Ingot" SubtypeId="Silicon" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="PhysicalGunObject" SubtypeId="WitM_CarcanoM38" />
+      <BaseProductionTimeInSeconds>3</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_RifleAmmo_BP</SubtypeId>
+      </Id>
+      <DisplayName>Rifle Ammo</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_RifleAmmo.dds</Icon>
+      <Prerequisites>
+        <Item Amount="0.85" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.21" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="0.16" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_RifleAmmo" />
+      <BaseProductionTimeInSeconds>10</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_SMGAmmo_BP</SubtypeId>
+      </Id>
+      <DisplayName>SMG Ammo</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_SMGAmmo.dds</Icon>
+      <Prerequisites>
+        <Item Amount="0.80" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.20" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="0.15" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_SMGAmmo" />
+      <BaseProductionTimeInSeconds>10</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_LMGAmmo_BP</SubtypeId>
+      </Id>
+      <DisplayName>LMG Ammo</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_LMGAmmo.dds</Icon>
+      <Prerequisites>
+        <Item Amount="2.20" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.55" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="0.41" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_LMGAmmo" />
+      <BaseProductionTimeInSeconds>10</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_ATRifleAmmo_BP</SubtypeId>
+      </Id>
+      <DisplayName>AT Rifle Ammo</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_ATRifleAmmo.dds</Icon>
+      <Prerequisites>
+        <Item Amount="1.00" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.25" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="0.19" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_ATRifleAmmo" />
+      <BaseProductionTimeInSeconds>10</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+  </Blueprints>
+</Definitions>

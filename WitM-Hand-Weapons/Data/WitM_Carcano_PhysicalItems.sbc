@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <PhysicalItems>
+    <PhysicalItem xsi:type="MyObjectBuilder_WeaponItemDefinition">
+      <Id>
+        <TypeId>PhysicalGunObject</TypeId>
+        <SubtypeId>WitM_CarcanoM38</SubtypeId>
+      </Id>
+      <DisplayName>Carcano M91/38 Rifle</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_CarcanoM38.dds</Icon>
+      <Size>
+        <X>0.08</X>
+        <Y>0.18</Y>
+        <Z>1.02</Z>
+      </Size>
+      <Mass>3.5</Mass>
+      <Volume>12</Volume>
+      <Description>1939 Terni Carcano M91/38 short rifle. Chambered in 8-round Rifle Ammo.</Description>
+      <Model>Models\Weapons\WitM_CarcanoM38.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <WeaponDefinitionId Subtype="WitM_CarcanoM38_Weapon" />
+      <ShowAmmoCount>true</ShowAmmoCount>
+    </PhysicalItem>
+  </PhysicalItems>
+</Definitions>
