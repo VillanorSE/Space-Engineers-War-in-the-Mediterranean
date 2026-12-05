@@ -24,12 +24,13 @@ The mod is built with room to grow. A custom Mediterranean coastline is one dire
 
 ## Repository structure
 
-This repo covers four Workshop mods, developed together:
+This repo covers four Workshop mods and one still in development, developed together:
 
 - **`WW2-WitM-MES/`** — Modular Encounters Systems content: spawn groups, behaviors, factions, loot.
 - **`WW2-WitM-Framework/`** — mechanics and scenario systems: Ship Core progression, suit tweaks, respawn vehicles.
 - **`WW2-WitM-Planet/`** — the Mediterranean planet: terrain, biomes and materials.
 - **`WitM-Hand-Weapons/`** — standalone WW2 rifles and infantry ammunition with no mod dependencies; works in any world. See [WitM-Hand-Weapons.md](WitM-Hand-Weapons.md).
+- **`WitM-Characters/`** — player character models (Italian and French riflemen so far). Not on the Workshop yet.
 
 ## More detail
 
