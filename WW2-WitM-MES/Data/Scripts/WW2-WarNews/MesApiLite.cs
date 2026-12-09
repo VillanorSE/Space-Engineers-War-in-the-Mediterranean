@@ -26,6 +26,7 @@ namespace WW2WitM.WarNewsSystem
         private Action<List<string>, Vector3D, string, double, long> sendBehaviorCommand;
         private Action<Action<IMyCubeGrid>, bool> registerSpawnAction;
         private Func<IMyCubeGrid, Action<IMyCubeGrid, string>, bool> registerDespawnWatcher;
+        private Func<List<string>, MatrixD, Vector3, bool, string, string, bool> spawnRequest;
 
         public MesApiLite()
         {
@@ -80,6 +81,12 @@ namespace WW2WitM.WarNewsSystem
             return registerDespawnWatcher != null && registerDespawnWatcher(grid, action);
         }
 
+        // Spawns a group at a position, as a behavior's own spawner would (type OtherNPC, admin spawn: no area limits).
+        public bool Spawn(string group, MatrixD position)
+        {
+            return spawnRequest != null && spawnRequest(new List<string> { group }, position, Vector3.Zero, false, null, "WitM");
+        }
+
         private void OnMessage(object data)
         {
             var dict = data as Dictionary<string, Delegate>;
@@ -101,6 +108,9 @@ namespace WW2WitM.WarNewsSystem
                 registerSpawnAction = d as Action<Action<IMyCubeGrid>, bool>;
             if (dict.TryGetValue("RegisterDespawnWatcher", out d))
                 registerDespawnWatcher = d as Func<IMyCubeGrid, Action<IMyCubeGrid, string>, bool>;
+
+            if (dict.TryGetValue("CustomSpawnRequest", out d))
+                spawnRequest = d as Func<List<string>, MatrixD, Vector3, bool, string, string, bool>;
 
             Ready = triggerWatcher != null || registerCustomAction != null;
         }

@@ -8,10 +8,12 @@ using VRage.Game.ModAPI;
 using VRage.ModAPI;
 using VRage.Utils;
 using VRageMath;
+using WW2WitM.Supply;
 
 namespace WW2WitM.WarNewsSystem
 {
-    // "Supply Runs" LCD script: the active truck columns and cargo ships of the LCD owner's side (route, trucks, distance to go,
+    // "Supply Runs" LCD script, the mission board (owner 2026-12-04: convoys plus the side's cargo contracts, big accepted ones shown to
+    // both sides; the script keeps its name so placed screens keep working). Convoys: the active truck columns and cargo ships of the LCD owner's side (route, trucks, distance to go,
     // GPS of the lead) so players can escort them; the other side's runs show only as "Reports of <nation> cargo ships at sea
     // originating from <port>" / "... truck convoys on the roads out of <port>" (owner 2026-11-03). The side is the owner's faction if it is GRAY or GREEN, else whichever of the two the owner's reputation
     // is friendly with (/alliance, D-017). Draws client-side from WarNews.Runs (synced every 10 s).
@@ -24,8 +26,6 @@ namespace WW2WitM.WarNewsSystem
         private const float TextScale = 0.65f;
         private const float SmallScale = 0.55f;
         private const float Margin = 12f;
-        // SE shows a faction as friendly above 500 reputation.
-        private const int FriendlyRep = 500;
 
         private readonly IMyTerminalBlock terminalBlock;
         private readonly StringBuilder measure = new StringBuilder();
@@ -73,21 +73,36 @@ namespace WW2WitM.WarNewsSystem
             float width = screen.X - 2 * Margin;
             float bottom = screen.Y - Margin;
             float y = Margin;
-            var side = Side();
+            var side = Scoreboard.SideOf(terminalBlock.OwnerId);
 
             using (var frame = Surface.DrawFrame())
             {
-                var title = side.Length > 0 ? "SUPPLY RUNS - " + WarNewsText.Nation(side).ToUpperInvariant() : "SUPPLY RUNS";
+                var title = side.Length > 0 ? "MISSION BOARD - " + WarNewsText.Nation(side).ToUpperInvariant() : "MISSION BOARD";
                 AddText(frame, title, corner + new Vector2(Margin, y), fg, TitleScale);
                 y += LineHeight(TitleScale) * 1.4f;
 
                 if (side.Length == 0)
                 {
-                    Block(frame, "Pick a side with /alliance GRAY or /alliance GREEN to see your supply runs.", corner, ref y, width, bottom, dim, TextScale);
+                    Block(frame, "Pick a side with /alliance GRAY or /alliance GREEN to see your side's missions.", corner, ref y, width, bottom, dim, TextScale);
                     return;
                 }
 
                 var color = WarNewsTss.FactionColor(side, fg);
+                // Big shipments first: they are news for both sides.
+                foreach (var c in CargoContracts.State.Contracts)
+                {
+                    if (c.Player == 0 || c.Pay < CargoContracts.BigPay)
+                        continue;
+                    var where = CargoGoods.SiteName(c.Site);
+                    var text = c.Side == side
+                        ? "A cargo contract has been accepted by friendly personnel at GPS " + c.X.ToString("0") + " " + c.Y.ToString("0") + " " + c.Z.ToString("0")
+                            + " for delivery of " + CargoGoods.Describe(c) + " to " + where + "."
+                        : "A significant shipment has been detected heading for " + where + ".";
+                    if (!Block(frame, text, corner, ref y, width, bottom, WarNewsTss.FactionColor(c.Side, fg), TextScale))
+                        return;
+                    y += LineHeight(TextScale) * 0.3f;
+                }
+
                 bool any = false;
                 foreach (var run in WarNews.Runs)
                 {
@@ -109,6 +124,9 @@ namespace WW2WitM.WarNewsSystem
                     return;
                 y += LineHeight(TextScale) * 0.5f;
 
+                if (!Contracts(frame, side, corner, ref y, width, bottom, fg, dim))
+                    return;
+
                 // The other side: only where its runs came from, one line per kind and origin.
                 reported.Clear();
                 foreach (var run in WarNews.Runs)
@@ -126,40 +144,21 @@ namespace WW2WitM.WarNewsSystem
             }
         }
 
-        // "Gray" / "Green" for the block owner's side, or "" if the owner has picked neither.
-        private string Side()
+        // The side's open cargo contracts, best paid first, after the ones being delivered (big ones are at the top of the board).
+        private bool Contracts(MySpriteDrawFrame frame, string side, Vector2 corner, ref float y, float width, float bottom, Color fg, Color dim)
         {
-            long owner = terminalBlock.OwnerId;
-            if (owner == 0)
-                return "";
-            var factions = MyAPIGateway.Session.Factions;
-            var own = factions.TryGetPlayerFaction(owner);
-            if (own != null && own.Tag == "GRAY")
-                return "Gray";
-            if (own != null && own.Tag == "GREEN")
-                return "Green";
-            var gray = factions.TryGetFactionByTag("GRAY");
-            var green = factions.TryGetFactionByTag("GREEN");
-            int toGray = Rep(owner, own, gray);
-            int toGreen = Rep(owner, own, green);
-            if (toGray > FriendlyRep && toGray >= toGreen)
-                return "Gray";
-            if (toGreen > FriendlyRep)
-                return "Green";
-            return "";
-        }
-
-        // The higher of the owner's personal rep and their faction's rep with the side: /alliance sets the faction rep, and
-        // personal rep can be reset at load.
-        private static int Rep(long owner, IMyFaction own, IMyFaction side)
-        {
-            if (side == null)
-                return 0;
-            var factions = MyAPIGateway.Session.Factions;
-            int rep = factions.GetReputationBetweenPlayerAndFaction(owner, side.FactionId);
-            if (own != null)
-                rep = Math.Max(rep, factions.GetReputationBetweenFactions(own.FactionId, side.FactionId));
-            return rep;
+            var list = CargoContracts.State.Contracts.FindAll(c => c.Side == side && (c.Player == 0 || c.Pay < CargoContracts.BigPay));
+            if (list.Count == 0)
+                return true;
+            list.Sort((a, b) => (a.Player == 0) != (b.Player == 0) ? (a.Player == 0 ? 1 : -1) : b.Pay.CompareTo(a.Pay));
+            if (!Block(frame, "Cargo contracts: type /contracts", corner, ref y, width, bottom, dim, TextScale))
+                return false;
+            foreach (var c in list)
+                if (!Block(frame, (c.Player == 0 ? c.Number + ". " : "On the way: ") + CargoGoods.Describe(c) + " to " + CargoGoods.SiteName(c.Site)
+                    + ", " + CargoContracts.Money(c.Pay), corner, ref y, width, bottom, fg, SmallScale))
+                    return false;
+            y += LineHeight(TextScale) * 0.5f;
+            return true;
         }
 
         private static string Adjective(string faction)

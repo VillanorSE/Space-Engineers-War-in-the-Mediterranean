@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- Cargo delivery contracts (Scripts/WW2-WarNews/CargoContracts.cs). Same shape as MES's MESContract type: no faction chances, so the game never generates it by itself. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <ContractTypes>
+    <ContractType xsi:type="MyObjectBuilder_ContractTypeDeliverDefinition">
+      <Id>
+        <TypeId>ContractTypeDefinition</TypeId>
+        <SubtypeId>WitM_CargoDelivery</SubtypeId>
+      </Id>
+      <DisplayName>Cargo Delivery</DisplayName>
+      <Icon>Textures\GUI\Icons\Contracts\CourierContract.dds</Icon>
+      <Icon>Textures\GUI\Icons\Contracts\CourierContractHeader.dds</Icon>
+    </ContractType>
+  </ContractTypes>
+</Definitions>

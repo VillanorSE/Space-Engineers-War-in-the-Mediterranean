@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!-- Armored cars sent after trucks on a cargo contract (Scripts/WW2-WarNews/CargoDanger.cs). They use the depot defence behavior
+     but not its group names, so no depot pays supply for them. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<SpawnGroups>
+	<SpawnGroup>
+		<Id>
+			<TypeId>SpawnGroupDefinition</TypeId>
+			<SubtypeId>WW2-CargoRaid-Car-Gray</SubtypeId>
+		</Id>
+		<Description>
+		[Modular Encounters SpawnGroup]
+		[SpawnConditionsProfiles:WW2-SpawnConditions-DepotUnit]
+		[ReplenishSystems:true]
+		[ManipulationProfiles:MES-Manipulation-RivalAi]
+		[ManipulationProfiles:WW2-Manipulation-DepotUnit]
+		[FactionOverride:GRAY]
+		</Description>
+		<Frequency>1.0</Frequency>
+		<IsPirate>true</IsPirate>
+		<Prefabs>
+			<Prefab SubtypeId="NPC-WW2-AB41">
+				<Position>
+					<X>0.0</X>
+					<Y>2.0</Y>
+					<Z>0.0</Z>
+				</Position>
+				<Behaviour>WW2-Behavior-DepotDefense-Gray-Car</Behaviour>
+				<Speed>0.0</Speed>
+			</Prefab>
+		</Prefabs>
+	</SpawnGroup>
+	<SpawnGroup>
+		<Id>
+			<TypeId>SpawnGroupDefinition</TypeId>
+			<SubtypeId>WW2-CargoRaid-Car-Green</SubtypeId>
+		</Id>
+		<Description>
+		[Modular Encounters SpawnGroup]
+		[SpawnConditionsProfiles:WW2-SpawnConditions-DepotUnit]
+		[ReplenishSystems:true]
+		[ManipulationProfiles:MES-Manipulation-RivalAi]
+		[ManipulationProfiles:WW2-Manipulation-DepotUnit]
+		[FactionOverride:GREEN]
+		</Description>
+		<Frequency>1.0</Frequency>
+		<IsPirate>true</IsPirate>
+		<Prefabs>
+			<Prefab SubtypeId="NPC-WW2-Panhard178">
+				<Position>
+					<X>0.0</X>
+					<Y>2.0</Y>
+					<Z>0.0</Z>
+				</Position>
+				<Behaviour>WW2-Behavior-DepotDefense-Green-Car</Behaviour>
+				<Speed>0.0</Speed>
+			</Prefab>
+		</Prefabs>
+	</SpawnGroup>
+</SpawnGroups>
+</Definitions>
