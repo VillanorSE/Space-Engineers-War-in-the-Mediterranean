@@ -128,18 +128,21 @@ namespace WW2WitM.WarNewsSystem
             var look = TerritoryLook.Get(WarMap.TerritoryStyle);
             float hairline = Math.Max(1.5f, size.Y * 0.0025f);
             if (look.Fill > 0)
+            {
+                float row = (float)(overlay.RowHeight * size.Y);
                 foreach (var s in overlay.Fill)
-                    Strip(frame, s, corner, size, Math.Max(2f, size.Y * 0.02f) + 1, TerritoryLook.Paint(Tint(s.Green), look.Fill), true);
+                    Row(frame, s, corner, size, row, TerritoryLook.Paint(Tint(s.Green), look.Fill));
+            }
             foreach (var s in overlay.Hatch)
-                Strip(frame, s, corner, size, hairline, TerritoryLook.Paint(Tint(s.Green), look.Hatch), false);
+                Line(frame, s, corner, size, hairline, TerritoryLook.Paint(Tint(s.Green), look.Hatch));
             if (look.Halo > 0)
                 foreach (var s in overlay.Bands)
-                    Strip(frame, s, corner, size, size.Y * look.Halo, TerritoryLook.Paint(Tint(s.Green), look.HaloAlpha), false);
+                    Line(frame, s, corner, size, size.Y * look.Halo, TerritoryLook.Paint(Tint(s.Green), look.HaloAlpha));
             if (look.Outline > 0)
                 foreach (var s in overlay.Bands)
-                    Strip(frame, s, corner, size, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f), false);
+                    Line(frame, s, corner, size, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f));
             foreach (var s in overlay.Bands)
-                Strip(frame, s, corner, size, Math.Max(2f, size.Y * look.Band), Tint(s.Green), false);
+                Line(frame, s, corner, size, Math.Max(2f, size.Y * look.Band), Tint(s.Green));
         }
 
         private static Color Tint(bool green)
@@ -147,17 +150,21 @@ namespace WW2WitM.WarNewsSystem
             return green ? WarMap.GreenTerritory : WarMap.GrayTerritory;
         }
 
-        private static void Strip(MySpriteDrawFrame frame, ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color, bool row)
+        // A tint row exactly one row high, so rows meet without overlapping.
+        private static void Row(MySpriteDrawFrame frame, ZoneStrip s, Vector2 corner, Vector2 size, float height, Color color)
         {
             var a = corner + new Vector2(s.X0, s.Y0) * size;
             var b = corner + new Vector2(s.X1, s.Y1) * size;
-            if (row)
-            {
-                Sprite(frame, TerritoryLook.LcdTexture, (a + b) * 0.5f, new Vector2(b.X - a.X, width), color, 0);
-                return;
-            }
+            Sprite(frame, TerritoryLook.LcdTexture, (a + b) * 0.5f, new Vector2(b.X - a.X, height), color, 0);
+        }
+
+        // A soft-edged line between the strip's ends, half a pixel longer at each end so pieces join.
+        private static void Line(MySpriteDrawFrame frame, ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color)
+        {
+            var a = corner + new Vector2(s.X0, s.Y0) * size;
+            var b = corner + new Vector2(s.X1, s.Y1) * size;
             var d = b - a;
-            Sprite(frame, TerritoryLook.LcdTexture, (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
+            Sprite(frame, TerritoryLook.LcdLine, (a + b) * 0.5f, new Vector2(width * TerritoryLook.SoftWidth, d.Length() + 1), color, (float)Math.Atan2(d.X, -d.Y));
         }
 
         private static void Sprite(MySpriteDrawFrame frame, string texture, Vector2 centre, Vector2 size, Color color, float rotation)

@@ -101,5 +101,17 @@
       <SoftParticleDistanceScale>0</SoftParticleDistanceScale>
       <Texture>Textures\GUI\Map\WitM_MapStaticCore.dds</Texture>
     </TransparentMaterial>
+    <TransparentMaterial>
+      <Id>
+        <TypeId>TransparentMaterialDefinition</TypeId>
+        <SubtypeId>WitM_MapLine</SubtypeId>
+      </Id>
+      <AlphaMistingEnable>false</AlphaMistingEnable>
+      <CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
+      <IgnoreDepth>false</IgnoreDepth>
+      <SoftParticleDistanceScale>0</SoftParticleDistanceScale>
+      <!-- Soft-edged white line for territory edges and hatching (premultiplied alpha). -->
+      <Texture>Textures\GUI\Map\WitM_MapLine.dds</Texture>
+    </TransparentMaterial>
   </TransparentMaterials>
 </Definitions>

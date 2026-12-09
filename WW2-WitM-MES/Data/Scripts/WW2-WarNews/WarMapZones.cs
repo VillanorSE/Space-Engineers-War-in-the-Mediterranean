@@ -23,7 +23,8 @@ namespace WW2WitM.WarNewsSystem
     // Each territory is an edge band plus diagonal hatching inside: green "\" , gray "/". Zones of one side merge like a union:
     // band pieces inside another zone of the same side are left out, and the hatching is one set of lines (a global grid) so it
     // runs on through an overlap. Where the two sides overlap both hatchings show, so they cross.
-    // Everything is worked out when a radius changes, never per frame; drawing is one rotated sprite per strip.
+    // Everything is worked out when a radius or the zoom changes, never per frame; drawing is one rotated sprite per strip.
+    // Sizes are in map heights; the caller scales them with the zoom so pieces stay a few pixels long on screen.
     public static class WarMapZones
     {
         // The picture's projection (the same numbers as WarMap and tools/planet-pipeline/build_ingame_map.py).
@@ -96,9 +97,9 @@ namespace WW2WitM.WarNewsSystem
             dz = zone.Z * c + uz * ct + vz * st;
         }
 
-        // circlePoints: pieces per full circle; spacing: distance between hatch lines in map heights.
-        // fillStep: height of the rows of the tint fill in map heights (0 = no fill).
-        public static void Build(List<ZoneShape> zones, int circlePoints, double spacing, double fillStep, List<ZoneStrip> bands, List<ZoneStrip> hatch, List<ZoneStrip> fill)
+        // segment: longest band piece; spacing: distance between hatch lines; fillStep: height of the tint rows (0 = no fill),
+        // which tile the map exactly so neighbouring rows neither overlap nor leave gaps. All in map heights.
+        public static void Build(List<ZoneShape> zones, double segment, double spacing, double fillStep, List<ZoneStrip> bands, List<ZoneStrip> hatch, List<ZoneStrip> fill)
         {
             bands.Clear();
             hatch.Clear();
@@ -109,7 +110,7 @@ namespace WW2WitM.WarNewsSystem
                 Fill(zones, false, fillStep, fill);
             }
             for (int i = 0; i < zones.Count; i++)
-                Band(zones, i, circlePoints, bands);
+                Band(zones, i, segment, bands);
             Hatch(zones, true, spacing, hatch);
             Hatch(zones, false, spacing, hatch);
         }
@@ -121,10 +122,12 @@ namespace WW2WitM.WarNewsSystem
             return InsideOther(zones, i, dx, dy, dz);
         }
 
-        private static void Band(List<ZoneShape> zones, int i, int maxPoints, List<ZoneStrip> output)
+        private static void Band(List<ZoneShape> zones, int i, double segment, List<ZoneStrip> output)
         {
-            // Small circles need fewer pieces than the big ones.
-            int points = (int)Math.Min(maxPoints, Math.Max(24, 24 + zones[i].Half / 1.2 * (maxPoints - 24)));
+            // Enough pieces that each is at most `segment` long; the map stretches a circle up to about twice its size near
+            // the top and bottom edges, so the radius is taken twice over.
+            double radius = 2 * zones[i].Half / (2 * Top);
+            int points = (int)Math.Min(4000, Math.Max(24, Math.Ceiling(2 * Math.PI * radius / segment)));
             double step = 2 * Math.PI / points;
             bool hidden = Hidden(zones, i, 0), first = hidden;
             for (int k = 0; k < points; k++)
@@ -177,58 +180,155 @@ namespace WW2WitM.WarNewsSystem
                     zones.Add(z);
             if (zones.Count == 0)
                 return;
-            double aspect = Aspect, sample = 0.004, pitch = spacing * Math.Sqrt(2);
-            // Green: x - y = c; gray: x + y = c. Lines are cut where they leave the picture (y 0..1).
+            double aspect = Aspect, sample = 0.01, pitch = spacing * Math.Sqrt(2);
+            // Each line is sampled only where it crosses a zone's bounding box (in X = x * aspect, y), which keeps a zoomed
+            // rebuild quick.
+            var boxes = new List<double>();
+            foreach (var z in zones)
+                Box(z, aspect, boxes);
+            var spans = new List<double>();
+            // Green: x - y = c; gray: x + y = c.
             double from = green ? -1 : 0, to = green ? aspect : aspect + 1;
             for (double c = Math.Ceiling(from / pitch) * pitch; c <= to; c += pitch)
             {
-                double x0 = green ? Math.Max(0, c) : Math.Max(0, c - 1), x1 = green ? Math.Min(aspect, c + 1) : Math.Min(aspect, c);
-                bool inside = false;
-                double start = 0, last = 0;
-                for (double x = x0; x <= x1 + 1e-9; x += sample)
+                spans.Clear();
+                for (int b = 0; b < boxes.Count; b += 4)
                 {
-                    double y = green ? x - c : c - x;
-                    bool now = Covered(zones, x / aspect, y);
-                    if (now && !inside) { start = x; inside = true; }
-                    if (!now && inside) { Run(output, green, start, last, c, aspect); inside = false; }
-                    last = x;
+                    double x0 = green ? Math.Max(boxes[b], c + boxes[b + 2]) : Math.Max(boxes[b], c - boxes[b + 3]);
+                    double x1 = green ? Math.Min(boxes[b + 1], c + boxes[b + 3]) : Math.Min(boxes[b + 1], c - boxes[b + 2]);
+                    if (x0 < x1) { spans.Add(x0); spans.Add(x1); }
                 }
-                if (inside)
-                    Run(output, green, start, last, c, aspect);
+                for (int k = 0; k < spans.Count; k += 2)
+                {
+                    double x0 = spans[k], x1 = spans[k + 1];
+                    // Overlapping boxes: start where an earlier span ended.
+                    for (int m = 0; m < k; m += 2)
+                        if (spans[m] <= x0 && spans[m + 1] > x0)
+                            x0 = spans[m + 1];
+                    if (x0 < x1)
+                        Sample(zones, green, c, aspect, x0, x1, sample, output);
+                }
             }
         }
 
-        // Horizontal rows covering a side's merged zones; each row is a strip a row high (the tint under the hatching).
+        // A zone's bounding box on the map as x0, x1 (times aspect), y0, y1; split in two where it crosses the side edges.
+        private static void Box(ZoneShape z, double aspect, List<double> boxes)
+        {
+            double lat = -Math.Asin(Math.Max(-1, Math.Min(1, z.Y))), lon = Math.Atan2(z.Z, z.X);
+            double y0 = RowOf(lat + z.Half), y1 = RowOf(lat - z.Half);
+            double across = Math.Abs(lat) + z.Half < Math.PI / 2 * 0.999 ? Math.Asin(Math.Min(1, Math.Sin(z.Half) / Math.Cos(lat))) : Math.PI;
+            double half = across / (2 * Math.PI) + 0.002, x = (lon * 180 / Math.PI + LonOffset - LonLeft) / 360;
+            x -= Math.Floor(x);
+            if (half >= 0.5) { AddBox(boxes, 0, 1, y0, y1, aspect); return; }
+            AddBox(boxes, Math.Max(0, x - half), Math.Min(1, x + half), y0, y1, aspect);
+            if (x - half < 0) AddBox(boxes, x - half + 1, 1, y0, y1, aspect);
+            if (x + half > 1) AddBox(boxes, 0, x + half - 1, y0, y1, aspect);
+        }
+
+        private static void AddBox(List<double> boxes, double x0, double x1, double y0, double y1, double aspect)
+        {
+            boxes.Add(x0 * aspect);
+            boxes.Add(x1 * aspect);
+            boxes.Add(Math.Max(0, y0 - 0.002));
+            boxes.Add(Math.Min(1, y1 + 0.002));
+        }
+
+        // Runs of one line between x0 and x1 that lie inside the side's zones.
+        private static void Sample(List<ZoneShape> zones, bool green, double c, double aspect, double x0, double x1, double sample, List<ZoneStrip> output)
+        {
+            bool inside = false;
+            double start = 0, last = x0;
+            for (double x = x0; ; x += sample)
+            {
+                double at = Math.Min(x, x1);
+                bool now = OnLine(zones, green, c, at, aspect);
+                // Each end is found exactly (bisection between the last two samples), so it meets the band at any zoom.
+                if (now && !inside) { start = at == x0 ? x0 : Edge(zones, green, c, aspect, last, at); inside = true; }
+                if (!now && inside) { Run(output, green, start, Edge(zones, green, c, aspect, at, last), c, aspect); inside = false; }
+                last = at;
+                if (at >= x1)
+                    break;
+            }
+            if (inside)
+                Run(output, green, start, last, c, aspect);
+        }
+
+        private static bool OnLine(List<ZoneShape> zones, bool green, double c, double x, double aspect)
+        {
+            return Covered(zones, x / aspect, green ? x - c : c - x);
+        }
+
+        // Between an outside x and an inside x: where the line crosses the zones' edge.
+        private static double Edge(List<ZoneShape> zones, bool green, double c, double aspect, double outside, double inside)
+        {
+            for (int n = 0; n < 12; n++)
+            {
+                double mid = (outside + inside) * 0.5;
+                if (OnLine(zones, green, c, mid, aspect)) inside = mid; else outside = mid;
+            }
+            return inside;
+        }
+
+        // Map row (0 top .. 1 bottom) of a latitude, clamped to the picture.
+        private static double RowOf(double latitude)
+        {
+            double top = Top;
+            double lat = Math.Max(-LatLimit, Math.Min(LatLimit, latitude * 180 / Math.PI)) * Math.PI / 180;
+            return Math.Max(0, Math.Min(1, (top - MillerY(lat)) / (2 * top)));
+        }
+
+        // Horizontal rows covering a side's merged zones (the tint under the hatching). A row of constant latitude crosses a zone in
+        // one span of longitude, worked out exactly, so the row ends follow the edge at any zoom.
         private static void Fill(List<ZoneShape> all, bool green, double step, List<ZoneStrip> output)
         {
-            var zones = new List<ZoneShape>();
-            foreach (var z in all)
-                if (z.Green == green)
-                    zones.Add(z);
-            if (zones.Count == 0)
-                return;
-            double sample = 0.004 / Aspect;
-            for (double y = step * 0.5; y < 1; y += step)
+            var spans = new List<double>();
+            int rows = Math.Max(1, (int)Math.Round(1 / step));
+            double top = Top;
+            for (int r = 0; r < rows; r++)
             {
-                bool inside = false;
-                double start = 0, last = 0;
-                for (double x = 0; x <= 1 + 1e-9; x += sample)
+                double y = (r + 0.5) / rows;
+                double lat = 2 / Miller * (Math.Atan(Math.Exp(Miller * (top - y * 2 * top))) - Math.PI / 4);
+                spans.Clear();
+                foreach (var z in all)
                 {
-                    bool now = Covered(zones, x, y);
-                    if (now && !inside) { start = x; inside = true; }
-                    if (!now && inside) { FillRun(output, green, start, last, y); inside = false; }
-                    last = x;
+                    if (z.Green != green)
+                        continue;
+                    double lat0 = -Math.Asin(Math.Max(-1, Math.Min(1, z.Y))), lon0 = Math.Atan2(z.Z, z.X);
+                    double across = Math.Cos(lat) * Math.Cos(lat0), k;
+                    k = Math.Abs(across) < 1e-12 ? (Math.Sin(lat) * Math.Sin(lat0) > Math.Cos(z.Half) ? -2 : 2)
+                        : (Math.Cos(z.Half) - Math.Sin(lat) * Math.Sin(lat0)) / across;
+                    if (k >= 1)
+                        continue;
+                    double half = k <= -1 ? Math.PI : Math.Acos(k);
+                    double x = ((lon0 - half) * 180 / Math.PI + LonOffset - LonLeft) / 360, w = half / Math.PI;
+                    x -= Math.Floor(x);
+                    if (w >= 1) { spans.Add(0); spans.Add(1); }
+                    else if (x + w > 1) { spans.Add(x); spans.Add(1); spans.Add(0); spans.Add(x + w - 1); }
+                    else { spans.Add(x); spans.Add(x + w); }
                 }
-                if (inside)
-                    FillRun(output, green, start, last, y);
+                Merge(spans, green, y, output);
             }
         }
 
-        private static void FillRun(List<ZoneStrip> output, bool green, double xa, double xb, double y)
+        // Spans as start/end pairs -> merged rows.
+        private static void Merge(List<double> spans, bool green, double y, List<ZoneStrip> output)
         {
-            if (xb - xa < 0.002)
+            int n = spans.Count / 2;
+            if (n == 0)
                 return;
-            output.Add(new ZoneStrip { X0 = (float)xa, Y0 = (float)y, X1 = (float)xb, Y1 = (float)y, Green = green });
+            var starts = new double[n];
+            var ends = new double[n];
+            for (int i = 0; i < n; i++) { starts[i] = spans[2 * i]; ends[i] = spans[2 * i + 1]; }
+            Array.Sort(starts, ends);
+            double a = starts[0], b = ends[0];
+            for (int i = 1; i < n; i++)
+            {
+                if (starts[i] <= b) { b = Math.Max(b, ends[i]); continue; }
+                output.Add(new ZoneStrip { X0 = (float)a, Y0 = (float)y, X1 = (float)b, Y1 = (float)y, Green = green });
+                a = starts[i];
+                b = ends[i];
+            }
+            output.Add(new ZoneStrip { X0 = (float)a, Y0 = (float)y, X1 = (float)b, Y1 = (float)y, Green = green });
         }
 
         private static bool Covered(List<ZoneShape> zones, double x, double y)
@@ -243,7 +343,7 @@ namespace WW2WitM.WarNewsSystem
 
         private static void Run(List<ZoneStrip> output, bool green, double xa, double xb, double c, double aspect)
         {
-            if (xb - xa < 0.006)
+            if (xb - xa < 1e-4)
                 return;
             double ya = green ? xa - c : c - xa, yb = green ? xb - c : c - xb;
             output.Add(new ZoneStrip { X0 = (float)(xa / aspect), Y0 = (float)ya, X1 = (float)(xb / aspect), Y1 = (float)yb, Green = green });

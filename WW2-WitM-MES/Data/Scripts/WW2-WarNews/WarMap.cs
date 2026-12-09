@@ -46,9 +46,14 @@ namespace WW2WitM.WarNewsSystem
             }
         }
 
-        // Plain white texture for the strips (screen: transparent material, LCD: LCD texture). SquareFullColor is a see-through
+        // Plain white texture for the tint rows (screen: transparent material, LCD: LCD texture). SquareFullColor is a see-through
         // dark blue square, which turned every territory colour near black.
         public const string ScreenTexture = "WhiteBlock", LcdTexture = "SquareSimple";
+        // Lines (bands, outline, hatching): white with soft long edges (Textures/GUI/Map/WitM_MapLine.dds, premultiplied alpha),
+        // so they come out smooth instead of stair-stepped. The edge fades over the outer quarter on each side, so a line is
+        // drawn SoftWidth times wider to keep its weight.
+        public const string ScreenLine = "WitM_MapLine", LcdLine = "WitM_LcdMapLine";
+        public const float SoftWidth = 1 / 0.75f;
 
         // A colour at the given opacity. The game's sprite shader multiplies the colour by its alpha itself, so `color * alpha`
         // (which scales RGB too) would apply it twice and darken the map under a see-through strip.
@@ -83,29 +88,36 @@ namespace WW2WitM.WarNewsSystem
     {
         public readonly List<ZoneStrip> Bands = new List<ZoneStrip>(), Hatch = new List<ZoneStrip>(), Fill = new List<ZoneStrip>();
         private readonly List<ZoneShape> shapes = new List<ZoneShape>();
-        private readonly int circlePoints;
-        private readonly double spacing, fillStep;
+        private readonly double segment, spacing, fillStep;
         private List<MapZone> last = new List<MapZone>();
+        private float zoom;
 
-        public ZoneOverlay(int circlePoints, double spacing, double fillStep)
+        // Height of one tint row in map heights at the zoom last built.
+        public double RowHeight { get; private set; }
+
+        // Sizes in map heights at zoom 1; the zoom divides them, so on screen they stay the same.
+        public ZoneOverlay(double segment, double spacing, double fillStep)
         {
-            this.circlePoints = circlePoints;
+            this.segment = segment;
             this.spacing = spacing;
             this.fillStep = fillStep;
         }
 
-        public void Update(List<MapZone> zones)
+        public void Update(List<MapZone> zones, float zoom = 1)
         {
-            bool same = zones.Count == last.Count;
+            bool same = zones.Count == last.Count && zoom == this.zoom;
             for (int i = 0; same && i < zones.Count; i++)
                 same = zones[i].Radius == last[i].Radius && zones[i].X == last[i].X && zones[i].Y == last[i].Y && zones[i].Z == last[i].Z;
             if (same)
                 return;
             last = new List<MapZone>(zones);
+            this.zoom = zoom;
             shapes.Clear();
             foreach (var z in zones)
                 shapes.Add(WarMapZones.Shape(z.Green, z.X, z.Y, z.Z, z.Radius));
-            WarMapZones.Build(shapes, circlePoints, spacing, fillStep, Bands, Hatch, Fill);
+            int rows = Math.Max(1, (int)Math.Round(zoom / fillStep));
+            RowHeight = 1.0 / rows;
+            WarMapZones.Build(shapes, segment / zoom, spacing / zoom, RowHeight, Bands, Hatch, Fill);
         }
     }
 
@@ -150,8 +162,8 @@ namespace WW2WitM.WarNewsSystem
         // Territory zones (green and gray) and the drawing worked out from them; the LCD's is coarser.
         public static readonly List<MapZone> Zones = new List<MapZone>();
         public static readonly List<MapZone> LcdZones = new List<MapZone>();
-        public static readonly ZoneOverlay Overlay = new ZoneOverlay(144, 0.015, 0.008);
-        public static readonly ZoneOverlay LcdOverlay = new ZoneOverlay(64, 0.025, 0.02);
+        public static readonly ZoneOverlay Overlay = new ZoneOverlay(0.008, 0.015, 0.003);
+        public static readonly ZoneOverlay LcdOverlay = new ZoneOverlay(0.02, 0.025, 0.006);
         // Military green (olive drab) for Green's territory, neutral gray for Gray's.
         public static readonly Color GreenTerritory = new Color(75, 83, 32), GrayTerritory = new Color(150, 150, 150);
         // Territories on or off (button and T on the map, "territories=off" in an LCD's custom data) and the look (/map style 1-3).
@@ -612,6 +624,12 @@ namespace WW2WitM.WarNewsSystem
         // only its name is shown, so the two don't pile up.
         public static int CoreUnder(List<MapMarker> markers, Vector3D here, Vector2 mark, Vector2 corner, Vector2 size, float icon)
         {
+            return CoreUnder(markers, here, mark, p => corner + new Vector2((float)p.X, (float)MathHelper.Clamp(p.Y, 0, 1)) * size, icon);
+        }
+
+        // place: map position (0..1) -> screen.
+        public static int CoreUnder(List<MapMarker> markers, Vector3D here, Vector2 mark, Func<Vector2D, Vector2> place, float icon)
+        {
             int found = -1;
             double nearest = double.MaxValue;
             for (int i = 0; i < markers.Count; i++)
@@ -620,7 +638,7 @@ namespace WW2WitM.WarNewsSystem
                     continue;
                 var world = new Vector3D(markers[i].X, markers[i].Y, markers[i].Z);
                 var p = Project(world);
-                var at = corner + new Vector2((float)p.X, (float)MathHelper.Clamp(p.Y, 0, 1)) * size;
+                var at = place(p);
                 double distance = Vector3D.DistanceSquared(world, here);
                 if (Vector2.Distance(at, mark) < icon * 0.8f && distance < nearest)
                 {
@@ -648,6 +666,13 @@ namespace WW2WitM.WarNewsSystem
         private static readonly MyStringId PlayerTexture = MyStringId.GetOrCompute("Triangle");
         private static readonly MyStringId BoxTexture = MyStringId.GetOrCompute("SquareFullColor");
         private static readonly MyStringId StripTexture = MyStringId.GetOrCompute(TerritoryLook.ScreenTexture);
+        private static readonly MyStringId LineTexture = MyStringId.GetOrCompute(TerritoryLook.ScreenLine);
+        // Zoom: 1.25x per wheel notch, 8 notches up to about 6x (1.25^8 = 5.96).
+        private const int ZoomLevels = 8;
+        private const float ZoomStep = 1.25f;
+        // The map is drawn in tiles of the texture, so a zoomed map's sprites stay near the screen (the game sends sprite
+        // positions as half-precision numbers, which get coarse far off screen).
+        private const int TilesX = 8, TilesY = 4;
         // The brand guide's twilight navy, hull ink, steel and salt white.
         private static readonly Color Navy = new Color(12, 30, 51), Ink = new Color(27, 35, 44),
             Steel = new Color(169, 180, 194), Salt = new Color(244, 241, 234);
@@ -659,6 +684,14 @@ namespace WW2WitM.WarNewsSystem
         private readonly DateTime opened = DateTime.UtcNow;
         // The Territories button in the title bar (pixels), set in OnDraw and read when the mouse is clicked.
         private RectangleF button;
+        // The map's rectangle on screen (pixels), set in OnDraw. The view: zoom, and the map position (0..1) at its top left;
+        // X wraps around the planet.
+        private Vector2 mapCorner, mapSize;
+        private int zoomLevel;
+        private float zoom = 1;
+        private double viewX, viewY;
+        private bool dragging;
+        private Vector2 dragFrom;
 
         public WarMapScreen() : base("WitM Map")
         {
@@ -666,19 +699,83 @@ namespace WW2WitM.WarNewsSystem
 
         protected override void OnHandleInput()
         {
-            if ((DateTime.UtcNow - opened).TotalSeconds > 0.25 && MyAPIGateway.Input.IsNewKeyPressed(WarMap.Key))
+            var input = MyAPIGateway.Input;
+            if ((DateTime.UtcNow - opened).TotalSeconds > 0.25 && input.IsNewKeyPressed(WarMap.Key))
                 Close();
-            bool click = false;
-            if (MyAPIGateway.Input.IsNewLeftMousePressed())
+            var mouse = input.GetMousePosition();
+            bool click = false, onMap = mouse.X >= mapCorner.X && mouse.X <= mapCorner.X + mapSize.X
+                && mouse.Y >= mapCorner.Y && mouse.Y <= mapCorner.Y + mapSize.Y;
+            if (input.IsNewLeftMousePressed())
             {
-                var mouse = MyAPIGateway.Input.GetMousePosition();
                 click = mouse.X >= button.X && mouse.X <= button.X + button.Width && mouse.Y >= button.Y && mouse.Y <= button.Y + button.Height;
+                // Dragging the map pans it.
+                dragging = !click && onMap;
+                dragFrom = mouse;
             }
-            if (click || MyAPIGateway.Input.IsNewKeyPressed(MyKeys.T))
+            if (click || input.IsNewKeyPressed(MyKeys.T))
             {
                 WarMap.TerritoriesOn = !WarMap.TerritoriesOn;
                 WarMap.SaveTerritories();
             }
+            if (dragging && input.IsLeftMousePressed())
+            {
+                if (mapSize.X > 0)
+                {
+                    viewX -= (mouse.X - dragFrom.X) / (mapSize.X * zoom);
+                    viewY -= (mouse.Y - dragFrom.Y) / (mapSize.Y * zoom);
+                    KeepInside();
+                }
+                dragFrom = mouse;
+            }
+            else
+                dragging = false;
+            int notches = input.DeltaMouseScrollWheelValue() / 120;
+            if (notches != 0)
+                ZoomAt(onMap ? mouse : mapCorner + mapSize * 0.5f, notches);
+        }
+
+        // Zoom by whole wheel notches, keeping the map point under `at` where it is.
+        private void ZoomAt(Vector2 at, int notches)
+        {
+            int level = MathHelper.Clamp(zoomLevel + notches, 0, ZoomLevels);
+            if (level == zoomLevel || mapSize.X <= 0)
+                return;
+            double x = viewX + (at.X - mapCorner.X) / (mapSize.X * zoom), y = viewY + (at.Y - mapCorner.Y) / (mapSize.Y * zoom);
+            zoomLevel = level;
+            zoom = (float)Math.Pow(ZoomStep, level);
+            viewX = x - (at.X - mapCorner.X) / (mapSize.X * zoom);
+            viewY = y - (at.Y - mapCorner.Y) / (mapSize.Y * zoom);
+            KeepInside();
+        }
+
+        // Top and bottom stay inside the picture; left and right wrap. Unzoomed, the map sits as it always has.
+        private void KeepInside()
+        {
+            if (zoomLevel == 0)
+            {
+                viewX = viewY = 0;
+                return;
+            }
+            viewY = MathHelper.Clamp(viewY, 0, 1 - 1.0 / zoom);
+            viewX -= Math.Floor(viewX);
+        }
+
+        // Map position (0..1) -> screen pixels, taking the copy of a wrapped X nearest the middle of the view.
+        private Vector2 Place(double x, double y)
+        {
+            double width = 1.0 / zoom, dx = x - (viewX + width * 0.5);
+            dx -= Math.Round(dx);
+            return mapCorner + new Vector2((float)((dx + width * 0.5) * mapSize.X * zoom), (float)((y - viewY) * mapSize.Y * zoom));
+        }
+
+        private Vector2 PlaceMarker(Vector2D p)
+        {
+            return Place(p.X, MathHelper.Clamp(p.Y, 0, 1));
+        }
+
+        private bool OnScreen(Vector2 at, float margin)
+        {
+            return at.X >= mapCorner.X - margin && at.X <= mapCorner.X + mapSize.X + margin && at.Y >= mapCorner.Y - margin && at.Y <= mapCorner.Y + mapSize.Y + margin;
         }
 
         protected override void OnDraw(float alpha)
@@ -692,9 +789,14 @@ namespace WW2WitM.WarNewsSystem
             var window = new Vector2(size.X + 2 * edge, title + size.Y + legend + edge);
             var frame = (view - window) * 0.5f;
             var corner = frame + new Vector2(edge, title);
+            if (corner != mapCorner || size != mapSize)
+            {
+                mapCorner = corner;
+                mapSize = size;
+                KeepInside();
+            }
             float icon = size.Y * 0.032f;
             float text = 0.55f * view.Y / 1080f / Math.Max(0.01f, MyScreenSpaceText.MeasurePixels(Font, new StringBuilder("Ag"), 1f).Y / 37f);
-            var white = Color.White * alpha;
 
             Box(Vector2.Zero, view, Color.Black * (0.55f * alpha));
             Box(frame - new Vector2(line * 2), window + new Vector2(line * 4), Ink * alpha);
@@ -702,24 +804,32 @@ namespace WW2WitM.WarNewsSystem
             Box(frame, window, Navy * alpha);
             Text("WAR IN THE MEDITERRANEAN", frame + new Vector2(window.X * 0.5f, title * 0.5f), text * 1.6f, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
             Box(corner - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
-            Sprite(MapTexture, corner + size * 0.5f, size, white, 0);
-            if (WarMap.TerritoriesOn)
-                Territories(corner, size, alpha);
             TerritoryButton(frame, window, title, line, text, alpha);
             Legend(corner + new Vector2(0, size.Y + line), new Vector2(size.X, legend - line), icon, text, alpha);
+            var clip = new Rectangle((int)Math.Round(corner.X), (int)Math.Round(corner.Y), (int)Math.Round(size.X), (int)Math.Round(size.Y));
+            using (MyScreenSpace.UsingScissorRectanglePixels(clip))
+                DrawMap(corner, size, icon, text, alpha);
+        }
+
+        // Everything inside the map's rectangle, clipped to it.
+        private void DrawMap(Vector2 corner, Vector2 size, float icon, float text, float alpha)
+        {
+            MapTiles(alpha);
+            if (WarMap.TerritoriesOn)
+                Territories(size, alpha);
 
             var player = MyAPIGateway.Session.Player;
             var controlled = player != null ? player.Controller.ControlledEntity : null;
             var body = controlled != null ? controlled.Entity : null;
             var pos = body != null ? body.GetPosition() : Vector3D.Zero;
             var here = body != null ? WarMap.Project(pos) : Vector2D.Zero;
-            var mine = corner + new Vector2((float)here.X, (float)MathHelper.Clamp(here.Y, 0, 1)) * size;
+            var mine = PlaceMarker(here);
 
             Begin();
             int under = -1;
             if (body != null)
             {
-                under = WarMap.CoreUnder(WarMap.Markers, pos, mine, corner, size, icon);
+                under = WarMap.CoreUnder(WarMap.Markers, pos, mine, PlaceMarker, icon);
                 // Other icons and all names keep clear of the player's arrow.
                 WarMap.PlaceIcon(taken, placed, mine, icon);
             }
@@ -732,8 +842,9 @@ namespace WW2WitM.WarNewsSystem
                     spots.Add(mine);
                     continue;
                 }
-                var p = WarMap.Project(new Vector3D(m.X, m.Y, m.Z));
-                Icon(m, corner + new Vector2((float)p.X, (float)MathHelper.Clamp(p.Y, 0, 1)) * size, icon, alpha);
+                var at = PlaceMarker(WarMap.Project(new Vector3D(m.X, m.Y, m.Z)));
+                if (OnScreen(at, icon * 4))
+                    Icon(m, at, icon, alpha);
             }
             Names(icon, text, alpha);
             if (body == null)
@@ -751,6 +862,30 @@ namespace WW2WitM.WarNewsSystem
                 PoleInset(north, here.X < 0.5, corner, size, pos, ahead, icon, text, alpha);
         }
 
+        // The map picture as tiles of its texture; tile edges are rounded to whole pixels from the same numbers on both sides,
+        // so tiles meet without gaps.
+        private void MapTiles(float alpha)
+        {
+            var texture = MyScreenSpaceSprite.GetTextureSize(MapTexture);
+            int tw = texture.X > 0 ? (int)texture.X / TilesX : 256, th = texture.Y > 0 ? (int)texture.Y / TilesY : 256;
+            var tile = new Vector2(mapSize.X * zoom / TilesX, mapSize.Y * zoom / TilesY);
+            for (int i = 0; i < TilesX; i++)
+            {
+                var left = Place((i + 0.5) / TilesX, 0).X - tile.X * 0.5f;
+                if (left > mapCorner.X + mapSize.X || left + tile.X < mapCorner.X)
+                    continue;
+                int x0 = (int)Math.Round(left), x1 = (int)Math.Round(left + tile.X);
+                for (int j = 0; j < TilesY; j++)
+                {
+                    float top = Place(0, (double)j / TilesY).Y;
+                    if (top > mapCorner.Y + mapSize.Y || top + tile.Y < mapCorner.Y)
+                        continue;
+                    int y0 = (int)Math.Round(top), y1 = (int)Math.Round(top + tile.Y);
+                    MyScreenSpaceSprite.DrawPixels(MapTexture, new Rectangle(x0, y0, x1 - x0, y1 - y0), new Rectangle(i * tw, j * th, tw, th), Color.White * alpha);
+                }
+            }
+        }
+
         // The button: a steel-edged box in the title bar's right end, lit while territories are shown.
         private void TerritoryButton(Vector2 frame, Vector2 window, float title, float line, float text, float alpha)
         {
@@ -763,25 +898,29 @@ namespace WW2WitM.WarNewsSystem
         }
 
         // Territories: tint and hatching inside, then a halo, an outline and a solid band along the outer edge of each side's merged zones.
-        private static void Territories(Vector2 corner, Vector2 size, float alpha)
+        // Line widths stay the same on screen at every zoom.
+        private void Territories(Vector2 size, float alpha)
         {
             var overlay = WarMap.Overlay;
-            overlay.Update(WarMap.Zones);
+            overlay.Update(WarMap.Zones, zoom);
             var look = TerritoryLook.Get(WarMap.TerritoryStyle);
             float hairline = Math.Max(1.5f, size.Y * 0.0025f);
             if (look.Fill > 0)
+            {
+                float row = (float)(overlay.RowHeight * size.Y * zoom);
                 foreach (var s in overlay.Fill)
-                    Strip(s, corner, size, Math.Max(2f, size.Y * 0.008f) + 1, TerritoryLook.Paint(Tint(s.Green), look.Fill * alpha), true);
+                    Row(s, row, TerritoryLook.Paint(Tint(s.Green), look.Fill * alpha));
+            }
             foreach (var s in overlay.Hatch)
-                Strip(s, corner, size, hairline, TerritoryLook.Paint(Tint(s.Green), look.Hatch * alpha), false);
+                Line(s, hairline, TerritoryLook.Paint(Tint(s.Green), look.Hatch * alpha));
             if (look.Halo > 0)
                 foreach (var s in overlay.Bands)
-                    Strip(s, corner, size, size.Y * look.Halo, TerritoryLook.Paint(Tint(s.Green), look.HaloAlpha * alpha), false);
+                    Line(s, size.Y * look.Halo, TerritoryLook.Paint(Tint(s.Green), look.HaloAlpha * alpha));
             if (look.Outline > 0)
                 foreach (var s in overlay.Bands)
-                    Strip(s, corner, size, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f * alpha), false);
+                    Line(s, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f * alpha));
             foreach (var s in overlay.Bands)
-                Strip(s, corner, size, Math.Max(2f, size.Y * look.Band), TerritoryLook.Paint(Tint(s.Green), alpha), false);
+                Line(s, Math.Max(2f, size.Y * look.Band), TerritoryLook.Paint(Tint(s.Green), alpha));
         }
 
         private static Color Tint(bool green)
@@ -789,19 +928,47 @@ namespace WW2WitM.WarNewsSystem
             return green ? WarMap.GreenTerritory : WarMap.GrayTerritory;
         }
 
-        // One rotated rectangle between the strip's ends (a little longer, so band pieces join). A fill row is a plain horizontal
-        // box as high as `width`.
-        private static void Strip(ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color, bool row)
+        // A strip's ends on screen; false when it is wholly off the map's rectangle.
+        private bool Ends(ZoneStrip s, float margin, out Vector2 a, out Vector2 b)
         {
-            var a = corner + new Vector2(s.X0, s.Y0) * size;
-            var b = corner + new Vector2(s.X1, s.Y1) * size;
-            if (row)
-            {
-                Sprite(StripTexture, (a + b) * 0.5f, new Vector2(b.X - a.X, width), color, 0);
+            a = Place(s.X0, s.Y0);
+            b = a + new Vector2(s.X1 - s.X0, s.Y1 - s.Y0) * mapSize * zoom;
+            return Math.Max(a.X, b.X) >= mapCorner.X - margin && Math.Min(a.X, b.X) <= mapCorner.X + mapSize.X + margin
+                && Math.Max(a.Y, b.Y) >= mapCorner.Y - margin && Math.Min(a.Y, b.Y) <= mapCorner.Y + mapSize.Y + margin;
+        }
+
+        // A tint row: a box `height` high centred on the row. Top and bottom are rounded from the row's own edges, so rows meet
+        // exactly (no overlap darkening every row, no gaps).
+        private void Row(ZoneStrip s, float height, Color color)
+        {
+            Vector2 a, b;
+            if (!Ends(s, height, out a, out b))
                 return;
-            }
+            int x0 = (int)Math.Round(a.X), x1 = (int)Math.Round(b.X), y0 = (int)Math.Round(a.Y - height * 0.5f), y1 = (int)Math.Round(a.Y + height * 0.5f);
+            if (x1 > x0 && y1 > y0)
+                MyScreenSpaceSprite.DrawPixels(StripTexture, new Rectangle(x0, y0, x1 - x0, y1 - y0), null, color);
+        }
+
+        // A line from one end of the strip to the other, half a pixel longer at each end so pieces join (more
+        // overlap darkens the see-through outline in dots where pieces meet), with the soft-edged texture.
+        // It turns about its own top left corner, put on a whole pixel: the game rounds sprite positions to about a pixel
+        // anyway, and this way the rounding only shifts the line instead of also twisting it about a rounded centre.
+        private void Line(ZoneStrip s, float width, Color color)
+        {
+            Vector2 a, b;
+            if (!Ends(s, width * 2, out a, out b))
+                return;
             var d = b - a;
-            Sprite(StripTexture, (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
+            float length = d.Length();
+            if (length < 0.01f)
+                return;
+            int w = Math.Max(1, (int)Math.Round(width * TerritoryLook.SoftWidth)), h = (int)Math.Round(length + 1);
+            float angle = (float)Math.Atan2(d.X, -d.Y), cos = (float)Math.Cos(angle), sin = (float)Math.Sin(angle);
+            var centre = (a + b) * 0.5f;
+            float hx = w * 0.5f, hy = h * 0.5f;
+            var topLeft = centre - new Vector2(hx * cos - hy * sin, hx * sin + hy * cos);
+            int x = (int)Math.Round(topLeft.X), y = (int)Math.Round(topLeft.Y);
+            MyScreenSpaceSprite.DrawPivoted(LineTexture, new Rectangle(x, y, w, h), null, color, angle, new Vector2(x, y));
         }
 
         // Beyond the map's northern or southern edge: that pole seen from above, in the corner away from the player's arrow.
@@ -881,7 +1048,7 @@ namespace WW2WitM.WarNewsSystem
                 Text(side == "" ? "Neutral" : WarNewsText.Nation(side), at, text, WarMap.SideColor(side) * alpha, left);
                 at.X += column;
             }
-            Text(WarMap.KeyName() + " or Esc closes the map", corner + new Vector2(size.X - icon, size.Y * 0.74f), text, white * 0.7f, MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_CENTER);
+            Text("Wheel zooms, drag pans. " + WarMap.KeyName() + " or Esc closes the map", corner + new Vector2(size.X - icon, size.Y * 0.74f), text, white * 0.7f, MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_CENTER);
         }
 
         private static void Box(Vector2 topLeft, Vector2 size, Color color)
