@@ -162,6 +162,7 @@ namespace WW2WitM.WarNewsSystem
                     return;
                 var faction = parts[0];
                 var type = parts[1];
+                Scoreboard.OnLoss(rc.CubeGrid, faction, type);
                 var place = WarNewsPlaces.Nearest(pos);
                 string shipType;
                 if (ShipTypes.TryGetValue(type, out shipType))

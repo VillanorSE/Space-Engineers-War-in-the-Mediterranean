@@ -344,6 +344,11 @@ namespace WW2WitM.Refresh
                     Reply(steamId, reply, screen);
                     return;
                 }
+                if (words.Length >= 2 && Is(words[1], "score"))
+                {
+                    Reply(steamId, Scoreboard.Command(words));
+                    return;
+                }
                 if (words.Length < 2 || !Is(words[1], "refresh"))
                 {
                     Reply(steamId, HelpText(), true);
@@ -380,6 +385,7 @@ namespace WW2WitM.Refresh
                 + "  MES can only re-arm a reset site when the world loads: after 'go', save and reload; the sites respawn about a minute later.\n\n"
                 + "/witm refresh status, /witm refresh cancel\n\n"
                 + "/witm refresh behaviors\n  Explains why the behavior refresh is disabled.\n\n"
+                + "/witm score reset\n  Clears the campaign scoreboard (players see it with /score).\n\n"
                 + WW2WitM.Supply.SupplySession.HelpText();
         }
 
