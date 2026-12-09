@@ -6,7 +6,11 @@
      Every cargo ship behavior carries [TriggerGroups:WW2-TriggerGroup-ConvoyRaid-{Gray|Green}] (convoy's own faction).
      Wave trigger -> ManuallyActivateTrigger tag -> one war-level tier passes its condition.
      WL1 runs as the ElseActions of an AtLeast2 check (WarLevel was unset at level 1 before the D-064 seed).
-     18-25 min cooldown: one wave on the shortest leg with StartsReady:false; MaxActions = safety cap: longest leg / 18 min + 1 (Gray La Spezia-Tripoli 6, Green Toulon-Alexandria 11). -->
+     Timing (owner 2026-12-04; legs at 12 m/s: shortest La Spezia-Civitavecchia ~32 min, Gray La Spezia-Tripoli ~88, Green Toulon-Alexandria ~175):
+       First wave (Wave-*): 15-30 min after the ship spawns, the first moment an escort is near; once per ship.
+       Later waves (Again-*, off until a wave fires): 40-55 min after the last wave; cap 2 (Gray) / 4 (Green) = longest leg's count.
+       Shared timer: a wave tells every same-side cargo ship within 5 km (Heard-*); they drop their first wave and restart their
+       Again timer, so ships sailing together send one wave between them, not one each (owner saw several within a minute). -->
 
 <!-- Gray convoy (Green raiders) -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -19,6 +23,8 @@
 			[RivalAI TriggerGroup]
 
 			[Triggers:WW2-Trigger-ConvoyRaid-Wave-Gray]
+			[Triggers:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[Triggers:WW2-Trigger-ConvoyRaid-Heard-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL1-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL2-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL3-Gray]
@@ -41,12 +47,88 @@
 			[TargetDistance:1000]
 			[MinPlayerReputation:500]
 
-			[MinCooldownMs:1080000]
-			[MaxCooldownMs:1500000]
+			[MinCooldownMs:900000]
+			[MaxCooldownMs:1800000]
 			[StartsReady:false]
 
-			[MaxActions:6]
+			[MaxActions:1]
 			[Actions:WW2-Action-ConvoyRaid-Wave-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-Again-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerNear]
+			[TargetDistance:1000]
+			[MinPlayerReputation:500]
+
+			[MinCooldownMs:2400000]
+			[MaxCooldownMs:3300000]
+			[StartsReady:false]
+
+			[MaxActions:2]
+			[Actions:WW2-Action-ConvoyRaid-Wave-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-Heard-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_ConvoyRaid_Gray]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-ConvoyRaid-Heard-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-Heard-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-ConvoyRaid-Command-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Command]
+
+			[CommandCode:WW2_ConvoyRaid_Gray]
+			[MatchSenderReceiverOwners:true]
+			[IgnoreAntennaRequirement:true]
+			[IgnoreReceiverAntennaRequirement:true]
+			[Radius:5000]
 
 			</Description>
         </EntityComponent>
@@ -62,6 +144,15 @@
 			[ManuallyActivateTrigger:true]
 			[ManuallyActivatedTriggerTags:ConvoyRaid-Gray]
 			[ForceManualTriggerActivation:false]
+
+			[BroadcastCommandProfiles:true]
+			[CommandProfileIds:WW2-ConvoyRaid-Command-Gray]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray]
 
 			[UseChatBroadcast:true]
 			[ChatData:WW2-Chat-ConvoyRaid]
@@ -258,6 +349,8 @@
 			[RivalAI TriggerGroup]
 
 			[Triggers:WW2-Trigger-ConvoyRaid-Wave-Green]
+			[Triggers:WW2-Trigger-ConvoyRaid-Again-Green]
+			[Triggers:WW2-Trigger-ConvoyRaid-Heard-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL1-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL2-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL3-Green]
@@ -280,12 +373,88 @@
 			[TargetDistance:1000]
 			[MinPlayerReputation:500]
 
-			[MinCooldownMs:1080000]
-			[MaxCooldownMs:1500000]
+			[MinCooldownMs:900000]
+			[MaxCooldownMs:1800000]
 			[StartsReady:false]
 
-			[MaxActions:11]
+			[MaxActions:1]
 			[Actions:WW2-Action-ConvoyRaid-Wave-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-Again-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerNear]
+			[TargetDistance:1000]
+			[MinPlayerReputation:500]
+
+			[MinCooldownMs:2400000]
+			[MaxCooldownMs:3300000]
+			[StartsReady:false]
+
+			[MaxActions:4]
+			[Actions:WW2-Action-ConvoyRaid-Wave-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-Heard-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_ConvoyRaid_Green]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-ConvoyRaid-Heard-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-Heard-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-ConvoyRaid-Command-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Command]
+
+			[CommandCode:WW2_ConvoyRaid_Green]
+			[MatchSenderReceiverOwners:true]
+			[IgnoreAntennaRequirement:true]
+			[IgnoreReceiverAntennaRequirement:true]
+			[Radius:5000]
 
 			</Description>
         </EntityComponent>
@@ -301,6 +470,15 @@
 			[ManuallyActivateTrigger:true]
 			[ManuallyActivatedTriggerTags:ConvoyRaid-Green]
 			[ForceManualTriggerActivation:false]
+
+			[BroadcastCommandProfiles:true]
+			[CommandProfileIds:WW2-ConvoyRaid-Command-Green]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green]
 
 			[UseChatBroadcast:true]
 			[ChatData:WW2-Chat-ConvoyRaid]
