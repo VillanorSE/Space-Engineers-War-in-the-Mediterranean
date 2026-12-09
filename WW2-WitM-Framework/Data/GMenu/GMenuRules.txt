@@ -13,7 +13,8 @@
 # move <category Name> <category Name>  add the first category's items to the second, then hide the first
 # force <tab> <mods> <types> <subtypes>  like rule, but applied AFTER variant groups: a variant that a group pulled
 #     into its icon's tab is also listed on its own in this tab (the group icon keeps it as a variant)
-# after <tab> <anchor subtype> <block subtype>  list the block right after the anchor in that tab (runs last, after force); ignored if either is not in it
+# after <tab> <anchor subtype> <block subtype>  list the block right after the anchor in that tab (runs last, after force);
+#     skipped with a log line if either is not in it. Moves the block's whole pair (small and large size) in every tab.
 #
 # Every other category is hidden and emptied. The script lists the shown tabs alphabetically by display name (Home
 # first, sub-tabs under their tab), so the order of the tab lines below doesn't matter; they are kept alphabetical.

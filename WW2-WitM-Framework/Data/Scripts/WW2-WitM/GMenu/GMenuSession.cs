@@ -263,43 +263,16 @@ namespace WW2WitM.GMenu
                 if (tab.Category != null)
                     tab.Category.ItemIds.Clear();
             }
-            var idsOfTab = new Dictionary<Tab, List<string>>();
             foreach (var pair in tabOf)
             {
                 if (pair.Value.Category == null)
                     continue;
-                List<string> ids;
-                if (!idsOfTab.TryGetValue(pair.Value, out ids))
-                    idsOfTab[pair.Value] = ids = new List<string>();
                 // Same text MyGuiBlockCategoryDefinition.HasItem compares against.
-                ids.Add(pair.Key.ToString().Replace("MyObjectBuilder_", ""));
+                pair.Value.Category.ItemIds.Add(pair.Key.ToString().Replace("MyObjectBuilder_", ""));
                 pair.Value.Count++;
             }
 
-            // "after" lines (run after the variant groups and force rules): move the block right behind the anchor,
-            // only when both are in that tab.
-            foreach (var after in afters)
-            {
-                List<string> ids;
-                if (!idsOfTab.TryGetValue(after.Tab, out ids))
-                    continue;
-                int anchorAt = IndexOfSubtype(ids, after.Anchor);
-                int blockAt = IndexOfSubtype(ids, after.Block);
-                if (anchorAt < 0 || blockAt < 0 || blockAt == anchorAt + 1)
-                    continue;
-                string moving = ids[blockAt];
-                ids.RemoveAt(blockAt);
-                if (blockAt < anchorAt)
-                    anchorAt--;
-                ids.Insert(anchorAt + 1, moving);
-            }
-
-            // Added in list order after the Clear above; the set then lists them in that order.
-            foreach (var pair in idsOfTab)
-            {
-                foreach (var id in pair.Value)
-                    pair.Key.Category.ItemIds.Add(id);
-            }
+            ApplyAfters(tabOf);
 
             var summary = new System.Text.StringBuilder();
             foreach (var tab in tabs)
@@ -342,13 +315,61 @@ namespace WW2WitM.GMenu
             }
         }
 
-        // ids look like "CargoContainer/SmallBlockModularContainer"; subtype is lower case.
-        static int IndexOfSubtype(List<string> ids, string subtype)
+        // The G menu ignores ItemIds order: a tab lists its blocks in the order of the definition manager's block pair
+        // dictionary (every pair with a large block in load order, then small-only pairs). An after line moves the
+        // block's pair right behind the anchor's pair there; that moves both sizes of the pair.
+        void ApplyAfters(Dictionary<MyDefinitionId, Tab> tabOf)
         {
-            for (int i = 0; i < ids.Count; i++)
+            if (afters.Count == 0)
+                return;
+            var pairs = MyDefinitionManager.Static.GetDefinitionPairs();
+            var order = new List<KeyValuePair<string, MyCubeBlockDefinitionGroup>>(pairs);
+            int done = 0;
+            foreach (var after in afters)
             {
-                int slash = ids[i].IndexOf('/');
-                if (string.Equals(slash >= 0 ? ids[i].Substring(slash + 1) : ids[i], subtype, StringComparison.OrdinalIgnoreCase))
+                string anchorPair = PairOfSubtype(tabOf, after.Tab, after.Anchor);
+                string blockPair = PairOfSubtype(tabOf, after.Tab, after.Block);
+                int anchorAt = IndexOfPair(order, anchorPair);
+                int blockAt = IndexOfPair(order, blockPair);
+                if (anchorAt < 0 || blockAt < 0 || anchorAt == blockAt)
+                {
+                    Warn(after.Line, "after skipped: anchor or block not in tab " + after.Tab.Key + ", or they share a block pair");
+                    continue;
+                }
+                var moving = order[blockAt];
+                order.RemoveAt(blockAt);
+                if (blockAt < anchorAt)
+                    anchorAt--;
+                order.Insert(anchorAt + 1, moving);
+                done++;
+            }
+            // Clear then re-add: a Dictionary with no removals enumerates in insertion order.
+            pairs.Clear();
+            foreach (var pair in order)
+                pairs.Add(pair.Key, pair.Value);
+            MyLog.Default.WriteLineAndConsole(LogPrefix + done + " of " + afters.Count + " after lines applied");
+        }
+
+        static string PairOfSubtype(Dictionary<MyDefinitionId, Tab> tabOf, Tab tab, string subtype)
+        {
+            foreach (var pair in tabOf)
+            {
+                if (pair.Value != tab || !string.Equals(pair.Key.SubtypeName, subtype, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var block = MyDefinitionManager.Static.GetCubeBlockDefinition(pair.Key);
+                if (block != null && !string.IsNullOrEmpty(block.BlockPairName))
+                    return block.BlockPairName;
+            }
+            return null;
+        }
+
+        static int IndexOfPair(List<KeyValuePair<string, MyCubeBlockDefinitionGroup>> order, string name)
+        {
+            if (name == null)
+                return -1;
+            for (int i = 0; i < order.Count; i++)
+            {
+                if (order[i].Key == name)
                     return i;
             }
             return -1;
