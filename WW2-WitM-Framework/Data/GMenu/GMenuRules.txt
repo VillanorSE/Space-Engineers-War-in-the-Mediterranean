@@ -10,6 +10,7 @@
 #     (not case sensitive). Each field is a comma list or *. Subtypes is the rest of the line, so it may hold spaces.
 # rulename <tab> <mods> <types> <display names>   like rule, but matches the block's (English) display name
 # incat <tab> <category Name>        blocks the mods themselves listed in that category (read before the cleanup)
+# after <tab> <anchor subtype> <block subtype>  list the block right after the anchor in that tab; ignored if either is not in it
 # move <category Name> <category Name>  add the first category's items to the second, then hide the first
 #
 # Every other category is hidden and emptied.
@@ -155,6 +156,9 @@ incat Decor    Section1_Position3_ShipStructure
 incat Utility  Section1_Position3_Production
 incat Utility  Section1_Position3_Utility
 rule Decor     vanilla * *
+
+# --- Order inside a tab ---
+after Logistics SmallBlockModularContainer WitM_SmallCargo2x3x5
 
 # --- 9. Safety net (a mod update or a new mod) ---
 rule Other * * *
