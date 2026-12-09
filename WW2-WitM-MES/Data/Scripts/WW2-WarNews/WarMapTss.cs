@@ -117,21 +117,45 @@ namespace WW2WitM.WarNewsSystem
             }
         }
 
-        // Territory hatching and edge bands (the same pieces as the full-screen map, see WarMapZones.cs).
-        private static void Territories(MySpriteDrawFrame frame, Vector2 corner, Vector2 size)
+        // Territory tint, hatching and edge bands (the same pieces and looks as the full-screen map, see WarMapZones.cs). An LCD can't be
+        // clicked, so a line "territories=off" in its custom data hides them on that screen.
+        private void Territories(MySpriteDrawFrame frame, Vector2 corner, Vector2 size)
         {
-            WarMap.LcdOverlay.Update(WarMap.LcdZones);
-            float hairline = Math.Max(1.5f, size.Y * 0.0025f), band = Math.Max(2.5f, size.Y * 0.007f);
-            foreach (var s in WarMap.LcdOverlay.Hatch)
-                Strip(frame, s, corner, size, hairline, (s.Green ? WarMap.GreenTerritory : WarMap.SideColor("Gray")) * 0.8f);
-            foreach (var s in WarMap.LcdOverlay.Bands)
-                Strip(frame, s, corner, size, band, s.Green ? WarMap.GreenTerritory : WarMap.SideColor("Gray"));
+            if (!WarMap.TerritoriesOn || terminalBlock.CustomData.IndexOf("territories=off", StringComparison.OrdinalIgnoreCase) >= 0)
+                return;
+            var overlay = WarMap.LcdOverlay;
+            overlay.Update(WarMap.LcdZones);
+            var look = TerritoryLook.Get(WarMap.TerritoryStyle);
+            float hairline = Math.Max(1.5f, size.Y * 0.0025f);
+            if (look.Fill > 0)
+                foreach (var s in overlay.Fill)
+                    Strip(frame, s, corner, size, Math.Max(2f, size.Y * 0.02f) + 1, Tint(s.Green) * look.Fill, true);
+            foreach (var s in overlay.Hatch)
+                Strip(frame, s, corner, size, hairline, Tint(s.Green) * look.Hatch, false);
+            if (look.Halo > 0)
+                foreach (var s in overlay.Bands)
+                    Strip(frame, s, corner, size, size.Y * look.Halo, Tint(s.Green) * look.HaloAlpha, false);
+            if (look.Outline > 0)
+                foreach (var s in overlay.Bands)
+                    Strip(frame, s, corner, size, Math.Max(3f, size.Y * look.Outline), Color.Black * 0.7f, false);
+            foreach (var s in overlay.Bands)
+                Strip(frame, s, corner, size, Math.Max(2f, size.Y * look.Band), Tint(s.Green), false);
         }
 
-        private static void Strip(MySpriteDrawFrame frame, ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color)
+        private static Color Tint(bool green)
+        {
+            return green ? WarMap.GreenTerritory : WarMap.GrayTerritory;
+        }
+
+        private static void Strip(MySpriteDrawFrame frame, ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color, bool row)
         {
             var a = corner + new Vector2(s.X0, s.Y0) * size;
             var b = corner + new Vector2(s.X1, s.Y1) * size;
+            if (row)
+            {
+                Sprite(frame, "SquareSimple", (a + b) * 0.5f, new Vector2(b.X - a.X, width), color, 0);
+                return;
+            }
             var d = b - a;
             Sprite(frame, "SquareSimple", (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
         }

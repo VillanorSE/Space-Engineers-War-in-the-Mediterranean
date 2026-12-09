@@ -97,10 +97,17 @@ namespace WW2WitM.WarNewsSystem
         }
 
         // circlePoints: pieces per full circle; spacing: distance between hatch lines in map heights.
-        public static void Build(List<ZoneShape> zones, int circlePoints, double spacing, List<ZoneStrip> bands, List<ZoneStrip> hatch)
+        // fillStep: height of the rows of the tint fill in map heights (0 = no fill).
+        public static void Build(List<ZoneShape> zones, int circlePoints, double spacing, double fillStep, List<ZoneStrip> bands, List<ZoneStrip> hatch, List<ZoneStrip> fill)
         {
             bands.Clear();
             hatch.Clear();
+            fill.Clear();
+            if (fillStep > 0)
+            {
+                Fill(zones, true, fillStep, fill);
+                Fill(zones, false, fillStep, fill);
+            }
             for (int i = 0; i < zones.Count; i++)
                 Band(zones, i, circlePoints, bands);
             Hatch(zones, true, spacing, hatch);
@@ -189,6 +196,39 @@ namespace WW2WitM.WarNewsSystem
                 if (inside)
                     Run(output, green, start, last, c, aspect);
             }
+        }
+
+        // Horizontal rows covering a side's merged zones; each row is a strip a row high (the tint under the hatching).
+        private static void Fill(List<ZoneShape> all, bool green, double step, List<ZoneStrip> output)
+        {
+            var zones = new List<ZoneShape>();
+            foreach (var z in all)
+                if (z.Green == green)
+                    zones.Add(z);
+            if (zones.Count == 0)
+                return;
+            double sample = 0.004 / Aspect;
+            for (double y = step * 0.5; y < 1; y += step)
+            {
+                bool inside = false;
+                double start = 0, last = 0;
+                for (double x = 0; x <= 1 + 1e-9; x += sample)
+                {
+                    bool now = Covered(zones, x, y);
+                    if (now && !inside) { start = x; inside = true; }
+                    if (!now && inside) { FillRun(output, green, start, last, y); inside = false; }
+                    last = x;
+                }
+                if (inside)
+                    FillRun(output, green, start, last, y);
+            }
+        }
+
+        private static void FillRun(List<ZoneStrip> output, bool green, double xa, double xb, double y)
+        {
+            if (xb - xa < 0.002)
+                return;
+            output.Add(new ZoneStrip { X0 = (float)xa, Y0 = (float)y, X1 = (float)xb, Y1 = (float)y, Green = green });
         }
 
         private static bool Covered(List<ZoneShape> zones, double x, double y)

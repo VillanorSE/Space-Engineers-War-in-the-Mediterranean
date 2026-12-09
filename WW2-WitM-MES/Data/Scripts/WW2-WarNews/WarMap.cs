@@ -28,6 +28,25 @@ namespace WW2WitM.WarNewsSystem
         [ProtoMember(6)] public double Z;
     }
 
+    // How the territories look. Widths are fractions of the map's height, alphas 0..1; zero leaves a part out.
+    // 1 Clean: one thin band and hatching. 2 Edge: dark outline, band, soft halo outside it, hatching.
+    // 3 Tint: a light fill under the hatching, a thin outlined band.
+    public class TerritoryLook
+    {
+        public float Fill, Hatch, Band, Outline, Halo, HaloAlpha;
+        public const int Styles = 3;
+
+        public static TerritoryLook Get(int style)
+        {
+            switch (style)
+            {
+                case 1: return new TerritoryLook { Hatch = 0.75f, Band = 0.0045f };
+                case 3: return new TerritoryLook { Fill = 0.2f, Hatch = 0.5f, Band = 0.0035f, Outline = 0.0065f };
+                default: return new TerritoryLook { Hatch = 0.6f, Band = 0.0035f, Outline = 0.0065f, Halo = 0.016f, HaloAlpha = 0.2f };
+            }
+        }
+    }
+
     // A territory zone: centre in world coordinates and the radius it has now.
     [ProtoContract]
     public class MapZone
@@ -51,16 +70,17 @@ namespace WW2WitM.WarNewsSystem
     // The territory edge bands and hatching of one map, worked out again only when a zone changes size (WarMapZones.cs).
     public class ZoneOverlay
     {
-        public readonly List<ZoneStrip> Bands = new List<ZoneStrip>(), Hatch = new List<ZoneStrip>();
+        public readonly List<ZoneStrip> Bands = new List<ZoneStrip>(), Hatch = new List<ZoneStrip>(), Fill = new List<ZoneStrip>();
         private readonly List<ZoneShape> shapes = new List<ZoneShape>();
         private readonly int circlePoints;
-        private readonly double spacing;
+        private readonly double spacing, fillStep;
         private List<MapZone> last = new List<MapZone>();
 
-        public ZoneOverlay(int circlePoints, double spacing)
+        public ZoneOverlay(int circlePoints, double spacing, double fillStep)
         {
             this.circlePoints = circlePoints;
             this.spacing = spacing;
+            this.fillStep = fillStep;
         }
 
         public void Update(List<MapZone> zones)
@@ -74,7 +94,7 @@ namespace WW2WitM.WarNewsSystem
             shapes.Clear();
             foreach (var z in zones)
                 shapes.Add(WarMapZones.Shape(z.Green, z.X, z.Y, z.Z, z.Radius));
-            WarMapZones.Build(shapes, circlePoints, spacing, Bands, Hatch);
+            WarMapZones.Build(shapes, circlePoints, spacing, fillStep, Bands, Hatch, Fill);
         }
     }
 
@@ -119,10 +139,14 @@ namespace WW2WitM.WarNewsSystem
         // Territory zones (green and gray) and the drawing worked out from them; the LCD's is coarser.
         public static readonly List<MapZone> Zones = new List<MapZone>();
         public static readonly List<MapZone> LcdZones = new List<MapZone>();
-        public static readonly ZoneOverlay Overlay = new ZoneOverlay(96, 0.03);
-        public static readonly ZoneOverlay LcdOverlay = new ZoneOverlay(48, 0.05);
-        // Military green (olive drab) for Green's territory; Gray keeps its map colour.
-        public static readonly Color GreenTerritory = new Color(75, 83, 32);
+        public static readonly ZoneOverlay Overlay = new ZoneOverlay(144, 0.015, 0.008);
+        public static readonly ZoneOverlay LcdOverlay = new ZoneOverlay(64, 0.025, 0.02);
+        // Military green (olive drab) for Green's territory, neutral gray for Gray's.
+        public static readonly Color GreenTerritory = new Color(75, 83, 32), GrayTerritory = new Color(150, 150, 150);
+        // Territories on or off (button and T on the map, "territories=off" in an LCD's custom data) and the look (/map style 1-3).
+        public static bool TerritoriesOn = true;
+        public static int TerritoryStyle = 3;
+        private const string TerritoryFile = "map-territories.txt";
         private static WarMap instance;
 
         private readonly List<IMyCubeBlock> cores = new List<IMyCubeBlock>();
@@ -142,6 +166,7 @@ namespace WW2WitM.WarNewsSystem
                 MyAPIGateway.Utilities.MessageEnteredSender += OnChat;
                 chatHooked = true;
                 LoadKey();
+                LoadTerritories();
             }
         }
 
@@ -156,6 +181,8 @@ namespace WW2WitM.WarNewsSystem
             LcdZones.Clear();
             cores.Clear();
             Key = MyKeys.OemPlus;
+            TerritoriesOn = true;
+            TerritoryStyle = 3;
             instance = null;
         }
 
@@ -206,14 +233,23 @@ namespace WW2WitM.WarNewsSystem
                 return;
             sendToOthers = false;
             MyKeys key;
-            if (parts.Length == 3 && parts[1].Equals("key", StringComparison.OrdinalIgnoreCase) && TryKey(parts[2], out key))
+            int style;
+            if (parts.Length == 3 && parts[1].Equals("style", StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(parts[2], out style) && style >= 1 && style <= TerritoryLook.Styles)
+            {
+                TerritoryStyle = style;
+                TerritoriesOn = true;
+                SaveTerritories();
+                Say("Territory style " + style + ".");
+            }
+            else if (parts.Length == 3 && parts[1].Equals("key", StringComparison.OrdinalIgnoreCase) && TryKey(parts[2], out key))
             {
                 Key = key;
                 SaveKey();
                 Say("The map now opens with " + KeyName() + ".");
             }
             else
-                Say("Press " + KeyName() + " to open the map. To change the key: /map key <name>, for example /map key M or /map key F10.");
+                Say("Press " + KeyName() + " to open the map. To change the key: /map key <name>, for example /map key M or /map key F10. T or the Territories button shows or hides territories; /map style 1-3 changes how they look.");
         }
 
         private static void Say(string text)
@@ -256,6 +292,40 @@ namespace WW2WitM.WarNewsSystem
             catch (Exception e)
             {
                 WarNewsSession.Log("map key load: " + e);
+            }
+        }
+
+        public static void SaveTerritories()
+        {
+            try
+            {
+                using (var writer = MyAPIGateway.Utilities.WriteFileInLocalStorage(TerritoryFile, typeof(WarMap)))
+                    writer.WriteLine((TerritoriesOn ? "on " : "off ") + TerritoryStyle);
+            }
+            catch (Exception e)
+            {
+                WarNewsSession.Log("map territories save: " + e);
+            }
+        }
+
+        private static void LoadTerritories()
+        {
+            try
+            {
+                if (!MyAPIGateway.Utilities.FileExistsInLocalStorage(TerritoryFile, typeof(WarMap)))
+                    return;
+                using (var reader = MyAPIGateway.Utilities.ReadFileInLocalStorage(TerritoryFile, typeof(WarMap)))
+                {
+                    var parts = (reader.ReadLine() ?? "").Trim().Split(' ');
+                    TerritoriesOn = parts[0] != "off";
+                    int style;
+                    if (parts.Length > 1 && int.TryParse(parts[1], out style) && style >= 1 && style <= TerritoryLook.Styles)
+                        TerritoryStyle = style;
+                }
+            }
+            catch (Exception e)
+            {
+                WarNewsSession.Log("map territories load: " + e);
             }
         }
 
@@ -575,6 +645,8 @@ namespace WW2WitM.WarNewsSystem
         private readonly List<Vector2> spots = new List<Vector2>();
         private readonly StringBuilder measure = new StringBuilder();
         private readonly DateTime opened = DateTime.UtcNow;
+        // The Territories button in the title bar (pixels), set in OnDraw and read when the mouse is clicked.
+        private RectangleF button;
 
         public WarMapScreen() : base("WitM Map")
         {
@@ -584,6 +656,17 @@ namespace WW2WitM.WarNewsSystem
         {
             if ((DateTime.UtcNow - opened).TotalSeconds > 0.25 && MyAPIGateway.Input.IsNewKeyPressed(WarMap.Key))
                 Close();
+            bool click = false;
+            if (MyAPIGateway.Input.IsNewLeftMousePressed())
+            {
+                var mouse = MyAPIGateway.Input.GetMousePosition();
+                click = mouse.X >= button.X && mouse.X <= button.X + button.Width && mouse.Y >= button.Y && mouse.Y <= button.Y + button.Height;
+            }
+            if (click || MyAPIGateway.Input.IsNewKeyPressed(MyKeys.T))
+            {
+                WarMap.TerritoriesOn = !WarMap.TerritoriesOn;
+                WarMap.SaveTerritories();
+            }
         }
 
         protected override void OnDraw(float alpha)
@@ -608,7 +691,9 @@ namespace WW2WitM.WarNewsSystem
             Text("WAR IN THE MEDITERRANEAN", frame + new Vector2(window.X * 0.5f, title * 0.5f), text * 1.6f, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
             Box(corner - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
             Sprite(MapTexture, corner + size * 0.5f, size, white, 0);
-            Territories(corner, size, alpha);
+            if (WarMap.TerritoriesOn)
+                Territories(corner, size, alpha);
+            TerritoryButton(frame, window, title, line, text, alpha);
             Legend(corner + new Vector2(0, size.Y + line), new Vector2(size.X, legend - line), icon, text, alpha);
 
             var player = MyAPIGateway.Session.Player;
@@ -654,22 +739,55 @@ namespace WW2WitM.WarNewsSystem
                 PoleInset(north, here.X < 0.5, corner, size, pos, ahead, icon, text, alpha);
         }
 
-        // Territories: hatching inside (green "\", gray "/"), then a solid band along the outer edge of each side's merged zones.
-        private static void Territories(Vector2 corner, Vector2 size, float alpha)
+        // The button: a steel-edged box in the title bar's right end, lit while territories are shown.
+        private void TerritoryButton(Vector2 frame, Vector2 window, float title, float line, float text, float alpha)
         {
-            WarMap.Overlay.Update(WarMap.Zones);
-            float hairline = Math.Max(1.5f, size.Y * 0.0025f), band = Math.Max(3f, size.Y * 0.007f);
-            foreach (var s in WarMap.Overlay.Hatch)
-                Strip(s, corner, size, hairline, (s.Green ? WarMap.GreenTerritory : WarMap.SideColor("Gray")) * (0.8f * alpha));
-            foreach (var s in WarMap.Overlay.Bands)
-                Strip(s, corner, size, band, (s.Green ? WarMap.GreenTerritory : WarMap.SideColor("Gray")) * alpha);
+            var size = new Vector2(title * 3.6f, title * 0.7f);
+            var at = new Vector2(frame.X + window.X - size.X - title * 0.4f, frame.Y + (title - size.Y) * 0.5f);
+            button = new RectangleF(at.X, at.Y, size.X, size.Y);
+            Box(at - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
+            Box(at, size, (WarMap.TerritoriesOn ? new Color(40, 62, 40) : Ink) * alpha);
+            Text("Territories: " + (WarMap.TerritoriesOn ? "on" : "off") + " (T)", at + size * 0.5f, text, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
         }
 
-        // One rotated rectangle between the strip's ends (a little longer, so band pieces join).
-        private static void Strip(ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color)
+        // Territories: tint and hatching inside, then a halo, an outline and a solid band along the outer edge of each side's merged zones.
+        private static void Territories(Vector2 corner, Vector2 size, float alpha)
+        {
+            var overlay = WarMap.Overlay;
+            overlay.Update(WarMap.Zones);
+            var look = TerritoryLook.Get(WarMap.TerritoryStyle);
+            float hairline = Math.Max(1.5f, size.Y * 0.0025f);
+            if (look.Fill > 0)
+                foreach (var s in overlay.Fill)
+                    Strip(s, corner, size, Math.Max(2f, size.Y * 0.008f) + 1, Tint(s.Green) * (look.Fill * alpha), true);
+            foreach (var s in overlay.Hatch)
+                Strip(s, corner, size, hairline, Tint(s.Green) * (look.Hatch * alpha), false);
+            if (look.Halo > 0)
+                foreach (var s in overlay.Bands)
+                    Strip(s, corner, size, size.Y * look.Halo, Tint(s.Green) * (look.HaloAlpha * alpha), false);
+            if (look.Outline > 0)
+                foreach (var s in overlay.Bands)
+                    Strip(s, corner, size, Math.Max(3f, size.Y * look.Outline), Color.Black * (0.7f * alpha), false);
+            foreach (var s in overlay.Bands)
+                Strip(s, corner, size, Math.Max(2f, size.Y * look.Band), Tint(s.Green) * alpha, false);
+        }
+
+        private static Color Tint(bool green)
+        {
+            return green ? WarMap.GreenTerritory : WarMap.GrayTerritory;
+        }
+
+        // One rotated rectangle between the strip's ends (a little longer, so band pieces join). A fill row is a plain horizontal
+        // box as high as `width`.
+        private static void Strip(ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color, bool row)
         {
             var a = corner + new Vector2(s.X0, s.Y0) * size;
             var b = corner + new Vector2(s.X1, s.Y1) * size;
+            if (row)
+            {
+                Sprite(BoxTexture, (a + b) * 0.5f, new Vector2(b.X - a.X, width), color, 0);
+                return;
+            }
             var d = b - a;
             Sprite(BoxTexture, (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
         }
