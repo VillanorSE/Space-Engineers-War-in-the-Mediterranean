@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact Cargo Container inventory (FW/CubeBlocks/CubeBlocks_Cargo2x3x5.sbc). Vanilla cargo containers get their
+     capacity from an Inventory entity component, not from the block size: without this file the block has 0 L.
+     Size is the block's own volume, 1.0 x 1.5 x 2.5 m = 3,750 L, the same rule vanilla uses (small medium container
+     1.5 x 1.5 x 1.5 m = 3,375 L). Copied from vanilla EntityContainers.sbc / EntityComponents.sbc. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <EntityContainers>
+    <Container>
+      <Id>
+        <TypeId>CargoContainer</TypeId>
+        <SubtypeId>WitM_SmallCargo2x3x5</SubtypeId>
+      </Id>
+      <DefaultComponents>
+        <Component BuilderType="MyObjectBuilder_Inventory" />
+      </DefaultComponents>
+    </Container>
+  </EntityContainers>
+  <EntityComponents>
+    <EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+      <Id>
+        <TypeId>Inventory</TypeId>
+        <SubtypeId>WitM_SmallCargo2x3x5</SubtypeId>
+      </Id>
+      <Size x="1" y="1.5" z="2.5" />
+    </EntityComponent>
+  </EntityComponents>
+</Definitions>

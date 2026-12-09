@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact Cargo Container: small grid 2x3x5, Keen's small Modular Cargo Container (7x3x5) shortened to 2 cells.
+     Model built by se-mod-production tools/cargo-2x3x5. Capacity 3,750 L (1.0 x 1.5 x 2.5 m) is set by the Inventory
+     entity component in Data/EntityComponents_Cargo2x3x5.sbc; without it the block has 0 L.
+     Components about 110 % of the small Medium Cargo Container.
+     DLC Contact: the model is cut from a Contact DLC block, so only Contact owners can build it (owner 2026-12-08). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <CubeBlocks>
+    <Definition xsi:type="MyObjectBuilder_CargoContainerDefinition">
+      <Id>
+        <TypeId>CargoContainer</TypeId>
+        <SubtypeId>WitM_SmallCargo2x3x5</SubtypeId>
+      </Id>
+      <DisplayName>Compact Cargo Container</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\Cargo2x3x5\WitM_SmallCargo2x3x5.dds</Icon>
+      <Description>Description_MediumCargoContainer</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="2" y="3" z="5" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Cargo2x3x5\WitM_SmallCargo2x3x5.mwm</Model>
+      <Components>
+        <Component Subtype="InteriorPlate" Count="22" />
+        <Component Subtype="Construction" Count="12" />
+        <Component Subtype="Computer" Count="4" />
+        <Component Subtype="Motor" Count="4" />
+        <Component Subtype="Display" Count="1" />
+        <Component Subtype="InteriorPlate" Count="12" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Right" StartX="0" StartY="0" EndX="5" EndY="3" />
+        <MountPoint Side="Left" StartX="0" StartY="0" EndX="5" EndY="3" />
+        <MountPoint Side="Top" StartX="0" StartY="0" EndX="2" EndY="5" />
+        <MountPoint Side="Bottom" StartX="0" StartY="0" EndX="2" EndY="5" Default="true" />
+        <MountPoint Side="Front" StartX="0" StartY="0" EndX="2" EndY="3" />
+        <MountPoint Side="Back" StartX="0" StartY="0" EndX="2" EndY="3" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Cargo2x3x5\WitM_SmallCargo2x3x5_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Cargo2x3x5\WitM_SmallCargo2x3x5_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_CompactCargoContainer</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+      <DamagedSound>ParticleHeavyMech</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>10</PCU>
+      <DLC>Contact</DLC>
+    </Definition>
+  </CubeBlocks>
+</Definitions>

@@ -75,5 +75,28 @@
                 <Block Type="MyObjectBuilder_FunctionalBlock" Subtype="WW2-Core-Miner" />
             </Blocks>
         </BlockVariantGroup>
+
+        <!-- Overrides vanilla ContainerGroup: all vanilla members plus the Compact Cargo Container. -->
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="ContainerGroup" />
+            <Icon>Textures\GUI\Icons\Cubes\container.dds</Icon>
+            <DisplayName>DisplayName_BlockGroup_ContainerGroup</DisplayName>
+            <Description>Description_BlockGroup_ContainerGroup</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="LargeBlockSmallContainer" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="LargeBlockCargoTerminal" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="LargeBlockCargoTerminalHalf" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="LargeBlockLargeContainer" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="SmallBlockSmallContainer" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="SmallBlockMediumContainer" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="SmallBlockLargeContainer" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="SmallBlockModularContainer" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="LargeBlockLargeIndustrialContainer" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="LargeBlockBulkContainerA" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="LargeBlockBulkContainerB" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="LargeBlockBulkContainerC" />
+                <Block Type="MyObjectBuilder_CargoContainer" Subtype="WitM_SmallCargo2x3x5" />
+            </Blocks>
+        </BlockVariantGroup>
     </BlockVariantGroups>
 </Definitions>
