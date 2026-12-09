@@ -34747,33 +34747,6 @@ see the rudder's terminal</Text>
                       </TextPanelsContents>
                     </Component>
                   </ComponentData>
-                  <ComponentData>
-                    <TypeId>MyModStorageComponent</TypeId>
-                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                      <Storage>
-                        <dictionary>
-                          <item>
-                            <Key>74de02b3-27f9-4960-b1c4-27351f2b06d1</Key>
-                            <Value>[Ship Control]
-Thruster group suffix=Propellers
-Exclude name tag=Exclude
-Status LCD name tag=[Throttle]
-Helm screen index (-1 off)=0
-Throttle ramp per second=0.3
-Reverse thrust=1
-Yaw rate=0.5
-Yaw ramp per second=1
-Level gain P=2
-Level gain D=0.5
-Level deadzone degrees=0
-Dampeners on at Stop=true
-Brake at Stop=true
-</Value>
-                          </item>
-                        </dictionary>
-                      </Storage>
-                    </Component>
-                  </ComponentData>
                 </Components>
               </ComponentContainer>
               <CustomName>PB - Ship Control</CustomName>
@@ -34792,7 +34765,10 @@ Helm for surface ships:
   Thrust ramps to the new setting and holds when you leave the helm. The script starts at Stop (paste,
   spawn, world load).
   With the WW2-WitM Framework mod the taps come from the mod, which ignores them while chat or a menu is open.
-- A / D steer through the gyros. Replace (or turn off) the ship's old alignment script: two scripts on the
+- A / D steer through the gyros. They also fire side thrusters (the game does that), so the ship slides and turns.
+  Docking mode (argument "dock", handy on a toolbar) leaves A / D to the side thrusters only: no turning. Throttle
+  and leveling work as usual. It is off again after a recompile or world reload.
+  Replace (or turn off) the ship's old alignment script: two scripts on the
   same gyros cancel each other, and the helm screen warns about it.
 - In gravity the gyros keep the ship level (pitch and roll), all the time by default. A deadzone leaves a smaller
   tilt alone and levels past it: set it with the argument "deadzone 3", or "deadzone+" / "deadzone-" (1 degree
@@ -34805,13 +34781,13 @@ name, and on this PB's screen, which the Framework mod copies to the pilot's HUD
 Inertia dampeners turn off when the throttle leaves Stop and on again at Stop. At Stop the script also brakes with
 the propulsion thrusters (reverse ones while moving ahead, forward ones while moving astern) until the ship is
 nearly still, then leaves the rest to the dampeners. "Brake at Stop" in Custom Data turns this off.
-Arguments: up, down, stop, full, reverse, level (toggle), level_on, level_off, deadzone &lt;degrees&gt;, deadzone+,
-deadzone-, rescan
+Arguments: up, down, stop, full, reverse, level (toggle), level_on, level_off, dock (toggle), dock_on, dock_off,
+deadzone &lt;degrees&gt;, deadzone+, deadzone-, rescan
 (the Framework mod also sends key_up, key_down and keys_mod)
 Settings are in Custom Data. Leveling is based on Whiplash141's Gravity Alignment Systems v25 (WASD mod).
 */
 
-const string VERSION = "1.12";
+const string VERSION = "1.14";
 const double BRAKE_FULL_MPS = 5;    // full braking thrust at or above this speed, less below
 const double BRAKE_DONE_MPS = 0.2;  // below this the dampeners finish the stop
 const double BRAKE_RAMP = 1;        // thrust change per second at Stop (faster than the throttle ramp)
@@ -34823,7 +34799,7 @@ string groupSuffix = "Propellers", excludeTag = "Exclude", lcdTag = "[Throttle]"
 double rampPerSecond = 0.3, reverseThrust = 1, yawRate = 0.5, yawRampPerSecond = 1;
 double kP = 2, kD = 0.5, deadzoneDeg = 0;
 const double LEVEL_DONE_DEG = 0.5; // once past the deadzone, level to within this
-bool dampenersAtStop = true, brakeAtStop = true, braking, level = true;
+bool dampenersAtStop = true, brakeAtStop = true, braking, level = true, dock;
 int helmScreen = 0;
 
 static readonly string[] STEPS = { "FULL REVERSE", "STOP", "1/4", "1/2", "3/4", "FULL" };
@@ -34907,6 +34883,9 @@ void Command(string a)
         case "level": level = !level; dirty = true; break;
         case "level_on": level = true; dirty = true; break;
         case "level_off": level = false; dirty = true; break;
+        case "dock": dock = !dock; dirty = true; break;
+        case "dock_on": dock = true; dirty = true; break;
+        case "dock_off": dock = false; dirty = true; break;
         case "rescan": ReadConfig(); Scan(); break;
     }
 }
@@ -34964,7 +34943,7 @@ void SetThrust(List&lt;IMyThrust&gt; list, float v)
 void Steer()
 {
     bool piloted = ctrl.IsUnderControl;
-    yaw = Approach(yaw, piloted ? ctrl.MoveIndicator.X * yawRate : 0, yawRampPerSecond * DT);
+    yaw = Approach(yaw, piloted &amp;&amp; !dock ? ctrl.MoveIndicator.X * yawRate : 0, yawRampPerSecond * DT);
 
     int off = 0;
     foreach (var r in rudders) if (!r.Enabled) off++;
@@ -35113,6 +35092,7 @@ string NoHelmReport()
     GridTerminalSystem.GetBlocksOfType(any, b =&gt; b.CubeGrid == Me.CubeGrid);
     blocks = any.Count;
     var s = new StringBuilder("No helm (cockpit / remote) on this grid.\n");
+    if (here == 0) s.Append("A PB can't see blocks owned by Nobody or by others:\nset the helm (or the whole ship) to your ownership.\n");
     s.Append("Seats the PB can see: ").Append(all.Count).Append(" (").Append(here).Append(" on this grid, ")
         .Append(steer).Append(" can steer)\nTerminal blocks it can see on this grid: ").Append(blocks)
         .Append("\nPB grid: ").Append(Me.CubeGrid.CustomName);
@@ -35130,6 +35110,7 @@ void Display()
         sb.Append(i == state ? "&gt; " : "  ").Append(STEPS[i + 1].PadRight(12)).Append(i == state ? " &lt;\n" : "  \n");
     if (braking) sb.Append("\nBraking");
     else sb.Append("\nThrust ").Append(Math.Round((state &lt; 0 ? -rev : fwd) * 100)).Append('%');
+    if (dock) sb.Append("\nDOCKING: A/D strafe only");
     if (!level) sb.Append("\nLeveling off");
     else if (deadzoneDeg &gt; 0) sb.Append("\nLevel deadzone ").Append(deadzoneDeg).Append(" deg");
     if (showClash) sb.Append("\n! Another script or mod is\nusing the gyros: turn it off")
@@ -43312,33 +43293,6 @@ see the rudder's terminal</Text>
                       </TextPanelsContents>
                     </Component>
                   </ComponentData>
-                  <ComponentData>
-                    <TypeId>MyModStorageComponent</TypeId>
-                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                      <Storage>
-                        <dictionary>
-                          <item>
-                            <Key>74de02b3-27f9-4960-b1c4-27351f2b06d1</Key>
-                            <Value>[Ship Control]
-Thruster group suffix=Propellers
-Exclude name tag=Exclude
-Status LCD name tag=[Throttle]
-Helm screen index (-1 off)=0
-Throttle ramp per second=0.3
-Reverse thrust=1
-Yaw rate=0.5
-Yaw ramp per second=1
-Level gain P=2
-Level gain D=0.5
-Level deadzone degrees=0
-Dampeners on at Stop=true
-Brake at Stop=true
-</Value>
-                          </item>
-                        </dictionary>
-                      </Storage>
-                    </Component>
-                  </ComponentData>
                 </Components>
               </ComponentContainer>
               <CustomName>PB - Ship Control 2</CustomName>
@@ -43347,7 +43301,7 @@ Brake at Stop=true
               <ShowInToolbarConfig>true</ShowInToolbarConfig>
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>2</NumberInGrid>
-              <Enabled>true</Enabled>
+              <Enabled>false</Enabled>
               <Program>/*
 / //// / Villanor's Ship Control Script / //// /
 War in the Mediterranean (WW2-WitM). Questions and bug reports: Villanor.
@@ -43357,7 +43311,10 @@ Helm for surface ships:
   Thrust ramps to the new setting and holds when you leave the helm. The script starts at Stop (paste,
   spawn, world load).
   With the WW2-WitM Framework mod the taps come from the mod, which ignores them while chat or a menu is open.
-- A / D steer through the gyros. Replace (or turn off) the ship's old alignment script: two scripts on the
+- A / D steer through the gyros. They also fire side thrusters (the game does that), so the ship slides and turns.
+  Docking mode (argument "dock", handy on a toolbar) leaves A / D to the side thrusters only: no turning. Throttle
+  and leveling work as usual. It is off again after a recompile or world reload.
+  Replace (or turn off) the ship's old alignment script: two scripts on the
   same gyros cancel each other, and the helm screen warns about it.
 - In gravity the gyros keep the ship level (pitch and roll), all the time by default. A deadzone leaves a smaller
   tilt alone and levels past it: set it with the argument "deadzone 3", or "deadzone+" / "deadzone-" (1 degree
@@ -43370,13 +43327,13 @@ name, and on this PB's screen, which the Framework mod copies to the pilot's HUD
 Inertia dampeners turn off when the throttle leaves Stop and on again at Stop. At Stop the script also brakes with
 the propulsion thrusters (reverse ones while moving ahead, forward ones while moving astern) until the ship is
 nearly still, then leaves the rest to the dampeners. "Brake at Stop" in Custom Data turns this off.
-Arguments: up, down, stop, full, reverse, level (toggle), level_on, level_off, deadzone &lt;degrees&gt;, deadzone+,
-deadzone-, rescan
+Arguments: up, down, stop, full, reverse, level (toggle), level_on, level_off, dock (toggle), dock_on, dock_off,
+deadzone &lt;degrees&gt;, deadzone+, deadzone-, rescan
 (the Framework mod also sends key_up, key_down and keys_mod)
 Settings are in Custom Data. Leveling is based on Whiplash141's Gravity Alignment Systems v25 (WASD mod).
 */
 
-const string VERSION = "1.12";
+const string VERSION = "1.14";
 const double BRAKE_FULL_MPS = 5;    // full braking thrust at or above this speed, less below
 const double BRAKE_DONE_MPS = 0.2;  // below this the dampeners finish the stop
 const double BRAKE_RAMP = 1;        // thrust change per second at Stop (faster than the throttle ramp)
@@ -43388,7 +43345,7 @@ string groupSuffix = "Propellers", excludeTag = "Exclude", lcdTag = "[Throttle]"
 double rampPerSecond = 0.3, reverseThrust = 1, yawRate = 0.5, yawRampPerSecond = 1;
 double kP = 2, kD = 0.5, deadzoneDeg = 0;
 const double LEVEL_DONE_DEG = 0.5; // once past the deadzone, level to within this
-bool dampenersAtStop = true, brakeAtStop = true, braking, level = true;
+bool dampenersAtStop = true, brakeAtStop = true, braking, level = true, dock;
 int helmScreen = 0;
 
 static readonly string[] STEPS = { "FULL REVERSE", "STOP", "1/4", "1/2", "3/4", "FULL" };
@@ -43472,6 +43429,9 @@ void Command(string a)
         case "level": level = !level; dirty = true; break;
         case "level_on": level = true; dirty = true; break;
         case "level_off": level = false; dirty = true; break;
+        case "dock": dock = !dock; dirty = true; break;
+        case "dock_on": dock = true; dirty = true; break;
+        case "dock_off": dock = false; dirty = true; break;
         case "rescan": ReadConfig(); Scan(); break;
     }
 }
@@ -43529,7 +43489,7 @@ void SetThrust(List&lt;IMyThrust&gt; list, float v)
 void Steer()
 {
     bool piloted = ctrl.IsUnderControl;
-    yaw = Approach(yaw, piloted ? ctrl.MoveIndicator.X * yawRate : 0, yawRampPerSecond * DT);
+    yaw = Approach(yaw, piloted &amp;&amp; !dock ? ctrl.MoveIndicator.X * yawRate : 0, yawRampPerSecond * DT);
 
     int off = 0;
     foreach (var r in rudders) if (!r.Enabled) off++;
@@ -43678,6 +43638,7 @@ string NoHelmReport()
     GridTerminalSystem.GetBlocksOfType(any, b =&gt; b.CubeGrid == Me.CubeGrid);
     blocks = any.Count;
     var s = new StringBuilder("No helm (cockpit / remote) on this grid.\n");
+    if (here == 0) s.Append("A PB can't see blocks owned by Nobody or by others:\nset the helm (or the whole ship) to your ownership.\n");
     s.Append("Seats the PB can see: ").Append(all.Count).Append(" (").Append(here).Append(" on this grid, ")
         .Append(steer).Append(" can steer)\nTerminal blocks it can see on this grid: ").Append(blocks)
         .Append("\nPB grid: ").Append(Me.CubeGrid.CustomName);
@@ -43695,6 +43656,7 @@ void Display()
         sb.Append(i == state ? "&gt; " : "  ").Append(STEPS[i + 1].PadRight(12)).Append(i == state ? " &lt;\n" : "  \n");
     if (braking) sb.Append("\nBraking");
     else sb.Append("\nThrust ").Append(Math.Round((state &lt; 0 ? -rev : fwd) * 100)).Append('%');
+    if (dock) sb.Append("\nDOCKING: A/D strafe only");
     if (!level) sb.Append("\nLeveling off");
     else if (deadzoneDeg &gt; 0) sb.Append("\nLevel deadzone ").Append(deadzoneDeg).Append(" deg");
     if (showClash) sb.Append("\n! Another script or mod is\nusing the gyros: turn it off")

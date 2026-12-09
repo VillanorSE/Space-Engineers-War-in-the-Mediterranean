@@ -22219,32 +22219,6 @@ Thrust 0%</Text>
                       </TextPanelsContents>
                     </Component>
                   </ComponentData>
-                  <ComponentData>
-                    <TypeId>MyModStorageComponent</TypeId>
-                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                      <Storage>
-                        <dictionary>
-                          <item>
-                            <Key>74de02b3-27f9-4960-b1c4-27351f2b06d1</Key>
-                            <Value>[Ship Control]
-Thruster group suffix=Propellers
-Exclude name tag=Exclude
-Status LCD name tag=[Throttle]
-Throttle ramp per second=0.3
-Reverse thrust=1
-Yaw rate=0.5
-Yaw ramp per second=1
-Level gain P=2
-Level gain D=0.5
-Level deadband degrees=0
-Dampeners on at Stop=true
-Helm screen index (-1 off)=0
-</Value>
-                          </item>
-                        </dictionary>
-                      </Storage>
-                    </Component>
-                  </ComponentData>
                 </Components>
               </ComponentContainer>
               <CustomName>PB - Ship Control</CustomName>
@@ -22262,32 +22236,49 @@ Helm for surface ships:
 - W / S taps step the throttle: Full Reverse, Stop, 1/4, 1/2, 3/4, Full (like Klime's ShipThrottle).
   Thrust ramps to the new setting and holds when you leave the helm. The script starts at Stop (paste,
   spawn, world load).
-- A / D steer through the gyros. Replace (or turn off) the ship's old alignment script: two scripts on the
+  With the WW2-WitM Framework mod the taps come from the mod, which ignores them while chat or a menu is open.
+- A / D steer through the gyros. They also fire side thrusters (the game does that), so the ship slides and turns.
+  Docking mode (argument "dock", handy on a toolbar) leaves A / D to the side thrusters only: no turning. Throttle
+  and leveling work as usual. It is off again after a recompile or world reload.
+  Replace (or turn off) the ship's old alignment script: two scripts on the
   same gyros cancel each other, and the helm screen warns about it.
-- In gravity the gyros keep the ship level (pitch and roll).
+- In gravity the gyros keep the ship level (pitch and roll), all the time by default. A deadzone leaves a smaller
+  tilt alone and levels past it: set it with the argument "deadzone 3", or "deadzone+" / "deadzone-" (1 degree
+  steps, handy on a toolbar), or in Custom Data. A hull that lists on its own pulses with a deadzone: keep it at 0.
 Propulsion: thrusters in groups whose name ends in "Propellers", else every thruster on the helm's grid that
-faces forward or back. Gyros: those on the helm's grid. A name containing "Exclude" skips a thruster or gyro.
-The throttle shows on each helm's screen (Custom Data picks which; -1 = off), on LCDs with [Throttle]
-in their name, and on this PB's screen, which the WW2-WitM Framework mod shows on the pilot's HUD (Text HUD API). Inertia dampeners turn off when the throttle leaves Stop and on again at Stop.
-Arguments: up, down, stop, full, reverse, level (toggle), level_on, level_off, rescan
+faces forward or back. Gyros: all gyros on the helm's grid, ship rudders included. A name containing "Exclude"
+skips a thruster or gyro.
+The throttle shows on each helm's screen (Custom Data picks which; -1 = off), on LCDs with [Throttle] in their
+name, and on this PB's screen, which the Framework mod copies to the pilot's HUD (Text HUD API).
+Inertia dampeners turn off when the throttle leaves Stop and on again at Stop. At Stop the script also brakes with
+the propulsion thrusters (reverse ones while moving ahead, forward ones while moving astern) until the ship is
+nearly still, then leaves the rest to the dampeners. "Brake at Stop" in Custom Data turns this off.
+Arguments: up, down, stop, full, reverse, level (toggle), level_on, level_off, dock (toggle), dock_on, dock_off,
+deadzone &lt;degrees&gt;, deadzone+, deadzone-, rescan
+(the Framework mod also sends key_up, key_down and keys_mod)
 Settings are in Custom Data. Leveling is based on Whiplash141's Gravity Alignment Systems v25 (WASD mod).
 */
 
-const string VERSION = "1.4";
+const string VERSION = "1.14";
+const double BRAKE_FULL_MPS = 5;    // full braking thrust at or above this speed, less below
+const double BRAKE_DONE_MPS = 0.2;  // below this the dampeners finish the stop
+const double BRAKE_RAMP = 1;        // thrust change per second at Stop (faster than the throttle ramp)
+const string DEADZONE_KEY = "Level deadzone degrees";
 const string INI_SECTION = "Ship Control";
 const double DT = 10.0 / 60.0; // control step: every 10 ticks
 
 string groupSuffix = "Propellers", excludeTag = "Exclude", lcdTag = "[Throttle]";
 double rampPerSecond = 0.3, reverseThrust = 1, yawRate = 0.5, yawRampPerSecond = 1;
-double kP = 2, kD = 0.5, deadbandDeg = 0;
-bool dampenersAtStop = true, level = true;
+double kP = 2, kD = 0.5, deadzoneDeg = 0;
+const double LEVEL_DONE_DEG = 0.5; // once past the deadzone, level to within this
+bool dampenersAtStop = true, brakeAtStop = true, braking, level = true, dock;
 int helmScreen = 0;
 
 static readonly string[] STEPS = { "FULL REVERSE", "STOP", "1/4", "1/2", "3/4", "FULL" };
 int state; // -1 reverse, 0 stop, 1..4 quarters
 float fwd, rev, lastZ;
 double yaw, lastPitch, lastRoll;
-bool havePrev, gyrosOn, showClash, gyrosOff, dirty = true;
+bool havePrev, gyrosOn, showClash, gyrosOff, modKeys, fixPitch, fixRoll, dirty = true;
 int tick, clashSteps;
 Vector3 set0;
 IMyGyro gyro0;
@@ -22296,7 +22287,8 @@ string status = "";
 IMyShipController ctrl;
 readonly List&lt;IMyShipController&gt; ctrls = new List&lt;IMyShipController&gt;();
 readonly List&lt;IMyThrust&gt; fwdThr = new List&lt;IMyThrust&gt;(), revThr = new List&lt;IMyThrust&gt;(), tmpThr = new List&lt;IMyThrust&gt;(), grpThr = new List&lt;IMyThrust&gt;();
-readonly List&lt;IMyGyro&gt; gyros = new List&lt;IMyGyro&gt;(), oldGyros = new List&lt;IMyGyro&gt;();
+readonly List&lt;IMyGyro&gt; gyros = new List&lt;IMyGyro&gt;(), oldGyros = new List&lt;IMyGyro&gt;(), rudders = new List&lt;IMyGyro&gt;();
+int ruddersOff;
 readonly List&lt;IMyTextPanel&gt; lcds = new List&lt;IMyTextPanel&gt;();
 readonly List&lt;IMyTextSurface&gt; screens = new List&lt;IMyTextSurface&gt;();
 readonly HashSet&lt;IMyTextSurface&gt; styled = new HashSet&lt;IMyTextSurface&gt;();
@@ -22323,11 +22315,14 @@ void Main(string arg, UpdateType src)
     if (++tick % 300 == 0 || ctrl == null || ctrl.Closed) Scan();
     if (ctrl == null) return;
 
-    // Taps are read every tick so short presses are not missed; everything else runs every 10 ticks.
-    float z = ctrl.IsUnderControl ? ctrl.MoveIndicator.Z : 0f;
-    if (z &lt; -0.5f &amp;&amp; lastZ &gt;= -0.5f) SetState(state + 1);      // W
-    else if (z &gt; 0.5f &amp;&amp; lastZ &lt;= 0.5f) SetState(state - 1);   // S
-    lastZ = z;
+    // Without the Framework mod, taps are read here every tick so short presses are not missed.
+    if (!modKeys)
+    {
+        float z = ctrl.IsUnderControl ? ctrl.MoveIndicator.Z : 0f;
+        if (z &lt; -0.5f &amp;&amp; lastZ &gt;= -0.5f) SetState(state + 1);      // W
+        else if (z &gt; 0.5f &amp;&amp; lastZ &lt;= 0.5f) SetState(state - 1);   // S
+        lastZ = z;
+    }
 
     if (tick % 10 != 0) return;
     PickController();
@@ -22338,8 +22333,20 @@ void Main(string arg, UpdateType src)
 
 void Command(string a)
 {
+    if (a.StartsWith("deadzone"))
+    {
+        string v = a.Substring(8).Trim();
+        double n;
+        if (v == "+") SetDeadzone(deadzoneDeg + 1);
+        else if (v == "-") SetDeadzone(deadzoneDeg - 1);
+        else if (double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out n)) SetDeadzone(n);
+        return;
+    }
     switch (a)
     {
+        case "keys_mod": modKeys = true; break; // Framework mod reads W/S from now on
+        case "key_up": modKeys = true; SetState(state + 1); break;
+        case "key_down": modKeys = true; SetState(state - 1); break;
         case "up": SetState(state + 1); break;
         case "down": SetState(state - 1); break;
         case "stop": SetState(0); break;
@@ -22348,8 +22355,21 @@ void Command(string a)
         case "level": level = !level; dirty = true; break;
         case "level_on": level = true; dirty = true; break;
         case "level_off": level = false; dirty = true; break;
+        case "dock": dock = !dock; dirty = true; break;
+        case "dock_on": dock = true; dirty = true; break;
+        case "dock_off": dock = false; dirty = true; break;
         case "rescan": ReadConfig(); Scan(); break;
     }
+}
+
+// Saved to Custom Data so it survives a recompile or world reload.
+void SetDeadzone(double d)
+{
+    deadzoneDeg = Math.Round(MathHelper.Clamp(d, 0, 45), 1);
+    ini.TryParse(Me.CustomData);
+    ini.Set(INI_SECTION, DEADZONE_KEY, deadzoneDeg);
+    Me.CustomData = ini.ToString();
+    dirty = true;
 }
 
 void SetState(int n)
@@ -22364,9 +22384,22 @@ void SetState(int n)
 
 void Throttle()
 {
-    float step = (float)(rampPerSecond * DT);
-    float nf = Approach(fwd, state &gt; 0 ? state * 0.25f : 0f, step);
-    float nr = Approach(rev, state &lt; 0 ? (float)reverseThrust : 0f, step);
+    float tf = state &gt; 0 ? state * 0.25f : 0f, tr = state &lt; 0 ? (float)reverseThrust : 0f;
+    bool b = false;
+    if (state == 0 &amp;&amp; brakeAtStop)
+    {
+        double v = ctrl.GetShipVelocities().LinearVelocity.Dot(ctrl.WorldMatrix.Forward); // + = moving ahead
+        if (Math.Abs(v) &gt; BRAKE_DONE_MPS)
+        {
+            float t = (float)MathHelper.Clamp(Math.Abs(v) / BRAKE_FULL_MPS, 0.05, 1);
+            if (v &gt; 0) tr = t; else tf = t;
+            b = true;
+        }
+    }
+    if (b != braking) { braking = b; dirty = true; }
+    float step = (float)((state == 0 ? BRAKE_RAMP : rampPerSecond) * DT);
+    float nf = Approach(fwd, tf, step);
+    float nr = Approach(rev, tr, step);
     if (nf != fwd || nr != rev) dirty = true;
     fwd = nf; rev = nr;
     SetThrust(fwdThr, fwd);
@@ -22382,7 +22415,11 @@ void SetThrust(List&lt;IMyThrust&gt; list, float v)
 void Steer()
 {
     bool piloted = ctrl.IsUnderControl;
-    yaw = Approach(yaw, piloted ? ctrl.MoveIndicator.X * yawRate : 0, yawRampPerSecond * DT);
+    yaw = Approach(yaw, piloted &amp;&amp; !dock ? ctrl.MoveIndicator.X * yawRate : 0, yawRampPerSecond * DT);
+
+    int off = 0;
+    foreach (var r in rudders) if (!r.Enabled) off++;
+    if (off != ruddersOff) { ruddersOff = off; dirty = true; }
 
     if (gyros.Count == 0) return;
 
@@ -22392,7 +22429,9 @@ void Steer()
         || Math.Abs(g0.Yaw - set0.Y) &gt; 0.01f || Math.Abs(g0.Roll - set0.Z) &gt; 0.01f);
     clashSteps = clash ? 30 : Math.Max(clashSteps - 1, 0);
     if ((clashSteps &gt; 0) != showClash) { showClash = clashSteps &gt; 0; dirty = true; }
-    if (g0.IsWorking == gyrosOff) { gyrosOff = !g0.IsWorking; dirty = true; }
+    bool anyOn = false;
+    foreach (var gy in gyros) if (gy.IsWorking) { anyOn = true; break; }
+    if (anyOn == gyrosOff) { gyrosOff = !anyOn; dirty = true; }
 
     Vector3D g = ctrl.GetNaturalGravity();
     double gl = g.LengthSquared();
@@ -22411,9 +22450,12 @@ void Steer()
         g /= Math.Sqrt(gl);
         double pitch = Math.Asin(MathHelper.Clamp(m.Forward.Dot(g), -1, 1)); // + = nose down
         double roll = Math.Atan2(-m.Left.Dot(g), -m.Up.Dot(g));
-        double db = MathHelper.ToRadians(deadbandDeg);
-        if (Math.Abs(pitch) &lt; db) pitch = 0;
-        if (Math.Abs(roll) &lt; db) roll = 0;
+        // Deadzone with hysteresis: start past the deadzone, then level to within LEVEL_DONE_DEG.
+        double start = MathHelper.ToRadians(deadzoneDeg), done = MathHelper.ToRadians(Math.Min(LEVEL_DONE_DEG, deadzoneDeg));
+        if (Math.Abs(pitch) &gt; start) fixPitch = true; else if (Math.Abs(pitch) &lt;= done) fixPitch = false;
+        if (Math.Abs(roll) &gt; start) fixRoll = true; else if (Math.Abs(roll) &lt;= done) fixRoll = false;
+        if (!fixPitch) pitch = 0;
+        if (!fixRoll) roll = 0;
 
         double dp = havePrev ? (pitch - lastPitch) / DT : 0, dr = havePrev ? (roll - lastRoll) / DT : 0;
         lastPitch = pitch; lastRoll = roll; havePrev = true;
@@ -22454,7 +22496,7 @@ void PickController()
 void Scan()
 {
     GridTerminalSystem.GetBlocksOfType(ctrls, c =&gt; c.CubeGrid == Me.CubeGrid &amp;&amp; c.CanControlShip);
-    if (ctrls.Count == 0) { ctrl = null; status = "No helm (cockpit / remote) on this grid."; return; }
+    if (ctrls.Count == 0) { ctrl = null; status = NoHelmReport(); return; }
     if (ctrl == null || ctrl.Closed || !ctrls.Contains(ctrl))
     {
         ctrl = ctrls[0];
@@ -22482,6 +22524,11 @@ void Scan()
 
     oldGyros.Clear(); oldGyros.AddRange(gyros);
     GridTerminalSystem.GetBlocksOfType(gyros, gy =&gt; gy.CubeGrid == grid &amp;&amp; !gy.CustomName.Contains(excludeTag));
+    // The Gyro Ship Rudders mod left idle rudders at 0.1% power, and a removed mod never sets it back.
+    foreach (var gy in gyros) if (gy.GyroPower &lt; 0.05f) gy.GyroPower = 1f;
+    // Rudders are steered like any gyro; listed apart only to warn when the placement rule switched them off.
+    GridTerminalSystem.GetBlocksOfType(rudders, gy =&gt; gy.CubeGrid == grid
+        &amp;&amp; gy.BlockDefinition.SubtypeName.IndexOf("rudder", StringComparison.OrdinalIgnoreCase) &gt;= 0);
     foreach (var gy in oldGyros) if (!gyros.Contains(gy)) { gy.Pitch = 0; gy.Yaw = 0; gy.Roll = 0; gy.GyroOverride = false; }
     GridTerminalSystem.GetBlocksOfType(lcds, p =&gt; p.CustomName.Contains(lcdTag));
     screens.Clear();
@@ -22505,6 +22552,27 @@ void Scan()
     dirty = true;
 }
 
+// What the PB can see, so a missing helm can be traced (other grid, seat that can't steer, or no access).
+string NoHelmReport()
+{
+    var all = new List&lt;IMyShipController&gt;();
+    GridTerminalSystem.GetBlocksOfType(all);
+    int here = 0, steer = 0, blocks = 0;
+    foreach (var c in all)
+        if (c.CubeGrid == Me.CubeGrid) { here++; if (c.CanControlShip) steer++; }
+    var any = new List&lt;IMyTerminalBlock&gt;();
+    GridTerminalSystem.GetBlocksOfType(any, b =&gt; b.CubeGrid == Me.CubeGrid);
+    blocks = any.Count;
+    var s = new StringBuilder("No helm (cockpit / remote) on this grid.\n");
+    if (here == 0) s.Append("A PB can't see blocks owned by Nobody or by others:\nset the helm (or the whole ship) to your ownership.\n");
+    s.Append("Seats the PB can see: ").Append(all.Count).Append(" (").Append(here).Append(" on this grid, ")
+        .Append(steer).Append(" can steer)\nTerminal blocks it can see on this grid: ").Append(blocks)
+        .Append("\nPB grid: ").Append(Me.CubeGrid.CustomName);
+    foreach (var c in all)
+        if (c.CubeGrid != Me.CubeGrid) { s.Append("\nFirst seat elsewhere: ").Append(c.CustomName).Append(" on ").Append(c.CubeGrid.CustomName); break; }
+    return s.ToString();
+}
+
 void Display()
 {
     dirty = false;
@@ -22512,13 +22580,20 @@ void Display()
     sb.Append("THROTTLE\n");
     for (int i = 4; i &gt;= -1; i--)
         sb.Append(i == state ? "&gt; " : "  ").Append(STEPS[i + 1].PadRight(12)).Append(i == state ? " &lt;\n" : "  \n");
-    sb.Append("\nThrust ").Append(Math.Round((state &lt; 0 ? -rev : fwd) * 100)).Append('%');
+    if (braking) sb.Append("\nBraking");
+    else sb.Append("\nThrust ").Append(Math.Round((state &lt; 0 ? -rev : fwd) * 100)).Append('%');
+    if (dock) sb.Append("\nDOCKING: A/D strafe only");
     if (!level) sb.Append("\nLeveling off");
-    if (showClash) sb.Append("\n! Another script is using\nthe gyros: turn it off");
-    if (gyros.Count == 0) sb.Append("\n! No gyros on this grid");
+    else if (deadzoneDeg &gt; 0) sb.Append("\nLevel deadzone ").Append(deadzoneDeg).Append(" deg");
+    if (showClash) sb.Append("\n! Another script or mod is\nusing the gyros: turn it off")
+        .Append(rudders.Count &gt; 0 ? "\n(Gyro Ship Rudders mod?)" : "");
+    if (gyros.Count == 0) sb.Append("\n! No gyros or rudders\non this grid");
     else if (gyrosOff) sb.Append("\n! Gyros off or unpowered:\nno steering or leveling");
+    if (ruddersOff &gt; 0) sb.Append("\n! ").Append(ruddersOff).Append(ruddersOff == 1 ? " rudder" : " rudders")
+        .Append(" off: placement?\nsee the rudder's terminal");
     foreach (var t in screens) t.WriteText(sb);
-    sb.Append("\nThrusters ").Append(fwdThr.Count).Append(" ahead / ").Append(revThr.Count).Append(" astern, gyros ").Append(gyros.Count);
+    sb.Append("\nThrusters ").Append(fwdThr.Count).Append(" ahead / ").Append(revThr.Count).Append(" astern, gyros ").Append(gyros.Count)
+        .Append(", rudders ").Append(rudders.Count);
     sb.Append("\nShip Control ").Append(VERSION);
     status = sb.ToString();
 }
@@ -22536,8 +22611,10 @@ void ReadConfig()
     yawRampPerSecond = Get("Yaw ramp per second", yawRampPerSecond);
     kP = Get("Level gain P", kP);
     kD = Get("Level gain D", kD);
-    deadbandDeg = Get("Level deadband degrees", deadbandDeg);
+    ini.Delete(INI_SECTION, "Level deadband degrees"); // pre-1.8 name
+    deadzoneDeg = MathHelper.Clamp(Get(DEADZONE_KEY, deadzoneDeg), 0, 45);
     dampenersAtStop = Get("Dampeners on at Stop", dampenersAtStop);
+    brakeAtStop = Get("Brake at Stop", brakeAtStop);
     string s = ini.ToString();
     if (s != Me.CustomData) Me.CustomData = s;
 }
@@ -22549,7 +22626,7 @@ bool Get(string k, bool d) { if (!ini.ContainsKey(INI_SECTION, k)) ini.Set(INI_S
 static float Approach(float v, float t, float step) { return v &lt; t ? Math.Min(v + step, t) : Math.Max(v - step, t); }
 static double Approach(double v, double t, double step) { return v &lt; t ? Math.Min(v + step, t) : Math.Max(v - step, t); }
 </Program>
-              <Storage>0</Storage>
+              <Storage />
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TextPanel">
               <SubtypeName>LargeLCDPanel</SubtypeName>
