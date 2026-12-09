@@ -38,20 +38,12 @@ namespace WW2WitM.GMenu
             public bool ByName;           // rulename: Subtypes are matched against the display name
         }
 
-        class After
-        {
-            public int Line;
-            public Tab Tab;
-            public string Anchor; // lower case subtype
-            public string Block;  // lower case subtype
-        }
-
-        readonly List<Tab> tabs =new List<Tab>();
+        readonly List<Tab> tabs = new List<Tab>();
         readonly Dictionary<string, Tab> tabByKey = new Dictionary<string, Tab>();
         readonly HashSet<string> keep = new HashSet<string>();
         readonly List<KeyValuePair<string, string>> moves = new List<KeyValuePair<string, string>>();
         readonly List<Rule> rules = new List<Rule>();
-        readonly List<After> afters = new List<After>();
+        readonly List<Rule> forces = new List<Rule>(); // applied after variant groups: pulls single variants into another tab
         readonly Dictionary<string, List<string>> defines = new Dictionary<string, List<string>>();
 
         public override void BeforeStart()
@@ -90,7 +82,6 @@ namespace WW2WitM.GMenu
                     string rest;
                     string kind = First(line, out rest).ToLowerInvariant();
                     string a, b, c;
-                    Tab tab2;
                     switch (kind)
                     {
                         case "tab":
@@ -114,18 +105,9 @@ namespace WW2WitM.GMenu
                             a = First(rest, out b);
                             AddRule(n, a, new Rule { Category = b });
                             break;
-                        case "after":
-                            a = First(rest, out rest);
-                            b = First(rest, out c);
-                            if (c.Length == 0 || !tabByKey.TryGetValue(a, out tab2))
-                            {
-                                Warn(n, "after needs a known <tab> <anchor subtype> <block subtype>");
-                                break;
-                            }
-                            afters.Add(new After { Line = n, Tab = tab2, Anchor = b.ToLowerInvariant(), Block = c.ToLowerInvariant() });
-                            break;
                         case "rule":
                         case "rulename":
+                        case "force":
                             a = First(rest, out rest);
                             b = First(rest, out rest);
                             c = First(rest, out rest);
@@ -137,7 +119,7 @@ namespace WW2WitM.GMenu
                             var subs = SplitList(rest);
                             for (int i = 0; i < subs.Count; i++)
                                 subs[i] = subs[i].ToLowerInvariant();
-                            AddRule(n, a, new Rule { Mods = AnyOrSet(SplitList(b)), Types = AnyOrSet(SplitList(c)), Subtypes = subs.ToArray(), ByName = kind == "rulename" });
+                            AddRule(n, a, new Rule { Mods = AnyOrSet(SplitList(b)), Types = AnyOrSet(SplitList(c)), Subtypes = subs.ToArray(), ByName = kind == "rulename" }, kind == "force" ? forces : rules);
                             break;
                         default:
                             Warn(n, "unknown line kind '" + kind + "'");
@@ -148,7 +130,7 @@ namespace WW2WitM.GMenu
             return tabs.Count > 0;
         }
 
-        void AddRule(int line, string tabKey, Rule rule)
+        void AddRule(int line, string tabKey, Rule rule, List<Rule> list = null)
         {
             Tab tab;
             if (!tabByKey.TryGetValue(tabKey, out tab))
@@ -158,7 +140,7 @@ namespace WW2WitM.GMenu
             }
             rule.Line = line;
             rule.Tab = tab;
-            rules.Add(rule);
+            (list ?? rules).Add(rule);
         }
 
         void Apply()
@@ -189,9 +171,12 @@ namespace WW2WitM.GMenu
                 to.ItemIds.UnionWith(from.ItemIds);
                 moved.Add(move.Key);
             }
-            foreach (var cat in categories.Values)
+            // Dictionary keys, not cat.Name: SortTabs renames the shown categories, and the definitions can be reused
+            // by the next world.
+            foreach (var pair in categories)
             {
-                if (!moved.Contains(cat.Name) && (tabNames.Contains(cat.Name) || keep.Contains(cat.Name) || cat.IsShipCategory || cat.IsToolCategory || cat.IsAnimationCategory))
+                var cat = pair.Value;
+                if (!moved.Contains(pair.Key) && (tabNames.Contains(pair.Key) || keep.Contains(pair.Key) || cat.IsShipCategory || cat.IsToolCategory || cat.IsAnimationCategory))
                     continue;
                 Hide(cat);
                 hidden++;
@@ -237,64 +222,75 @@ namespace WW2WitM.GMenu
                 }
             }
 
+            // force rules: a variant stays in its group's icon but is also listed on its own in another tab (WitM tabs
+            // are not StrictSearch, so the G menu shows hidden variants that the tab lists).
+            if (forces.Count > 0)
+            {
+                foreach (var def in MyDefinitionManager.Static.GetAllDefinitions())
+                {
+                    var block = def as MyCubeBlockDefinition;
+                    if (block == null)
+                        continue;
+                    string type = block.Id.TypeId.ToString().Replace("MyObjectBuilder_", "");
+                    Rule rule = Match(forces, ModKey(block), type, block.Id.SubtypeName ?? "", block.DisplayNameText ?? "", incats);
+                    if (rule != null)
+                        tabOf[block.Id] = rule.Tab;
+                }
+            }
+
             foreach (var tab in tabs)
             {
                 if (tab.Category != null)
                     tab.Category.ItemIds.Clear();
             }
-            var idsOfTab = new Dictionary<Tab, List<string>>();
             foreach (var pair in tabOf)
             {
                 if (pair.Value.Category == null)
                     continue;
-                List<string> ids;
-                if (!idsOfTab.TryGetValue(pair.Value, out ids))
-                    idsOfTab[pair.Value] = ids = new List<string>();
                 // Same text MyGuiBlockCategoryDefinition.HasItem compares against.
-                ids.Add(pair.Key.ToString().Replace("MyObjectBuilder_", ""));
+                pair.Value.Category.ItemIds.Add(pair.Key.ToString().Replace("MyObjectBuilder_", ""));
                 pair.Value.Count++;
-            }
-
-            // "after" lines: move the block right behind the anchor, only when both are in that tab.
-            foreach (var after in afters)
-            {
-                List<string> ids;
-                if (!idsOfTab.TryGetValue(after.Tab, out ids))
-                    continue;
-                int anchorAt = IndexOfSubtype(ids, after.Anchor);
-                int blockAt = IndexOfSubtype(ids, after.Block);
-                if (anchorAt < 0 || blockAt < 0 || blockAt == anchorAt + 1)
-                    continue;
-                string moving = ids[blockAt];
-                ids.RemoveAt(blockAt);
-                if (blockAt < anchorAt)
-                    anchorAt--;
-                ids.Insert(anchorAt + 1, moving);
-            }
-
-            // Added in list order after the Clear above; the set then lists them in that order.
-            foreach (var pair in idsOfTab)
-            {
-                foreach (var id in pair.Value)
-                    pair.Key.Category.ItemIds.Add(id);
             }
 
             var summary = new System.Text.StringBuilder();
             foreach (var tab in tabs)
                 summary.Append(tab.Key).Append(' ').Append(tab.Count).Append(", ");
             MyLog.Default.WriteLineAndConsole(LogPrefix + hidden + " categories hidden; " + summary.ToString().TrimEnd(',', ' '));
+
+            SortTabs(categories);
         }
 
-        // ids look like "CargoContainer/SmallBlockModularContainer"; subtype is lower case.
-        static int IndexOfSubtype(List<string> ids, string subtype)
+        // The G menu lists shown categories by Name (after Home). Rename them so they come out in alphabetical order of
+        // their display name. A name that starts with spaces is a sub-tab (Armor 4mm, Character Tools): it stays under
+        // the tab above it in the original order, and sub-tabs keep their own order.
+        static void SortTabs(Dictionary<string, MyGuiBlockCategoryDefinition> categories)
         {
-            for (int i = 0; i < ids.Count; i++)
+            var keys = new List<string>();
+            foreach (var pair in categories)
             {
-                int slash = ids[i].IndexOf('/');
-                if (string.Equals(slash >= 0 ? ids[i].Substring(slash + 1) : ids[i], subtype, StringComparison.OrdinalIgnoreCase))
-                    return i;
+                if (pair.Value.IsBlockCategory)
+                    keys.Add(pair.Key);
             }
-            return -1;
+            keys.Sort(StringComparer.Ordinal);
+
+            var groups = new List<List<MyGuiBlockCategoryDefinition>>();
+            foreach (var key in keys)
+            {
+                var cat = categories[key];
+                string text = cat.DisplayNameText ?? "";
+                if (text.StartsWith(" ") && groups.Count > 0)
+                    groups[groups.Count - 1].Add(cat);
+                else
+                    groups.Add(new List<MyGuiBlockCategoryDefinition> { cat });
+            }
+            groups.Sort((x, y) => string.Compare((x[0].DisplayNameText ?? "").Trim(), (y[0].DisplayNameText ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+
+            int n = 0;
+            foreach (var group in groups)
+            {
+                foreach (var cat in group)
+                    cat.Name = "WitMSort_" + (n++).ToString("D3");
+            }
         }
 
         static void Hide(MyGuiBlockCategoryDefinition cat)
@@ -307,9 +303,14 @@ namespace WW2WitM.GMenu
 
         Rule Classify(string mod, string type, string sub, string name, Dictionary<string, MyGuiBlockCategoryDefinition> incats)
         {
+            return Match(rules, mod, type, sub, name, incats);
+        }
+
+        static Rule Match(List<Rule> list, string mod, string type, string sub, string name, Dictionary<string, MyGuiBlockCategoryDefinition> incats)
+        {
             string lower = sub.ToLowerInvariant();
             string lowerName = name.ToLowerInvariant();
-            foreach (var rule in rules)
+            foreach (var rule in list)
             {
                 if (rule.Category != null)
                 {

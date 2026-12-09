@@ -10,15 +10,14 @@
 #     (not case sensitive). Each field is a comma list or *. Subtypes is the rest of the line, so it may hold spaces.
 # rulename <tab> <mods> <types> <display names>   like rule, but matches the block's (English) display name
 # incat <tab> <category Name>        blocks the mods themselves listed in that category (read before the cleanup)
-# after <tab> <anchor subtype> <block subtype>  list the block right after the anchor in that tab; ignored if either is not in it
 # move <category Name> <category Name>  add the first category's items to the second, then hide the first
+# force <tab> <mods> <types> <subtypes>  like rule, but applied AFTER variant groups: a variant that a group pulled
+#     into its icon's tab is also listed on its own in this tab (the group icon keeps it as a variant)
 #
-# Every other category is hidden and emptied.
+# Every other category is hidden and emptied. The script lists the shown tabs alphabetically by display name (Home
+# first, sub-tabs under their tab), so the order of the tab lines below doesn't matter; they are kept alphabetical.
 
-tab Cores       Section1_Position0_WitM01_Cores
-tab WpnNaval    Section1_Position0_WitM02_WeaponsNaval
-tab WpnGround   Section1_Position0_WitM03_WeaponsGround
-tab WpnAir      Section1_Position0_WitM04_WeaponsAirAA
+tab Aircraft    Section1_Position0_WitM06_AircraftParts
 tab Armor      Section1_Position0_WitM05_Armor
 tab Armor4     Section1_Position0_WitM05_Armor_004mm
 tab Armor12    Section1_Position0_WitM05_Armor_012mm
@@ -26,17 +25,20 @@ tab Armor25    Section1_Position0_WitM05_Armor_025mm
 tab Armor50    Section1_Position0_WitM05_Armor_050mm
 tab Armor75    Section1_Position0_WitM05_Armor_075mm
 tab Armor100   Section1_Position0_WitM05_Armor_100mm
-tab Aircraft    Section1_Position0_WitM06_AircraftParts
-tab Ground      Section1_Position0_WitM07_GroundVehicleParts
-tab Naval       Section1_Position0_WitM08_NavalParts
 tab Cockpits    Section1_Position0_WitM09_CockpitsSeats
-tab Power       Section1_Position0_WitM10_EnginesPower
-tab Electronics Section1_Position0_WitM11_OpticsElectronics
-tab Logistics   Section1_Position0_WitM12_Logistics
-tab DoorsLights Section1_Position0_WitM13_DoorsLights
 tab Decor       Section1_Position0_WitM14_DecorStructure
-tab Utility     Section1_Position0_WitM15_ProductionUtility
+tab Power       Section1_Position0_WitM10_EnginesPower
+tab Ground      Section1_Position0_WitM07_GroundVehicleParts
+tab DoorsLights Section1_Position0_WitM13_DoorsLights
+tab Logistics   Section1_Position0_WitM12_Logistics
+tab Naval       Section1_Position0_WitM08_NavalParts
+tab Electronics Section1_Position0_WitM11_OpticsElectronics
 tab Other       Section1_Position0_WitM16_Other
+tab Utility     Section1_Position0_WitM15_ProductionUtility
+tab Cores       Section1_Position0_WitM01_Cores
+tab WpnAir      Section1_Position0_WitM04_WeaponsAirAA
+tab WpnGround   Section1_Position0_WitM03_WeaponsGround
+tab WpnNaval    Section1_Position0_WitM02_WeaponsNaval
 
 keep Section1_Position1_LargeBlocks
 keep Section1_Position1_SmallBlocks
@@ -69,7 +71,8 @@ rule Electronics @AIR LargeGatlingTurret,LargeMissileTurret CAPRadarTurret,*Rada
 rule Electronics @NAVAL LargeMissileTurret *Radar*
 rule Utility     3422654770 * *
 rule Logistics   2499720849 * *
-rule Armor      2758773086 CubeBlock *ArmorPanel*
+# CAP armour panels (Aircraft Armor Panel, Light/Heavy Armor Panel groups) go to Aircraft Parts with the rest of CAP
+# through the @AIR rule below (owner 2026-12-06)
 rule Power       2844434226 ExhaustBlock SmallExhaustPipe,LargeExhaustPipe
 rule Armor      @NAVAL Conveyor *Barbette*
 # Flatbed parts (VAP lists them in A51Decorative) go with the vehicle parts (owner 2026-10-28)
@@ -86,12 +89,12 @@ rule WpnAir      2685161727 LargeGatlingTurret Ship20mm*
 rule WpnAir      3043566172 * *BOFORS*
 rule WpnAir      2883075089 * *GBU-6*
 rule WpnNaval    @NAVAL @WEAPON *
-rule WpnNaval    3793621303,WW2-WitM-Framework ConveyorSorter WitM_130Quad*
+rule WpnNaval    * ConveyorSorter WitM_130Quad*
 rule WpnNaval    2685161727 * Torpedo*
-rule WpnAir      3793621303,WW2-WitM-Framework LargeGatlingTurret WitM_Breda2065_AA
-rule WpnGround   3793621303,WW2-WitM-Framework LargeGatlingTurret WitM_Breda38*
-rule WpnGround   3793621303,WW2-WitM-Framework ConveyorSorter WitM_Breda2065_Fixed*
-rule WpnGround   3793621303,WW2-WitM-Framework ConveyorSorter WitM_SA18_Fixed*
+rule WpnAir      * LargeGatlingTurret WitM_Breda2065_AA,WitM_GlazedTurret_*
+rule WpnGround   * LargeGatlingTurret WitM_Breda38*
+rule WpnGround   * ConveyorSorter WitM_Breda2065_Fixed*
+rule WpnGround   * ConveyorSorter WitM_SA18_Fixed*
 rule WpnGround   @GROUND @WEAPON *
 rule WpnGround   2883075089 RadioAntenna,SensorBlock ECS_*,Active Protection*
 rule WpnGround   vanilla,3154371364 @WEAPON *
@@ -157,8 +160,12 @@ incat Utility  Section1_Position3_Production
 incat Utility  Section1_Position3_Utility
 rule Decor     vanilla * *
 
-# --- Order inside a tab ---
-after Logistics SmallBlockModularContainer WitM_SmallCargo2x3x5
-
 # --- 9. Safety net (a mod update or a new mod) ---
 rule Other * * *
+
+# --- 10. After variant groups ---
+# Inset Bookshelf, Lab Cabinet, and the Passage 3 blocks are also listed in Decor (owner 2026-12-06); they stay
+# variants of the Lockers and Passage group icons in Logistics.
+force Decor vanilla CargoContainer LargeBlockInsetBookshelf,LargeBlockLabCabinet
+force Decor vanilla CubeBlock,InteriorLight PassageSciFi*
+
