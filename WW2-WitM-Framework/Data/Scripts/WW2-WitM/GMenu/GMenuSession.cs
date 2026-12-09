@@ -38,12 +38,21 @@ namespace WW2WitM.GMenu
             public bool ByName;           // rulename: Subtypes are matched against the display name
         }
 
-        readonly List<Tab> tabs = new List<Tab>();
+        class After
+        {
+            public int Line;
+            public Tab Tab;
+            public string Anchor; // lower case subtype
+            public string Block;  // lower case subtype
+        }
+
+        readonly List<Tab> tabs =new List<Tab>();
         readonly Dictionary<string, Tab> tabByKey = new Dictionary<string, Tab>();
         readonly HashSet<string> keep = new HashSet<string>();
         readonly List<KeyValuePair<string, string>> moves = new List<KeyValuePair<string, string>>();
         readonly List<Rule> rules = new List<Rule>();
-        readonly List<Rule> forces = new List<Rule>(); // applied after variant groups: pulls single variants into another tab
+        readonly List<After> afters = new List<After>();
+        readonly List<Rule> forces =new List<Rule>(); // applied after variant groups: pulls single variants into another tab
         readonly Dictionary<string, List<string>> defines = new Dictionary<string, List<string>>();
 
         public override void BeforeStart()
@@ -82,6 +91,7 @@ namespace WW2WitM.GMenu
                     string rest;
                     string kind = First(line, out rest).ToLowerInvariant();
                     string a, b, c;
+                    Tab tab2;
                     switch (kind)
                     {
                         case "tab":
@@ -104,6 +114,16 @@ namespace WW2WitM.GMenu
                         case "incat":
                             a = First(rest, out b);
                             AddRule(n, a, new Rule { Category = b });
+                            break;
+                        case "after":
+                            a = First(rest, out rest);
+                            b = First(rest, out c);
+                            if (c.Length == 0 || !tabByKey.TryGetValue(a, out tab2))
+                            {
+                                Warn(n, "after needs a known <tab> <anchor subtype> <block subtype>");
+                                break;
+                            }
+                            afters.Add(new After { Line = n, Tab = tab2, Anchor = b.ToLowerInvariant(), Block = c.ToLowerInvariant() });
                             break;
                         case "rule":
                         case "rulename":
@@ -243,13 +263,42 @@ namespace WW2WitM.GMenu
                 if (tab.Category != null)
                     tab.Category.ItemIds.Clear();
             }
+            var idsOfTab = new Dictionary<Tab, List<string>>();
             foreach (var pair in tabOf)
             {
                 if (pair.Value.Category == null)
                     continue;
+                List<string> ids;
+                if (!idsOfTab.TryGetValue(pair.Value, out ids))
+                    idsOfTab[pair.Value] = ids = new List<string>();
                 // Same text MyGuiBlockCategoryDefinition.HasItem compares against.
-                pair.Value.Category.ItemIds.Add(pair.Key.ToString().Replace("MyObjectBuilder_", ""));
+                ids.Add(pair.Key.ToString().Replace("MyObjectBuilder_", ""));
                 pair.Value.Count++;
+            }
+
+            // "after" lines (run after the variant groups and force rules): move the block right behind the anchor,
+            // only when both are in that tab.
+            foreach (var after in afters)
+            {
+                List<string> ids;
+                if (!idsOfTab.TryGetValue(after.Tab, out ids))
+                    continue;
+                int anchorAt = IndexOfSubtype(ids, after.Anchor);
+                int blockAt = IndexOfSubtype(ids, after.Block);
+                if (anchorAt < 0 || blockAt < 0 || blockAt == anchorAt + 1)
+                    continue;
+                string moving = ids[blockAt];
+                ids.RemoveAt(blockAt);
+                if (blockAt < anchorAt)
+                    anchorAt--;
+                ids.Insert(anchorAt + 1, moving);
+            }
+
+            // Added in list order after the Clear above; the set then lists them in that order.
+            foreach (var pair in idsOfTab)
+            {
+                foreach (var id in pair.Value)
+                    pair.Key.Category.ItemIds.Add(id);
             }
 
             var summary = new System.Text.StringBuilder();
@@ -291,6 +340,18 @@ namespace WW2WitM.GMenu
                 foreach (var cat in group)
                     cat.Name = "WitMSort_" + (n++).ToString("D3");
             }
+        }
+
+        // ids look like "CargoContainer/SmallBlockModularContainer"; subtype is lower case.
+        static int IndexOfSubtype(List<string> ids, string subtype)
+        {
+            for (int i = 0; i < ids.Count; i++)
+            {
+                int slash = ids[i].IndexOf('/');
+                if (string.Equals(slash >= 0 ? ids[i].Substring(slash + 1) : ids[i], subtype, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+            return -1;
         }
 
         static void Hide(MyGuiBlockCategoryDefinition cat)
