@@ -2,7 +2,7 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 	<EntityComponents>
 
-<!-- 2026-11-11 (owner, D-081): refreshes the Store-Supply block (WW2-Store-Profile-Supply) every 60 s at the
+<!-- 2026-11-11 (owner, D-081): refreshes the Store-Supply block (WW2-Store-Profile-Supply) every 2-3 hours at the
      installations whose owner never changes: ground and plane factories, the large hangar (owner: no ammo depot store). Shared by
      their behaviors. Airfields and the depot follow ownership flips instead, so their supply store rides on the
      gated vehicle-store -Clear / Depot actions (AirfieldSales, DepotSales) and is emptied on BecomeUnowned. -->
@@ -15,8 +15,8 @@
 			[MES AI Trigger]
 			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[MinCooldownMs:7200000]
+			[MaxCooldownMs:10800000]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Actions:WW2-Store-Action-UpdateSales-Supply]

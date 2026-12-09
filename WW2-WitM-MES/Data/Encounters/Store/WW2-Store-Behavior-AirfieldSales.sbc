@@ -10,7 +10,7 @@
      War Level gated (2026-09-22): each faction now has a -Clear trigger (always runs, seeds the
      level-1 plane) plus one -TierN trigger per level at which that faction has an airfield-sold
      plane, each gated by [Conditions:WW2-WarLevel-Condition-AtLeastN] (War-Level-Gating.sbc).
-     Clear runs every 60s and fires the tiers (see below), which re-check their own Condition each
+     Clear runs every 2-3 hours and fires the tiers (see below), which re-check their own Condition each
      time - Clear always re-clears+seeds Re2000/MS406, and only
      the tiers whose War Level is currently met additionally layer their planes on top with
      ClearStoreContentsFirst:false, so the store self-corrects each cycle if War Level is ever
@@ -33,8 +33,8 @@
 			[MES AI Trigger]
 			[UseTrigger:false]
 			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[MinCooldownMs:7200000]
+			[MaxCooldownMs:10800000]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Actions:WW2-Store-Action-UpdateSales-Airfield-Vehicles-Gray-Clear]
@@ -132,8 +132,8 @@
 			[MES AI Trigger]
 			[UseTrigger:false]
 			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[MinCooldownMs:7200000]
+			[MaxCooldownMs:10800000]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Actions:WW2-Store-Action-UpdateSales-Airfield-Vehicles-Green-Clear]

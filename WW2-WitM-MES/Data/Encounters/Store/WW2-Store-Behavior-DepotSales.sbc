@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 	<EntityComponents>
-<!-- Depot store (D-049): the holder's ground vehicles on 'Store-Depot-Vehicles', refreshed every 60 s while owned. Prices follow the depot's supply band (SupplySession.StoreAction). Tanks join when they exist. -->
+<!-- Depot store (D-049): the holder's ground vehicles on 'Store-Depot-Vehicles', refreshed every 2-3 hours while owned, and on capture. Prices follow the depot's supply band (SupplySession.StoreAction). Tanks join when they exist. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -11,8 +11,8 @@
 			[RivalAI Trigger]
 			[UseTrigger:false]
 			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[MinCooldownMs:7200000]
+			[MaxCooldownMs:10800000]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Actions:WW2-Store-Action-UpdateSales-Depot-Vehicles-Gray]
@@ -60,8 +60,8 @@
 			[RivalAI Trigger]
 			[UseTrigger:false]
 			[Type:Timer]
-			[MinCooldownMs:60000]
-			[MaxCooldownMs:60001]
+			[MinCooldownMs:7200000]
+			[MaxCooldownMs:10800000]
 			[StartsReady:true]
 			[MaxActions:-1]
 			[Actions:WW2-Store-Action-UpdateSales-Depot-Vehicles-Green]
