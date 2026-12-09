@@ -41,7 +41,7 @@ namespace WW2WitM.WarNewsSystem
             switch (style)
             {
                 case 1: return new TerritoryLook { Hatch = 0.75f, Band = 0.0045f };
-                case 3: return new TerritoryLook { Fill = 0.2f, Hatch = 0.5f, Band = 0.0035f, Outline = 0.0065f };
+                case 3: return new TerritoryLook { Fill = 0.28f, Hatch = 0.5f, Band = 0.0035f, Outline = 0.0065f };
                 default: return new TerritoryLook { Hatch = 0.6f, Band = 0.0035f, Outline = 0.0065f, Halo = 0.016f, HaloAlpha = 0.2f };
             }
         }
