@@ -13,8 +13,9 @@ namespace WW2WitM.FlightAssist
     public class AssistSettings
     {
         public const string Section = "Flight Assist";
+        // Only an admin may turn the assist off (owner 2026-12-04): no Custom Data value may switch it or the path limit off.
+        const float MaxPathLimitDeg = 25f, MaxMinSpeed = 30f;
 
-        public bool Enabled = true;
         public float PitchRateDeg = 60f;
         public float YawRateDeg = 30f;
         public float RollRateDeg = 100f;
@@ -35,7 +36,6 @@ namespace WW2WitM.FlightAssist
             var s = new AssistSettings();
             if (ini != null)
             {
-                s.Enabled = ini.Get(Section, "Enabled").ToBoolean(s.Enabled);
                 s.PitchRateDeg = Clamp(ini.Get(Section, "Pitch rate at full mouse (deg per s)").ToSingle(s.PitchRateDeg), 0f, 360f);
                 s.YawRateDeg = Clamp(ini.Get(Section, "Yaw rate at full mouse (deg per s)").ToSingle(s.YawRateDeg), 0f, 360f);
                 s.RollRateDeg = Clamp(ini.Get(Section, "Roll rate at full roll (deg per s)").ToSingle(s.RollRateDeg), 0f, 360f);
@@ -43,8 +43,10 @@ namespace WW2WitM.FlightAssist
                 s.Level = Clamp(ini.Get(Section, "Return to level (0-1)").ToSingle(s.Level), 0f, 1f);
                 s.LevelDeadZoneDeg = Clamp(ini.Get(Section, "Level dead zone (degrees of bank)").ToSingle(s.LevelDeadZoneDeg), 0f, 45f);
                 s.LevelFadeEndDeg = Clamp(ini.Get(Section, "Level fades out by (degrees of bank; 180 always rolls upright)").ToSingle(s.LevelFadeEndDeg), 90f, 180f);
-                s.PathLimitDeg = Clamp(ini.Get(Section, "Max nose angle from flight path (degrees; 180 off)").ToSingle(s.PathLimitDeg), 5f, 180f);
-                s.MinSpeed = Clamp(ini.Get(Section, "Assist above speed (m/s)").ToSingle(s.MinSpeed), 0f, 1000f);
+                // The second name is the pre-2026-12-04 one, still read from existing cockpits.
+                s.PathLimitDeg = Clamp(ini.Get(Section, "Max nose angle from flight path (degrees)").ToSingle(
+                    ini.Get(Section, "Max nose angle from flight path (degrees; 180 off)").ToSingle(s.PathLimitDeg)), 5f, MaxPathLimitDeg);
+                s.MinSpeed = Clamp(ini.Get(Section, "Assist above speed (m/s)").ToSingle(s.MinSpeed), 0f, MaxMinSpeed);
                 s.Smoothing = Clamp(ini.Get(Section, "Mouse smoothing (seconds)").ToSingle(s.Smoothing), 0f, 1f);
             }
             s.PitchRate = MathHelper.ToRadians(s.PitchRateDeg);
@@ -109,7 +111,7 @@ namespace WW2WitM.FlightAssist
             if (log && Eligible && speed >= LogMinSpeed && ++logTick % LogEveryTicks == 0)
                 WriteLog(c, speed);
             bool fast = speed >= s.MinSpeed || (Engaged && speed >= s.MinSpeed * ReleaseFraction);
-            if (!Eligible || !playerWantsAssist || !s.Enabled || !fast || Gyros.Count == 0)
+            if (!Eligible || !playerWantsAssist || !fast || Gyros.Count == 0)
             {
                 if (Engaged)
                     Release();
@@ -148,7 +150,7 @@ namespace WW2WitM.FlightAssist
 
             var velocities = c.GetShipVelocities();
             Vector3D velocity = velocities.LinearVelocity;
-            if (s.PathLimitDeg < 180f && velocity.LengthSquared() > 1.0)
+            if (velocity.LengthSquared() > 1.0)
             {
                 Vector3D forward = m.Forward;
                 Vector3D flight = Vector3D.Normalize(velocity);

@@ -109,7 +109,7 @@ namespace WW2WitM.FlightAssist
                 for (int i = planes.Count - 1; i >= 0; i--)
                 {
                     var p = planes[i];
-                    if (!p.Tick(!serverOff && !assistOff.Contains(p.PilotSteamId), logOn.Contains(p.PilotSteamId)))
+                    if (!p.Tick(!serverOff && !OffFor(p.PilotSteamId), logOn.Contains(p.PilotSteamId)))
                         DropAt(i);
                 }
             }
@@ -238,7 +238,6 @@ namespace WW2WitM.FlightAssist
             if (surface) { plane.Eligible = false; plane.Reason = "not a plane (ground or naval core)"; }
             else if (mes || npcOwned) { plane.Eligible = false; plane.Reason = "NPC grid (MES autopilot)"; }
             else if (!air && !section) { plane.Eligible = false; plane.Reason = "no air core and no [Flight Assist] section in the cockpit"; }
-            else if (!plane.Settings.Enabled) { plane.Eligible = false; plane.Reason = "Enabled=false in the cockpit's [Flight Assist] section"; }
             else if (plane.Gyros.Count == 0) { plane.Eligible = false; plane.Reason = "no gyro on the plane's main grid"; }
             else { plane.Eligible = true; plane.Reason = air ? "air core" : "[Flight Assist] section"; }
             if (!plane.Eligible && plane.Engaged)
@@ -316,8 +315,18 @@ namespace WW2WitM.FlightAssist
             }
         }
 
-        // ---- /assist command: each pilot turns it on or off for themselves; the choice is saved with the world. ----
-        // An admin can turn it off for everyone with /assist server off.
+        // ---- /assist command. Only an admin can turn it off (owner 2026-12-04): for themselves (/assist off, saved with
+        // the world) or for everyone (/assist server off). A saved "off" from a non-admin is ignored. ----
+
+        static bool IsAdmin(ulong steamId)
+        {
+            return MyAPIGateway.Session.GetUserPromoteLevel(steamId) >= MyPromoteLevel.Admin;
+        }
+
+        bool OffFor(ulong steamId)
+        {
+            return assistOff.Contains(steamId) && IsAdmin(steamId);
+        }
 
         void OnChat(ulong sender, string text, ref bool sendToOthers)
         {
@@ -334,7 +343,7 @@ namespace WW2WitM.FlightAssist
                 sendToOthers = false;
                 string arg = words.Length > 1 ? words[1].ToLowerInvariant() : "";
                 byte cmd;
-                if (arg == "") cmd = CmdToggle;
+                if (arg == "") cmd = CmdStatus;
                 else if (arg == "on") cmd = CmdOn;
                 else if (arg == "off") cmd = CmdOff;
                 else if (arg == "status") cmd = CmdStatus;
@@ -343,7 +352,7 @@ namespace WW2WitM.FlightAssist
                 else if (arg == "server" && words.Length > 2 && words[2].ToLowerInvariant() == "off") cmd = CmdServerOff;
                 else
                 {
-                    Show("/assist toggles Flight Assist for you. /assist on, /assist off, /assist status, /assist log (flight log above 100 m/s to the game log). Admins: /assist server on or off (for everyone).");
+                    Show("/assist status shows Flight Assist for your plane. /assist log writes a flight log above 100 m/s to the game log. Only admins can turn it off: /assist off or on (for yourself), /assist server off or on (for everyone).");
                     return;
                 }
                 if (isServer)
@@ -392,13 +401,15 @@ namespace WW2WitM.FlightAssist
                 return "Flight Assist: no player.";
             if (cmd == CmdServerOn || cmd == CmdServerOff)
             {
-                if (MyAPIGateway.Session.GetUserPromoteLevel(steamId) < MyPromoteLevel.Admin)
+                if (!IsAdmin(steamId))
                     return "Only an admin can turn Flight Assist on or off for everyone.";
                 serverOff = cmd == CmdServerOff;
                 MyAPIGateway.Utilities.SetVariable(ServerOffVariable, serverOff);
                 Log("admin " + steamId + " turned it " + (serverOff ? "off" : "on") + " for everyone");
                 return "Flight Assist is " + (serverOff ? "OFF for everyone (each pilot's own choice is kept for when it is back on)." : "ON again (each pilot's own choice applies).");
             }
+            if ((cmd == CmdOff || cmd == CmdToggle) && !IsAdmin(steamId))
+                return "Only an admin can turn Flight Assist off.";
             bool wasOff = assistOff.Contains(steamId);
             if (cmd == CmdOn) assistOff.Remove(steamId);
             else if (cmd == CmdOff) assistOff.Add(steamId);
@@ -424,7 +435,7 @@ namespace WW2WitM.FlightAssist
                 SaveChoices();
 
             var sb = new StringBuilder();
-            sb.Append("Flight Assist is ").Append(assistOff.Contains(steamId) ? "OFF" : "ON").Append(" for you.");
+            sb.Append("Flight Assist is ").Append(OffFor(steamId) ? "OFF" : "ON").Append(" for you.");
             if (serverOff)
                 sb.Append(" An admin has turned it off for everyone.");
             foreach (var p in planes)
