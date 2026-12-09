@@ -129,15 +129,15 @@ namespace WW2WitM.WarNewsSystem
             float hairline = Math.Max(1.5f, size.Y * 0.0025f);
             if (look.Fill > 0)
                 foreach (var s in overlay.Fill)
-                    Strip(frame, s, corner, size, Math.Max(2f, size.Y * 0.02f) + 1, Tint(s.Green) * look.Fill, true);
+                    Strip(frame, s, corner, size, Math.Max(2f, size.Y * 0.02f) + 1, TerritoryLook.Paint(Tint(s.Green), look.Fill), true);
             foreach (var s in overlay.Hatch)
-                Strip(frame, s, corner, size, hairline, Tint(s.Green) * look.Hatch, false);
+                Strip(frame, s, corner, size, hairline, TerritoryLook.Paint(Tint(s.Green), look.Hatch), false);
             if (look.Halo > 0)
                 foreach (var s in overlay.Bands)
-                    Strip(frame, s, corner, size, size.Y * look.Halo, Tint(s.Green) * look.HaloAlpha, false);
+                    Strip(frame, s, corner, size, size.Y * look.Halo, TerritoryLook.Paint(Tint(s.Green), look.HaloAlpha), false);
             if (look.Outline > 0)
                 foreach (var s in overlay.Bands)
-                    Strip(frame, s, corner, size, Math.Max(3f, size.Y * look.Outline), Color.Black * 0.7f, false);
+                    Strip(frame, s, corner, size, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f), false);
             foreach (var s in overlay.Bands)
                 Strip(frame, s, corner, size, Math.Max(2f, size.Y * look.Band), Tint(s.Green), false);
         }
@@ -153,11 +153,11 @@ namespace WW2WitM.WarNewsSystem
             var b = corner + new Vector2(s.X1, s.Y1) * size;
             if (row)
             {
-                Sprite(frame, "SquareSimple", (a + b) * 0.5f, new Vector2(b.X - a.X, width), color, 0);
+                Sprite(frame, TerritoryLook.LcdTexture, (a + b) * 0.5f, new Vector2(b.X - a.X, width), color, 0);
                 return;
             }
             var d = b - a;
-            Sprite(frame, "SquareSimple", (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
+            Sprite(frame, TerritoryLook.LcdTexture, (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
         }
 
         private static void Sprite(MySpriteDrawFrame frame, string texture, Vector2 centre, Vector2 size, Color color, float rotation)

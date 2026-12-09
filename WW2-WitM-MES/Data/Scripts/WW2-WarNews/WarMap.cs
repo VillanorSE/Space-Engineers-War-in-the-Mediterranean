@@ -45,6 +45,17 @@ namespace WW2WitM.WarNewsSystem
                 default: return new TerritoryLook { Hatch = 0.6f, Band = 0.0035f, Outline = 0.0065f, Halo = 0.016f, HaloAlpha = 0.2f };
             }
         }
+
+        // Plain white texture for the strips (screen: transparent material, LCD: LCD texture). SquareFullColor is a see-through
+        // dark blue square, which turned every territory colour near black.
+        public const string ScreenTexture = "WhiteBlock", LcdTexture = "SquareSimple";
+
+        // A colour at the given opacity. The game's sprite shader multiplies the colour by its alpha itself, so `color * alpha`
+        // (which scales RGB too) would apply it twice and darken the map under a see-through strip.
+        public static Color Paint(Color color, float alpha)
+        {
+            return new Color(color.R, color.G, color.B, (int)(MathHelper.Clamp(alpha, 0, 1) * 255 + 0.5f));
+        }
     }
 
     // A territory zone: centre in world coordinates and the radius it has now.
@@ -636,6 +647,7 @@ namespace WW2WitM.WarNewsSystem
         private static readonly MyStringId SouthTexture = MyStringId.GetOrCompute("WitM_MapSouth");
         private static readonly MyStringId PlayerTexture = MyStringId.GetOrCompute("Triangle");
         private static readonly MyStringId BoxTexture = MyStringId.GetOrCompute("SquareFullColor");
+        private static readonly MyStringId StripTexture = MyStringId.GetOrCompute(TerritoryLook.ScreenTexture);
         // The brand guide's twilight navy, hull ink, steel and salt white.
         private static readonly Color Navy = new Color(12, 30, 51), Ink = new Color(27, 35, 44),
             Steel = new Color(169, 180, 194), Salt = new Color(244, 241, 234);
@@ -759,17 +771,17 @@ namespace WW2WitM.WarNewsSystem
             float hairline = Math.Max(1.5f, size.Y * 0.0025f);
             if (look.Fill > 0)
                 foreach (var s in overlay.Fill)
-                    Strip(s, corner, size, Math.Max(2f, size.Y * 0.008f) + 1, Tint(s.Green) * (look.Fill * alpha), true);
+                    Strip(s, corner, size, Math.Max(2f, size.Y * 0.008f) + 1, TerritoryLook.Paint(Tint(s.Green), look.Fill * alpha), true);
             foreach (var s in overlay.Hatch)
-                Strip(s, corner, size, hairline, Tint(s.Green) * (look.Hatch * alpha), false);
+                Strip(s, corner, size, hairline, TerritoryLook.Paint(Tint(s.Green), look.Hatch * alpha), false);
             if (look.Halo > 0)
                 foreach (var s in overlay.Bands)
-                    Strip(s, corner, size, size.Y * look.Halo, Tint(s.Green) * (look.HaloAlpha * alpha), false);
+                    Strip(s, corner, size, size.Y * look.Halo, TerritoryLook.Paint(Tint(s.Green), look.HaloAlpha * alpha), false);
             if (look.Outline > 0)
                 foreach (var s in overlay.Bands)
-                    Strip(s, corner, size, Math.Max(3f, size.Y * look.Outline), Color.Black * (0.7f * alpha), false);
+                    Strip(s, corner, size, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f * alpha), false);
             foreach (var s in overlay.Bands)
-                Strip(s, corner, size, Math.Max(2f, size.Y * look.Band), Tint(s.Green) * alpha, false);
+                Strip(s, corner, size, Math.Max(2f, size.Y * look.Band), TerritoryLook.Paint(Tint(s.Green), alpha), false);
         }
 
         private static Color Tint(bool green)
@@ -785,11 +797,11 @@ namespace WW2WitM.WarNewsSystem
             var b = corner + new Vector2(s.X1, s.Y1) * size;
             if (row)
             {
-                Sprite(BoxTexture, (a + b) * 0.5f, new Vector2(b.X - a.X, width), color, 0);
+                Sprite(StripTexture, (a + b) * 0.5f, new Vector2(b.X - a.X, width), color, 0);
                 return;
             }
             var d = b - a;
-            Sprite(BoxTexture, (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
+            Sprite(StripTexture, (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
         }
 
         // Beyond the map's northern or southern edge: that pole seen from above, in the corner away from the player's arrow.
