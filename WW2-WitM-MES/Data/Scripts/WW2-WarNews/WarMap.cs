@@ -28,12 +28,54 @@ namespace WW2WitM.WarNewsSystem
         [ProtoMember(6)] public double Z;
     }
 
+    // A territory zone: centre in world coordinates and the radius it has now.
+    [ProtoContract]
+    public class MapZone
+    {
+        [ProtoMember(1)] public bool Green;
+        [ProtoMember(2)] public double X;
+        [ProtoMember(3)] public double Y;
+        [ProtoMember(4)] public double Z;
+        [ProtoMember(5)] public double Radius;
+    }
+
     [ProtoContract]
     public class MapPacket
     {
         [ProtoMember(1)] public List<MapMarker> Markers = new List<MapMarker>();
         // Answer to a map LCD (no installations).
         [ProtoMember(2)] public bool Lcd;
+        [ProtoMember(3)] public List<MapZone> Zones = new List<MapZone>();
+    }
+
+    // The territory edge bands and hatching of one map, worked out again only when a zone changes size (WarMapZones.cs).
+    public class ZoneOverlay
+    {
+        public readonly List<ZoneStrip> Bands = new List<ZoneStrip>(), Hatch = new List<ZoneStrip>();
+        private readonly List<ZoneShape> shapes = new List<ZoneShape>();
+        private readonly int circlePoints;
+        private readonly double spacing;
+        private List<MapZone> last = new List<MapZone>();
+
+        public ZoneOverlay(int circlePoints, double spacing)
+        {
+            this.circlePoints = circlePoints;
+            this.spacing = spacing;
+        }
+
+        public void Update(List<MapZone> zones)
+        {
+            bool same = zones.Count == last.Count;
+            for (int i = 0; same && i < zones.Count; i++)
+                same = zones[i].Radius == last[i].Radius && zones[i].X == last[i].X && zones[i].Y == last[i].Y && zones[i].Z == last[i].Z;
+            if (same)
+                return;
+            last = new List<MapZone>(zones);
+            shapes.Clear();
+            foreach (var z in zones)
+                shapes.Add(WarMapZones.Shape(z.Green, z.X, z.Y, z.Z, z.Radius));
+            WarMapZones.Build(shapes, circlePoints, spacing, Bands, Hatch);
+        }
     }
 
     // The in-game map (#94): the planet unrolled to a rectangle (Miller cylindrical, 75 degrees north to south), with
@@ -74,6 +116,13 @@ namespace WW2WitM.WarNewsSystem
         // What the full-screen map and the map LCDs show on this client.
         public static readonly List<MapMarker> Markers = new List<MapMarker>();
         public static readonly List<MapMarker> LcdMarkers = new List<MapMarker>();
+        // Territory zones (green and gray) and the drawing worked out from them; the LCD's is coarser.
+        public static readonly List<MapZone> Zones = new List<MapZone>();
+        public static readonly List<MapZone> LcdZones = new List<MapZone>();
+        public static readonly ZoneOverlay Overlay = new ZoneOverlay(96, 0.03);
+        public static readonly ZoneOverlay LcdOverlay = new ZoneOverlay(48, 0.05);
+        // Military green (olive drab) for Green's territory; Gray keeps its map colour.
+        public static readonly Color GreenTerritory = new Color(75, 83, 32);
         private static WarMap instance;
 
         private readonly List<IMyCubeBlock> cores = new List<IMyCubeBlock>();
@@ -103,6 +152,8 @@ namespace WW2WitM.WarNewsSystem
                 MyAPIGateway.Utilities.MessageEnteredSender -= OnChat;
             Markers.Clear();
             LcdMarkers.Clear();
+            Zones.Clear();
+            LcdZones.Clear();
             cores.Clear();
             Key = MyKeys.OemPlus;
             instance = null;
@@ -236,7 +287,24 @@ namespace WW2WitM.WarNewsSystem
             var list = lcd ? LcdMarkers : Markers;
             list.Clear();
             if (player != null)
+            {
                 Build(player, lcd, list);
+                BuildZones(lcd ? LcdZones : Zones);
+            }
+        }
+
+        // Server and host: each anchor's zone as MES has it now (radius from the sandbox variables, which clients can't read).
+        private static void BuildZones(List<MapZone> list)
+        {
+            list.Clear();
+            foreach (var anchor in SupplySites.AnchorNames)
+            {
+                bool green;
+                Vector3D centre;
+                double radius;
+                SupplySites.AnchorInfo(anchor, out green, out centre, out radius);
+                list.Add(new MapZone { Green = green, X = centre.X, Y = centre.Y, Z = centre.Z, Radius = radius });
+            }
         }
 
         private void OnMessage(ushort channel, byte[] data, ulong sender, bool fromServer)
@@ -259,6 +327,7 @@ namespace WW2WitM.WarNewsSystem
                         return;
                     var packet = new MapPacket { Lcd = lcd };
                     Build(players[0], lcd, packet.Markers);
+                    BuildZones(packet.Zones);
                     MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, MyAPIGateway.Utilities.SerializeToBinary(packet), sender);
                 }
                 else if (fromServer)
@@ -270,6 +339,10 @@ namespace WW2WitM.WarNewsSystem
                     list.Clear();
                     if (packet.Markers != null)
                         list.AddRange(packet.Markers);
+                    var zones = packet.Lcd ? LcdZones : Zones;
+                    zones.Clear();
+                    if (packet.Zones != null)
+                        zones.AddRange(packet.Zones);
                 }
             }
             catch (Exception e)
@@ -535,6 +608,7 @@ namespace WW2WitM.WarNewsSystem
             Text("WAR IN THE MEDITERRANEAN", frame + new Vector2(window.X * 0.5f, title * 0.5f), text * 1.6f, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
             Box(corner - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
             Sprite(MapTexture, corner + size * 0.5f, size, white, 0);
+            Territories(corner, size, alpha);
             Legend(corner + new Vector2(0, size.Y + line), new Vector2(size.X, legend - line), icon, text, alpha);
 
             var player = MyAPIGateway.Session.Player;
@@ -578,6 +652,26 @@ namespace WW2WitM.WarNewsSystem
             bool north;
             if (WarMap.BeyondEdge(pos, out north))
                 PoleInset(north, here.X < 0.5, corner, size, pos, ahead, icon, text, alpha);
+        }
+
+        // Territories: hatching inside (green "\", gray "/"), then a solid band along the outer edge of each side's merged zones.
+        private static void Territories(Vector2 corner, Vector2 size, float alpha)
+        {
+            WarMap.Overlay.Update(WarMap.Zones);
+            float hairline = Math.Max(1.5f, size.Y * 0.0025f), band = Math.Max(3f, size.Y * 0.007f);
+            foreach (var s in WarMap.Overlay.Hatch)
+                Strip(s, corner, size, hairline, (s.Green ? WarMap.GreenTerritory : WarMap.SideColor("Gray")) * (0.8f * alpha));
+            foreach (var s in WarMap.Overlay.Bands)
+                Strip(s, corner, size, band, (s.Green ? WarMap.GreenTerritory : WarMap.SideColor("Gray")) * alpha);
+        }
+
+        // One rotated rectangle between the strip's ends (a little longer, so band pieces join).
+        private static void Strip(ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color)
+        {
+            var a = corner + new Vector2(s.X0, s.Y0) * size;
+            var b = corner + new Vector2(s.X1, s.Y1) * size;
+            var d = b - a;
+            Sprite(BoxTexture, (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
         }
 
         // Beyond the map's northern or southern edge: that pole seen from above, in the corner away from the player's arrow.

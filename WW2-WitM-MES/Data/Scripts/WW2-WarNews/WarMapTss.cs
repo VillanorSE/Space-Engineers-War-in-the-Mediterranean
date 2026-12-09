@@ -75,6 +75,7 @@ namespace WW2WitM.WarNewsSystem
             using (var frame = Surface.DrawFrame())
             {
                 Sprite(frame, "WitM_LcdMap", middle, size, Color.White, 0);
+                Territories(frame, corner, size);
                 placed.Clear();
                 taken.Clear();
                 spots.Clear();
@@ -114,6 +115,25 @@ namespace WW2WitM.WarNewsSystem
                 Sprite(frame, "Circle", dot, new Vector2(icon * 0.75f), Color.Black, 0);
                 Sprite(frame, "Circle", dot, new Vector2(icon * 0.5f), Color.Yellow, 0);
             }
+        }
+
+        // Territory hatching and edge bands (the same pieces as the full-screen map, see WarMapZones.cs).
+        private static void Territories(MySpriteDrawFrame frame, Vector2 corner, Vector2 size)
+        {
+            WarMap.LcdOverlay.Update(WarMap.LcdZones);
+            float hairline = Math.Max(1.5f, size.Y * 0.0025f), band = Math.Max(2.5f, size.Y * 0.007f);
+            foreach (var s in WarMap.LcdOverlay.Hatch)
+                Strip(frame, s, corner, size, hairline, (s.Green ? WarMap.GreenTerritory : WarMap.SideColor("Gray")) * 0.8f);
+            foreach (var s in WarMap.LcdOverlay.Bands)
+                Strip(frame, s, corner, size, band, s.Green ? WarMap.GreenTerritory : WarMap.SideColor("Gray"));
+        }
+
+        private static void Strip(MySpriteDrawFrame frame, ZoneStrip s, Vector2 corner, Vector2 size, float width, Color color)
+        {
+            var a = corner + new Vector2(s.X0, s.Y0) * size;
+            var b = corner + new Vector2(s.X1, s.Y1) * size;
+            var d = b - a;
+            Sprite(frame, "SquareSimple", (a + b) * 0.5f, new Vector2(width, d.Length() + width * 0.5f), color, (float)Math.Atan2(d.X, -d.Y));
         }
 
         private static void Sprite(MySpriteDrawFrame frame, string texture, Vector2 centre, Vector2 size, Color color, float rotation)

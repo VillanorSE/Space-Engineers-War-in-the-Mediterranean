@@ -236,6 +236,16 @@ namespace WW2WitM.Supply
             return ZoneStep * (1 + tiers);
         }
 
+        // For the map's territory overlay: every anchor with its side, zone centre and current radius.
+        public static IEnumerable<string> AnchorNames { get { return Anchors.Keys; } }
+
+        public static void AnchorInfo(string anchor, out bool green, out Vector3D centre, out double radius)
+        {
+            green = AnchorSides[anchor] == "Green";
+            centre = Anchors[anchor];
+            radius = ZoneRadius(anchor);
+        }
+
         public static bool InZone(string anchor, Vector3D position)
         {
             Vector3D centre;
