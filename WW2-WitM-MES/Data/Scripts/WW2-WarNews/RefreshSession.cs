@@ -349,6 +349,11 @@ namespace WW2WitM.Refresh
                     Reply(steamId, Scoreboard.Command(words));
                     return;
                 }
+                if (words.Length >= 2 && Is(words[1], "recon"))
+                {
+                    Reply(steamId, Recon.Command(words));
+                    return;
+                }
                 if (words.Length < 2 || !Is(words[1], "refresh"))
                 {
                     Reply(steamId, HelpText(), true);
@@ -386,6 +391,7 @@ namespace WW2WitM.Refresh
                 + "/witm refresh status, /witm refresh cancel\n\n"
                 + "/witm refresh behaviors\n  Explains why the behavior refresh is disabled.\n\n"
                 + "/witm score reset\n  Clears the campaign scoreboard (players see it with /score).\n\n"
+                + "/witm recon [age <minutes> | reset]\n  Recon photo status; how old a player grid must be to pay (until restart); clear marks and cooldowns.\n\n"
                 + WW2WitM.Supply.SupplySession.HelpText();
         }
 

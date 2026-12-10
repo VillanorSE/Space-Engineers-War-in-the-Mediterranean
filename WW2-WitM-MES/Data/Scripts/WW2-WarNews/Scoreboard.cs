@@ -190,6 +190,12 @@ namespace WW2WitM.WarNewsSystem
             instance.PayOut(grid, owner.Tag == "GRAY" ? "Gray" : "Green", type);
         }
 
+        // Server: the scoreboard already paid for this grid's kill (Recon refuses to photograph it).
+        public static bool IsPaid(long gridId)
+        {
+            return instance != null && instance.paid.Contains(gridId);
+        }
+
         private void PayOut(IMyCubeGrid grid, string victim, string type)
         {
             int value;
