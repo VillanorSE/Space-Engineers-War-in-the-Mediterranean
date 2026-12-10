@@ -394,6 +394,11 @@ namespace WW2WitM.WarNewsSystem
                 pending.Remove(identity);
                 return "!" + why;
             }
+            if (target.NotTarget)
+            {
+                pending.Remove(identity);
+                return "!" + target.Why;
+            }
             if (phase == 0)
             {
                 pending[identity] = new Pending { Camera = cameraId, Target = target.Grid.EntityId, Start = now };
