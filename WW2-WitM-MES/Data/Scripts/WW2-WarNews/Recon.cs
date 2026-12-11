@@ -283,13 +283,22 @@ namespace WW2WitM.WarNewsSystem
                 holdTick = -1;
         }
 
-        // The view direction: the camera the player looks through (head or free look in a seat, or the camera block).
+        // The aim: in first person (head or free look in a seat, or looking through the camera) where the player looks;
+        // in third person the Recon Camera's own forward, as the third-person view sits behind the plane (owner test 2026-12-10).
         private bool SendRequest(int kind, long camera)
         {
             var view = MyAPIGateway.Session.Camera;
-            if (view == null)
+            var controller = MyAPIGateway.Session.CameraController;
+            var block = MyAPIGateway.Entities.GetEntityById(camera) as IMyCameraBlock;
+            Vector3D dir;
+            if (view != null && controller != null && controller.IsInFirstPersonView)
+                dir = view.WorldMatrix.Forward;
+            else if (block != null)
+                dir = block.WorldMatrix.Forward;
+            else if (view != null)
+                dir = view.WorldMatrix.Forward;
+            else
                 return false;
-            var dir = view.WorldMatrix.Forward;
             var packet = new ReconPacket { Kind = kind, Camera = camera, X = dir.X, Y = dir.Y, Z = dir.Z };
             var local = MyAPIGateway.Session.Player;
             if (isServer && local != null)
