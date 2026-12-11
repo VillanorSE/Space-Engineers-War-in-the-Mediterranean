@@ -31,6 +31,7 @@ namespace WW2WitM.WarNewsSystem
         [ProtoMember(8)] public double EyeX;
         [ProtoMember(9)] public double EyeY;
         [ProtoMember(10)] public double EyeZ;
+        [ProtoMember(11)] public string View = "";   // debug: first or third person
     }
 
     [ProtoContract]
@@ -87,7 +88,9 @@ namespace WW2WitM.WarNewsSystem
         private const string StateVariable = "WW2-Recon-State";
         private const double Range = 4000;
         private const double ConeDegrees = 3;
-        private const double MaxEyeOffset = 200;     // the view may sit this far from the Recon Camera (third person)
+        private const double MaxEyeOffset = 300;     // the view may sit this far from the Recon Camera (third person)
+        public static bool ShowDebug = true;         // refusals tell why in chat (owner test 2026-12-11); set false when done
+        private string debugView = "", lastDebug = "";
         private const double HoldSeconds = 3, HoldLate = 6;
         private const double MinSpeed = 30, MinHeight = 20;
         private const double CameraCooldown = 15;
@@ -297,8 +300,10 @@ namespace WW2WitM.WarNewsSystem
                 return false;
             var dir = view.WorldMatrix.Forward;
             var eye = view.WorldMatrix.Translation;
+            var controller = MyAPIGateway.Session.CameraController;
             var packet = new ReconPacket { Kind = kind, Camera = camera, X = dir.X, Y = dir.Y, Z = dir.Z,
-                HasEye = true, EyeX = eye.X, EyeY = eye.Y, EyeZ = eye.Z };
+                HasEye = true, EyeX = eye.X, EyeY = eye.Y, EyeZ = eye.Z,
+                View = controller == null ? "no view" : controller.IsInFirstPersonView ? "first person" : "third person" };
             var local = MyAPIGateway.Session.Player;
             if (isServer && local != null)
                 Handle(local.SteamUserId, packet);
@@ -358,6 +363,7 @@ namespace WW2WitM.WarNewsSystem
             try
             {
                 Vector3D? eye = packet.HasEye ? new Vector3D(packet.EyeX, packet.EyeY, packet.EyeZ) : (Vector3D?)null;
+                debugView = string.IsNullOrEmpty(packet.View) ? "view unknown" : packet.View;
                 reply = Request(identity, packet.Kind, packet.Camera, new Vector3D(packet.X, packet.Y, packet.Z), eye);
             }
             catch (Exception e)
@@ -402,6 +408,11 @@ namespace WW2WitM.WarNewsSystem
             if (target == null)
             {
                 pending.Remove(identity);
+                if (ShowDebug)
+                {
+                    why += " [debug" + (debugView == "" ? "" : " " + debugView) + ": " + lastDebug + "]";
+                    WarNewsSession.Log("recon debug: " + why);
+                }
                 return "!" + why;
             }
             if (target.NotTarget)
@@ -510,11 +521,15 @@ namespace WW2WitM.WarNewsSystem
             dir.Normalize();
             var origin = camera.GetPosition();
             var aimFrom = eye ?? origin;
-            if (!aimFrom.IsValid() || Vector3D.DistanceSquared(aimFrom, origin) > MaxEyeOffset * MaxEyeOffset)
+            double eyeOffset = aimFrom.IsValid() ? Vector3D.Distance(aimFrom, origin) : double.MaxValue;
+            lastDebug = "view " + (eye == null ? "not sent" : eyeOffset.ToString("0") + " m from the camera");
+            if (eyeOffset > MaxEyeOffset)
             {
                 why = "Photo failed: your view is too far from the plane.";
                 return null;
             }
+            IMyCubeGrid dbgGrid = null;
+            double dbgAngle = double.MaxValue, dbgCone = 0, dbgDist = 0;
             var own = new HashSet<long>();
             foreach (var g in group)
                 own.Add(g.EntityId);
@@ -540,7 +555,19 @@ namespace WW2WitM.WarNewsSystem
                 // 3 degrees, widened by half the target's angular radius so the hull of a big ship counts, not only its middle.
                 double cone = MathHelper.ToRadians(ConeDegrees) + Math.Atan(0.5 * volume.Radius / lookDist);
                 cosLimit = Math.Cos(Math.Min(cone, MathHelper.PiOver2));
-                if (Vector3D.Dot(look / lookDist, dir) < cosLimit)
+                double dot = Vector3D.Dot(look / lookDist, dir);
+                if (ShowDebug)
+                {
+                    double angle = Math.Acos(MathHelper.Clamp(dot, -1, 1));
+                    if (angle < dbgAngle)
+                    {
+                        dbgAngle = angle;
+                        dbgGrid = grid;
+                        dbgCone = cone;
+                        dbgDist = dist;
+                    }
+                }
+                if (dot < cosLimit)
                     continue;
                 var main = MainGrid(grid);
                 if (!seen.Add(main.EntityId))
@@ -556,8 +583,24 @@ namespace WW2WitM.WarNewsSystem
                 if (!t.NotTarget && (bestReal == null || dist < bestReal.Distance))
                     bestReal = t;
             }
-            Group(camera.CubeGrid);
             var pick = bestReal ?? best;
+            if (pick == null && ShowDebug)
+            {
+                if (dbgGrid == null)
+                    lastDebug += "; no grid within " + (Range / 1000) + " km";
+                else
+                {
+                    var main = MainGrid(dbgGrid);
+                    var t = Describe(main);
+                    var nose = Vector3D.Normalize(dbgGrid.WorldVolume.Center - origin);
+                    double noseAngle = Math.Acos(MathHelper.Clamp(Vector3D.Dot(nose, camera.WorldMatrix.Forward), -1, 1));
+                    lastDebug += "; grid nearest the centre: '" + main.CustomName + "' (" + (t == null || t.Side == "" ? "no side" : t.Side == side ? "your side" : t.Side)
+                        + "), " + dbgDist.ToString("0") + " m, " + MathHelper.ToDegrees(dbgAngle).ToString("0.0") + " deg from the screen centre (allowed "
+                        + MathHelper.ToDegrees(dbgCone).ToString("0.0") + "), " + MathHelper.ToDegrees(noseAngle).ToString("0.0") + " deg from the camera's front, terrain "
+                        + (InSight(origin, dbgGrid) ? "clear" : "in the way");
+                }
+            }
+            Group(camera.CubeGrid);
             if (pick == null)
                 why = "Photo failed: no enemy in view within " + (Range / 1000) + " km.";
             return pick;
