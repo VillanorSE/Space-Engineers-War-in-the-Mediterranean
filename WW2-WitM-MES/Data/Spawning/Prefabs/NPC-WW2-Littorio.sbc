@@ -21021,9 +21021,9 @@ Thrust 0%</Text>
               <CurrentAngle>0.00564331142</CurrentAngle>
               <LimitsActive>false</LimitsActive>
               <DummyDisplacement>-0.56</DummyDisplacement>
-              <RotorLock>false</RotorLock>
+              <RotorLock>true</RotorLock>
               <Torque>448000</Torque>
-              <BrakingTorque>0</BrakingTorque>
+              <BrakingTorque>33600000</BrakingTorque>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>LargeHalfSlopeArmorBlock</SubtypeName>
@@ -36461,6 +36461,12 @@ Thrust 0%</Text>
               <ColorMaskHSV x="0.2777778" y="-0.35" z="-0.2" />
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
+              <SubtypeName>LargeHalfArmorBlock</SubtypeName>
+              <Min x="3" y="2" z="-46" />
+              <BlockOrientation Forward="Up" Up="Backward" />
+              <ColorMaskHSV x="0.2777778" y="-0.35" z="-0.2" />
+            </MyObjectBuilder_CubeBlock>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>LargeSteelCatwalkPlate</SubtypeName>
               <EntityId>97296571967408039</EntityId>
               <Min x="1" y="7" z="-91" />
@@ -40324,8 +40330,8 @@ Thrust 0%</Text>
               <Min x="0" y="7" z="-83" />
               <ColorMaskHSV x="0" y="-0.8" z="0" />
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_UpgradeModule">
-              <SubtypeName>GridStorageBlock</SubtypeName>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_FunctionalBlock">
+              <SubtypeName>ServicesTerminal</SubtypeName>
               <EntityId>120950267046908493</EntityId>
               <Min x="0" y="7" z="-76" />
               <ColorMaskHSV x="0.5638889" y="-0.8" z="-0.13" />
@@ -52921,8 +52927,8 @@ public sealed class VariableReference
               <ColorMaskHSV x="0.5638889" y="-0.8" z="-0.13" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_UpgradeModule">
-              <SubtypeName>GridStorageBlock</SubtypeName>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_FunctionalBlock">
+              <SubtypeName>ServicesTerminal</SubtypeName>
               <EntityId>125675154058073869</EntityId>
               <Min x="1" y="7" z="-50" />
               <ColorMaskHSV x="0.5638889" y="-0.8" z="-0.13" />
