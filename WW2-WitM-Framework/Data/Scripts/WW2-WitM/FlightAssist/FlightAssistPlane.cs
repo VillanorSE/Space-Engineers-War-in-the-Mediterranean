@@ -18,12 +18,18 @@ namespace WW2WitM.FlightAssist
 
         public float PitchRateDeg = 60f;
         public float YawRateDeg = 30f;
-        // Softer roll (owner 2026-12-11, Ro43): was 100 deg/s keys and 0.8 turn roll (80 deg/s) with no bank limit.
+        // Softer roll (owner 2026-12-11, Ro43): was 100 deg/s keys and 0.8 turn roll (80 deg/s); level was 0.3.
         public float RollRateDeg = 60f;
         public float TurnRoll = 0.6f;
-        public float TurnBankLimitDeg = 45f;
-        public float TurnBankEaseDeg = 15f;
-        public float Level = 0.3f;
+        public float Level = 0.7f;
+        // Mouse as a virtual stick (owner 2026-12-11): the mouse moves an offset that holds the turn until re-centred.
+        public bool VirtualStick = true;
+        public float StickTravel = 300f;
+        public float StickDeadZone = 0.05f;
+        public float StickReturn = 0f;
+        public float StickBankDeg = 80f;
+        public float StickMarkerDeg = 8f;
+        public string StickRecenterKey = "X";
         public float LevelDeadZoneDeg = 3f;
         public float LevelFadeEndDeg = 150f;
         public float PathLimitDeg = 25f;
@@ -43,8 +49,13 @@ namespace WW2WitM.FlightAssist
                 s.YawRateDeg = Clamp(ini.Get(Section, "Yaw rate at full mouse (deg per s)").ToSingle(s.YawRateDeg), 0f, 360f);
                 s.RollRateDeg = Clamp(ini.Get(Section, "Roll rate at full roll (deg per s)").ToSingle(s.RollRateDeg), 0f, 360f);
                 s.TurnRoll = Clamp(ini.Get(Section, "Roll into turns (0-1, negative reverses)").ToSingle(s.TurnRoll), -1f, 1f);
-                s.TurnBankLimitDeg = Clamp(ini.Get(Section, "Max bank from turning (degrees)").ToSingle(s.TurnBankLimitDeg), 10f, 90f);
-                s.TurnBankEaseDeg = Clamp(ini.Get(Section, "Turn roll eases off over the last (degrees of bank)").ToSingle(s.TurnBankEaseDeg), 0f, 45f);
+                s.VirtualStick = ini.Get(Section, "Mouse as virtual stick (true/false)").ToBoolean(s.VirtualStick);
+                s.StickTravel = Clamp(ini.Get(Section, "Virtual stick: mouse travel to full turn").ToSingle(s.StickTravel), 20f, 5000f);
+                s.StickDeadZone = Clamp(ini.Get(Section, "Virtual stick: dead zone (0-0.5)").ToSingle(s.StickDeadZone), 0f, 0.5f);
+                s.StickReturn = Clamp(ini.Get(Section, "Virtual stick: drift back to center (share per second; 0 holds)").ToSingle(s.StickReturn), 0f, 5f);
+                s.StickBankDeg = Clamp(ini.Get(Section, "Virtual stick: bank at full turn (degrees)").ToSingle(s.StickBankDeg), 0f, 90f);
+                s.StickMarkerDeg = Clamp(ini.Get(Section, "Virtual stick: marker offset at full turn (degrees)").ToSingle(s.StickMarkerDeg), 1f, 30f);
+                s.StickRecenterKey = ini.Get(Section, "Virtual stick: re-center key").ToString(s.StickRecenterKey);
                 s.Level = Clamp(ini.Get(Section, "Return to level (0-1)").ToSingle(s.Level), 0f, 1f);
                 s.LevelDeadZoneDeg = Clamp(ini.Get(Section, "Level dead zone (degrees of bank)").ToSingle(s.LevelDeadZoneDeg), 0f, 45f);
                 s.LevelFadeEndDeg = Clamp(ini.Get(Section, "Level fades out by (degrees of bank; 180 always rolls upright)").ToSingle(s.LevelFadeEndDeg), 90f, 180f);
@@ -90,6 +101,13 @@ namespace WW2WitM.FlightAssist
         public readonly List<IMyGyro> Gyros = new List<IMyGyro>();
         public bool Engaged;
 
+        // Virtual stick from the pilot's client (-1..1; pitch + = nose down, yaw + = right, as RotationIndicator).
+        public const int StickStaleTicks = 180;
+        const double StickBankIgnoreDeg = 120.0;
+        public double StickPitch, StickYaw;
+        public int StickFrame = int.MinValue / 2;
+        public bool StickShown;
+
         public readonly PitchStats Stats = new PitchStats();
 
         const double LogMinSpeed = 100.0;
@@ -123,9 +141,23 @@ namespace WW2WitM.FlightAssist
                 return true;
             }
 
-            Vector2 mouse = c.RotationIndicator;
-            smoothedPitch += (MathHelper.Clamp(mouse.X / MouseFullScale, -1f, 1f) - smoothedPitch) * s.Alpha;
-            smoothedYaw += (MathHelper.Clamp(mouse.Y / MouseFullScale, -1f, 1f) - smoothedYaw) * s.Alpha;
+            double inPitch, inYaw;
+            bool stick = s.VirtualStick;
+            if (stick)
+            {
+                // The pilot's client sends the stick; a stale one (client gone quiet) counts as centred.
+                bool fresh = MyAPIGateway.Session.GameplayFrameCounter - StickFrame <= StickStaleTicks;
+                inPitch = fresh ? StickPitch : 0.0;
+                inYaw = fresh ? StickYaw : 0.0;
+            }
+            else
+            {
+                Vector2 mouse = c.RotationIndicator;
+                inPitch = MathHelper.Clamp(mouse.X / MouseFullScale, -1f, 1f);
+                inYaw = MathHelper.Clamp(mouse.Y / MouseFullScale, -1f, 1f);
+            }
+            smoothedPitch += (inPitch - smoothedPitch) * s.Alpha;
+            smoothedYaw += (inYaw - smoothedYaw) * s.Alpha;
             double rollInput = c.RollIndicator;
 
             MatrixD m = c.WorldMatrix;
@@ -140,11 +172,23 @@ namespace WW2WitM.FlightAssist
                 Vector3D down = Vector3D.Normalize(gravity);
                 double right = Vector3D.Dot(down, m.Right);
                 double below = -Vector3D.Dot(down, m.Up);
+                // weight: how far the wings are from vertical; near zero the bank angle means nothing.
                 weight = Math.Sqrt(right * right + below * below);
                 bankDeg = MathHelper.ToDegrees(Math.Atan2(right, below));
-                // weight: how far the wings are from vertical; near zero the bank angle means nothing.
-                turnRoll *= 1.0 + (TurnBankFactor(bankDeg * Math.Sign(turnRoll), Math.Abs(bankDeg), s) - 1.0) * weight;
+                if (stick)
+                {
+                    // A held stick would roll forever at a rate: it asks for a bank instead, full roll 30 degrees short of it.
+                    double target = smoothedYaw * s.StickBankDeg;
+                    // Not turning: the return to level below does the work, as without the stick.
+                    turnRoll = !pilotTurning || Math.Abs(bankDeg) >= StickBankIgnoreDeg ? 0.0
+                        : s.TurnRoll * MathHelper.Clamp((target - bankDeg) / 30.0, -1.0, 1.0) * weight;
+                }
+                // On its side or inverted the hull's yaw no longer says which way the turn is (e.g. Rover Camera).
+                else if (Math.Abs(bankDeg) >= 90.0)
+                    turnRoll *= 1.0 - weight;
             }
+            else if (stick)
+                turnRoll = 0.0;
             double roll = rollInput + turnRoll;
             if (!pilotRolling && !pilotTurning && hasDown)
             {
@@ -316,19 +360,6 @@ namespace WW2WitM.FlightAssist
                 Vector3D.Dot(offset, m.Forward) * 100, Vector3D.Dot(offset, m.Up) * 100, Vector3D.Dot(offset, m.Right) * 100,
                 Vector3D.Dot(moment, m.Right) / 1000, -Vector3D.Dot(moment, m.Up) / 1000, Vector3D.Dot(moment, m.Forward) / 1000,
                 gyroMax / 1000, subs, maxSlip, slipGrid, MathHelper.ToDegrees(maxSpin), spinGrid));
-        }
-
-        // Share of the turn roll to apply at a bank (bankInTurn > 0 = already banked toward the turn): full up to the
-        // ease start, falling to zero at the limit, pulling back above it, none at 90+ (on its side or inverted: the hull's
-        // yaw no longer says which way the turn is, e.g. with a camera plugin steering about gravity).
-        static double TurnBankFactor(double bankInTurn, double absBank, AssistSettings s)
-        {
-            if (absBank >= 90.0)
-                return 0.0;
-            double easeStart = s.TurnBankLimitDeg - s.TurnBankEaseDeg;
-            if (bankInTurn <= easeStart)
-                return 1.0;
-            return MathHelper.Clamp((s.TurnBankLimitDeg - bankInTurn) / Math.Max(s.TurnBankEaseDeg, 1.0), -1.0, 1.0);
         }
 
         // Nose-up rate in degrees per second for an angular velocity (negative = nose down).

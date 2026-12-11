@@ -18,6 +18,7 @@ namespace WW2WitM.FlightAssist
         const ushort NetChannel = 47263;
         const byte PacketCommand = 1;
         const byte PacketReply = 2;
+        const byte PacketStick = 3, PacketStickState = 4;
         const byte CmdStatus = 0, CmdOn = 1, CmdOff = 2, CmdToggle = 3, CmdLog = 4, CmdServerOn = 5, CmdServerOff = 6;
         // Sandbox variables, saved with the world: pilots who turned it off (Steam IDs, comma-separated), and the admin switch.
         const string OffVariable = "WitM-FlightAssistOff";
@@ -36,6 +37,7 @@ namespace WW2WitM.FlightAssist
         bool serverOff;
         int tick;
         int errors;
+        VirtualStickClient stickClient;
 
         readonly List<Plane> planes = new List<Plane>();
         readonly Dictionary<long, Plane> planeByGrid = new Dictionary<long, Plane>();
@@ -57,6 +59,7 @@ namespace WW2WitM.FlightAssist
             {
                 MyAPIGateway.Utilities.MessageEnteredSender += OnChat;
                 chatHooked = true;
+                stickClient = new VirtualStickClient();
             }
             if (isServer)
                 MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
@@ -86,6 +89,26 @@ namespace WW2WitM.FlightAssist
 
         public override void UpdateBeforeSimulation()
         {
+            if (stickClient != null)
+            {
+                try
+                {
+                    var packet = stickClient.Update();
+                    if (packet != null)
+                    {
+                        if (isServer)
+                            SetStick(MyAPIGateway.Session.Player != null ? MyAPIGateway.Session.Player.SteamUserId : 0, packet);
+                        else
+                            MyAPIGateway.Multiplayer.SendMessageToServer(NetChannel, packet, false);
+                    }
+                }
+                catch (Exception e)
+                {
+                    if (++errors <= 5)
+                        Log("stick: " + e);
+                    stickClient.Active = false;
+                }
+            }
             if (!isServer)
                 return;
             try
@@ -111,6 +134,8 @@ namespace WW2WitM.FlightAssist
                     var p = planes[i];
                     if (!p.Tick(!serverOff && !OffFor(p.PilotSteamId), logOn.Contains(p.PilotSteamId)))
                         DropAt(i);
+                    else
+                        SyncStickShown(p, p.Engaged && p.Settings.VirtualStick);
                 }
             }
             catch (Exception e)
@@ -130,6 +155,7 @@ namespace WW2WitM.FlightAssist
         {
             var p = planes[i];
             p.Release();
+            SyncStickShown(p, false);
             planeByGrid.Remove(p.Grid.EntityId);
             if (p.Controller != null)
             {
@@ -174,6 +200,7 @@ namespace WW2WitM.FlightAssist
                 else if (plane.Controller != controller || plane.PilotSteamId != player.SteamUserId)
                 {
                     plane.Release();
+                    SyncStickShown(plane, false);
                     plane.Controller = controller;
                     plane.PilotSteamId = player.SteamUserId;
                     Check(plane);
@@ -242,6 +269,57 @@ namespace WW2WitM.FlightAssist
             else { plane.Eligible = true; plane.Reason = air ? "air core" : "[Flight Assist] section"; }
             if (!plane.Eligible && plane.Engaged)
                 plane.Release();
+        }
+
+        public override void Draw()
+        {
+            if (stickClient == null)
+                return;
+            try
+            {
+                stickClient.Draw();
+            }
+            catch (Exception e)
+            {
+                if (++errors <= 5)
+                    Log("stick draw: " + e);
+                stickClient.Active = false;
+            }
+        }
+
+        // Stick packet: [PacketStick][pitch float][yaw float], from the pilot's client.
+        void SetStick(ulong steamId, byte[] data)
+        {
+            if (steamId == 0 || data.Length != 9)
+                return;
+            float pitch = BitConverter.ToSingle(data, 1), yaw = BitConverter.ToSingle(data, 5);
+            if (float.IsNaN(pitch) || float.IsNaN(yaw))
+                return;
+            foreach (var p in planes)
+            {
+                if (p.PilotSteamId != steamId)
+                    continue;
+                p.StickPitch = Math.Max(-1f, Math.Min(1f, pitch));
+                p.StickYaw = Math.Max(-1f, Math.Min(1f, yaw));
+                p.StickFrame = MyAPIGateway.Session.GameplayFrameCounter;
+            }
+        }
+
+        // Tells the pilot's client when the stick is in use, so it reads the mouse and draws the marker only then.
+        void SyncStickShown(Plane p, bool shown)
+        {
+            if (p.StickShown == shown)
+                return;
+            p.StickShown = shown;
+            var local = MyAPIGateway.Session.Player;
+            if (local != null && local.SteamUserId == p.PilotSteamId)
+            {
+                if (stickClient != null)
+                    stickClient.SetActive(shown);
+                return;
+            }
+            if (p.PilotSteamId != 0)
+                MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, new byte[] { PacketStickState, (byte)(shown ? 1 : 0) }, p.PilotSteamId);
         }
 
         bool ReadSettings(Plane plane)
@@ -387,6 +465,14 @@ namespace WW2WitM.FlightAssist
                 else if (data[0] == PacketReply && fromServer && !isServer)
                 {
                     Show(Encoding.UTF8.GetString(data, 1, data.Length - 1));
+                }
+                else if (data[0] == PacketStick && isServer && !fromServer)
+                {
+                    SetStick(sender, data);
+                }
+                else if (data[0] == PacketStickState && fromServer && !isServer && data.Length == 2 && stickClient != null)
+                {
+                    stickClient.SetActive(data[1] != 0);
                 }
             }
             catch (Exception e)
