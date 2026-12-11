@@ -31,7 +31,6 @@ namespace WW2WitM.WarNewsSystem
         [ProtoMember(8)] public double EyeX;
         [ProtoMember(9)] public double EyeY;
         [ProtoMember(10)] public double EyeZ;
-        [ProtoMember(11)] public string View = "";   // debug: first or third person
         [ProtoMember(12)] public List<double> Aims;  // more aim directions, x y z each: the game's dot, the screen centre
     }
 
@@ -90,8 +89,6 @@ namespace WW2WitM.WarNewsSystem
         private const double Range = 4000;
         private const double ConeDegrees = 3;
         private const double MaxEyeOffset = 300;     // the view may sit this far from the Recon Camera (third person)
-        public static bool ShowDebug = true;         // refusals tell why in chat (owner test 2026-12-11); set false when done
-        private string debugView = "", lastDebug = "";
         private const double HoldSeconds = 3, HoldLate = 6;
         private const double MinSpeed = 30, MinHeight = 20;
         private const double CameraCooldown = 15;
@@ -298,7 +295,6 @@ namespace WW2WitM.WarNewsSystem
         // on screen, and it stays put while that point is behind the view; looking through a camera it is the centre.
         // dotLocal is the dot's direction in view space (forward is -Z), followed every tick like the game does.
         private Vector3D dotLocal = new Vector3D(0, 0, -1);
-        private string dotState = "centre";
 
         private void TrackDot()
         {
@@ -310,18 +306,12 @@ namespace WW2WitM.WarNewsSystem
             if (seat == null || controller is IMyCameraBlock || !(controller is IMyEntity))
             {
                 dotLocal = new Vector3D(0, 0, -1);
-                dotState = "centre";
                 return;
             }
             var ahead = seat.GetPosition() + 1000.0 * seat.WorldMatrix.Forward;
             var local = Vector3D.TransformNormal(ahead - view.WorldMatrix.Translation, MatrixD.Transpose(view.WorldMatrix));
             if (local.Z < 0)
-            {
                 dotLocal = Vector3D.Normalize(local);
-                dotState = "on the nose line";
-            }
-            else
-                dotState = "frozen";
 
             // WeaponCore's third-person dot (CoreSystems TargetUiDraw.DrawSelector / InitPointerOffset): fixed on screen,
             // above the centre by default (0.5), moved 0.05 per Ctrl + mouse-wheel step, between -1.25 and 1.25.
@@ -360,12 +350,9 @@ namespace WW2WitM.WarNewsSystem
             var game = Vector3D.TransformNormal(dotLocal, w);
             var centre = w.Forward;
             var eye = w.Translation;
-            var controller = MyAPIGateway.Session.CameraController;
             var packet = new ReconPacket { Kind = kind, Camera = camera, X = dir.X, Y = dir.Y, Z = dir.Z,
                 HasEye = true, EyeX = eye.X, EyeY = eye.Y, EyeZ = eye.Z,
-                Aims = new List<double> { game.X, game.Y, game.Z, centre.X, centre.Y, centre.Z },
-                View = (controller == null ? "no view" : controller.IsInFirstPersonView ? "first person" : "third person")
-                    + ", game dot " + dotState };
+                Aims = new List<double> { game.X, game.Y, game.Z, centre.X, centre.Y, centre.Z } };
             var local = MyAPIGateway.Session.Player;
             if (isServer && local != null)
                 Handle(local.SteamUserId, packet);
@@ -425,7 +412,6 @@ namespace WW2WitM.WarNewsSystem
             try
             {
                 Vector3D? eye = packet.HasEye ? new Vector3D(packet.EyeX, packet.EyeY, packet.EyeZ) : (Vector3D?)null;
-                debugView = string.IsNullOrEmpty(packet.View) ? "view unknown" : packet.View;
                 List<Vector3D> more = null;
                 if (packet.Aims != null && packet.Aims.Count >= 3)
                 {
@@ -477,11 +463,6 @@ namespace WW2WitM.WarNewsSystem
             if (target == null)
             {
                 pending.Remove(identity);
-                if (ShowDebug)
-                {
-                    why += " [debug" + (debugView == "" ? "" : " " + debugView) + ": " + lastDebug + "]";
-                    WarNewsSession.Log("recon debug: " + why);
-                }
                 return "!" + why;
             }
             if (target.NotTarget)
@@ -579,8 +560,6 @@ namespace WW2WitM.WarNewsSystem
 
         // The nearest enemy grid within range, cone and line of sight; a real target is preferred over debris in front of it.
         // The cone is aimed from the player's view (eye); range and line of sight are measured from the Recon Camera.
-        private static readonly string[] AimNames = { "WeaponCore dot", "game dot", "screen centre" };
-
         private Target FindTarget(IMyCameraBlock camera, Vector3D? eye, Vector3D dir, List<Vector3D> more, string side, out string why)
         {
             why = "";
@@ -598,14 +577,11 @@ namespace WW2WitM.WarNewsSystem
             var origin = camera.GetPosition();
             var aimFrom = eye ?? origin;
             double eyeOffset = aimFrom.IsValid() ? Vector3D.Distance(aimFrom, origin) : double.MaxValue;
-            lastDebug = "view " + (eye == null ? "not sent" : eyeOffset.ToString("0") + " m from the camera");
             if (eyeOffset > MaxEyeOffset)
             {
                 why = "Photo failed: your view is too far from the plane.";
                 return null;
             }
-            IMyCubeGrid dbgGrid = null;
-            double dbgAngle = double.MaxValue, dbgCone = 0, dbgDist = 0;
             var own = new HashSet<long>();
             foreach (var g in group)
                 own.Add(g.EntityId);
@@ -634,17 +610,6 @@ namespace WW2WitM.WarNewsSystem
                 double dot = -1;
                 foreach (var a in aims)
                     dot = Math.Max(dot, Vector3D.Dot(look / lookDist, a));
-                if (ShowDebug)
-                {
-                    double angle = Math.Acos(MathHelper.Clamp(dot, -1, 1));
-                    if (angle < dbgAngle)
-                    {
-                        dbgAngle = angle;
-                        dbgGrid = grid;
-                        dbgCone = cone;
-                        dbgDist = dist;
-                    }
-                }
                 if (dot < cosLimit)
                     continue;
                 var main = MainGrid(grid);
@@ -662,26 +627,6 @@ namespace WW2WitM.WarNewsSystem
                     bestReal = t;
             }
             var pick = bestReal ?? best;
-            if (pick == null && ShowDebug)
-            {
-                if (dbgGrid == null)
-                    lastDebug += "; no grid within " + (Range / 1000) + " km";
-                else
-                {
-                    var main = MainGrid(dbgGrid);
-                    var t = Describe(main);
-                    var nose = Vector3D.Normalize(dbgGrid.WorldVolume.Center - origin);
-                    double noseAngle = Math.Acos(MathHelper.Clamp(Vector3D.Dot(nose, camera.WorldMatrix.Forward), -1, 1));
-                    var look = Vector3D.Normalize(dbgGrid.WorldVolume.Center - aimFrom);
-                    var angles = new StringBuilder();
-                    for (int i = 0; i < aims.Count; i++)
-                        angles.Append(i == 0 ? "" : ", ").Append(MathHelper.ToDegrees(Math.Acos(MathHelper.Clamp(Vector3D.Dot(look, aims[i]), -1, 1))).ToString("0.0"))
-                            .Append(" deg from the ").Append(aims.Count == 1 ? "aim" : i < AimNames.Length ? AimNames[i] : "aim " + i);
-                    lastDebug += "; grid nearest an aim: '" + main.CustomName + "' (" + (t == null || t.Side == "" ? "no side" : t.Side == side ? "your side" : t.Side)
-                        + "), " + dbgDist.ToString("0") + " m, " + angles + " (allowed " + MathHelper.ToDegrees(dbgCone).ToString("0.0") + "), "
-                        + MathHelper.ToDegrees(noseAngle).ToString("0.0") + " deg from the camera's front, terrain " + (InSight(origin, dbgGrid) ? "clear" : "in the way");
-                }
-            }
             Group(camera.CubeGrid);
             if (pick == null)
                 why = "Photo failed: no enemy in view within " + (Range / 1000) + " km.";
