@@ -232,6 +232,8 @@ namespace WW2WitM.WarNewsSystem
         public override void UpdateAfterSimulation()
         {
             tick++;
+            if (MyAPIGateway.Session.Player != null)
+                TrackDot();
             if (holdTick >= 0 && tick - holdTick >= HoldTicks)
             {
                 holdTick = -1;
@@ -291,19 +293,51 @@ namespace WW2WitM.WarNewsSystem
                 holdTick = -1;
         }
 
-        // The aim is the screen's centre in every view (first person, through the camera, third person):
-        // the view camera's position and direction go to the server (owner 2026-12-11).
+        // The game's aiming dot (MyShipController.DrawHud): in a seat it sits where a point 1000 m ahead of the seat lands
+        // on screen, and it stays put while that point is behind the view; looking through a camera it is the centre.
+        // dotLocal is the dot's direction in view space (forward is -Z), followed every tick like the game does.
+        private Vector3D dotLocal = new Vector3D(0, 0, -1);
+        private string dotState = "centre";
+
+        private void TrackDot()
+        {
+            var view = MyAPIGateway.Session.Camera;
+            if (view == null)
+                return;
+            var controller = MyAPIGateway.Session.CameraController;
+            var seat = MyAPIGateway.Session.ControlledObject as IMyShipController;
+            if (seat == null || controller is IMyCameraBlock || !(controller is IMyEntity))
+            {
+                dotLocal = new Vector3D(0, 0, -1);
+                dotState = "centre";
+                return;
+            }
+            var ahead = seat.GetPosition() + 1000.0 * seat.WorldMatrix.Forward;
+            var local = Vector3D.TransformNormal(ahead - view.WorldMatrix.Translation, MatrixD.Transpose(view.WorldMatrix));
+            if (local.Z < 0)
+            {
+                dotLocal = Vector3D.Normalize(local);
+                dotState = "on the nose line";
+            }
+            else
+                dotState = "frozen";
+        }
+
+        // The aim is the line from the player's view through the game's aiming dot (first person, third person,
+        // through the camera); the view's position and that direction go to the server (owner 2026-12-11).
         private bool SendRequest(int kind, long camera)
         {
             var view = MyAPIGateway.Session.Camera;
             if (view == null)
                 return false;
-            var dir = view.WorldMatrix.Forward;
+            TrackDot();
+            var dir = Vector3D.TransformNormal(dotLocal, view.WorldMatrix);
             var eye = view.WorldMatrix.Translation;
             var controller = MyAPIGateway.Session.CameraController;
             var packet = new ReconPacket { Kind = kind, Camera = camera, X = dir.X, Y = dir.Y, Z = dir.Z,
                 HasEye = true, EyeX = eye.X, EyeY = eye.Y, EyeZ = eye.Z,
-                View = controller == null ? "no view" : controller.IsInFirstPersonView ? "first person" : "third person" };
+                View = (controller == null ? "no view" : controller.IsInFirstPersonView ? "first person" : "third person")
+                    + ", dot " + dotState };
             var local = MyAPIGateway.Session.Player;
             if (isServer && local != null)
                 Handle(local.SteamUserId, packet);
@@ -595,7 +629,7 @@ namespace WW2WitM.WarNewsSystem
                     var nose = Vector3D.Normalize(dbgGrid.WorldVolume.Center - origin);
                     double noseAngle = Math.Acos(MathHelper.Clamp(Vector3D.Dot(nose, camera.WorldMatrix.Forward), -1, 1));
                     lastDebug += "; grid nearest the centre: '" + main.CustomName + "' (" + (t == null || t.Side == "" ? "no side" : t.Side == side ? "your side" : t.Side)
-                        + "), " + dbgDist.ToString("0") + " m, " + MathHelper.ToDegrees(dbgAngle).ToString("0.0") + " deg from the screen centre (allowed "
+                        + "), " + dbgDist.ToString("0") + " m, " + MathHelper.ToDegrees(dbgAngle).ToString("0.0") + " deg from the aiming dot (allowed "
                         + MathHelper.ToDegrees(dbgCone).ToString("0.0") + "), " + MathHelper.ToDegrees(noseAngle).ToString("0.0") + " deg from the camera's front, terrain "
                         + (InSight(origin, dbgGrid) ? "clear" : "in the way");
                 }
