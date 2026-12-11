@@ -32,6 +32,7 @@ namespace WW2WitM.WarNewsSystem
         [ProtoMember(9)] public double EyeY;
         [ProtoMember(10)] public double EyeZ;
         [ProtoMember(11)] public string View = "";   // debug: first or third person
+        [ProtoMember(12)] public List<double> Aims;  // more aim directions, x y z each: the game's dot, the screen centre
     }
 
     [ProtoContract]
@@ -280,8 +281,14 @@ namespace WW2WitM.WarNewsSystem
             MyAPIGateway.TerminalControls.AddAction<IMyCameraBlock>(a);
         }
 
+        private int pressTick = -1000;
+
         private void Press(long camera)
         {
+            // one key press can reach here twice; a second press within 1 s is ignored
+            if (tick - pressTick < 60)
+                return;
+            pressTick = tick;
             if (holdTick >= 0)
             {
                 MyAPIGateway.Utilities.ShowNotification("Photo already in progress: hold the target in view.", 2000);
@@ -321,23 +328,50 @@ namespace WW2WitM.WarNewsSystem
             }
             else
                 dotState = "frozen";
+
+            // WeaponCore's third-person dot (CoreSystems TargetUiDraw.DrawSelector / InitPointerOffset): fixed on screen,
+            // above the centre by default (0.5), moved 0.05 per Ctrl + mouse-wheel step, between -1.25 and 1.25.
+            if (!controller.IsInFirstPersonView && MyAPIGateway.Input != null && MyAPIGateway.Gui != null
+                && !MyAPIGateway.Gui.ChatEntryVisible && !MyAPIGateway.Gui.IsCursorVisible && MyAPIGateway.Input.IsAnyCtrlKeyPressed())
+            {
+                int wheel = MyAPIGateway.Input.DeltaMouseScrollWheelValue();
+                if (wheel != 0)
+                    wcDotY = MathHelper.Clamp(wcDotY + (wheel > 0 ? 0.05f : -0.05f), -1.25f, 1.25f);
+            }
         }
 
-        // The aim is the line from the player's view through the game's aiming dot (first person, third person,
-        // through the camera); the view's position and that direction go to the server (owner 2026-12-11).
+        private float wcDotY = 0.5f;
+
+        // WeaponCore's dot in view space; the screen centre in first person or through a camera.
+        private Vector3D WcDotLocal()
+        {
+            var view = MyAPIGateway.Session.Camera;
+            var controller = MyAPIGateway.Session.CameraController;
+            if (view == null || controller == null || controller.IsInFirstPersonView || controller is IMyCameraBlock)
+                return new Vector3D(0, 0, -1);
+            double y = wcDotY * 0.075 * Math.Tan(view.FovWithZoom * 0.5);
+            return Vector3D.Normalize(new Vector3D(0, y, -0.1));
+        }
+
+        // Three aims go to the server, any of them may take the photo: WeaponCore's dot, the game's dot and the
+        // screen centre (first person and through the camera they agree). Also the view's position (owner 2026-12-11).
         private bool SendRequest(int kind, long camera)
         {
             var view = MyAPIGateway.Session.Camera;
             if (view == null)
                 return false;
             TrackDot();
-            var dir = Vector3D.TransformNormal(dotLocal, view.WorldMatrix);
-            var eye = view.WorldMatrix.Translation;
+            var w = view.WorldMatrix;
+            var dir = Vector3D.TransformNormal(WcDotLocal(), w);
+            var game = Vector3D.TransformNormal(dotLocal, w);
+            var centre = w.Forward;
+            var eye = w.Translation;
             var controller = MyAPIGateway.Session.CameraController;
             var packet = new ReconPacket { Kind = kind, Camera = camera, X = dir.X, Y = dir.Y, Z = dir.Z,
                 HasEye = true, EyeX = eye.X, EyeY = eye.Y, EyeZ = eye.Z,
+                Aims = new List<double> { game.X, game.Y, game.Z, centre.X, centre.Y, centre.Z },
                 View = (controller == null ? "no view" : controller.IsInFirstPersonView ? "first person" : "third person")
-                    + ", dot " + dotState };
+                    + ", game dot " + dotState };
             var local = MyAPIGateway.Session.Player;
             if (isServer && local != null)
                 Handle(local.SteamUserId, packet);
@@ -398,7 +432,14 @@ namespace WW2WitM.WarNewsSystem
             {
                 Vector3D? eye = packet.HasEye ? new Vector3D(packet.EyeX, packet.EyeY, packet.EyeZ) : (Vector3D?)null;
                 debugView = string.IsNullOrEmpty(packet.View) ? "view unknown" : packet.View;
-                reply = Request(identity, packet.Kind, packet.Camera, new Vector3D(packet.X, packet.Y, packet.Z), eye);
+                List<Vector3D> more = null;
+                if (packet.Aims != null && packet.Aims.Count >= 3)
+                {
+                    more = new List<Vector3D>();
+                    for (int i = 0; i + 2 < packet.Aims.Count && more.Count < 4; i += 3)
+                        more.Add(new Vector3D(packet.Aims[i], packet.Aims[i + 1], packet.Aims[i + 2]));
+                }
+                reply = Request(identity, packet.Kind, packet.Camera, new Vector3D(packet.X, packet.Y, packet.Z), eye, more);
             }
             catch (Exception e)
             {
@@ -412,15 +453,15 @@ namespace WW2WitM.WarNewsSystem
         // ---------------- server: a photo ----------------
 
         // Server: phase 0 starts a photo, phase 1 (3 s later) takes it. Returns the reply; a leading "!" ends the client's hold.
-        // eye: where the player's view sits (null: the Recon Camera itself).
-        public static string Request(long identity, int phase, long cameraId, Vector3D dir, Vector3D? eye = null)
+        // eye: where the player's view sits (null: the Recon Camera itself). more: other aims from the eye; any one may hit.
+        public static string Request(long identity, int phase, long cameraId, Vector3D dir, Vector3D? eye = null, List<Vector3D> more = null)
         {
             if (instance == null || !instance.isServer)
                 return null;
-            return instance.DoRequest(identity, phase, cameraId, dir, eye);
+            return instance.DoRequest(identity, phase, cameraId, dir, eye, more);
         }
 
-        private string DoRequest(long identity, int phase, long cameraId, Vector3D dir, Vector3D? eye)
+        private string DoRequest(long identity, int phase, long cameraId, Vector3D dir, Vector3D? eye, List<Vector3D> more)
         {
             var now = Now();
             if (phase == 0)
@@ -438,7 +479,7 @@ namespace WW2WitM.WarNewsSystem
                 return "!" + why;
             }
             var side = Scoreboard.SideOf(identity);
-            var target = FindTarget(camera, eye, dir, side, out why);
+            var target = FindTarget(camera, eye, dir, more, side, out why);
             if (target == null)
             {
                 pending.Remove(identity);
@@ -544,7 +585,9 @@ namespace WW2WitM.WarNewsSystem
 
         // The nearest enemy grid within range, cone and line of sight; a real target is preferred over debris in front of it.
         // The cone is aimed from the player's view (eye); range and line of sight are measured from the Recon Camera.
-        private Target FindTarget(IMyCameraBlock camera, Vector3D? eye, Vector3D dir, string side, out string why)
+        private static readonly string[] AimNames = { "WeaponCore dot", "game dot", "screen centre" };
+
+        private Target FindTarget(IMyCameraBlock camera, Vector3D? eye, Vector3D dir, List<Vector3D> more, string side, out string why)
         {
             why = "";
             if (!dir.IsValid() || dir.LengthSquared() < 0.5)
@@ -553,6 +596,11 @@ namespace WW2WitM.WarNewsSystem
                 return null;
             }
             dir.Normalize();
+            var aims = new List<Vector3D> { dir };
+            if (more != null)
+                foreach (var m in more)
+                    if (m.IsValid() && m.LengthSquared() > 0.5)
+                        aims.Add(Vector3D.Normalize(m));
             var origin = camera.GetPosition();
             var aimFrom = eye ?? origin;
             double eyeOffset = aimFrom.IsValid() ? Vector3D.Distance(aimFrom, origin) : double.MaxValue;
@@ -589,7 +637,9 @@ namespace WW2WitM.WarNewsSystem
                 // 3 degrees, widened by half the target's angular radius so the hull of a big ship counts, not only its middle.
                 double cone = MathHelper.ToRadians(ConeDegrees) + Math.Atan(0.5 * volume.Radius / lookDist);
                 cosLimit = Math.Cos(Math.Min(cone, MathHelper.PiOver2));
-                double dot = Vector3D.Dot(look / lookDist, dir);
+                double dot = -1;
+                foreach (var a in aims)
+                    dot = Math.Max(dot, Vector3D.Dot(look / lookDist, a));
                 if (ShowDebug)
                 {
                     double angle = Math.Acos(MathHelper.Clamp(dot, -1, 1));
@@ -628,10 +678,14 @@ namespace WW2WitM.WarNewsSystem
                     var t = Describe(main);
                     var nose = Vector3D.Normalize(dbgGrid.WorldVolume.Center - origin);
                     double noseAngle = Math.Acos(MathHelper.Clamp(Vector3D.Dot(nose, camera.WorldMatrix.Forward), -1, 1));
-                    lastDebug += "; grid nearest the centre: '" + main.CustomName + "' (" + (t == null || t.Side == "" ? "no side" : t.Side == side ? "your side" : t.Side)
-                        + "), " + dbgDist.ToString("0") + " m, " + MathHelper.ToDegrees(dbgAngle).ToString("0.0") + " deg from the aiming dot (allowed "
-                        + MathHelper.ToDegrees(dbgCone).ToString("0.0") + "), " + MathHelper.ToDegrees(noseAngle).ToString("0.0") + " deg from the camera's front, terrain "
-                        + (InSight(origin, dbgGrid) ? "clear" : "in the way");
+                    var look = Vector3D.Normalize(dbgGrid.WorldVolume.Center - aimFrom);
+                    var angles = new StringBuilder();
+                    for (int i = 0; i < aims.Count; i++)
+                        angles.Append(i == 0 ? "" : ", ").Append(MathHelper.ToDegrees(Math.Acos(MathHelper.Clamp(Vector3D.Dot(look, aims[i]), -1, 1))).ToString("0.0"))
+                            .Append(" deg from the ").Append(aims.Count == 1 ? "aim" : i < AimNames.Length ? AimNames[i] : "aim " + i);
+                    lastDebug += "; grid nearest an aim: '" + main.CustomName + "' (" + (t == null || t.Side == "" ? "no side" : t.Side == side ? "your side" : t.Side)
+                        + "), " + dbgDist.ToString("0") + " m, " + angles + " (allowed " + MathHelper.ToDegrees(dbgCone).ToString("0.0") + "), "
+                        + MathHelper.ToDegrees(noseAngle).ToString("0.0") + " deg from the camera's front, terrain " + (InSight(origin, dbgGrid) ? "clear" : "in the way");
                 }
             }
             Group(camera.CubeGrid);
