@@ -18,8 +18,11 @@ namespace WW2WitM.FlightAssist
 
         public float PitchRateDeg = 60f;
         public float YawRateDeg = 30f;
-        public float RollRateDeg = 100f;
-        public float TurnRoll = 0.8f;
+        // Softer roll (owner 2026-12-11, Ro43): was 100 deg/s keys and 0.8 turn roll (80 deg/s) with no bank limit.
+        public float RollRateDeg = 60f;
+        public float TurnRoll = 0.6f;
+        public float TurnBankLimitDeg = 45f;
+        public float TurnBankEaseDeg = 15f;
         public float Level = 0.3f;
         public float LevelDeadZoneDeg = 3f;
         public float LevelFadeEndDeg = 150f;
@@ -40,6 +43,8 @@ namespace WW2WitM.FlightAssist
                 s.YawRateDeg = Clamp(ini.Get(Section, "Yaw rate at full mouse (deg per s)").ToSingle(s.YawRateDeg), 0f, 360f);
                 s.RollRateDeg = Clamp(ini.Get(Section, "Roll rate at full roll (deg per s)").ToSingle(s.RollRateDeg), 0f, 360f);
                 s.TurnRoll = Clamp(ini.Get(Section, "Roll into turns (0-1, negative reverses)").ToSingle(s.TurnRoll), -1f, 1f);
+                s.TurnBankLimitDeg = Clamp(ini.Get(Section, "Max bank from turning (degrees)").ToSingle(s.TurnBankLimitDeg), 10f, 90f);
+                s.TurnBankEaseDeg = Clamp(ini.Get(Section, "Turn roll eases off over the last (degrees of bank)").ToSingle(s.TurnBankEaseDeg), 0f, 45f);
                 s.Level = Clamp(ini.Get(Section, "Return to level (0-1)").ToSingle(s.Level), 0f, 1f);
                 s.LevelDeadZoneDeg = Clamp(ini.Get(Section, "Level dead zone (degrees of bank)").ToSingle(s.LevelDeadZoneDeg), 0f, 45f);
                 s.LevelFadeEndDeg = Clamp(ini.Get(Section, "Level fades out by (degrees of bank; 180 always rolls upright)").ToSingle(s.LevelFadeEndDeg), 90f, 180f);
@@ -124,17 +129,25 @@ namespace WW2WitM.FlightAssist
             double rollInput = c.RollIndicator;
 
             MatrixD m = c.WorldMatrix;
-            double roll = rollInput + s.TurnRoll * smoothedYaw;
+            double turnRoll = s.TurnRoll * smoothedYaw;
             bool pilotRolling = Math.Abs(rollInput) > 0.01;
             bool pilotTurning = Math.Abs(smoothedYaw) > 0.02;
             Vector3D gravity = c.GetNaturalGravity();
-            if (!pilotRolling && !pilotTurning && gravity.LengthSquared() > 0.01)
+            bool hasDown = gravity.LengthSquared() > 0.01;
+            double weight = 0, bankDeg = 0;
+            if (hasDown)
             {
                 Vector3D down = Vector3D.Normalize(gravity);
                 double right = Vector3D.Dot(down, m.Right);
                 double below = -Vector3D.Dot(down, m.Up);
-                double weight = Math.Sqrt(right * right + below * below);
-                double bankDeg = MathHelper.ToDegrees(Math.Atan2(right, below));
+                weight = Math.Sqrt(right * right + below * below);
+                bankDeg = MathHelper.ToDegrees(Math.Atan2(right, below));
+                // weight: how far the wings are from vertical; near zero the bank angle means nothing.
+                turnRoll *= 1.0 + (TurnBankFactor(bankDeg * Math.Sign(turnRoll), Math.Abs(bankDeg), s) - 1.0) * weight;
+            }
+            double roll = rollInput + turnRoll;
+            if (!pilotRolling && !pilotTurning && hasDown)
+            {
                 double absBank = Math.Abs(bankDeg);
                 double fade = absBank <= 90.0 || s.LevelFadeEndDeg >= 180f ? 1.0
                     : MathHelper.Clamp((s.LevelFadeEndDeg - absBank) / Math.Max(s.LevelFadeEndDeg - 90.0, 1.0), 0.0, 1.0);
@@ -303,6 +316,19 @@ namespace WW2WitM.FlightAssist
                 Vector3D.Dot(offset, m.Forward) * 100, Vector3D.Dot(offset, m.Up) * 100, Vector3D.Dot(offset, m.Right) * 100,
                 Vector3D.Dot(moment, m.Right) / 1000, -Vector3D.Dot(moment, m.Up) / 1000, Vector3D.Dot(moment, m.Forward) / 1000,
                 gyroMax / 1000, subs, maxSlip, slipGrid, MathHelper.ToDegrees(maxSpin), spinGrid));
+        }
+
+        // Share of the turn roll to apply at a bank (bankInTurn > 0 = already banked toward the turn): full up to the
+        // ease start, falling to zero at the limit, pulling back above it, none at 90+ (on its side or inverted: the hull's
+        // yaw no longer says which way the turn is, e.g. with a camera plugin steering about gravity).
+        static double TurnBankFactor(double bankInTurn, double absBank, AssistSettings s)
+        {
+            if (absBank >= 90.0)
+                return 0.0;
+            double easeStart = s.TurnBankLimitDeg - s.TurnBankEaseDeg;
+            if (bankInTurn <= easeStart)
+                return 1.0;
+            return MathHelper.Clamp((s.TurnBankLimitDeg - bankInTurn) / Math.Max(s.TurnBankEaseDeg, 1.0), -1.0, 1.0);
         }
 
         // Nose-up rate in degrees per second for an angular velocity (negative = nose down).
