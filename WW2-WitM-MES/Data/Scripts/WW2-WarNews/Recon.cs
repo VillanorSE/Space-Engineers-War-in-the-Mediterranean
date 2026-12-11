@@ -27,6 +27,10 @@ namespace WW2WitM.WarNewsSystem
         [ProtoMember(4)] public double Y;
         [ProtoMember(5)] public double Z;
         [ProtoMember(6)] public string Text = "";
+        [ProtoMember(7)] public bool HasEye;     // the view camera's position (third person sits away from the plane)
+        [ProtoMember(8)] public double EyeX;
+        [ProtoMember(9)] public double EyeY;
+        [ProtoMember(10)] public double EyeZ;
     }
 
     [ProtoContract]
@@ -83,6 +87,7 @@ namespace WW2WitM.WarNewsSystem
         private const string StateVariable = "WW2-Recon-State";
         private const double Range = 4000;
         private const double ConeDegrees = 3;
+        private const double MaxEyeOffset = 200;     // the view may sit this far from the Recon Camera (third person)
         private const double HoldSeconds = 3, HoldLate = 6;
         private const double MinSpeed = 30, MinHeight = 20;
         private const double CameraCooldown = 15;
@@ -283,23 +288,17 @@ namespace WW2WitM.WarNewsSystem
                 holdTick = -1;
         }
 
-        // The aim: in first person (head or free look in a seat, or looking through the camera) where the player looks;
-        // in third person the Recon Camera's own forward, as the third-person view sits behind the plane (owner test 2026-12-10).
+        // The aim is the screen's centre in every view (first person, through the camera, third person):
+        // the view camera's position and direction go to the server (owner 2026-12-11).
         private bool SendRequest(int kind, long camera)
         {
             var view = MyAPIGateway.Session.Camera;
-            var controller = MyAPIGateway.Session.CameraController;
-            var block = MyAPIGateway.Entities.GetEntityById(camera) as IMyCameraBlock;
-            Vector3D dir;
-            if (view != null && controller != null && controller.IsInFirstPersonView)
-                dir = view.WorldMatrix.Forward;
-            else if (block != null)
-                dir = block.WorldMatrix.Forward;
-            else if (view != null)
-                dir = view.WorldMatrix.Forward;
-            else
+            if (view == null)
                 return false;
-            var packet = new ReconPacket { Kind = kind, Camera = camera, X = dir.X, Y = dir.Y, Z = dir.Z };
+            var dir = view.WorldMatrix.Forward;
+            var eye = view.WorldMatrix.Translation;
+            var packet = new ReconPacket { Kind = kind, Camera = camera, X = dir.X, Y = dir.Y, Z = dir.Z,
+                HasEye = true, EyeX = eye.X, EyeY = eye.Y, EyeZ = eye.Z };
             var local = MyAPIGateway.Session.Player;
             if (isServer && local != null)
                 Handle(local.SteamUserId, packet);
@@ -358,7 +357,8 @@ namespace WW2WitM.WarNewsSystem
             string reply;
             try
             {
-                reply = Request(identity, packet.Kind, packet.Camera, new Vector3D(packet.X, packet.Y, packet.Z));
+                Vector3D? eye = packet.HasEye ? new Vector3D(packet.EyeX, packet.EyeY, packet.EyeZ) : (Vector3D?)null;
+                reply = Request(identity, packet.Kind, packet.Camera, new Vector3D(packet.X, packet.Y, packet.Z), eye);
             }
             catch (Exception e)
             {
@@ -372,14 +372,15 @@ namespace WW2WitM.WarNewsSystem
         // ---------------- server: a photo ----------------
 
         // Server: phase 0 starts a photo, phase 1 (3 s later) takes it. Returns the reply; a leading "!" ends the client's hold.
-        public static string Request(long identity, int phase, long cameraId, Vector3D dir)
+        // eye: where the player's view sits (null: the Recon Camera itself).
+        public static string Request(long identity, int phase, long cameraId, Vector3D dir, Vector3D? eye = null)
         {
             if (instance == null || !instance.isServer)
                 return null;
-            return instance.DoRequest(identity, phase, cameraId, dir);
+            return instance.DoRequest(identity, phase, cameraId, dir, eye);
         }
 
-        private string DoRequest(long identity, int phase, long cameraId, Vector3D dir)
+        private string DoRequest(long identity, int phase, long cameraId, Vector3D dir, Vector3D? eye)
         {
             var now = Now();
             if (phase == 0)
@@ -397,7 +398,7 @@ namespace WW2WitM.WarNewsSystem
                 return "!" + why;
             }
             var side = Scoreboard.SideOf(identity);
-            var target = FindTarget(camera, dir, side, out why);
+            var target = FindTarget(camera, eye, dir, side, out why);
             if (target == null)
             {
                 pending.Remove(identity);
@@ -497,7 +498,8 @@ namespace WW2WitM.WarNewsSystem
         }
 
         // The nearest enemy grid within range, cone and line of sight; a real target is preferred over debris in front of it.
-        private Target FindTarget(IMyCameraBlock camera, Vector3D dir, string side, out string why)
+        // The cone is aimed from the player's view (eye); range and line of sight are measured from the Recon Camera.
+        private Target FindTarget(IMyCameraBlock camera, Vector3D? eye, Vector3D dir, string side, out string why)
         {
             why = "";
             if (!dir.IsValid() || dir.LengthSquared() < 0.5)
@@ -507,6 +509,12 @@ namespace WW2WitM.WarNewsSystem
             }
             dir.Normalize();
             var origin = camera.GetPosition();
+            var aimFrom = eye ?? origin;
+            if (!aimFrom.IsValid() || Vector3D.DistanceSquared(aimFrom, origin) > MaxEyeOffset * MaxEyeOffset)
+            {
+                why = "Photo failed: your view is too far from the plane.";
+                return null;
+            }
             var own = new HashSet<long>();
             foreach (var g in group)
                 own.Add(g.EntityId);
@@ -525,10 +533,14 @@ namespace WW2WitM.WarNewsSystem
                 double dist = to.Length();
                 if (dist > Range || dist < 1)
                     continue;
+                var look = volume.Center - aimFrom;
+                double lookDist = look.Length();
+                if (lookDist < 1)
+                    continue;
                 // 3 degrees, widened by half the target's angular radius so the hull of a big ship counts, not only its middle.
-                double cone = MathHelper.ToRadians(ConeDegrees) + Math.Atan(0.5 * volume.Radius / dist);
+                double cone = MathHelper.ToRadians(ConeDegrees) + Math.Atan(0.5 * volume.Radius / lookDist);
                 cosLimit = Math.Cos(Math.Min(cone, MathHelper.PiOver2));
-                if (Vector3D.Dot(to / dist, dir) < cosLimit)
+                if (Vector3D.Dot(look / lookDist, dir) < cosLimit)
                     continue;
                 var main = MainGrid(grid);
                 if (!seen.Add(main.EntityId))
