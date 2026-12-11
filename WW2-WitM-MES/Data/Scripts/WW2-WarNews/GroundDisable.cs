@@ -48,6 +48,13 @@ namespace WW2WitM.Supply
             blocks.Clear();
         }
 
+        // Server: a watched NPC ground vehicle lost its engine or a wheel (Recon refuses to photograph it).
+        public static bool IsDisabled(long gridId)
+        {
+            Watched w;
+            return watched.TryGetValue(gridId, out w) && w.Disabled;
+        }
+
         public static void Update(int tick)
         {
             if (tick % ScanTicks == 0)
