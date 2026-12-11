@@ -281,14 +281,8 @@ namespace WW2WitM.WarNewsSystem
             MyAPIGateway.TerminalControls.AddAction<IMyCameraBlock>(a);
         }
 
-        private int pressTick = -1000;
-
         private void Press(long camera)
         {
-            // one key press can reach here twice; a second press within 1 s is ignored
-            if (tick - pressTick < 60)
-                return;
-            pressTick = tick;
             if (holdTick >= 0)
             {
                 MyAPIGateway.Utilities.ShowNotification("Photo already in progress: hold the target in view.", 2000);
