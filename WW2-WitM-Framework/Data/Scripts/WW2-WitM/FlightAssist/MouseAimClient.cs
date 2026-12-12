@@ -23,12 +23,17 @@ namespace WW2WitM.FlightAssist
         // WeaponCore's API channel: it answers "ApiEndpointRequest" with its method table, and sends an empty one on unload.
         const long WeaponCoreApiChannel = 67549756549;
         // WeaponCore's third-person dot (TargetUiFields _3RdPersonPos, TargetUiSelect InitPointerOffset): screen offset 0.5
-        // up, times 0.075 x tan(half the zoomed FOV), at 0.1 in front of the camera. Ctrl + wheel moves WeaponCore's own dot
-        // and is not readable; first person, camera blocks and turrets use the centre.
-        const double WeaponCoreDotY = 0.5, WeaponCoreDotScale = 0.075, WeaponCoreDotDepth = 0.1;
+        // up, times 0.075 x tan(half the zoomed FOV), at 0.1 in front of the camera; first person, camera blocks and turrets
+        // use the centre. WeaponCore doesn't share the offset, so Ctrl + wheel is followed here as in TargetUiDraw
+        // DrawSelector: 0.05 a step, within +-1.25, third person, Ctrl without Alt, only on grids WeaponCore runs.
+        const float WeaponCoreDotStart = 0.5f, WeaponCoreDotStep = 0.05f, WeaponCoreDotMax = 1.25f;
+        const double WeaponCoreDotScale = 0.075, WeaponCoreDotDepth = 0.1;
 
         public bool Active;
         public static bool WeaponCoreLoaded;
+        static Func<VRage.ModAPI.IMyEntity, bool> weaponCoreHasGridAi;
+        // As WeaponCore's own, kept for the whole session across planes.
+        static float weaponCoreDotY = WeaponCoreDotStart;
 
         Vector3D aim;
         bool hasAim;
@@ -63,14 +68,38 @@ namespace WW2WitM.FlightAssist
                 MyAPIGateway.Utilities.UnregisterMessageHandler(WeaponCoreApiChannel, OnWeaponCoreApi);
             apiRegistered = false;
             WeaponCoreLoaded = false;
+            weaponCoreHasGridAi = null;
+            weaponCoreDotY = WeaponCoreDotStart;
         }
 
         // Our own request comes back here too (a string); only WeaponCore's method table counts.
         static void OnWeaponCoreApi(object message)
         {
             var methods = message as IReadOnlyDictionary<string, Delegate>;
-            if (methods != null)
-                WeaponCoreLoaded = methods.Count > 0;
+            if (methods == null)
+                return;
+            WeaponCoreLoaded = methods.Count > 0;
+            Delegate d;
+            weaponCoreHasGridAi = methods.TryGetValue("HasGridAi", out d) ? d as Func<VRage.ModAPI.IMyEntity, bool> : null;
+        }
+
+        // Ctrl + wheel moves WeaponCore's dot only where WeaponCore runs the grid (TargetUi: InGridAiBlock); without the
+        // check, unarmed planes would move ours alone.
+        static void FollowWeaponCoreWheel(IMyShipController c, bool firstPerson)
+        {
+            var input = MyAPIGateway.Input;
+            if (!WeaponCoreLoaded || firstPerson || !input.IsKeyPress(MyKeys.Control) || input.IsAnyAltKeyPressed())
+                return;
+            int now = input.MouseScrollWheelValue(), before = input.PreviousMouseScrollWheelValue();
+            if (now == before)
+                return;
+            bool runs;
+            try { runs = weaponCoreHasGridAi != null && weaponCoreHasGridAi(c.CubeGrid); }
+            catch (Exception) { runs = false; }
+            if (!runs)
+                return;
+            float y = weaponCoreDotY + (now > before ? WeaponCoreDotStep : -WeaponCoreDotStep);
+            weaponCoreDotY = MathHelper.Clamp(y, -WeaponCoreDotMax, WeaponCoreDotMax);
         }
 
         public void SetActive(bool on)
@@ -93,9 +122,14 @@ namespace WW2WitM.FlightAssist
         // Returns a stick packet to send, or null.
         public byte[] Update()
         {
+            var c = Cockpit;
+            var cameraController = MyAPIGateway.Session != null ? MyAPIGateway.Session.CameraController : null;
+            bool firstPerson = cameraController != null && cameraController.IsInFirstPersonView;
+            // Every tick in a cockpit, assist on or off, so the count stays with WeaponCore's.
+            if (c != null && InputFree())
+                FollowWeaponCoreWheel(c, firstPerson);
             if (!Active)
                 return null;
-            var c = Cockpit;
             if (c == null)
             {
                 SetActive(false);
@@ -106,7 +140,7 @@ namespace WW2WitM.FlightAssist
             tick++;
             MatrixD m = c.WorldMatrix;
             var input = MyAPIGateway.Input;
-            UpdateReference(m, !input.IsAnyAltKeyPressed());
+            UpdateReference(m, !input.IsAnyAltKeyPressed(), firstPerson);
             Vector3D reference = Vector3D.TransformNormal(referenceLocal, m);
             if (!hasAim)
             {
@@ -175,7 +209,7 @@ namespace WW2WitM.FlightAssist
 
         // The reference line from the camera: through WeaponCore's dot, or the screen centre without WeaponCore. Kept in
         // the plane's axes, and not updated while Alt looks around or the camera is away from the plane.
-        void UpdateReference(MatrixD m, bool measure)
+        void UpdateReference(MatrixD m, bool measure, bool firstPerson)
         {
             var camera = MyAPIGateway.Session.Camera;
             if (!measure || camera == null)
@@ -184,11 +218,9 @@ namespace WW2WitM.FlightAssist
             if (Vector3D.DistanceSquared(cm.Translation, m.Translation) > ReferenceMaxCameraDistance * ReferenceMaxCameraDistance)
                 return;
             Vector3D dir = cm.Forward;
-            var cameraController = MyAPIGateway.Session.CameraController;
-            bool firstPerson = cameraController != null && cameraController.IsInFirstPersonView;
             if (WeaponCoreLoaded && !firstPerson)
             {
-                double up = WeaponCoreDotY * WeaponCoreDotScale * Math.Tan(camera.FovWithZoom * 0.5);
+                double up = weaponCoreDotY * WeaponCoreDotScale * Math.Tan(camera.FovWithZoom * 0.5);
                 dir = Vector3D.Normalize(cm.Forward * WeaponCoreDotDepth + cm.Up * up);
             }
             if (Vector3D.Dot(dir, m.Forward) < 0.5)

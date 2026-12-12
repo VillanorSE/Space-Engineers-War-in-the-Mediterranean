@@ -24,7 +24,8 @@ namespace WW2WitM.FlightAssist
         public float Level = 0.7f;
         // Mouse aim, as War Thunder (owner 2026-12-11): the mouse moves an aim point; the nose turns to it and steadies.
         public bool MouseAim = true;
-        public float AimDegPerMouse = 0.08f;
+        // Half as sensitive (owner 2026-12-12): was 0.08.
+        public float AimDegPerMouse = 0.04f;
         public float AimMaxDeg = 30f;
         public float AimFullRateDeg = 15f;
         public float StickDeadZone = 0.05f;
