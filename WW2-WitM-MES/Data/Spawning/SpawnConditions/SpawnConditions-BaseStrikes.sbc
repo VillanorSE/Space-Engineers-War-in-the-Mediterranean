@@ -2,7 +2,7 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 	<EntityComponents>
 
-<!-- Base strikes and retaliation (D-036). Routine: static player threat band within 2 km (Small 75-199, Medium 200+, Large 1000+; owner 2026-12-12), player rep <= -1000 within 4 km,
+<!-- Base strikes and retaliation (D-036). Routine: static player threat band within 2 km (Small 50-149, Medium 150-249 (WL2: 150+), Large 250+; owner 2026-12-12), player rep <= -1000 within 4 km,
      faction cooldown bool, exact WarLevel tier (unset WarLevel = WL1, so WL1 has no counter check). Retaliation: tagged player within 10 km. -->
 
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -23,8 +23,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:75]
-			[ThreatScoreMaximum:199]
+			[ThreatScoreMinimum:50]
+			[ThreatScoreMaximum:149]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -58,8 +58,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:75]
-			[ThreatScoreMaximum:199]
+			[ThreatScoreMinimum:50]
+			[ThreatScoreMaximum:149]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -93,8 +93,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:75]
-			[ThreatScoreMaximum:199]
+			[ThreatScoreMinimum:50]
+			[ThreatScoreMaximum:149]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -125,7 +125,7 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:200]
+			[ThreatScoreMinimum:150]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -159,8 +159,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:200]
-			[ThreatScoreMaximum:999]
+			[ThreatScoreMinimum:150]
+			[ThreatScoreMaximum:249]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -194,8 +194,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:200]
-			[ThreatScoreMaximum:999]
+			[ThreatScoreMinimum:150]
+			[ThreatScoreMaximum:249]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -226,7 +226,7 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:1000]
+			[ThreatScoreMinimum:250]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -260,7 +260,7 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:1000]
+			[ThreatScoreMinimum:250]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -364,8 +364,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:75]
-			[ThreatScoreMaximum:199]
+			[ThreatScoreMinimum:50]
+			[ThreatScoreMaximum:149]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -399,8 +399,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:75]
-			[ThreatScoreMaximum:199]
+			[ThreatScoreMinimum:50]
+			[ThreatScoreMaximum:149]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -438,8 +438,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:75]
-			[ThreatScoreMaximum:199]
+			[ThreatScoreMinimum:50]
+			[ThreatScoreMaximum:149]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -474,7 +474,7 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:200]
+			[ThreatScoreMinimum:150]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -512,8 +512,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:200]
-			[ThreatScoreMaximum:999]
+			[ThreatScoreMinimum:150]
+			[ThreatScoreMaximum:249]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -551,8 +551,8 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:200]
-			[ThreatScoreMaximum:999]
+			[ThreatScoreMinimum:150]
+			[ThreatScoreMaximum:249]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -587,7 +587,7 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:1000]
+			[ThreatScoreMinimum:250]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
@@ -625,7 +625,7 @@
 			[UseThreatLevelCheck:true]
 			[ThreatLevelCheckRange:2000]
 			[ThreatScoreGridConfiguration:Static]
-			[ThreatScoreMinimum:1000]
+			[ThreatScoreMinimum:250]
 
 			[UsePlayerFactionReputation:true]
 			[PlayerReputationCheckRadius:4000]
