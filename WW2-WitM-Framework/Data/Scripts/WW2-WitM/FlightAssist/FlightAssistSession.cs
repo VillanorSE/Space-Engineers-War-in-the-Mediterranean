@@ -60,6 +60,7 @@ namespace WW2WitM.FlightAssist
                 MyAPIGateway.Utilities.MessageEnteredSender += OnChat;
                 chatHooked = true;
                 stickClient = new MouseAimClient();
+                stickClient.Load();
             }
             if (isServer)
                 MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
@@ -72,6 +73,8 @@ namespace WW2WitM.FlightAssist
                 MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
                 if (chatHooked)
                     MyAPIGateway.Utilities.MessageEnteredSender -= OnChat;
+                if (stickClient != null)
+                    stickClient.Unload();
                 if (isServer)
                 {
                     MyAPIGateway.Entities.OnEntityAdd -= OnEntityAdd;
