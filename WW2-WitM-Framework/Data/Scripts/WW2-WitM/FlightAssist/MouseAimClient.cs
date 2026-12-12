@@ -20,8 +20,13 @@ namespace WW2WitM.FlightAssist
 
         public bool Active;
 
+        const double LookDownMaxDeg = 20.0, LookDownMaxCameraDistance = 300.0;
+        static readonly double LookDownAlpha = 1.0 - Math.Exp(-Plane.Dt / 3.0);
+
         Vector3D aim;
         bool hasAim;
+        double lookDownDeg;
+        bool hasLookDown;
         Vector2 offset;
         Vector2 sent;
         float sentRoll;
@@ -43,6 +48,8 @@ namespace WW2WitM.FlightAssist
             if (on != Active)
             {
                 hasAim = false;
+                hasLookDown = false;
+                lookDownDeg = 0;
                 offset = Vector2.Zero;
                 sent = new Vector2(9f, 9f);
             }
@@ -69,13 +76,15 @@ namespace WW2WitM.FlightAssist
             var s = settings;
             tick++;
             MatrixD m = c.WorldMatrix;
+            var input = MyAPIGateway.Input;
+            UpdateLookDown(m, !input.IsAnyAltKeyPressed());
+            Vector3D level = LevelLine(m);
             if (!hasAim)
             {
-                aim = m.Forward;
+                aim = level;
                 hasAim = true;
             }
 
-            var input = MyAPIGateway.Input;
             float roll = 0f;
             if (InputFree())
             {
@@ -93,7 +102,7 @@ namespace WW2WitM.FlightAssist
                     aim = Vector3D.Normalize(aim);
                 }
                 if (input.IsNewKeyPressed(recenterKey))
-                    aim = m.Forward;
+                    aim = level;
             }
 
             // Keep the aim within the max angle of the nose: it rides along at the edge when the nose lags behind.
@@ -106,9 +115,9 @@ namespace WW2WitM.FlightAssist
                 aim = m.Forward * Math.Cos(maxRad) + side * Math.Sin(maxRad);
             }
 
-            // The aim's angle off the nose: down and right, in degrees, over the full-rate angle.
+            // The aim's angle off the level line (the nose seen from the camera): down and right, over the full-rate angle.
             double fwd = Vector3D.Dot(aim, m.Forward);
-            double downDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Down), fwd));
+            double downDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Down), fwd)) - lookDownDeg;
             double rightDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Right), fwd));
             offset = new Vector2((float)(downDeg / s.AimFullRateDeg), (float)(rightDeg / s.AimFullRateDeg));
 
@@ -124,6 +133,39 @@ namespace WW2WitM.FlightAssist
             Array.Copy(BitConverter.GetBytes(output.Y), 0, packet, 5, 4);
             Array.Copy(BitConverter.GetBytes(roll), 0, packet, 9, 4);
             return packet;
+        }
+
+        // How far the camera looks down past the nose at rest (owner 2026-12-12: in third person the camera sits high
+        // behind the plane, so the screen centre is below the nose and every correction ended up downward). Smoothed
+        // over a few seconds so manoeuvres and camera lag barely move it; frozen while Alt looks around or the camera is
+        // elsewhere. About 0 in first person.
+        void UpdateLookDown(MatrixD m, bool measure)
+        {
+            var camera = MyAPIGateway.Session.Camera;
+            if (!measure || camera == null)
+                return;
+            MatrixD cm = camera.WorldMatrix;
+            if (Vector3D.DistanceSquared(cm.Translation, m.Translation) > LookDownMaxCameraDistance * LookDownMaxCameraDistance)
+                return;
+            Vector3D look = cm.Forward;
+            double fwd = Vector3D.Dot(look, m.Forward);
+            if (fwd < 0.5)
+                return;
+            double deg = MathHelper.Clamp(MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(look, m.Down), fwd)), 0.0, LookDownMaxDeg);
+            if (!hasLookDown)
+            {
+                lookDownDeg = deg;
+                hasLookDown = true;
+            }
+            else
+                lookDownDeg += (deg - lookDownDeg) * LookDownAlpha;
+        }
+
+        // The nose line tipped down by the camera's look-down: where the screen centre sits when flying straight.
+        Vector3D LevelLine(MatrixD m)
+        {
+            double rad = MathHelper.ToRadians(lookDownDeg);
+            return Vector3D.Normalize(m.Forward * Math.Cos(rad) + m.Down * Math.Sin(rad));
         }
 
         // The offset past a round dead zone, rescaled so the edge of the dead zone is zero, at most 1 long.
@@ -161,7 +203,7 @@ namespace WW2WitM.FlightAssist
             recenterKey = Enum.TryParse(settings.StickRecenterKey, true, out key) ? key : MyKeys.X;
         }
 
-        // A dot at the aim point, where the nose is turning to, and a thin line back to the nose.
+        // A dot at the aim point, where the nose is turning to, and a thin line back to the level line.
         public void Draw()
         {
             if (!Active || !hasAim)
@@ -172,7 +214,7 @@ namespace WW2WitM.FlightAssist
                 return;
             MatrixD m = c.WorldMatrix;
             Vector3D origin = c.GetPosition();
-            Vector3D nose = origin + m.Forward * MarkerDistance;
+            Vector3D nose = origin + LevelLine(m) * MarkerDistance;
             Vector3D marker = origin + aim * MarkerDistance;
             float scale = (float)Vector3D.Distance(camera.WorldMatrix.Translation, marker);
 
