@@ -25,6 +25,7 @@ in its own requirements, listed under **Pulled in automatically**, so you don't 
 | Block Restrictions | 2053202808 | Keeps out-of-period blocks out of the G-menu. |
 | Relative Top Speed | 1359618037 | Raises the speed cap to 150 m/s; Ship Core then gives each class its own top speed. In the world's `RelativeTopSpeed.cfg` set `SpeedLimit` and `RemoteControlSpeedLimit` to 150, LargeGrid `MaxBoostSpeed` to 120, and SmallGrid `MaxBoostSpeed` 150 and `ResistanceMultiplier` 0.04. |
 | AllianceRepHelper | 3660799548 | Pick your side: a faction leader types `/alliance GRAY` or `/alliance GREEN` to ally with one side and become the other's enemy. New player factions start hostile to both. |
+| Gauge's Grid Garage | 1893742731 | Players store their ships in a Grid Garage block and bring them back later. A save without it still works; the Littorio and Zara prefabs just lose the block. |
 
 ## Optional (nice for the scenario, not required)
 
