@@ -24,7 +24,7 @@ namespace WW2WitM.FlightAssist
         public float Level = 0.7f;
         // Mouse as a virtual stick (owner 2026-12-11): the mouse moves an offset that holds the turn until re-centred.
         public bool VirtualStick = true;
-        public float StickTravel = 300f;
+        public float StickTravel = 600f;
         public float StickDeadZone = 0.05f;
         public float StickReturn = 0f;
         public float StickBankDeg = 80f;
