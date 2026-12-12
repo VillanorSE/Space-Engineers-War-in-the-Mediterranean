@@ -9,18 +9,20 @@ using BlendTypeEnum = VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace WW2WitM.FlightAssist
 {
-    // The pilot's side of the virtual stick: the mouse moves an offset that holds until moved back (or the re-center
-    // key), and the offset goes to the server as the stick. Runs only while the server says the stick is in use.
-    // Reads the cockpit's own rotation input, so Alt look-around (which zeroes it) and camera plugins that rework it
-    // feed the stick the same way they would feed the plane.
-    public class VirtualStickClient
+    // The pilot's side of mouse aim (as War Thunder): the mouse moves an aim point fixed in the world, and its angle off
+    // the nose goes to the server as the stick, so the plane turns until the nose reaches the point, then steadies.
+    // Runs only while the server says mouse aim is in use. Reads the cockpit's own rotation input, so Alt look-around
+    // (which zeroes it) and camera plugins that rework it move the aim the same way they would move the plane.
+    public class MouseAimClient
     {
         const double MarkerDistance = 300.0;
         const int HeartbeatTicks = 30;
 
         public bool Active;
 
-        Vector2D offset;
+        Vector3D aim;
+        bool hasAim;
+        Vector2 offset;
         Vector2 sent;
         int tick, sendTick;
         AssistSettings settings = AssistSettings.Default;
@@ -39,7 +41,8 @@ namespace WW2WitM.FlightAssist
         {
             if (on != Active)
             {
-                offset = Vector2D.Zero;
+                hasAim = false;
+                offset = Vector2.Zero;
                 sent = new Vector2(9f, 9f);
             }
             Active = on;
@@ -64,24 +67,45 @@ namespace WW2WitM.FlightAssist
             ReadSettings(c);
             var s = settings;
             tick++;
+            MatrixD m = c.WorldMatrix;
+            if (!hasAim)
+            {
+                aim = m.Forward;
+                hasAim = true;
+            }
 
             var input = MyAPIGateway.Input;
             if (InputFree())
             {
-                // Only real mouse movement adds: a rotation input left over from an open screen never piles up.
+                // Only real mouse movement moves the aim: a rotation input left over from an open screen never piles up.
                 if (input.GetMouseXForGamePlay() != 0 || input.GetMouseYForGamePlay() != 0)
                 {
                     Vector2 r = c.RotationIndicator;
-                    offset += new Vector2D(r.X, r.Y) / s.StickTravel;
+                    double step = MathHelper.ToRadians(s.AimDegPerMouse);
+                    // Rotation input X + is nose down (a negative turn about Right), Y + is nose right (negative about Up).
+                    aim = Vector3D.TransformNormal(aim, MatrixD.CreateFromAxisAngle(m.Right, -r.X * step));
+                    aim = Vector3D.TransformNormal(aim, MatrixD.CreateFromAxisAngle(m.Up, -r.Y * step));
+                    aim = Vector3D.Normalize(aim);
                 }
                 if (input.IsNewKeyPressed(recenterKey))
-                    offset = Vector2D.Zero;
+                    aim = m.Forward;
             }
-            if (s.StickReturn > 0f)
-                offset *= Math.Max(0.0, 1.0 - s.StickReturn * Plane.Dt);
-            double len = offset.Length();
-            if (len > 1.0)
-                offset /= len;
+
+            // Keep the aim within the max angle of the nose: it rides along at the edge when the nose lags behind.
+            double maxRad = MathHelper.ToRadians(s.AimMaxDeg);
+            double cos = Vector3D.Dot(aim, m.Forward);
+            if (cos < Math.Cos(maxRad))
+            {
+                Vector3D side = aim - m.Forward * cos;
+                side = side.LengthSquared() > 1e-12 ? Vector3D.Normalize(side) : m.Up;
+                aim = m.Forward * Math.Cos(maxRad) + side * Math.Sin(maxRad);
+            }
+
+            // The aim's angle off the nose: down and right, in degrees, over the full-rate angle.
+            double fwd = Vector3D.Dot(aim, m.Forward);
+            double downDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Down), fwd));
+            double rightDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Right), fwd));
+            offset = new Vector2((float)(downDeg / s.AimFullRateDeg), (float)(rightDeg / s.AimFullRateDeg));
 
             Vector2 output = Output(s);
             if (Vector2.DistanceSquared(output, sent) < 1e-5f && tick - sendTick < HeartbeatTicks)
@@ -95,13 +119,13 @@ namespace WW2WitM.FlightAssist
             return packet;
         }
 
-        // The offset past a round dead zone, rescaled so the edge of the dead zone is zero.
+        // The offset past a round dead zone, rescaled so the edge of the dead zone is zero, at most 1 long.
         Vector2 Output(AssistSettings s)
         {
             double len = offset.Length();
             if (len <= s.StickDeadZone || len < 1e-9)
                 return Vector2.Zero;
-            double scaled = (len - s.StickDeadZone) / Math.Max(1.0 - s.StickDeadZone, 1e-3);
+            double scaled = Math.Min((len - s.StickDeadZone) / Math.Max(1.0 - s.StickDeadZone, 1e-3), 1.0);
             return new Vector2((float)(offset.X / len * scaled), (float)(offset.Y / len * scaled));
         }
 
@@ -130,30 +154,22 @@ namespace WW2WitM.FlightAssist
             recenterKey = Enum.TryParse(settings.StickRecenterKey, true, out key) ? key : MyKeys.X;
         }
 
-        // A dot where the stick points (up to the marker angle off the nose) and a thin line back to the nose.
+        // A dot at the aim point, where the nose is turning to, and a thin line back to the nose.
         public void Draw()
         {
-            if (!Active)
+            if (!Active || !hasAim)
                 return;
             var c = Cockpit;
             var camera = MyAPIGateway.Session.Camera;
             if (c == null || camera == null || (MyAPIGateway.Session.Config != null && MyAPIGateway.Session.Config.HudState == 0))
                 return;
-            var s = settings;
             MatrixD m = c.WorldMatrix;
-            double deg = s.StickMarkerDeg;
-            // Pitch + is nose down, so the marker sits below the nose; yaw + is right.
-            Vector3D dir = Vector3D.Normalize(m.Forward
-                + m.Down * Math.Tan(MathHelper.ToRadians(offset.X * deg))
-                + m.Right * Math.Tan(MathHelper.ToRadians(offset.Y * deg)));
             Vector3D origin = c.GetPosition();
             Vector3D nose = origin + m.Forward * MarkerDistance;
-            Vector3D marker = origin + dir * MarkerDistance;
-            Vector3D eye = camera.WorldMatrix.Translation;
-            float scale = (float)Vector3D.Distance(eye, marker);
+            Vector3D marker = origin + aim * MarkerDistance;
+            float scale = (float)Vector3D.Distance(camera.WorldMatrix.Translation, marker);
 
-            bool inDeadZone = offset.Length() <= s.StickDeadZone;
-            Vector4 color = inDeadZone ? HudDim : HudColor;
+            Vector4 color = offset.Length() <= settings.StickDeadZone ? HudDim : HudColor;
             MyTransparentGeometry.AddPointBillboard(Dot, color, marker, scale * 0.005f, 0f, blendType: BlendTypeEnum.PostPP);
 
             Vector3D span = marker - nose;

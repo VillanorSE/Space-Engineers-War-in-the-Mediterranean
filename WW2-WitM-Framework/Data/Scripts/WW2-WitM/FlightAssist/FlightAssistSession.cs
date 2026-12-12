@@ -37,7 +37,7 @@ namespace WW2WitM.FlightAssist
         bool serverOff;
         int tick;
         int errors;
-        VirtualStickClient stickClient;
+        MouseAimClient stickClient;
 
         readonly List<Plane> planes = new List<Plane>();
         readonly Dictionary<long, Plane> planeByGrid = new Dictionary<long, Plane>();
@@ -59,7 +59,7 @@ namespace WW2WitM.FlightAssist
             {
                 MyAPIGateway.Utilities.MessageEnteredSender += OnChat;
                 chatHooked = true;
-                stickClient = new VirtualStickClient();
+                stickClient = new MouseAimClient();
             }
             if (isServer)
                 MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
@@ -135,7 +135,7 @@ namespace WW2WitM.FlightAssist
                     if (!p.Tick(!serverOff && !OffFor(p.PilotSteamId), logOn.Contains(p.PilotSteamId)))
                         DropAt(i);
                     else
-                        SyncStickShown(p, p.Engaged && p.Settings.VirtualStick);
+                        SyncStickShown(p, p.Engaged && p.Settings.MouseAim);
                 }
             }
             catch (Exception e)

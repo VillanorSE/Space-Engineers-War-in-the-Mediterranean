@@ -22,13 +22,13 @@ namespace WW2WitM.FlightAssist
         public float RollRateDeg = 60f;
         public float TurnRoll = 0.6f;
         public float Level = 0.7f;
-        // Mouse as a virtual stick (owner 2026-12-11): the mouse moves an offset that holds the turn until re-centred.
-        public bool VirtualStick = true;
-        public float StickTravel = 600f;
+        // Mouse aim, as War Thunder (owner 2026-12-11): the mouse moves an aim point; the nose turns to it and steadies.
+        public bool MouseAim = true;
+        public float AimDegPerMouse = 0.08f;
+        public float AimMaxDeg = 30f;
+        public float AimFullRateDeg = 15f;
         public float StickDeadZone = 0.05f;
-        public float StickReturn = 0f;
         public float StickBankDeg = 80f;
-        public float StickMarkerDeg = 8f;
         public string StickRecenterKey = "X";
         public float LevelDeadZoneDeg = 3f;
         public float LevelFadeEndDeg = 150f;
@@ -49,13 +49,13 @@ namespace WW2WitM.FlightAssist
                 s.YawRateDeg = Clamp(ini.Get(Section, "Yaw rate at full mouse (deg per s)").ToSingle(s.YawRateDeg), 0f, 360f);
                 s.RollRateDeg = Clamp(ini.Get(Section, "Roll rate at full roll (deg per s)").ToSingle(s.RollRateDeg), 0f, 360f);
                 s.TurnRoll = Clamp(ini.Get(Section, "Roll into turns (0-1, negative reverses)").ToSingle(s.TurnRoll), -1f, 1f);
-                s.VirtualStick = ini.Get(Section, "Mouse as virtual stick (true/false)").ToBoolean(s.VirtualStick);
-                s.StickTravel = Clamp(ini.Get(Section, "Virtual stick: mouse travel to full turn").ToSingle(s.StickTravel), 20f, 5000f);
-                s.StickDeadZone = Clamp(ini.Get(Section, "Virtual stick: dead zone (0-0.5)").ToSingle(s.StickDeadZone), 0f, 0.5f);
-                s.StickReturn = Clamp(ini.Get(Section, "Virtual stick: drift back to center (share per second; 0 holds)").ToSingle(s.StickReturn), 0f, 5f);
-                s.StickBankDeg = Clamp(ini.Get(Section, "Virtual stick: bank at full turn (degrees)").ToSingle(s.StickBankDeg), 0f, 90f);
-                s.StickMarkerDeg = Clamp(ini.Get(Section, "Virtual stick: marker offset at full turn (degrees)").ToSingle(s.StickMarkerDeg), 1f, 30f);
-                s.StickRecenterKey = ini.Get(Section, "Virtual stick: re-center key").ToString(s.StickRecenterKey);
+                s.MouseAim = ini.Get(Section, "Mouse aim (true/false)").ToBoolean(s.MouseAim);
+                s.AimDegPerMouse = Clamp(ini.Get(Section, "Mouse aim: degrees per mouse step").ToSingle(s.AimDegPerMouse), 0.005f, 1f);
+                s.AimMaxDeg = Clamp(ini.Get(Section, "Mouse aim: max aim angle off the nose (degrees)").ToSingle(s.AimMaxDeg), 5f, 60f);
+                s.AimFullRateDeg = Clamp(ini.Get(Section, "Mouse aim: full turn rate this far off the nose (degrees)").ToSingle(s.AimFullRateDeg), 2f, 60f);
+                s.StickDeadZone = Clamp(ini.Get(Section, "Mouse aim: dead zone (share of the full-rate angle, 0-0.5)").ToSingle(s.StickDeadZone), 0f, 0.5f);
+                s.StickBankDeg = Clamp(ini.Get(Section, "Mouse aim: bank at full turn (degrees)").ToSingle(s.StickBankDeg), 0f, 90f);
+                s.StickRecenterKey = ini.Get(Section, "Mouse aim: re-center key").ToString(s.StickRecenterKey);
                 s.Level = Clamp(ini.Get(Section, "Return to level (0-1)").ToSingle(s.Level), 0f, 1f);
                 s.LevelDeadZoneDeg = Clamp(ini.Get(Section, "Level dead zone (degrees of bank)").ToSingle(s.LevelDeadZoneDeg), 0f, 45f);
                 s.LevelFadeEndDeg = Clamp(ini.Get(Section, "Level fades out by (degrees of bank; 180 always rolls upright)").ToSingle(s.LevelFadeEndDeg), 90f, 180f);
@@ -101,7 +101,7 @@ namespace WW2WitM.FlightAssist
         public readonly List<IMyGyro> Gyros = new List<IMyGyro>();
         public bool Engaged;
 
-        // Virtual stick from the pilot's client (-1..1; pitch + = nose down, yaw + = right, as RotationIndicator).
+        // Mouse aim from the pilot's client: the aim point's angle off the nose as a stick (-1..1; pitch + = nose down, yaw + = right).
         public const int StickStaleTicks = 180;
         const double StickBankIgnoreDeg = 120.0;
         public double StickPitch, StickYaw;
@@ -142,7 +142,7 @@ namespace WW2WitM.FlightAssist
             }
 
             double inPitch, inYaw;
-            bool stick = s.VirtualStick;
+            bool stick = s.MouseAim;
             if (stick)
             {
                 // The pilot's client sends the stick; a stale one (client gone quiet) counts as centred.
