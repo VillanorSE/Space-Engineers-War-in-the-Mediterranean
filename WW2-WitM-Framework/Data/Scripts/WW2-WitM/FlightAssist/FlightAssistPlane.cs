@@ -29,7 +29,6 @@ namespace WW2WitM.FlightAssist
         public float AimMaxDeg = 30f;
         public float AimFullRateDeg = 15f;
         public float StickDeadZone = 0.05f;
-        public float StickBankDeg = 80f;
         public string StickRecenterKey = "X";
         public float LevelDeadZoneDeg = 3f;
         public float LevelFadeEndDeg = 150f;
@@ -55,7 +54,6 @@ namespace WW2WitM.FlightAssist
                 s.AimMaxDeg = Clamp(ini.Get(Section, "Mouse aim: max aim angle off the nose (degrees)").ToSingle(s.AimMaxDeg), 5f, 60f);
                 s.AimFullRateDeg = Clamp(ini.Get(Section, "Mouse aim: full turn rate this far off the nose (degrees)").ToSingle(s.AimFullRateDeg), 2f, 60f);
                 s.StickDeadZone = Clamp(ini.Get(Section, "Mouse aim: dead zone (share of the full-rate angle, 0-0.5)").ToSingle(s.StickDeadZone), 0f, 0.5f);
-                s.StickBankDeg = Clamp(ini.Get(Section, "Mouse aim: bank at full turn (degrees)").ToSingle(s.StickBankDeg), 0f, 90f);
                 s.StickRecenterKey = ini.Get(Section, "Mouse aim: re-center key").ToString(s.StickRecenterKey);
                 s.Level = Clamp(ini.Get(Section, "Return to level (0-1)").ToSingle(s.Level), 0f, 1f);
                 s.LevelDeadZoneDeg = Clamp(ini.Get(Section, "Level dead zone (degrees of bank)").ToSingle(s.LevelDeadZoneDeg), 0f, 45f);
@@ -104,7 +102,6 @@ namespace WW2WitM.FlightAssist
 
         // Mouse aim from the pilot's client: the aim point's angle off the nose as a stick (-1..1; pitch + = nose down, yaw + = right).
         public const int StickStaleTicks = 180;
-        const double StickBankIgnoreDeg = 120.0;
         public double StickPitch, StickYaw, StickRoll;
         public int StickFrame = int.MinValue / 2;
         public bool StickShown;
@@ -168,7 +165,9 @@ namespace WW2WitM.FlightAssist
             MatrixD m = c.WorldMatrix;
             double turnRoll = s.TurnRoll * smoothedYaw;
             bool pilotRolling = Math.Abs(rollInput) > 0.01;
-            bool pilotTurning = Math.Abs(smoothedYaw) > 0.02;
+            double stickLen = Math.Sqrt(smoothedPitch * smoothedPitch + smoothedYaw * smoothedYaw);
+            // With mouse aim, any aim off the nose is a turn in progress (else the return to level fights a held bank).
+            bool pilotTurning = stick ? stickLen > 0.02 : Math.Abs(smoothedYaw) > 0.02;
             Vector3D gravity = c.GetNaturalGravity();
             bool hasDown = gravity.LengthSquared() > 0.01;
             double weight = 0, bankDeg = 0;
@@ -180,20 +179,19 @@ namespace WW2WitM.FlightAssist
                 // weight: how far the wings are from vertical; near zero the bank angle means nothing.
                 weight = Math.Sqrt(right * right + below * below);
                 bankDeg = MathHelper.ToDegrees(Math.Atan2(right, below));
-                if (stick)
-                {
-                    // A held stick would roll forever at a rate: it asks for a bank instead, full roll 30 degrees short of it.
-                    double target = smoothedYaw * s.StickBankDeg;
-                    // Not turning: the return to level below does the work, as without the stick.
-                    turnRoll = !pilotTurning || Math.Abs(bankDeg) >= StickBankIgnoreDeg ? 0.0
-                        : s.TurnRoll * MathHelper.Clamp((target - bankDeg) / 30.0, -1.0, 1.0) * weight;
-                }
                 // On its side or inverted the hull's yaw no longer says which way the turn is (e.g. Rover Camera).
-                else if (Math.Abs(bankDeg) >= 90.0)
+                if (!stick && Math.Abs(bankDeg) >= 90.0)
                     turnRoll *= 1.0 - weight;
             }
-            else if (stick)
-                turnRoll = 0.0;
+            if (stick)
+            {
+                // Roll until the aim is above the canopy, then the pitch pulls up to it (owner 2026-12-12: no bank cap; was a
+                // bank target of up to 80 deg, ignored past 120). Full roll 30 deg short; times the aim's sideways share, so
+                // an aim straight below the nose pushes instead of flipping the plane over.
+                double aroundDeg = MathHelper.ToDegrees(Math.Atan2(smoothedYaw, -smoothedPitch));
+                turnRoll = !pilotTurning ? 0.0
+                    : s.TurnRoll * MathHelper.Clamp(aroundDeg / 30.0, -1.0, 1.0) * Math.Abs(smoothedYaw) / stickLen;
+            }
             double roll = rollInput + turnRoll;
             if (!pilotRolling && !pilotTurning && hasDown)
             {
