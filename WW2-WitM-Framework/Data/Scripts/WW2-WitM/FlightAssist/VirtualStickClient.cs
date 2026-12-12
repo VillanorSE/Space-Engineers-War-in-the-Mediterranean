@@ -31,6 +31,9 @@ namespace WW2WitM.FlightAssist
 
         static readonly MyStringId Dot = MyStringId.GetOrCompute("WhiteDot");
         static readonly MyStringId Line = MyStringId.GetOrCompute("Square");
+        // The vanilla HUD's grey (MyHudConstants.HUD_COLOR, as GPS markers); half as strong inside the dead zone.
+        static readonly Vector4 HudColor = new Color(180, 180, 180, 180).ToVector4();
+        static readonly Vector4 HudDim = HudColor * 0.5f;
 
         public void SetActive(bool on)
         {
@@ -150,16 +153,15 @@ namespace WW2WitM.FlightAssist
             float scale = (float)Vector3D.Distance(eye, marker);
 
             bool inDeadZone = offset.Length() <= s.StickDeadZone;
-            Vector4 color = inDeadZone ? new Color(160, 160, 160, 120).ToVector4() : new Color(255, 210, 90, 220).ToVector4();
+            Vector4 color = inDeadZone ? HudDim : HudColor;
             MyTransparentGeometry.AddPointBillboard(Dot, color, marker, scale * 0.005f, 0f, blendType: BlendTypeEnum.PostPP);
 
             Vector3D span = marker - nose;
             double length = span.Length();
             if (length > 0.5)
             {
-                Vector4 lineColor = new Color(255, 210, 90, 90).ToVector4();
-                MyTransparentGeometry.AddLineBillboard(Line, lineColor, nose, (Vector3)(span / length), (float)length,
-                    scale * 0.0012f, BlendTypeEnum.PostPP);
+                MyTransparentGeometry.AddLineBillboard(Line, color, nose, (Vector3)(span / length), (float)length,
+                    scale * 0.0005f, BlendTypeEnum.PostPP);
             }
         }
     }
