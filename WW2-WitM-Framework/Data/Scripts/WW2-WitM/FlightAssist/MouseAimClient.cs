@@ -24,6 +24,7 @@ namespace WW2WitM.FlightAssist
         bool hasAim;
         Vector2 offset;
         Vector2 sent;
+        float sentRoll;
         int tick, sendTick;
         AssistSettings settings = AssistSettings.Default;
         long settingsId;
@@ -75,8 +76,12 @@ namespace WW2WitM.FlightAssist
             }
 
             var input = MyAPIGateway.Input;
+            float roll = 0f;
             if (InputFree())
             {
+                // Keys or gamepad only (MyInputExtensions.GetRoll, + = right), not the cockpit's roll input, which camera
+                // plugins add to.
+                roll = MathHelper.Clamp(input.GetRoll(), -1f, 1f);
                 // Only real mouse movement moves the aim: a rotation input left over from an open screen never piles up.
                 if (input.GetMouseXForGamePlay() != 0 || input.GetMouseYForGamePlay() != 0)
                 {
@@ -108,14 +113,16 @@ namespace WW2WitM.FlightAssist
             offset = new Vector2((float)(downDeg / s.AimFullRateDeg), (float)(rightDeg / s.AimFullRateDeg));
 
             Vector2 output = Output(s);
-            if (Vector2.DistanceSquared(output, sent) < 1e-5f && tick - sendTick < HeartbeatTicks)
+            if (Vector2.DistanceSquared(output, sent) < 1e-5f && Math.Abs(roll - sentRoll) < 0.003f && tick - sendTick < HeartbeatTicks)
                 return null;
             sent = output;
+            sentRoll = roll;
             sendTick = tick;
-            var packet = new byte[9];
+            var packet = new byte[13];
             packet[0] = 3;
             Array.Copy(BitConverter.GetBytes(output.X), 0, packet, 1, 4);
             Array.Copy(BitConverter.GetBytes(output.Y), 0, packet, 5, 4);
+            Array.Copy(BitConverter.GetBytes(roll), 0, packet, 9, 4);
             return packet;
         }
 

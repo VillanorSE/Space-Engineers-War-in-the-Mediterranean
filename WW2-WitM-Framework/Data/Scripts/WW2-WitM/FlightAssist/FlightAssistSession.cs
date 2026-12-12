@@ -287,13 +287,13 @@ namespace WW2WitM.FlightAssist
             }
         }
 
-        // Stick packet: [PacketStick][pitch float][yaw float], from the pilot's client.
+        // Stick packet: [PacketStick][pitch float][yaw float][roll float], from the pilot's client.
         void SetStick(ulong steamId, byte[] data)
         {
-            if (steamId == 0 || data.Length != 9)
+            if (steamId == 0 || data.Length != 13)
                 return;
-            float pitch = BitConverter.ToSingle(data, 1), yaw = BitConverter.ToSingle(data, 5);
-            if (float.IsNaN(pitch) || float.IsNaN(yaw))
+            float pitch = BitConverter.ToSingle(data, 1), yaw = BitConverter.ToSingle(data, 5), roll = BitConverter.ToSingle(data, 9);
+            if (float.IsNaN(pitch) || float.IsNaN(yaw) || float.IsNaN(roll))
                 return;
             foreach (var p in planes)
             {
@@ -301,6 +301,7 @@ namespace WW2WitM.FlightAssist
                     continue;
                 p.StickPitch = Math.Max(-1f, Math.Min(1f, pitch));
                 p.StickYaw = Math.Max(-1f, Math.Min(1f, yaw));
+                p.StickRoll = Math.Max(-1f, Math.Min(1f, roll));
                 p.StickFrame = MyAPIGateway.Session.GameplayFrameCounter;
             }
         }

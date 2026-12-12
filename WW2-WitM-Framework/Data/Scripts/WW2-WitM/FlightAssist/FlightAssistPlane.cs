@@ -104,7 +104,7 @@ namespace WW2WitM.FlightAssist
         // Mouse aim from the pilot's client: the aim point's angle off the nose as a stick (-1..1; pitch + = nose down, yaw + = right).
         public const int StickStaleTicks = 180;
         const double StickBankIgnoreDeg = 120.0;
-        public double StickPitch, StickYaw;
+        public double StickPitch, StickYaw, StickRoll;
         public int StickFrame = int.MinValue / 2;
         public bool StickShown;
 
@@ -142,6 +142,7 @@ namespace WW2WitM.FlightAssist
             }
 
             double inPitch, inYaw;
+            double rollInput = c.RollIndicator;
             bool stick = s.MouseAim;
             if (stick)
             {
@@ -149,6 +150,10 @@ namespace WW2WitM.FlightAssist
                 bool fresh = MyAPIGateway.Session.GameplayFrameCounter - StickFrame <= StickStaleTicks;
                 inPitch = fresh ? StickPitch : 0.0;
                 inYaw = fresh ? StickYaw : 0.0;
+                // The client's roll is the keys or gamepad only: Rover Camera adds roll to the cockpit's input on every
+                // mouse move (sized for vanilla gyros, far too strong here), and mouse aim moves the mouse all the time.
+                if (fresh)
+                    rollInput = StickRoll;
             }
             else
             {
@@ -158,7 +163,6 @@ namespace WW2WitM.FlightAssist
             }
             smoothedPitch += (inPitch - smoothedPitch) * s.Alpha;
             smoothedYaw += (inYaw - smoothedYaw) * s.Alpha;
-            double rollInput = c.RollIndicator;
 
             MatrixD m = c.WorldMatrix;
             double turnRoll = s.TurnRoll * smoothedYaw;
