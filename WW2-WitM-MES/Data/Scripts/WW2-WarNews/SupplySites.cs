@@ -70,9 +70,10 @@ namespace WW2WitM.Supply
             "NPC-WW2-Ba65-Pair", "NPC-WW2-Re2000-Flight", "NPC-WW2-Re2001-Flight",
             "NPC-WW2-MS406", "NPC-WW2-Potez630", "NPC-WW2-V-156-F_Bomber", "NPC-WW2-MS406-Flight",
             "NPC-WW2-D520", "NPC-WW2-D520-Flight",
+            "NPC-WW2-Ba88", "NPC-WW2-Ba88-Pair", "NPC-WW2-Breguet693", "NPC-WW2-MB210",
         };
 
-        private static readonly HashSet<string> Bombers = new HashSet<string> { "NPC-WW2-SM79Bomber", "NPC-WW2-V-156-F_Bomber" };
+        private static readonly HashSet<string> Bombers = new HashSet<string> { "NPC-WW2-SM79Bomber", "NPC-WW2-V-156-F_Bomber", "NPC-WW2-MB210" };
 
         // Depot ground units (D-049): spawn groups WW2-DepotUnit-{Defense|Patrol}-WL{n}-{Side} (production repo
         // tools/scripts/WW2-Tool-GenDepots.py). Charged at spawn by prefab: armored car 2, tank 3 (defense) / 4 (patrol).

@@ -739,6 +739,55 @@
 		</Prefabs>
 	</SpawnGroup>
 
+<!-- Gray Ba.88 Hangar -->
+	<SpawnGroup>
+		<Id>
+			<TypeId>SpawnGroupDefinition</TypeId>
+			<SubtypeId>WW2-Hangar-Gray-Ba88</SubtypeId>
+		</Id>
+		<Description>
+
+		[Modular Encounters SpawnGroup]
+
+		[SpawnConditionsProfiles:WW2-SpawnConditions-Installations-WL2]
+		[PersistentConditions:WW2-SpawnConditions-Territory-Gray]
+		[ManipulationProfiles:MES-Manipulation-RivalAi]
+
+		[FactionOverride:GRAY]
+		[SpawnRandomCargo:true]
+
+		[UseContainerTypeAssignment:true]
+		[ContainerTypeAssignBlockName:Small Cargo Container]
+		[ContainerTypeAssignSubtypeId:WW2-SmallCargo]
+
+		[ContainerTypeAssignBlockName:Medium Cargo Container]
+		[ContainerTypeAssignSubtypeId:WW2-MediumCargo]
+
+		</Description>
+		<Frequency>1.0</Frequency>
+		<IsPirate>true</IsPirate>
+		<Prefabs>
+			<Prefab SubtypeId="NPC-WW2-Hangar-Medium">
+				<Position>
+					<X>0.0</X>
+					<Y>-8.5</Y>
+					<Z>7.5</Z>
+				</Position>
+				<Behaviour>WW2-Behavior-HangarGarage-Gray</Behaviour>
+				<Speed>0.0</Speed>
+			</Prefab>
+			<Prefab SubtypeId="Player-WW2-Ba88">
+				<Position>
+					<X>-2.7</X>
+					<Y>8.8</Y>
+					<Z>5.6</Z>
+				</Position>
+				<Behaviour>WW2-Behavior-HangarPlane-Ba88</Behaviour>
+				<Speed>0.0</Speed>
+			</Prefab>
+		</Prefabs>
+	</SpawnGroup>
+
 <!-- End Hangar Spawns -->
 
 	</SpawnGroups>

@@ -89,7 +89,7 @@
 			</Description>
         </EntityComponent>
 
-	<!-- Spawns one random Gray plane: Re.2000, Re.2001, FC.20, Ba.65 or SM.79 Bomber -->
+	<!-- Spawns one random Gray plane: Re.2000, Re.2001, FC.20, Ba.65, Ba.88 or SM.79 Bomber -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
@@ -108,6 +108,7 @@
 			[SpawnGroups:NPC-WW2-Re2001]
 			[SpawnGroups:NPC-WW2-FC20]
 			[SpawnGroups:NPC-WW2-Ba65]
+			[SpawnGroups:NPC-WW2-Ba88]
 			[SpawnGroups:NPC-WW2-SM79Bomber]
 
 			[MinDistance:400]
@@ -135,7 +136,7 @@
 			</Description>
         </EntityComponent>
 
-	<!-- Spawns one random Gray group: FC.20, a Ba.65 pair, SM.79 Bomber, or a flight of three Re.2000 or Re.2001 -->
+	<!-- Spawns one random Gray group: FC.20, a Ba.65 or Ba.88 pair, SM.79 Bomber, or a flight of three Re.2000 or Re.2001 -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
@@ -152,6 +153,7 @@
 
 			[SpawnGroups:NPC-WW2-FC20]
 			[SpawnGroups:NPC-WW2-Ba65-Pair]
+			[SpawnGroups:NPC-WW2-Ba88-Pair]
 			[SpawnGroups:NPC-WW2-SM79Bomber]
 			[SpawnGroups:NPC-WW2-Re2000-Flight]
 			[SpawnGroups:NPC-WW2-Re2001-Flight]
@@ -245,7 +247,7 @@
 			</Description>
         </EntityComponent>
 
-	<!-- Spawns one random Green plane: MS.406, Potez 630 or V-156-F Bomber -->
+	<!-- Spawns one random Green plane: MS.406, D.520, Potez 630, Breguet 693, V-156-F Bomber or MB.210 -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
@@ -263,7 +265,9 @@
 			[SpawnGroups:NPC-WW2-MS406]
 			[SpawnGroups:NPC-WW2-D520]
 			[SpawnGroups:NPC-WW2-Potez630]
+			[SpawnGroups:NPC-WW2-Breguet693]
 			[SpawnGroups:NPC-WW2-V-156-F_Bomber]
+			[SpawnGroups:NPC-WW2-MB210]
 
 			[MinDistance:400]
 			[MaxDistance:1000]
@@ -290,7 +294,7 @@
 			</Description>
         </EntityComponent>
 
-	<!-- Spawns one random Green group: Potez 630, V-156-F Bomber, or a flight of three MS.406 -->
+	<!-- Spawns one random Green group: Potez 630, V-156-F Bomber, MB.210, or a flight of three MS.406 or D.520 -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
@@ -307,6 +311,7 @@
 
 			[SpawnGroups:NPC-WW2-Potez630]
 			[SpawnGroups:NPC-WW2-V-156-F_Bomber]
+			[SpawnGroups:NPC-WW2-MB210]
 			[SpawnGroups:NPC-WW2-MS406-Flight]
 			[SpawnGroups:NPC-WW2-D520-Flight]
 
