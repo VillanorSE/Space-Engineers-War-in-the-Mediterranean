@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+
+<!-- Strike orbit (owner 2026-12-12): strike planes (lead and escorts) set their patrol centre on the closest player 1 s
+     after spawn (normally the player whose base triggered the strike), patrol 1.5-3 km around it, attack valid targets
+     (outside safe zones) and retreat after 15 min. Fighters keep their own triggers. -->
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Waypoint-StrikeBase</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Waypoint]
+			[Waypoint:EntityRandom]
+			[RelativeEntity:ClosestPlayer]
+			[MinDistance:0]
+			[MaxDistance:1]
+			[MinAltitude:0]
+			[MaxAltitude:1]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-StrikeOrbitSet</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Action-StrikeOrbitSet]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-StrikeOrbitSet</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Action]
+			[UseWaypointAsPatrolReference:true]
+			[PatrolReferenceWaypoint:WW2-Waypoint-StrikeBase]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-StrikeOrbitLeave</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:900000]
+			[MaxCooldownMs:900001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Actions:WW2-Action-StrikeOrbitLeave]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-StrikeOrbitLeave</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Action]
+			[Retreat:true]
+			[ChangeBehaviorSubclass:true]
+			[NewBehaviorSubclass:FighterPlane]
+			[ChangeAutopilotProfile:true]
+			[AutopilotProfile:Primary]
+			[ChangeAutopilotSpeed:true]
+			[NewAutopilotSpeed:-1]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-StrikeFighterSwitch-Gray]
+			[DisableTriggerNames:WW2-Trigger-StrikeFighterSwitch-Green]
+			[DisableTriggerNames:WW2-Trigger-StrikePatrolSwitch-Gray]
+			[DisableTriggerNames:WW2-Trigger-StrikePatrolSwitch-Green]
+			[DisableTriggerNames:WW2-Trigger-StrikeTargetLost-Gray]
+			[DisableTriggerNames:WW2-Trigger-StrikeTargetLost-Green]
+			[DisableTriggerNames:WW2-Trigger-FighterRunStart]
+			[DisableTriggerNames:WW2-Trigger-FighterRunEnd]
+			[DisableTriggerNames:WW2-Trigger-StrikeOrbitLeave]
+			</Description>
+		</EntityComponent>
+
+<!-- Gray: copies of the fighter switch triggers, renamed; the patrol switch keeps the orbit centre -->
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-StrikeFighterSwitch-Gray</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:TargetNear]
+			[TargetDistance:6000]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-StrikeFighterSwitch-Gray]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-StrikeFighterSwitch-Gray</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Action]
+			[UseChatBroadcast:true]
+			[ChatData:WW2-Chat-FighterSwitch-Fighter-Gray]
+			[ChangeBehaviorSubclass:true]
+			[NewBehaviorSubclass:FighterPlane]
+			[ChangeAutopilotProfile:true]
+			[AutopilotProfile:Secondary]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-StrikeFighterSwitch-Gray]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-StrikePatrolSwitch-Gray]
+			[EnableTriggerNames:WW2-Trigger-FighterRunStart]
+			[EnableTriggerNames:WW2-Trigger-FighterRunEnd]
+			[EnableTriggerNames:WW2-Trigger-StrikeTargetLost-Gray]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-StrikePatrolSwitch-Gray</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:false]
+			[Type:TargetFar]
+			[TargetDistance:15000]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-StrikePatrolSwitch-Gray]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-StrikeTargetLost-Gray</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:false]
+			[Type:LostTarget]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-StrikePatrolSwitch-Gray]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-StrikePatrolSwitch-Gray</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Action]
+			[UseChatBroadcast:true]
+			[ChatData:WW2-Chat-PatrolSwitch-Fighter-Gray]
+			[ChangeBehaviorSubclass:true]
+			[NewBehaviorSubclass:Patrol]
+			[ChangeAutopilotProfile:true]
+			[AutopilotProfile:Primary]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-StrikePatrolSwitch-Gray]
+			[DisableTriggerNames:WW2-Trigger-FighterRunStart]
+			[DisableTriggerNames:WW2-Trigger-FighterRunEnd]
+			[DisableTriggerNames:WW2-Trigger-StrikeTargetLost-Gray]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-StrikeFighterSwitch-Gray]
+			</Description>
+        </EntityComponent>
+
+<!-- Green: copies of the fighter switch triggers, renamed; the patrol switch keeps the orbit centre -->
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-StrikeFighterSwitch-Green</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:TargetNear]
+			[TargetDistance:6000]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-StrikeFighterSwitch-Green]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-StrikeFighterSwitch-Green</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Action]
+			[UseChatBroadcast:true]
+			[ChatData:WW2-Chat-FighterSwitch-Fighter-Green]
+			[ChangeBehaviorSubclass:true]
+			[NewBehaviorSubclass:FighterPlane]
+			[ChangeAutopilotProfile:true]
+			[AutopilotProfile:Secondary]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-StrikeFighterSwitch-Green]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-StrikePatrolSwitch-Green]
+			[EnableTriggerNames:WW2-Trigger-FighterRunStart]
+			[EnableTriggerNames:WW2-Trigger-FighterRunEnd]
+			[EnableTriggerNames:WW2-Trigger-StrikeTargetLost-Green]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-StrikePatrolSwitch-Green</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:false]
+			[Type:TargetFar]
+			[TargetDistance:15000]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-StrikePatrolSwitch-Green]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-StrikeTargetLost-Green</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:false]
+			[Type:LostTarget]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-StrikePatrolSwitch-Green]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-StrikePatrolSwitch-Green</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Action]
+			[UseChatBroadcast:true]
+			[ChatData:WW2-Chat-PatrolSwitch-Fighter-Green]
+			[ChangeBehaviorSubclass:true]
+			[NewBehaviorSubclass:Patrol]
+			[ChangeAutopilotProfile:true]
+			[AutopilotProfile:Primary]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-StrikePatrolSwitch-Green]
+			[DisableTriggerNames:WW2-Trigger-FighterRunStart]
+			[DisableTriggerNames:WW2-Trigger-FighterRunEnd]
+			[DisableTriggerNames:WW2-Trigger-StrikeTargetLost-Green]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-StrikeFighterSwitch-Green]
+			</Description>
+        </EntityComponent>
+
+<!-- Strike patrol autopilot: the fighter patrol with a 1.5-3 km orbit -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Autopilot-Strike-Patrol</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Autopilot]
+
+			[DisableInertiaDampeners:true]
+			[FlyLevelWithGravity:false]
+			[LevelWithGravityWhenIdle:false]
+			[UseVelocityCollisionEvasion:true]
+
+			[SlowDownOnWaypointApproach:true]
+			[ExtraSlowDownDistance:100]
+			[WaypointTolerance:200]
+
+			[IdealMinSpeed:65]
+			[IdealMaxSpeed:70]
+			[MaxSpeedTolerance:3]
+			[MaxVelocityAngleForSpeedControl:180]
+
+			[MinimumPlanetAltitude:600]
+			[IdealPlanetAltitude:1000]
+			[AltitudeTolerance:50]
+
+			[LimitRotationSpeed:false]
+			[MaxRotationMagnitude:0.5]
+			[AngleAllowedForForwardThrust:180]
+
+			[UseAircraftFlightModel:true]
+			[MaxAngleFromVelocity:25]
+			[RollIntoTurnsMultiplier:1.5]
+			[MaxBankAngle:45]
+			[ReturnToLevelMultiplier:0.12]
+			[MaxRotationStep:0.3]
+			[RollAndPull:true]
+
+			[OffsetPlanetMinDistFromTarget:1500]
+			[OffsetPlanetMaxDistFromTarget:3000]
+			[OffsetPlanetMinTargetAltitude:800]
+			[OffsetPlanetMaxTargetAltitude:1200]
+
+			</Description>
+		</EntityComponent>
+
+	</EntityComponents>
+</Definitions>
