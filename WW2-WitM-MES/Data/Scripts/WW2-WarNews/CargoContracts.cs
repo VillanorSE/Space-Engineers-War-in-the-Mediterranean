@@ -111,6 +111,7 @@ namespace WW2WitM.Supply
             }
             if (isServer)
                 UnloadBounties();
+                UnloadRaid();
             State = new CargoState();
         }
 
@@ -134,6 +135,8 @@ namespace WW2WitM.Supply
             }
             if (ready && tick % TickInterval == 0)
                 Pass();
+            if (ready)
+                RaidTick();
         }
 
         private void Pass()

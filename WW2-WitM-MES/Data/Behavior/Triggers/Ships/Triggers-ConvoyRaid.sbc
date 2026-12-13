@@ -13,10 +13,26 @@
        Every wave goes through Fire-*, whose MaxActions caps a ship at 3 (Gray) / 5 (Green) waves; a wave resets the counter.
        Shared timer: a wave tells every same-side cargo ship within 5 km (Heard-*); they drop their first wave and restart their
        counter, so ships sailing together send one wave between them, not one each (owner saw several within a minute).
+       One wave at a time: a wave sets the sandbox flag WitM_ConvoyRaidLock, Fire-* needs it clear, and CargoContracts (RaidAstern.cs)
+       clears it every 10 s; ships that roll in the same tick no longer both fire before they hear each other.
        Raid warships spawn 1500 m astern of the cargo ship, in the water it just sailed through: MES has no water check for
        behavior spawns, and the old 1.2-2 km random spot could land on shore near ports (owner 2026-12-11). -->
 
 <!-- Escort minutes (shared by both sides) -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Condition-ConvoyRaid-Unlocked</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckFalseSandboxBooleans:true]
+			[FalseSandboxBooleans:WitM_ConvoyRaidLock]
+
+			</Description>
+        </EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
@@ -255,6 +271,7 @@
 			[Tags:ConvoyRaidFire-Gray]
 			[StartsReady:true]
 			[MaxActions:3]
+			[Conditions:WW2-Condition-ConvoyRaid-Unlocked]
 			[Actions:WW2-Action-ConvoyRaid-Wave-Gray]
 
 			</Description>
@@ -355,6 +372,7 @@
 			[ManuallyActivatedTriggerTags:ConvoyRaid-Gray]
 			[ForceManualTriggerActivation:false]
 
+			[SetSandboxBooleansTrue:WitM_ConvoyRaidLock]
 			[BroadcastCommandProfiles:true]
 			[CommandProfileIds:WW2-ConvoyRaid-Command-Gray]
 			[ResetCounters:WitM_ConvoyEscort]
@@ -706,6 +724,7 @@
 			[Tags:ConvoyRaidFire-Green]
 			[StartsReady:true]
 			[MaxActions:5]
+			[Conditions:WW2-Condition-ConvoyRaid-Unlocked]
 			[Actions:WW2-Action-ConvoyRaid-Wave-Green]
 
 			</Description>
@@ -806,6 +825,7 @@
 			[ManuallyActivatedTriggerTags:ConvoyRaid-Green]
 			[ForceManualTriggerActivation:false]
 
+			[SetSandboxBooleansTrue:WitM_ConvoyRaidLock]
 			[BroadcastCommandProfiles:true]
 			[CommandProfileIds:WW2-ConvoyRaid-Command-Green]
 			[ResetCounters:WitM_ConvoyEscort]
