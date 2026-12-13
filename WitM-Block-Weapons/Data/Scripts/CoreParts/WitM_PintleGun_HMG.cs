@@ -1,6 +1,6 @@
 // Open pintle tail gun mount HMG: WitM_PintleGun_HMG_{Low,High}, 1x1x1 small-grid LargeGatlingTurret with
 // GatlingTurretBase1 (pintle yoke) / GatlingTurretBase2 (Breda-SAFAT 12.7 mm) subparts.
-// 360 deg traverse, -15..+60 deg elevation, 600 rpm (heat-limited to ~120 dmg/s sustained: HeatPerShot 3,
+// 360 deg traverse, -15..+90 deg elevation, 600 rpm (heat-limited to ~120 dmg/s sustained: HeatPerShot 3,
 // HeatSinkRate 12, MaxHeat 200), CAP_50CalMag via WitM_HMG127_Ammo, AI 400 m, MaxTrackingTime 300,
 // Threats Grids + Characters. HardWare.Offset.y = -0.0310 from measured Z bounds.
 using static Scripts.Structure;
@@ -106,7 +106,7 @@ namespace Scripts
                     MinAzimuth = -180,
                     MaxAzimuth = 180,
                     MinElevation = -15,
-                    MaxElevation = 60,
+                    MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
                     InventorySize = 0.030f,
