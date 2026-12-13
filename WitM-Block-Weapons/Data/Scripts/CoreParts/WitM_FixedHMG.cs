@@ -166,7 +166,7 @@ namespace Scripts
                     {
                         Name = "CAP_Muzzle_Flash_50Cal",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: 0),
+                        Offset = Vector(x: 0, y: 0, z: 0.635),
                         Extras = new ParticleOptionDef
                         {
                             Loop = false,
