@@ -87,6 +87,11 @@ namespace WW2WitM.FlightAssist
         const double PathReturnGain = 3.0;
         const double ReleaseFraction = 0.4;
         const float WriteEpsilon = 0.002f;
+        // Mouse aim roll: full roll needs the aim this far (stick 0-1) off the nose, and the roll command builds up at most
+        // this fast (per second), so a small mouse move starts a gentle roll. The yaw gives way to the roll by this share.
+        const double RollRampStick = 0.5;
+        const double RollSlewPerSec = 1.5;
+        const double YawGiveWay = 0.75;
 
         public IMyCubeGrid Grid;
         public IMyShipController Controller;
@@ -111,7 +116,7 @@ namespace WW2WitM.FlightAssist
         const double LogMinSpeed = 100.0;
         const int LogEveryTicks = 6;
 
-        double smoothedPitch, smoothedYaw;
+        double smoothedPitch, smoothedYaw, smoothedTurnRoll;
         double lastAskedUp;
         bool hasLastAsked;
         int logTick;
@@ -164,6 +169,7 @@ namespace WW2WitM.FlightAssist
 
             MatrixD m = c.WorldMatrix;
             double turnRoll = s.TurnRoll * smoothedYaw;
+            double yawScale = 1.0;
             bool pilotRolling = Math.Abs(rollInput) > 0.01;
             double stickLen = Math.Sqrt(smoothedPitch * smoothedPitch + smoothedYaw * smoothedYaw);
             // With mouse aim, any aim off the nose is a turn in progress (else the return to level fights a held bank).
@@ -189,8 +195,16 @@ namespace WW2WitM.FlightAssist
                 // bank target of up to 80 deg, ignored past 120). Full roll 30 deg short; times the aim's sideways share, so
                 // an aim straight below the nose pushes instead of flipping the plane over.
                 double aroundDeg = MathHelper.ToDegrees(Math.Atan2(smoothedYaw, -smoothedPitch));
-                turnRoll = !pilotTurning ? 0.0
-                    : s.TurnRoll * MathHelper.Clamp(aroundDeg / 30.0, -1.0, 1.0) * Math.Abs(smoothedYaw) / stickLen;
+                double share = !pilotTurning ? 0.0 : Math.Abs(smoothedYaw) / stickLen;
+                // Roll grows with how far the aim is off the nose (was full from the first step past the dead zone) ...
+                double ramp = MathHelper.Clamp(stickLen / RollRampStick, 0.0, 1.0);
+                double want = !pilotTurning ? 0.0 : MathHelper.Clamp(aroundDeg / 30.0, -1.0, 1.0) * share * ramp;
+                // ... and builds up gradually.
+                double maxStep = RollSlewPerSec * Dt;
+                smoothedTurnRoll += MathHelper.Clamp(want - smoothedTurnRoll, -maxStep, maxStep);
+                turnRoll = s.TurnRoll * smoothedTurnRoll;
+                // While the plane has to roll to the aim, a full yaw would only slide the nose sideways: the yaw gives way.
+                yawScale = 1.0 - YawGiveWay * Math.Min(Math.Abs(smoothedTurnRoll), 1.0);
             }
             double roll = rollInput + turnRoll;
             if (!pilotRolling && !pilotTurning && hasDown)
@@ -205,7 +219,7 @@ namespace WW2WitM.FlightAssist
 
             // Same axes and signs as the game's cockpit gyro control (MyShipController.MoveAndRotate: -X, -Y, -roll).
             Vector3D worldRate = m.Right * (-smoothedPitch * s.PitchRate)
-                + m.Up * (-smoothedYaw * s.YawRate)
+                + m.Up * (-smoothedYaw * yawScale * s.YawRate)
                 + m.Backward * (-roll * s.RollRate);
 
             var velocities = c.GetShipVelocities();
@@ -279,6 +293,7 @@ namespace WW2WitM.FlightAssist
             hasLastAsked = false;
             smoothedPitch = 0;
             smoothedYaw = 0;
+            smoothedTurnRoll = 0;
         }
 
         // One /assist log line: flight state, rotation per axis, wing lift and its moment about the whole plane's centre of
