@@ -1424,9 +1424,11 @@ namespace WW2WitM.Refresh
             allGrids.Add(grid);
             if (grid.Storage == null || !grid.Storage.ContainsKey(NpcDataKey))
                 return false;
-            keyedGrids++;
             var data = ReadNpcData(grid);
-            if (data != null && !string.IsNullOrEmpty(data.SpawnGroupName) && knownGroups.Contains(data.SpawnGroupName))
+            if (IsBlankLabel(data))
+                return false;
+            keyedGrids++;
+            if (data != null && knownGroups.Contains(data.SpawnGroupName))
             {
                 npcData[grid.EntityId] = data;
                 liveGroups.Add(data.SpawnGroupName);
@@ -1434,7 +1436,7 @@ namespace WW2WitM.Refresh
             else
             {
                 unreadable.Add(grid.EntityId);
-                if (data != null && !string.IsNullOrEmpty(data.SpawnGroupName))
+                if (data != null)
                 {
                     unknownGroupGrids++;
                     unknownGroupNames.Add(data.SpawnGroupName);
@@ -1484,6 +1486,13 @@ namespace WW2WitM.Refresh
         private string NpcKeyMissingText()
         {
             return "no grid in the world carries MES spawn data under the key this script reads, but NPC-owned grids exist (MES storage key changed?), so NPC debris can't be told apart from the sites.";
+        }
+
+        // MES labels only the biggest grid of a spawn; rotor heads, wheels and other pieces get a record with no spawn group
+        // (MES 1d7684a). That counts as no record. A record that can't be decoded (data == null) is not blank.
+        private static bool IsBlankLabel(NpcDataLite data)
+        {
+            return data != null && string.IsNullOrEmpty(data.SpawnGroupName);
         }
 
         private NpcDataLite ReadNpcData(IMyCubeGrid grid)
@@ -1676,7 +1685,7 @@ namespace WW2WitM.Refresh
 
         private bool IsCleanNpcPiece(IMyCubeGrid grid)
         {
-            if (grid.Storage != null && grid.Storage.ContainsKey(NpcDataKey))
+            if (grid.Storage != null && grid.Storage.ContainsKey(NpcDataKey) && !IsBlankLabel(ReadNpcData(grid)))
                 return false;
             if (grid.BigOwners.Count + grid.SmallOwners.Count == 0)
                 return false;
