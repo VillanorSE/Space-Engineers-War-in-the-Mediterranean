@@ -1,0 +1,245 @@
+<?xml version="1.0"?>
+<!-- Open pintle tail gun mounts: 4 small-grid 1:1 1x1x1 LargeGatlingTurret blocks (AiEnabled = false) at two barrel-line
+     heights above the mount face: Low (0.13 m, open top) and High (0.40 m, shoots over 0.25 m half-block shields),
+     reusing MAC 1934 (LMG) and Breda-SAFAT 12.7 mm (HMG) gun subparts and WeaponCore ammo unchanged from
+     WitM_GlazedTurret. HMG carries 2x PrototechFrame (Military Components) before Computer. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <CubeBlocks>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_PintleGun_LMG_Low</SubtypeId>
+      </Id>
+      <DisplayName>Pintle MG [7.5-7.92 mm, Low]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_LMG_Low.png</Icon>
+      <Description>Open pintle post with an unshielded drum-fed 7.5 mm MAC 1934 machine gun. Compact 1 x 1 x 1 low mount with a 0.13 m barrel line above the mount face for open-top positions; bottom mount and small conveyor port only. Uses KGS Type-0 Conventional Magazine. Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_PintleGun_LMG_Low.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="SmallTube" Count="3" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_PintleGun_LMG_Low_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_PintleGun_LMG_Low_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_PintleGun_LMG_Low</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>60</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.048</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>12</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_PintleGun_LMG_High</SubtypeId>
+      </Id>
+      <DisplayName>Pintle MG [7.5-7.92 mm, High]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_LMG_High.png</Icon>
+      <Description>Open raised pintle post with an unshielded drum-fed 7.5 mm MAC 1934 machine gun. Fits a 1 x 1 x 1 footprint with a 0.40 m barrel line above the mount face to shoot clear over 0.25 m half-block shields; bottom mount and small conveyor port only. Uses KGS Type-0 Conventional Magazine. Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_PintleGun_LMG_High.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_PintleGun_LMG_High_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_PintleGun_LMG_High_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_PintleGun_LMG_High</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>60</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.048</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>12</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_PintleGun_HMG_Low</SubtypeId>
+      </Id>
+      <DisplayName>Pintle HMG [12.7 mm, Low]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_HMG_Low.png</Icon>
+      <Description>Open pintle post with an unshielded belt-fed 12.7 mm Breda-SAFAT heavy machine gun. Compact 1 x 1 x 1 low mount with a 0.13 m barrel line above the mount face for open-top positions; bottom mount and small conveyor port only. Uses 50 Cal Ammo Box (CAP). Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_PintleGun_HMG_Low.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="PrototechFrame" Count="2" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_PintleGun_HMG_Low_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_PintleGun_HMG_Low_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_PintleGun_HMG_Low</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>60</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.030</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>12</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_PintleGun_HMG_High</SubtypeId>
+      </Id>
+      <DisplayName>Pintle HMG [12.7 mm, High]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_HMG_High.png</Icon>
+      <Description>Open raised pintle post with an unshielded belt-fed 12.7 mm Breda-SAFAT heavy machine gun. Fits a 1 x 1 x 1 footprint with a 0.40 m barrel line above the mount face to shoot clear over 0.25 m half-block shields; bottom mount and small conveyor port only. Uses 50 Cal Ammo Box (CAP). Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_PintleGun_HMG_High.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="SmallTube" Count="5" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="PrototechFrame" Count="2" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_PintleGun_HMG_High_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_PintleGun_HMG_High_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_PintleGun_HMG_High</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>60</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.030</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>12</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+  </CubeBlocks>
+  <BlockVariantGroups>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_PintleGun_Group" />
+      <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_LMG_High.png</Icon>
+      <DisplayName>Pintle Tail Gun</DisplayName>
+      <Description>Open pintle aircraft mounts with 7.5 mm MAC 1934 or 12.7 mm Breda-SAFAT guns, in low (0.13 m) and high (0.40 m, half-block shield clearing) posts</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_PintleGun_LMG_Low" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_PintleGun_LMG_High" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_PintleGun_HMG_Low" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_PintleGun_HMG_High" />
+      </Blocks>
+    </BlockVariantGroup>
+  </BlockVariantGroups>
+</Definitions>

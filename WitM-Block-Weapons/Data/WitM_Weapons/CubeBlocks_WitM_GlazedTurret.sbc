@@ -1,0 +1,479 @@
+<?xml version="1.0"?>
+<!-- Glazed plane turrets (D-103): 8 small-grid 1:1 LargeGatlingTurret blocks (AiEnabled = false) in Regular (0.50 m)
+     and Tall (0.78 m) heights, Centered (1x1 with 0.24 m 4-sided overhang) and Even (2x2) footprints, LMG (MAC 1934)
+     and HMG (Breda-SAFAT 12.7 mm). Models from se-mod-production tools/glazed-turret; WeaponCore parts
+     WitM_GlazedTurret_LMG and WitM_GlazedTurret_HMG (Scripts/CoreParts). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <CubeBlocks>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_GlazedTurret_LMG_Centered</SubtypeId>
+      </Id>
+      <DisplayName>Glazed Turret MG [7.5-7.92 mm, Centered]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_LMG_Centered.png</Icon>
+      <Description>Framed glass dome turret with a drum-fed 7.5 mm MAC 1934 machine gun. Regular 0.50 m height on a 1 x 1 x 1 centered base (the cupola overhangs 0.24 m on all four sides without collision), bottom mount and small conveyor port only. Uses KGS Type-0 Conventional Magazine. Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Centered.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="BulletproofGlass" Count="1" />
+        <Component Subtype="SmallTube" Count="3" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Centered_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Centered_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_GlazedTurret_LMG_Centered</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.048</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_GlazedTurret_LMG_Even</SubtypeId>
+      </Id>
+      <DisplayName>Glazed Turret MG [7.5-7.92 mm, Even]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_LMG_Even.png</Icon>
+      <Description>Framed glass dome turret with a drum-fed 7.5 mm MAC 1934 machine gun. Regular 0.50 m height on a 2 x 1 x 2 even base, bottom mount and four small conveyor ports only. Uses KGS Type-0 Conventional Magazine. Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="2" y="1" z="2" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Even.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="BulletproofGlass" Count="1" />
+        <Component Subtype="SmallTube" Count="3" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="2.00" EndY="2.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Even_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Even_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_GlazedTurret_LMG_Even</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.048</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_GlazedTurret_LMG_Centered_Tall</SubtypeId>
+      </Id>
+      <DisplayName>Glazed Turret MG [7.5-7.92 mm, Centered, Tall]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_LMG_Centered_Tall.png</Icon>
+      <Description>Framed glass dome turret with a drum-fed 7.5 mm MAC 1934 machine gun. Tall 0.78 m MB.210 nose dome on a 1 x 2 x 1 centered base (the cupola overhangs 0.24 m on all four sides without collision), bottom mount and small conveyor port only. Uses KGS Type-0 Conventional Magazine. Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="2" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Centered_Tall.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="BulletproofGlass" Count="1" />
+        <Component Subtype="SmallTube" Count="3" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Centered_Tall_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Centered_Tall_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_GlazedTurret_LMG_Centered_Tall</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.048</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_GlazedTurret_LMG_Even_Tall</SubtypeId>
+      </Id>
+      <DisplayName>Glazed Turret MG [7.5-7.92 mm, Even, Tall]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_LMG_Even_Tall.png</Icon>
+      <Description>Framed glass dome turret with a drum-fed 7.5 mm MAC 1934 machine gun. Tall 0.78 m MB.210 nose dome on a 2 x 2 x 2 even base, bottom mount and four small conveyor ports only. Uses KGS Type-0 Conventional Magazine. Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="2" y="2" z="2" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Even_Tall.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="BulletproofGlass" Count="1" />
+        <Component Subtype="SmallTube" Count="3" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="2.00" EndY="2.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Even_Tall_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_LMG_Even_Tall_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_GlazedTurret_LMG_Even_Tall</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.048</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_GlazedTurret_HMG_Centered</SubtypeId>
+      </Id>
+      <DisplayName>Glazed Turret HMG [12.7 mm, Centered]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_HMG_Centered.png</Icon>
+      <Description>Framed glass dome turret with a belt-fed 12.7 mm Breda-SAFAT heavy machine gun. Regular 0.50 m height on a 1 x 1 x 1 centered base (the cupola overhangs 0.24 m on all four sides without collision), bottom mount and small conveyor port only. Uses 50 Cal Ammo Box (CAP). Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Centered.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="BulletproofGlass" Count="1" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="PrototechFrame" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Centered_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Centered_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_GlazedTurret_HMG_Centered</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.030</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_GlazedTurret_HMG_Even</SubtypeId>
+      </Id>
+      <DisplayName>Glazed Turret HMG [12.7 mm, Even]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_HMG_Even.png</Icon>
+      <Description>Framed glass dome turret with a belt-fed 12.7 mm Breda-SAFAT heavy machine gun. Regular 0.50 m height on a 2 x 1 x 2 even base, bottom mount and four small conveyor ports only. Uses 50 Cal Ammo Box (CAP). Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="2" y="1" z="2" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Even.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="BulletproofGlass" Count="1" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="PrototechFrame" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="2.00" EndY="2.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Even_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Even_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_GlazedTurret_HMG_Even</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.030</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_GlazedTurret_HMG_Centered_Tall</SubtypeId>
+      </Id>
+      <DisplayName>Glazed Turret HMG [12.7 mm, Centered, Tall]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_HMG_Centered_Tall.png</Icon>
+      <Description>Framed glass dome turret with a belt-fed 12.7 mm Breda-SAFAT heavy machine gun. Tall 0.78 m MB.210 nose dome on a 1 x 2 x 1 centered base (the cupola overhangs 0.24 m on all four sides without collision), bottom mount and small conveyor port only. Uses 50 Cal Ammo Box (CAP). Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="2" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Centered_Tall.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="BulletproofGlass" Count="1" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="PrototechFrame" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Centered_Tall_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Centered_Tall_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_GlazedTurret_HMG_Centered_Tall</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.030</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+      <Id>
+        <TypeId>LargeGatlingTurret</TypeId>
+        <SubtypeId>WitM_GlazedTurret_HMG_Even_Tall</SubtypeId>
+      </Id>
+      <DisplayName>Glazed Turret HMG [12.7 mm, Even, Tall]</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_HMG_Even_Tall.png</Icon>
+      <Description>Framed glass dome turret with a belt-fed 12.7 mm Breda-SAFAT heavy machine gun. Tall 0.78 m MB.210 nose dome on a 2 x 2 x 2 even base, bottom mount and four small conveyor ports only. Uses 50 Cal Ammo Box (CAP). Made by Villanor at 1:1 scale.</Description>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="2" y="2" z="2" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Even_Tall.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="BulletproofGlass" Count="1" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="PrototechFrame" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="2.00" EndY="2.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Even_Tall_BS1.mwm" />
+        <Model BuildPercentUpperBound="0.80" File="Models\WitM\GlazedTurret\WitM_GlazedTurret_HMG_Even_Tall_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_GlazedTurret_HMG_Even_Tall</BlockPairName>
+      <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
+      <WeaponDefinitionId Subtype="SmallGatlingTurret" />
+      <AiEnabled>false</AiEnabled>
+      <CameraDummyName>camera</CameraDummyName>
+      <MinElevationDegrees>-15</MinElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
+      <MinAzimuthDegrees>-180</MinAzimuthDegrees>
+      <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+      <IdleRotation>false</IdleRotation>
+      <MaxRangeMeters>0</MaxRangeMeters>
+      <RotationSpeed>0.0015</RotationSpeed>
+      <ElevationSpeed>0.0015</ElevationSpeed>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <IsAirTight>false</IsAirTight>
+      <InventoryMaxVolume>0.030</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <BuildTimeSeconds>15</BuildTimeSeconds>
+      <PCU>100</PCU>
+    </Definition>
+  </CubeBlocks>
+  <BlockVariantGroups>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_GlazedTurret_Group" />
+      <Icon>Textures\GUI\Icons\WitM\WitM_GlazedTurret_LMG_Centered.png</Icon>
+      <DisplayName>Glazed Plane Turret</DisplayName>
+      <Description>Framed glass aircraft turrets with 7.5 mm MAC 1934 or 12.7 mm Breda-SAFAT guns, in centered and even mounts and regular or tall domes</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_GlazedTurret_LMG_Centered" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_GlazedTurret_LMG_Even" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_GlazedTurret_LMG_Centered_Tall" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_GlazedTurret_LMG_Even_Tall" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_GlazedTurret_HMG_Centered" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_GlazedTurret_HMG_Even" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_GlazedTurret_HMG_Centered_Tall" />
+        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_GlazedTurret_HMG_Even_Tall" />
+      </Blocks>
+    </BlockVariantGroup>
+  </BlockVariantGroups>
+</Definitions>
