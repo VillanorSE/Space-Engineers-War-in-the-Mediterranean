@@ -59,17 +59,16 @@ There is a full modlist for this project but the primary functional mods are lis
 - [ ] NPC-WW2-Tramontane (Destroyer/Bourrasque-class, Green)
 - [x] Armored Car - AB 41
 - [x] Armored Car - Panhard 178
-- [ ] Light Tank - L6/40
-- [ ] Light Tank - Renault R35
+- [x] Light Tank - L6/40
+- [x] Light Tank - Renault R35
 - [x] Medium Tank - M13/40
 - [x] Attacker - Ba 65
 - [x] Fighter - Dewoitine D.520 (built and wired; owner test pending)
-- [ ] Battleship - Strasbourg
-- [ ] Battleship - Vittoria Veneto
-
+- [x] Battleship - Strasbourg
+- [x] Battleship - Littorio
 **Installations:**
 - [x] NPC-WW2-Garage (Basic garage for ground vehicles)
-- [ ] NPC-WW2-Vehicle-Depot (A vehicle depot that functions the way airports do but for ground vehicles)
+- [x] NPC-WW2-Vehicle-Depot (A vehicle depot that functions the way airports do but for ground vehicles)
 - [ ] NPC-WW2-Barracks (A basic barracks that spawns ground forces, would like more functions eventually)
 
 
@@ -242,7 +241,7 @@ War Level integration: Higher war levels will increase volume of ammunition, num
 | **Fighter** | Re2001, Re2001 (naval), Re2000, Macchi C.202 Folgore | MS406, Dewoitine D.520 |
 | **Attacker** | Ba.65, Ba.88, FC20 | ANF Les Mureaux 115, Bréguet 693, Potez 630 |
 | **Bomber** | Caproni Ca.311, SM.79 (bomber & torpedo), P.108 | V-156-F (bomber & torpedo), MB.210, LeO 451, F.222 (bomber) |
-| **Recon** | IMAM Ro.43 | Loire 130 |
+| **Recon** | IMAM Ro.43, Ca.310 | Loire 130 |
 
 ---
 
