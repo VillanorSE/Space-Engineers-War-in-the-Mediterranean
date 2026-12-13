@@ -349,6 +349,12 @@ namespace WW2WitM.Refresh
                     Reply(steamId, Scoreboard.Command(words));
                     return;
                 }
+                // TEST ONLY: both come out before the Workshop upload (TestCommands.cs).
+                if (words.Length >= 2 && (Is(words[1], "testraid") || Is(words[1], "testbounty")))
+                {
+                    Reply(steamId, WW2WitM.Supply.CargoContracts.TestCommand(words, player));
+                    return;
+                }
                 if (words.Length >= 2 && Is(words[1], "recon"))
                 {
                     Reply(steamId, Recon.Command(words));

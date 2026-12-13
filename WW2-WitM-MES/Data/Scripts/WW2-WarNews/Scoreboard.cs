@@ -196,11 +196,30 @@ namespace WW2WitM.WarNewsSystem
             return instance != null && instance.paid.Contains(gridId);
         }
 
+        // Server: told first when a disabled grid is paid out (bounties): the grid, damage per player and the total, both summed over
+        // the grid and its subgrids (turrets), NPC damage in the total. Own-side damage is still in; the listener drops it.
+        public static Action<IMyCubeGrid, Dictionary<long, float>, float> Disabled;
+
         private void PayOut(IMyCubeGrid grid, string victim, string type)
         {
             int value;
             Hits h;
-            if (!Values.TryGetValue(type, out value) || !paid.Add(grid.EntityId) || !hits.TryGetValue(grid.EntityId, out h))
+            if (!Values.TryGetValue(type, out value) || !paid.Add(grid.EntityId))
+                return;
+            if (Disabled != null)
+            {
+                try
+                {
+                    float total;
+                    var byPlayer = Damage(grid, out total);
+                    Disabled(grid, byPlayer, total);
+                }
+                catch (Exception e)
+                {
+                    WarNewsSession.Log("scoreboard listener: " + e);
+                }
+            }
+            if (!hits.TryGetValue(grid.EntityId, out h))
                 return;
             hits.Remove(grid.EntityId);
             foreach (var kv in h.ByPlayer)
@@ -213,6 +232,30 @@ namespace WW2WitM.WarNewsSystem
                 Award(kv.Key, points, ScoreKind.Combat);
                 WarNewsSession.Log("scoreboard: " + PlayerName(kv.Key) + " +" + points + " for " + victim + " " + type + " " + grid.CustomName);
             }
+        }
+
+        private Dictionary<long, float> Damage(IMyCubeGrid grid, out float total)
+        {
+            var result = new Dictionary<long, float>();
+            total = 0;
+            var group = new List<IMyCubeGrid>();
+            MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
+            if (!group.Contains(grid))
+                group.Add(grid);
+            foreach (var g in group)
+            {
+                Hits h;
+                if (!hits.TryGetValue(g.EntityId, out h))
+                    continue;
+                total += h.Total;
+                foreach (var kv in h.ByPlayer)
+                {
+                    float had;
+                    result.TryGetValue(kv.Key, out had);
+                    result[kv.Key] = had + kv.Value;
+                }
+            }
+            return result;
         }
 
         // "Gray" / "Green" for the side a player is in or allied with (/alliance), or "".

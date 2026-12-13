@@ -7,10 +7,110 @@
      Wave trigger -> ManuallyActivateTrigger tag -> one war-level tier passes its condition.
      WL1 runs as the ElseActions of an AtLeast2 check (WarLevel was unset at level 1 before the D-064 seed).
      Timing (owner 2026-12-04; legs at 12 m/s: shortest La Spezia-Civitavecchia ~32 min, Gray La Spezia-Tripoli ~88, Green Toulon-Alexandria ~175):
-       First wave (Wave-*): 15-30 min after the ship spawns, the first moment an escort is near; once per ship.
-       Later waves (Again-*, off until a wave fires): 40-55 min after the last wave; cap 2 (Gray) / 4 (Green) = longest leg's count.
+       Timers count escort time only (owner 2026-12-11): Escort-* adds 1 to the ship's counter WitM_ConvoyEscort each minute an escort is near.
+       First wave (Wave-*/WaveSure-*): from 15 escort minutes a 10% roll each minute, sure at 30.
+       Later waves (Again-*/AgainSure-*, off until a wave fires): 40-55 escort minutes after the last wave, same way.
+       Every wave goes through Fire-*, whose MaxActions caps a ship at 3 (Gray) / 5 (Green) waves; a wave resets the counter.
        Shared timer: a wave tells every same-side cargo ship within 5 km (Heard-*); they drop their first wave and restart their
-       Again timer, so ships sailing together send one wave between them, not one each (owner saw several within a minute). -->
+       counter, so ships sailing together send one wave between them, not one each (owner saw several within a minute).
+       One wave at a time: a wave sets the sandbox flag WitM_ConvoyRaidLock, Fire-* needs it clear, and CargoContracts (RaidAstern.cs)
+       clears it every 10 s; ships that roll in the same tick no longer both fire before they hear each other.
+       Raid warships spawn 1500 m astern of the cargo ship, in the water it just sailed through: MES has no water check for
+       behavior spawns, and the old 1.2-2 km random spot could land on shore near ports (owner 2026-12-11). -->
+
+<!-- Escort minutes (shared by both sides) -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Condition-ConvoyRaid-Unlocked</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckFalseSandboxBooleans:true]
+			[FalseSandboxBooleans:WitM_ConvoyRaidLock]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-Escort</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[IncreaseCounters:WitM_ConvoyEscort]
+			[IncreaseCountersAmount:1]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Condition-ConvoyRaid-Escort15</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:WitM_ConvoyEscort]
+			[CustomCountersTargets:15]
+			[CounterCompareTypes:GreaterOrEqual]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Condition-ConvoyRaid-Escort30</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:WitM_ConvoyEscort]
+			[CustomCountersTargets:30]
+			[CounterCompareTypes:GreaterOrEqual]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Condition-ConvoyRaid-Escort40</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:WitM_ConvoyEscort]
+			[CustomCountersTargets:40]
+			[CounterCompareTypes:GreaterOrEqual]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Condition-ConvoyRaid-Escort55</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:WitM_ConvoyEscort]
+			[CustomCountersTargets:55]
+			[CounterCompareTypes:GreaterOrEqual]
+
+			</Description>
+        </EntityComponent>
 
 <!-- Gray convoy (Green raiders) -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -22,14 +122,42 @@
 
 			[RivalAI TriggerGroup]
 
+			[Triggers:WW2-Trigger-ConvoyRaid-Escort-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-Wave-Gray]
+			[Triggers:WW2-Trigger-ConvoyRaid-WaveSure-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[Triggers:WW2-Trigger-ConvoyRaid-AgainSure-Gray]
+			[Triggers:WW2-Trigger-ConvoyRaid-Fire-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-Heard-Gray]
+			[Triggers:WW2-Trigger-ConvoyRaid-TestSet-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL1-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL2-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL3-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL4-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL5-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-Escort-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:1000]
+			[MinPlayerReputation:500]
+
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
+			[StartsReady:false]
+
+			[MaxActions:-1]
+			[Actions:WW2-Action-ConvoyRaid-Escort]
 
 			</Description>
         </EntityComponent>
@@ -47,12 +175,37 @@
 			[TargetDistance:1000]
 			[MinPlayerReputation:500]
 
-			[MinCooldownMs:900000]
-			[MaxCooldownMs:1800000]
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
 			[StartsReady:false]
 
-			[MaxActions:1]
-			[Actions:WW2-Action-ConvoyRaid-Wave-Gray]
+			[MaxActions:-1]
+			[Conditions:WW2-Condition-ConvoyRaid-Escort15]
+			[Actions:WW2-Action-ConvoyRaid-Roll-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-WaveSure-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:1000]
+			[MinPlayerReputation:500]
+
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
+			[StartsReady:false]
+
+			[MaxActions:-1]
+			[Conditions:WW2-Condition-ConvoyRaid-Escort30]
+			[Actions:WW2-Action-ConvoyRaid-Go-Gray]
 
 			</Description>
         </EntityComponent>
@@ -70,12 +223,87 @@
 			[TargetDistance:1000]
 			[MinPlayerReputation:500]
 
-			[MinCooldownMs:2400000]
-			[MaxCooldownMs:3300000]
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
 			[StartsReady:false]
 
-			[MaxActions:2]
+			[MaxActions:-1]
+			[Conditions:WW2-Condition-ConvoyRaid-Escort40]
+			[Actions:WW2-Action-ConvoyRaid-Roll-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-AgainSure-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerNear]
+			[TargetDistance:1000]
+			[MinPlayerReputation:500]
+
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
+			[StartsReady:false]
+
+			[MaxActions:-1]
+			[Conditions:WW2-Condition-ConvoyRaid-Escort55]
+			[Actions:WW2-Action-ConvoyRaid-Go-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-Fire-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:Manual]
+			[Tags:ConvoyRaidFire-Gray]
+			[StartsReady:true]
+			[MaxActions:3]
+			[Conditions:WW2-Condition-ConvoyRaid-Unlocked]
 			[Actions:WW2-Action-ConvoyRaid-Wave-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-Roll-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[Chance:10]
+			[ManuallyActivateTrigger:true]
+			[ManuallyActivatedTriggerTags:ConvoyRaidFire-Gray]
+			[ForceManualTriggerActivation:false]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-Go-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ManuallyActivateTrigger:true]
+			[ManuallyActivatedTriggerTags:ConvoyRaidFire-Gray]
+			[ForceManualTriggerActivation:false]
 
 			</Description>
         </EntityComponent>
@@ -106,12 +334,11 @@
 
 			[RivalAI Action]
 
-			[ResetCooldownTimeOfTriggers:true]
-			[ResetTriggerCooldownNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[ResetCounters:WitM_ConvoyEscort]
 			[EnableTriggers:true]
-			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray,WW2-Trigger-ConvoyRaid-AgainSure-Gray]
 			[DisableTriggers:true]
-			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray,WW2-Trigger-ConvoyRaid-WaveSure-Gray]
 
 			</Description>
         </EntityComponent>
@@ -145,14 +372,14 @@
 			[ManuallyActivatedTriggerTags:ConvoyRaid-Gray]
 			[ForceManualTriggerActivation:false]
 
+			[SetSandboxBooleansTrue:WitM_ConvoyRaidLock]
 			[BroadcastCommandProfiles:true]
 			[CommandProfileIds:WW2-ConvoyRaid-Command-Gray]
-			[ResetCooldownTimeOfTriggers:true]
-			[ResetTriggerCooldownNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[ResetCounters:WitM_ConvoyEscort]
 			[EnableTriggers:true]
-			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray,WW2-Trigger-ConvoyRaid-AgainSure-Gray]
 			[DisableTriggers:true]
-			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray,WW2-Trigger-ConvoyRaid-WaveSure-Gray]
 
 			[UseChatBroadcast:true]
 			[ChatData:WW2-Chat-ConvoyRaid]
@@ -348,14 +575,42 @@
 
 			[RivalAI TriggerGroup]
 
+			[Triggers:WW2-Trigger-ConvoyRaid-Escort-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-Wave-Green]
+			[Triggers:WW2-Trigger-ConvoyRaid-WaveSure-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-Again-Green]
+			[Triggers:WW2-Trigger-ConvoyRaid-AgainSure-Green]
+			[Triggers:WW2-Trigger-ConvoyRaid-Fire-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-Heard-Green]
+			[Triggers:WW2-Trigger-ConvoyRaid-TestSet-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL1-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL2-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL3-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL4-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL5-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-Escort-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:1000]
+			[MinPlayerReputation:500]
+
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
+			[StartsReady:false]
+
+			[MaxActions:-1]
+			[Actions:WW2-Action-ConvoyRaid-Escort]
 
 			</Description>
         </EntityComponent>
@@ -373,12 +628,37 @@
 			[TargetDistance:1000]
 			[MinPlayerReputation:500]
 
-			[MinCooldownMs:900000]
-			[MaxCooldownMs:1800000]
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
 			[StartsReady:false]
 
-			[MaxActions:1]
-			[Actions:WW2-Action-ConvoyRaid-Wave-Green]
+			[MaxActions:-1]
+			[Conditions:WW2-Condition-ConvoyRaid-Escort15]
+			[Actions:WW2-Action-ConvoyRaid-Roll-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-WaveSure-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:1000]
+			[MinPlayerReputation:500]
+
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
+			[StartsReady:false]
+
+			[MaxActions:-1]
+			[Conditions:WW2-Condition-ConvoyRaid-Escort30]
+			[Actions:WW2-Action-ConvoyRaid-Go-Green]
 
 			</Description>
         </EntityComponent>
@@ -396,12 +676,87 @@
 			[TargetDistance:1000]
 			[MinPlayerReputation:500]
 
-			[MinCooldownMs:2400000]
-			[MaxCooldownMs:3300000]
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
 			[StartsReady:false]
 
-			[MaxActions:4]
+			[MaxActions:-1]
+			[Conditions:WW2-Condition-ConvoyRaid-Escort40]
+			[Actions:WW2-Action-ConvoyRaid-Roll-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-AgainSure-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerNear]
+			[TargetDistance:1000]
+			[MinPlayerReputation:500]
+
+			[MinCooldownMs:60000]
+			[MaxCooldownMs:60000]
+			[StartsReady:false]
+
+			[MaxActions:-1]
+			[Conditions:WW2-Condition-ConvoyRaid-Escort55]
+			[Actions:WW2-Action-ConvoyRaid-Go-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-Fire-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:Manual]
+			[Tags:ConvoyRaidFire-Green]
+			[StartsReady:true]
+			[MaxActions:5]
+			[Conditions:WW2-Condition-ConvoyRaid-Unlocked]
 			[Actions:WW2-Action-ConvoyRaid-Wave-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-Roll-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[Chance:10]
+			[ManuallyActivateTrigger:true]
+			[ManuallyActivatedTriggerTags:ConvoyRaidFire-Green]
+			[ForceManualTriggerActivation:false]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-Go-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ManuallyActivateTrigger:true]
+			[ManuallyActivatedTriggerTags:ConvoyRaidFire-Green]
+			[ForceManualTriggerActivation:false]
 
 			</Description>
         </EntityComponent>
@@ -432,12 +787,11 @@
 
 			[RivalAI Action]
 
-			[ResetCooldownTimeOfTriggers:true]
-			[ResetTriggerCooldownNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[ResetCounters:WitM_ConvoyEscort]
 			[EnableTriggers:true]
-			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green,WW2-Trigger-ConvoyRaid-AgainSure-Green]
 			[DisableTriggers:true]
-			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green,WW2-Trigger-ConvoyRaid-WaveSure-Green]
 
 			</Description>
         </EntityComponent>
@@ -471,14 +825,14 @@
 			[ManuallyActivatedTriggerTags:ConvoyRaid-Green]
 			[ForceManualTriggerActivation:false]
 
+			[SetSandboxBooleansTrue:WitM_ConvoyRaidLock]
 			[BroadcastCommandProfiles:true]
 			[CommandProfileIds:WW2-ConvoyRaid-Command-Green]
-			[ResetCooldownTimeOfTriggers:true]
-			[ResetTriggerCooldownNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[ResetCounters:WitM_ConvoyEscort]
 			[EnableTriggers:true]
-			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green,WW2-Trigger-ConvoyRaid-AgainSure-Green]
 			[DisableTriggers:true]
-			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green,WW2-Trigger-ConvoyRaid-WaveSure-Green]
 
 			[UseChatBroadcast:true]
 			[ChatData:WW2-Chat-ConvoyRaid]
@@ -762,12 +1116,9 @@
 
 			[SpawnGroups:NPC-WW2-La_Malouine-Raid]
 
-			[MinDistance:1200]
-			[MaxDistance:2000]
-			[MinAltitude:0]
-			[MaxAltitude:10]
+			[UseRelativeSpawnPosition:true]
+			[RelativeSpawnOffset:{X:0 Y:0 Z:1500}]
 			[IgnoreSafetyChecks:true]
-			[InheritNpcAltitude:true]
 
 			</Description>
         </EntityComponent>
@@ -789,12 +1140,9 @@
 			[SpawnGroups:NPC-WW2-Bougainville-Raid]
 			[SpawnGroups:NPC-WW2-Le_Triomphant-Raid]
 
-			[MinDistance:1200]
-			[MaxDistance:2000]
-			[MinAltitude:0]
-			[MaxAltitude:10]
+			[UseRelativeSpawnPosition:true]
+			[RelativeSpawnOffset:{X:0 Y:0 Z:1500}]
 			[IgnoreSafetyChecks:true]
-			[InheritNpcAltitude:true]
 
 			</Description>
         </EntityComponent>
@@ -815,12 +1163,9 @@
 			[SpawnGroups:NPC-WW2-Bougainville-Raid]
 			[SpawnGroups:NPC-WW2-Le_Triomphant-Raid]
 
-			[MinDistance:1200]
-			[MaxDistance:2000]
-			[MinAltitude:0]
-			[MaxAltitude:10]
+			[UseRelativeSpawnPosition:true]
+			[RelativeSpawnOffset:{X:0 Y:0 Z:1500}]
 			[IgnoreSafetyChecks:true]
-			[InheritNpcAltitude:true]
 
 			</Description>
         </EntityComponent>
@@ -843,12 +1188,9 @@
 			[SpawnGroups:NPC-WW2-Emile_Bertin-Raid]
 			[SpawnGroups:NPC-WW2-Algerie-Raid]
 
-			[MinDistance:1200]
-			[MaxDistance:2000]
-			[MinAltitude:0]
-			[MaxAltitude:10]
+			[UseRelativeSpawnPosition:true]
+			[RelativeSpawnOffset:{X:0 Y:0 Z:1500}]
 			[IgnoreSafetyChecks:true]
-			[InheritNpcAltitude:true]
 
 			</Description>
         </EntityComponent>
@@ -952,12 +1294,9 @@
 
 			[SpawnGroups:NPC-WW2-Gabbiano-Raid]
 
-			[MinDistance:1200]
-			[MaxDistance:2000]
-			[MinAltitude:0]
-			[MaxAltitude:10]
+			[UseRelativeSpawnPosition:true]
+			[RelativeSpawnOffset:{X:0 Y:0 Z:1500}]
 			[IgnoreSafetyChecks:true]
-			[InheritNpcAltitude:true]
 
 			</Description>
         </EntityComponent>
@@ -980,12 +1319,9 @@
 			[SpawnGroups:NPC-WW2-Francesco_Crispi-Raid]
 			[SpawnGroups:NPC-WW2-Comandante_Margottini-Raid]
 
-			[MinDistance:1200]
-			[MaxDistance:2000]
-			[MinAltitude:0]
-			[MaxAltitude:10]
+			[UseRelativeSpawnPosition:true]
+			[RelativeSpawnOffset:{X:0 Y:0 Z:1500}]
 			[IgnoreSafetyChecks:true]
-			[InheritNpcAltitude:true]
 
 			</Description>
         </EntityComponent>
@@ -1007,12 +1343,9 @@
 			[SpawnGroups:NPC-WW2-Francesco_Crispi-Raid]
 			[SpawnGroups:NPC-WW2-Comandante_Margottini-Raid]
 
-			[MinDistance:1200]
-			[MaxDistance:2000]
-			[MinAltitude:0]
-			[MaxAltitude:10]
+			[UseRelativeSpawnPosition:true]
+			[RelativeSpawnOffset:{X:0 Y:0 Z:1500}]
 			[IgnoreSafetyChecks:true]
-			[InheritNpcAltitude:true]
 
 			</Description>
         </EntityComponent>
@@ -1035,12 +1368,9 @@
 			[SpawnGroups:NPC-WW2-Comandante_Margottini-Raid]
 			[SpawnGroups:NPC-WW2-Trento-Raid]
 
-			[MinDistance:1200]
-			[MaxDistance:2000]
-			[MinAltitude:0]
-			[MaxAltitude:10]
+			[UseRelativeSpawnPosition:true]
+			[RelativeSpawnOffset:{X:0 Y:0 Z:1500}]
 			[IgnoreSafetyChecks:true]
-			[InheritNpcAltitude:true]
 
 			</Description>
         </EntityComponent>
@@ -1076,5 +1406,94 @@
 			</Description>
         </EntityComponent>
 
+<!-- TEST ONLY: the TestSet triggers/actions and the WW2-TestRaid-Command profile (used by /witm testraid, TestCommands.cs) come out before the Workshop upload. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-TestSet-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_TestRaid_Set]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-ConvoyRaid-TestSet-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-TestSet-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[SetCounters:WitM_ConvoyEscort]
+			[SetCountersValues:29]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray,WW2-Trigger-ConvoyRaid-WaveSure-Gray]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray,WW2-Trigger-ConvoyRaid-AgainSure-Gray]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-ConvoyRaid-TestSet-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_TestRaid_Set]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Actions:WW2-Action-ConvoyRaid-TestSet-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-ConvoyRaid-TestSet-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[SetCounters:WitM_ConvoyEscort]
+			[SetCountersValues:29]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green,WW2-Trigger-ConvoyRaid-WaveSure-Green]
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green,WW2-Trigger-ConvoyRaid-AgainSure-Green]
+
+			</Description>
+        </EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-TestRaid-Command</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Command]
+
+			[CommandCode:WW2_TestRaid_Set]
+			[IgnoreAntennaRequirement:true]
+			[IgnoreReceiverAntennaRequirement:true]
+			[Radius:150]
+
+			</Description>
+        </EntityComponent>
 	</EntityComponents>
 </Definitions>

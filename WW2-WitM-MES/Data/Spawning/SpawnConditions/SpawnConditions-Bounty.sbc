@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Bounty targets: RivalAI (script) spawns only, never ambient. Ground as WW2-SpawnConditions-DepotUnit, Air as
+     WW2-SpawnConditions-Fighters, Naval as WW2-SpawnConditions-Ships-Raid-Corvettes. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Bounty-Ground</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[RivalAiSpawn:true]
+			[SkipVoxelSpawnChecks:true]
+			[RotateFirstCockpitToForward:true]
+			[DisableDampeners:false]
+			[PlanetRequiresAtmo:true]
+			[IgnoreCombatPhase:true]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Bounty-Air</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[RivalAiSpawn:true]
+			[RotateFirstCockpitToForward:true]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[SkipVoxelSpawnChecks:true]
+			[IgnoreCombatPhase:true]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Bounty-Naval</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[RivalAiSpawn:true]
+			[RotateFirstCockpitToForward:true]
+			[DisableDampeners:false]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			</Description>
+		</EntityComponent>
+	</EntityComponents>
+</Definitions>

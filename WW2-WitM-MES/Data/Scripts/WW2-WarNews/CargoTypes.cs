@@ -47,6 +47,101 @@ namespace WW2WitM.Supply
         [ProtoMember(1)] public List<CargoContract> Contracts = new List<CargoContract>();
         [ProtoMember(2)] public int LastNumber;
         [ProtoMember(3)] public List<CargoWait> Waits = new List<CargoWait>();
+        [ProtoMember(4)] public List<BountyContract> Bounties = new List<BountyContract>();
+        [ProtoMember(5)] public List<CargoWait> BountyWaits = new List<CargoWait>();       // a site's bounty slot after one is taken
+        [ProtoMember(6)] public List<BountyWait> PlayerWaits = new List<BountyWait>();     // a player who abandoned a bounty
+    }
+
+    // One offered or accepted bounty (Bounties.cs). Numbers share CargoState.LastNumber with cargo, so /contracts take N is unique.
+    [ProtoContract]
+    public class BountyContract
+    {
+        [ProtoMember(1)] public int Number;
+        [ProtoMember(2)] public string Site = "";         // spawn group of the site that offers it
+        [ProtoMember(3)] public string Side = "";         // "Gray" / "Green": who may take it (the target is the other side's)
+        [ProtoMember(4)] public string Target = "";       // BountyTarget.Key
+        [ProtoMember(5)] public int Pay;
+        [ProtoMember(6)] public double OfferedSeconds;
+        [ProtoMember(7)] public long Player;              // 0 until accepted
+        [ProtoMember(8)] public long GameId;
+        [ProtoMember(9)] public List<CargoCopy> Copies = new List<CargoCopy>();
+        // Where the target spawns, and the sighting marker within SightingRadius of it.
+        [ProtoMember(10)] public double X;
+        [ProtoMember(11)] public double Y;
+        [ProtoMember(12)] public double Z;
+        [ProtoMember(13)] public double SightX;
+        [ProtoMember(14)] public double SightY;
+        [ProtoMember(15)] public double SightZ;
+        [ProtoMember(16)] public double AcceptedSeconds;
+        [ProtoMember(17)] public bool Spawned;
+        [ProtoMember(18)] public double SpawnedSeconds;
+        [ProtoMember(19)] public List<long> Grids = new List<long>();   // the grids spawned for it: only these pay
+        [ProtoMember(20)] public int SpawnTries;
+        [ProtoMember(21)] public string Place = "";       // nearest named site, for the text
+    }
+
+    [ProtoContract]
+    public class BountyWait
+    {
+        [ProtoMember(1)] public long Player;
+        [ProtoMember(2)] public double UntilSeconds;
+    }
+
+    public enum BountyDomain { Ground, Air, Sea }
+
+    // Bounty targets (production repo design/plan-bounty.md; phase 1: War Levels 1-3, no escorts). Group: SpawnGroups-Bounty.sbc.
+    // Pay is about 20% of the hull's player price, at least 250,000 SC (owner 2026-12-09, floor lowered from 500,000 on 2026-12-10; values proposed in the plan). Medium tanks pay
+    // the plan's 1.5M less its 25% escort share, as phase 1 sends no escort. Margottini, Le Triomphant and Spica are not sold; they pay
+    // as destroyers. Green's WL2 attacker is the Potez 630 and its WL3 bomber the V-156-F: there is no NPC Breguet 693 or MB.210.
+    public class BountyTarget
+    {
+        public readonly string Key, Name, Kind, Side;
+        public readonly BountyDomain Domain;
+        public readonly int Level, Pay;
+
+        public BountyTarget(string key, string name, string kind, string side, BountyDomain domain, int level, int pay)
+        {
+            Key = key;
+            Name = name;
+            Kind = kind;
+            Side = side;
+            Domain = domain;
+            Level = level;
+            Pay = pay;
+        }
+
+        public string Group { get { return "WW2-Bounty-" + Key; } }
+
+        public static readonly BountyTarget[] All =
+        {
+            new BountyTarget("AB41", "AB 41", "armored car", "Gray", BountyDomain.Ground, 1, 250000),
+            new BountyTarget("Panhard178", "Panhard 178", "armored car", "Green", BountyDomain.Ground, 1, 250000),
+            new BountyTarget("L6_40", "L6/40", "light tank", "Gray", BountyDomain.Ground, 2, 280000),
+            new BountyTarget("R35", "R35", "light tank", "Green", BountyDomain.Ground, 2, 420000),
+            new BountyTarget("M13_40", "M13/40", "medium tank", "Gray", BountyDomain.Ground, 3, 1200000),
+            new BountyTarget("Somua_S35", "Somua S35", "medium tank", "Green", BountyDomain.Ground, 3, 1200000),
+            new BountyTarget("Re2000", "Re.2000", "fighter", "Gray", BountyDomain.Air, 1, 250000),
+            new BountyTarget("MS406", "MS.406", "fighter", "Green", BountyDomain.Air, 1, 250000),
+            new BountyTarget("Ba65", "Ba.65", "attack plane", "Gray", BountyDomain.Air, 2, 280000),
+            new BountyTarget("Potez630", "Potez 630", "attack plane", "Green", BountyDomain.Air, 2, 280000),
+            new BountyTarget("SM79Bomber", "SM.79", "bomber", "Gray", BountyDomain.Air, 3, 1000000),
+            new BountyTarget("V-156-F_Bomber", "V-156-F", "bomber", "Green", BountyDomain.Air, 3, 1000000),
+            new BountyTarget("Gabbiano", "Gabbiano", "corvette", "Gray", BountyDomain.Sea, 1, 2000000),
+            new BountyTarget("La_Malouine", "La Malouine", "corvette", "Green", BountyDomain.Sea, 1, 2000000),
+            new BountyTarget("Francesco_Crispi", "Francesco Crispi", "destroyer", "Gray", BountyDomain.Sea, 2, 9000000),
+            new BountyTarget("Spica", "Spica", "destroyer", "Gray", BountyDomain.Sea, 2, 9000000),
+            new BountyTarget("Bougainville", "Bougainville", "destroyer", "Green", BountyDomain.Sea, 2, 9000000),
+            new BountyTarget("Comandante_Margottini", "Comandante Margottini", "destroyer", "Gray", BountyDomain.Sea, 3, 9000000),
+            new BountyTarget("Le_Triomphant", "Le Triomphant", "destroyer", "Green", BountyDomain.Sea, 3, 9000000),
+        };
+
+        public static BountyTarget Find(string key)
+        {
+            foreach (var t in All)
+                if (t.Key == key)
+                    return t;
+            return null;
+        }
     }
 
     // A site that had a contract taken waits before it offers another.
