@@ -6,18 +6,18 @@
       <CubeGrids>
         <CubeGrid>
           <SubtypeName />
-          <EntityId>103751038204550138</EntityId>
+          <EntityId>117498803160663812</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
-          <Name>103751038204550138</Name>
+          <Name>117498803160663812</Name>
           <PositionAndOrientation>
             <Position x="0" y="0" z="0" />
-            <Forward x="0.5244935" y="0.2100872" z="0.825087249" />
-            <Up x="-0.174799725" y="0.9750061" z="-0.137142912" />
+            <Forward x="-0.5220591" y="-0.6312634" z="-0.573551" />
+            <Up x="0.835047" y="-0.515202641" z="-0.193034738" />
             <Orientation>
-              <X>-0.06481534</X>
-              <Y>0.953070164</Y>
-              <Z>-0.09108204</Z>
-              <W>-0.2813543</W>
+              <X>0.438181579</X>
+              <Y>0.145675555</Y>
+              <Z>0.7520627</Z>
+              <W>-0.470294833</W>
             </Orientation>
           </PositionAndOrientation>
           <LocalPositionAndOrientation xsi:nil="true" />
@@ -44,15 +44,42 @@
           </ComponentContainer>
           <GridSizeEnum>Small</GridSizeEnum>
           <CubeBlocks>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
-              <SubtypeName>CAP_ArmorBlock</SubtypeName>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_FunctionalBlock">
+              <SubtypeName>WW2-Core-Air-Fighter</SubtypeName>
+              <EntityId>128155438875767400</EntityId>
               <Min x="-4" y="18" z="0" />
-              <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
+              <BlockOrientation Forward="Up" Up="Left" />
+              <ColorMaskHSV x="0.5555556" y="-0.71" z="-0.32" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <ShareMode>Faction</ShareMode>
+              <ComponentContainer>
+                <Components>
+                  <ComponentData>
+                    <TypeId>MyModStorageComponentBase</TypeId>
+                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
+                      <Storage>
+                        <dictionary>
+                          <item>
+                            <Key>a8807ad4-524d-441a-a89a-0671fbfb1dd3</Key>
+                            <Value>1</Value>
+                          </item>
+                        </dictionary>
+                      </Storage>
+                    </Component>
+                  </ComponentData>
+                </Components>
+              </ComponentContainer>
+              <CustomName>Fighter Core</CustomName>
+              <ShowOnHUD>false</ShowOnHUD>
+              <ShowInTerminal>true</ShowInTerminal>
+              <ShowInToolbarConfig>false</ShowInToolbarConfig>
+              <ShowInInventory>true</ShowInInventory>
+              <NumberInGrid>2</NumberInGrid>
+              <Enabled>true</Enabled>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CargoContainer">
               <SubtypeName>SmallBlockSmallContainer</SubtypeName>
-              <EntityId>130679376607688030</EntityId>
+              <EntityId>93185091847349319</EntityId>
               <Min x="-5" y="18" z="0" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -88,13 +115,13 @@
               <CustomName>Small Cargo Container 1</CustomName>
               <ShowOnHUD>false</ShowOnHUD>
               <ShowInTerminal>true</ShowInTerminal>
-              <ShowInToolbarConfig>true</ShowInToolbarConfig>
+              <ShowInToolbarConfig>false</ShowInToolbarConfig>
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>1</NumberInGrid>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_HydrogenEngine">
               <SubtypeName>CAP_Radial_Engine</SubtypeName>
-              <EntityId>143534339455625662</EntityId>
+              <EntityId>95672206746372164</EntityId>
               <Min x="-6" y="19" z="-1" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -108,50 +135,17 @@
               <Enabled>false</Enabled>
               <Capacity>10000</Capacity>
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CargoContainer">
-              <SubtypeName>SmallBlockSmallContainer</SubtypeName>
-              <EntityId>108545790892673795</EntityId>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Conveyor">
+              <SubtypeName>ConveyorTubeDuctSmallT</SubtypeName>
+              <EntityId>107144264561812959</EntityId>
               <Min x="-5" y="17" z="0" />
-              <BlockOrientation Forward="Up" Up="Left" />
+              <BlockOrientation Forward="Up" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <ShareMode>Faction</ShareMode>
-              <ComponentContainer>
-                <Components>
-                  <ComponentData>
-                    <TypeId>MyInventoryBase</TypeId>
-                    <Component xsi:type="MyObjectBuilder_Inventory">
-                      <CanPutItems>true</CanPutItems>
-                      <Items>
-                        <MyObjectBuilder_InventoryItem>
-                          <Amount>16</Amount>
-                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>CAP_50CalMag</SubtypeName>
-                            <ProjectilesCount>0</ProjectilesCount>
-                          </PhysicalContent>
-                          <ItemId>0</ItemId>
-                        </MyObjectBuilder_InventoryItem>
-                      </Items>
-                      <nextItemId>1</nextItemId>
-                      <Volume>0.125</Volume>
-                      <Mass>9223372036854.775807</Mass>
-                      <MaxItemCount>2147483647</MaxItemCount>
-                      <Size xsi:nil="true" />
-                      <InventoryFlags>CanReceive CanSend</InventoryFlags>
-                      <RemoveEntityOnEmpty>false</RemoveEntityOnEmpty>
-                    </Component>
-                  </ComponentData>
-                </Components>
-              </ComponentContainer>
-              <ShowOnHUD>false</ShowOnHUD>
-              <ShowInTerminal>true</ShowInTerminal>
-              <ShowInToolbarConfig>true</ShowInToolbarConfig>
-              <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>2</NumberInGrid>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Conveyor">
               <SubtypeName>SmallBlockConveyor</SubtypeName>
-              <EntityId>74094925052942990</EntityId>
+              <EntityId>106401549961090715</EntityId>
               <Min x="-5" y="16" z="0" />
               <BlockOrientation Forward="Left" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -169,15 +163,17 @@
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
-              <SubtypeName>CAP_ArmorBlock</SubtypeName>
-              <Min x="-6" y="18" z="0" />
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Conveyor">
+              <SubtypeName>ConveyorTubeDuctSmallT</SubtypeName>
+              <EntityId>117955164181793575</EntityId>
+              <Min x="-6" y="17" z="0" />
+              <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>98341350384393124</EntityId>
+              <EntityId>122204608938526331</EntityId>
               <Min x="-5" y="15" z="2" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -213,7 +209,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>126877766037748476</EntityId>
+              <EntityId>80416486425009950</EntityId>
               <Min x="-5" y="14" z="2" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -263,7 +259,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_RemoteControl">
               <SubtypeName>SmallBlockRemoteControl</SubtypeName>
-              <EntityId>79115996895192734</EntityId>
+              <EntityId>72320463254943464</EntityId>
               <Min x="-4" y="17" z="0" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -281,7 +277,7 @@
                       <DockingModeEnabled>false</DockingModeEnabled>
                       <CollisionAvoidance>false</CollisionAvoidance>
                       <Direction>0</Direction>
-                      <AutopilotSpeedLimit>150</AutopilotSpeedLimit>
+                      <AutopilotSpeedLimit>100</AutopilotSpeedLimit>
                       <WaitForFreeWay>false</WaitForFreeWay>
                       <WaypointThresholdDistance>0</WaypointThresholdDistance>
                       <Coords />
@@ -309,20 +305,20 @@
               <NumberInGrid>1</NumberInGrid>
               <UseSingleWeaponMode>false</UseSingleWeaponMode>
               <Toolbar>
-                <ToolbarType>Character</ToolbarType>
+                <ToolbarType>Ship</ToolbarType>
                 <SelectedSlot xsi:nil="true" />
                 <Slots />
                 <SlotsGamepad />
               </Toolbar>
               <SelectedGunId xsi:nil="true" />
               <BuildToolbar>
-                <ToolbarType>Character</ToolbarType>
+                <ToolbarType>BuildCockpit</ToolbarType>
                 <SelectedSlot xsi:nil="true" />
                 <Slots />
                 <SlotsGamepad />
               </BuildToolbar>
               <OnLockedToolbar>
-                <ToolbarType>Character</ToolbarType>
+                <ToolbarType>ButtonPanel</ToolbarType>
                 <SelectedSlot xsi:nil="true" />
                 <Slots />
                 <SlotsGamepad />
@@ -370,130 +366,25 @@
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorSorter">
-              <SubtypeName>CAP_50CalOffset</SubtypeName>
-              <EntityId>116453488129521460</EntityId>
-              <Min x="-6" y="17" z="1" />
-              <BlockOrientation Forward="Up" Up="Right" />
-              <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
-              <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <ShareMode>Faction</ShareMode>
-              <ComponentContainer>
-                <Components>
-                  <ComponentData>
-                    <TypeId>MyInventoryBase</TypeId>
-                    <Component xsi:type="MyObjectBuilder_Inventory">
-                      <CanPutItems>true</CanPutItems>
-                      <Items>
-                        <MyObjectBuilder_InventoryItem>
-                          <Amount>5</Amount>
-                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>CAP_50CalMag</SubtypeName>
-                            <ProjectilesCount>0</ProjectilesCount>
-                          </PhysicalContent>
-                          <ItemId>0</ItemId>
-                        </MyObjectBuilder_InventoryItem>
-                      </Items>
-                      <nextItemId>1</nextItemId>
-                      <Volume>0.04</Volume>
-                      <Mass>9223372036854.775807</Mass>
-                      <MaxItemCount>2147483647</MaxItemCount>
-                      <Size xsi:nil="true" />
-                      <InventoryFlags>CanSend</InventoryFlags>
-                      <RemoveEntityOnEmpty>false</RemoveEntityOnEmpty>
-                    </Component>
-                  </ComponentData>
-                  <ComponentData>
-                    <TypeId>MyModStorageComponent</TypeId>
-                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                      <Storage>
-                        <dictionary>
-                          <item>
-                            <Key>75bbb4f5-4fb9-4230-beef-bb79c9811501</Key>
-                            <Value>+nzdAQoKCAAQyAEdAAAAABLOAQgAEkMtAAD6RDI8CAAQABgAIAAoADAASABQAHgAgAEAkAEAoAEAsAEAwAEA0AF42AEB4AEB6AEA8AEA+AEBsAIA0AIA4AIAGkQSCQ0AAAAAEAAgKRgAIJeAgICAgICAAjAAOABAAEgAUiMaGwkAAAAAAAAAACEAAAAAAAAAADkAAAAAAAAAACAAKAAwACItCAAQACAAKgYgo/7//wcyGwkAAAAAAAAAACEAAAAAAAAAADkAAAAAAAAAADgAKhAIACABKAAwADgFQAFIAFAACCI=</Value>
-                          </item>
-                        </dictionary>
-                      </Storage>
-                    </Component>
-                  </ComponentData>
-                </Components>
-              </ComponentContainer>
-              <CustomName>50 Cal Machinegun 1</CustomName>
-              <ShowOnHUD>false</ShowOnHUD>
-              <ShowInTerminal>false</ShowInTerminal>
-              <ShowInToolbarConfig>false</ShowInToolbarConfig>
-              <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>1</NumberInGrid>
-              <Enabled>true</Enabled>
-              <IsWhiteList>false</IsWhiteList>
-              <DefinitionIds />
-              <DefinitionTypes />
-              <DrainAll>false</DrainAll>
-            </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorSorter">
-              <SubtypeName>CAP_50CalOffset</SubtypeName>
-              <EntityId>84465079659002785</EntityId>
-              <Min x="-6" y="17" z="-1" />
-              <BlockOrientation Forward="Up" Up="Right" />
-              <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
-              <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <ShareMode>Faction</ShareMode>
-              <ComponentContainer>
-                <Components>
-                  <ComponentData>
-                    <TypeId>MyInventoryBase</TypeId>
-                    <Component xsi:type="MyObjectBuilder_Inventory">
-                      <CanPutItems>true</CanPutItems>
-                      <Items>
-                        <MyObjectBuilder_InventoryItem>
-                          <Amount>5</Amount>
-                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>CAP_50CalMag</SubtypeName>
-                            <ProjectilesCount>0</ProjectilesCount>
-                          </PhysicalContent>
-                          <ItemId>0</ItemId>
-                        </MyObjectBuilder_InventoryItem>
-                      </Items>
-                      <nextItemId>1</nextItemId>
-                      <Volume>0.04</Volume>
-                      <Mass>9223372036854.775807</Mass>
-                      <MaxItemCount>2147483647</MaxItemCount>
-                      <Size xsi:nil="true" />
-                      <InventoryFlags>CanSend</InventoryFlags>
-                      <RemoveEntityOnEmpty>false</RemoveEntityOnEmpty>
-                    </Component>
-                  </ComponentData>
-                  <ComponentData>
-                    <TypeId>MyModStorageComponent</TypeId>
-                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                      <Storage>
-                        <dictionary>
-                          <item>
-                            <Key>75bbb4f5-4fb9-4230-beef-bb79c9811501</Key>
-                            <Value>+nzdAQoKCAAQyAEdAAAAABLOAQgAEkMtAAD6RDI8CAAQABgAIAAoADAASABQAHgAgAEAkAEAoAEAsAEAwAEA0AF42AEB4AEB6AEA8AEA+AEBsAIA0AIA4AIAGkQSCQ0AAAAAEAAgKhgAIJeAgICAgICAAjAAOABAAEgAUiMaGwkAAAAAAAAAACEAAAAAAAAAADkAAAAAAAAAACAAKAAwACItCAAQACAAKgYgnv7//wcyGwkAAAAAAAAAACEAAAAAAAAAADkAAAAAAAAAADgAKhAIACABKAAwADgFQAFIAFAACCI=</Value>
-                          </item>
-                        </dictionary>
-                      </Storage>
-                    </Component>
-                  </ComponentData>
-                </Components>
-              </ComponentContainer>
-              <ShowOnHUD>false</ShowOnHUD>
-              <ShowInTerminal>false</ShowInTerminal>
-              <ShowInToolbarConfig>false</ShowInToolbarConfig>
-              <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>2</NumberInGrid>
-              <Enabled>true</Enabled>
-              <IsWhiteList>false</IsWhiteList>
-              <DefinitionIds />
-              <DefinitionTypes />
-              <DrainAll>false</DrainAll>
-            </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>AWGRadialCowling</SubtypeName>
-              <EntityId>129639080670544174</EntityId>
+              <EntityId>72487966174512462</EntityId>
               <Min x="-7" y="18" z="0" />
               <BlockOrientation Forward="Up" Up="Right" />
+              <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+            </MyObjectBuilder_CubeBlock>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
+              <SubtypeName>CAP_Cowling_Fill_3x3</SubtypeName>
+              <EntityId>73390154325817538</EntityId>
+              <Min x="-7" y="17" z="0" />
+              <BlockOrientation Forward="Up" Up="Left" />
+              <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+            </MyObjectBuilder_CubeBlock>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
+              <SubtypeName>CAP_ArmorBlock</SubtypeName>
+              <Min x="-6" y="18" z="0" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
@@ -583,7 +474,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>127100519632692696</EntityId>
+              <EntityId>79427143825455012</EntityId>
               <Min x="-5" y="15" z="1" />
               <BlockOrientation Forward="Up" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -619,7 +510,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>139546237160695745</EntityId>
+              <EntityId>135285839707298413</EntityId>
               <Min x="-5" y="15" z="-1" />
               <BlockOrientation Forward="Up" Up="Backward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -661,7 +552,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Conveyor">
               <SubtypeName>SlimWingFillConveyorOffset</SubtypeName>
-              <EntityId>108057540340552093</EntityId>
+              <EntityId>79059103350157637</EntityId>
               <Min x="-5" y="14" z="-1" />
               <BlockOrientation Forward="Right" Up="Backward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -689,7 +580,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>121176842870479353</EntityId>
+              <EntityId>120259193382478493</EntityId>
               <Min x="-5" y="14" z="1" />
               <BlockOrientation Forward="Up" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -739,14 +630,14 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorConnector">
               <SubtypeName>ConveyorTubeDuctSmallCurved</SubtypeName>
-              <EntityId>90865017183732715</EntityId>
+              <EntityId>121873930190248561</EntityId>
               <Min x="-5" y="16" z="-1" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorConnector">
               <SubtypeName>ConveyorTubeDuctSmallCurved</SubtypeName>
-              <EntityId>77674315559628343</EntityId>
+              <EntityId>75962662347202155</EntityId>
               <Min x="-5" y="16" z="1" />
               <BlockOrientation Forward="Up" Up="Backward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -768,7 +659,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4SlopeCorner_4</SubtypeName>
-              <EntityId>74907828790894162</EntityId>
+              <EntityId>116558443889363991</EntityId>
               <Min x="-6" y="8" z="1" />
               <BlockOrientation Forward="Down" Up="Backward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -776,7 +667,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4SlopeCorner_4</SubtypeName>
-              <EntityId>134669566710247397</EntityId>
+              <EntityId>97587867192698463</EntityId>
               <Min x="-6" y="8" z="-1" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -784,7 +675,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4SlopeCorner_3</SubtypeName>
-              <EntityId>72761301013369592</EntityId>
+              <EntityId>133493097889838895</EntityId>
               <Min x="-6" y="9" z="1" />
               <BlockOrientation Forward="Down" Up="Backward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -792,7 +683,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4SlopeCorner_3</SubtypeName>
-              <EntityId>83487890687080910</EntityId>
+              <EntityId>140604975586693825</EntityId>
               <Min x="-6" y="9" z="-1" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -800,7 +691,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4Slope_3</SubtypeName>
-              <EntityId>98148487773807174</EntityId>
+              <EntityId>135996007875766420</EntityId>
               <Min x="-5" y="9" z="1" />
               <BlockOrientation Forward="Down" Up="Backward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -808,7 +699,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4Slope_3</SubtypeName>
-              <EntityId>131551070056467705</EntityId>
+              <EntityId>106610374177823036</EntityId>
               <Min x="-5" y="9" z="-1" />
               <BlockOrientation Forward="Down" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -835,7 +726,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFill_M</SubtypeName>
-              <EntityId>100354248640551568</EntityId>
+              <EntityId>134305546850416515</EntityId>
               <Min x="-5" y="7" z="1" />
               <BlockOrientation Forward="Forward" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -843,7 +734,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingRound3x2Collisionless</SubtypeName>
-              <EntityId>83237067696254491</EntityId>
+              <EntityId>92788447537942322</EntityId>
               <Min x="-7" y="7" z="0" />
               <BlockOrientation Forward="Up" Up="Backward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -851,7 +742,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing2x3</SubtypeName>
-              <EntityId>123930840531913926</EntityId>
+              <EntityId>110142912621816243</EntityId>
               <Min x="-7" y="5" z="0" />
               <BlockOrientation Forward="Down" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -864,7 +755,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingRound3x1Collisionless</SubtypeName>
-              <EntityId>129392685379387830</EntityId>
+              <EntityId>123796241810937812</EntityId>
               <Min x="-5" y="8" z="-3" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -872,7 +763,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Beacon">
               <SubtypeName>SmallBlockBeacon</SubtypeName>
-              <EntityId>98194844895325542</EntityId>
+              <EntityId>112316372334462935</EntityId>
               <Min x="-6" y="12" z="0" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -890,7 +781,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>aero-wing_1x5x1_rounded_edge_Small</SubtypeName>
-              <EntityId>80590364116266109</EntityId>
+              <EntityId>126079234582674058</EntityId>
               <Min x="-5" y="9" z="0" />
               <BlockOrientation Forward="Up" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -910,7 +801,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingRound3x1Collisionless</SubtypeName>
-              <EntityId>96111327315574948</EntityId>
+              <EntityId>95206058633946448</EntityId>
               <Min x="-5" y="8" z="1" />
               <BlockOrientation Forward="Backward" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -918,7 +809,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFill</SubtypeName>
-              <EntityId>134031516045386785</EntityId>
+              <EntityId>129817670757866159</EntityId>
               <Min x="-5" y="7" z="-1" />
               <BlockOrientation Forward="Forward" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -926,7 +817,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFill</SubtypeName>
-              <EntityId>114903315898613090</EntityId>
+              <EntityId>122448430195720855</EntityId>
               <Min x="-5" y="7" z="-2" />
               <BlockOrientation Forward="Forward" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -934,7 +825,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillRoundedInvCorner</SubtypeName>
-              <EntityId>127332041881608048</EntityId>
+              <EntityId>117429439216937754</EntityId>
               <Min x="-5" y="7" z="3" />
               <BlockOrientation Forward="Backward" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -942,7 +833,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillCollisionless_F</SubtypeName>
-              <EntityId>122608915498356835</EntityId>
+              <EntityId>114787333002827160</EntityId>
               <Min x="-4" y="6" z="0" />
               <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -950,7 +841,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFill</SubtypeName>
-              <EntityId>129255576404196439</EntityId>
+              <EntityId>140659357708992372</EntityId>
               <Min x="-5" y="7" z="2" />
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -958,7 +849,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillRoundedInvCorner</SubtypeName>
-              <EntityId>94046361035935312</EntityId>
+              <EntityId>100185084203595948</EntityId>
               <Min x="-5" y="7" z="-3" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -966,7 +857,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing2x3</SubtypeName>
-              <EntityId>104726918619962791</EntityId>
+              <EntityId>126497208551779250</EntityId>
               <Min x="-5" y="5" z="-3" />
               <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -979,7 +870,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing2x3</SubtypeName>
-              <EntityId>90394809348534752</EntityId>
+              <EntityId>137691683931173049</EntityId>
               <Min x="-5" y="5" z="1" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -992,7 +883,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWingRound1x3Offset</SubtypeName>
-              <EntityId>119218291165606922</EntityId>
+              <EntityId>124948990777918506</EntityId>
               <Min x="-5" y="16" z="-4" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1005,7 +896,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWingRound1x3Offset</SubtypeName>
-              <EntityId>124974240095309588</EntityId>
+              <EntityId>79374238250523896</EntityId>
               <Min x="-5" y="16" z="-7" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1018,7 +909,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWingRound1x3Offset</SubtypeName>
-              <EntityId>98468780481389825</EntityId>
+              <EntityId>76591979133996978</EntityId>
               <Min x="-5" y="16" z="-10" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1031,7 +922,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWingRound1x3Offset</SubtypeName>
-              <EntityId>123609786148916488</EntityId>
+              <EntityId>106553099527722621</EntityId>
               <Min x="-5" y="16" z="2" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1044,7 +935,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWingRound1x3Offset</SubtypeName>
-              <EntityId>73700779633552845</EntityId>
+              <EntityId>132979954017695119</EntityId>
               <Min x="-5" y="16" z="5" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1057,7 +948,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWingRound1x3Offset</SubtypeName>
-              <EntityId>97585071544502517</EntityId>
+              <EntityId>75652078701342192</EntityId>
               <Min x="-5" y="16" z="8" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1070,7 +961,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing2x3Offset</SubtypeName>
-              <EntityId>140937695900892790</EntityId>
+              <EntityId>128946599659475734</EntityId>
               <Min x="-5" y="12" z="2" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1083,7 +974,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing2x3OffsetMirror</SubtypeName>
-              <EntityId>128235359764897878</EntityId>
+              <EntityId>137355216028979316</EntityId>
               <Min x="-5" y="12" z="-4" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1096,7 +987,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing1x3Offset</SubtypeName>
-              <EntityId>129976861118024151</EntityId>
+              <EntityId>79322640680795873</EntityId>
               <Min x="-5" y="13" z="5" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1109,7 +1000,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing1x3Offset</SubtypeName>
-              <EntityId>84258914510894111</EntityId>
+              <EntityId>135920079389598775</EntityId>
               <Min x="-5" y="13" z="-7" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1122,7 +1013,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing2x3Offset</SubtypeName>
-              <EntityId>77479856913992371</EntityId>
+              <EntityId>89983872278222346</EntityId>
               <Min x="-5" y="13" z="8" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1135,7 +1026,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_TerminalBlock">
               <SubtypeName>SlimWing2x3OffsetMirror</SubtypeName>
-              <EntityId>124318923995644984</EntityId>
+              <EntityId>140311956968270122</EntityId>
               <Min x="-5" y="13" z="-10" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1148,7 +1039,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>116001480274402752</EntityId>
+              <EntityId>87133382018537861</EntityId>
               <Min x="-5" y="15" z="-2" />
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1184,7 +1075,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>84627353276544688</EntityId>
+              <EntityId>105614964258271353</EntityId>
               <Min x="-5" y="15" z="5" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1220,7 +1111,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>101562963179542324</EntityId>
+              <EntityId>112309969576115310</EntityId>
               <Min x="-5" y="14" z="4" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1256,7 +1147,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>127145492026154678</EntityId>
+              <EntityId>92000510647925118</EntityId>
               <Min x="-5" y="15" z="-4" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1292,7 +1183,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>115924999160476731</EntityId>
+              <EntityId>98646630580676401</EntityId>
               <Min x="-5" y="15" z="-5" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1328,7 +1219,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>141284972354136749</EntityId>
+              <EntityId>85889563753275936</EntityId>
               <Min x="-5" y="14" z="-7" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1336,7 +1227,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>100665801322963287</EntityId>
+              <EntityId>117779871304926193</EntityId>
               <Min x="-5" y="14" z="-2" />
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1372,7 +1263,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>110862781894072692</EntityId>
+              <EntityId>93195964389267849</EntityId>
               <Min x="-5" y="15" z="4" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1408,7 +1299,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>130604509149192115</EntityId>
+              <EntityId>142981782074677546</EntityId>
               <Min x="-5" y="14" z="5" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1444,7 +1335,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>118037581432099708</EntityId>
+              <EntityId>78572835825571422</EntityId>
               <Min x="-5" y="14" z="-4" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1480,7 +1371,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_OxygenTank">
               <SubtypeName>SlimWingFillFuel1x1Offset</SubtypeName>
-              <EntityId>103991618719740649</EntityId>
+              <EntityId>112316241131758024</EntityId>
               <Min x="-5" y="14" z="-5" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1516,7 +1407,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>106043767218740942</EntityId>
+              <EntityId>89788909071140932</EntityId>
               <Min x="-5" y="14" z="-6" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1524,7 +1415,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>104717530653411937</EntityId>
+              <EntityId>127745909164330262</EntityId>
               <Min x="-5" y="14" z="7" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1532,7 +1423,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>98611052980504528</EntityId>
+              <EntityId>139806272150100552</EntityId>
               <Min x="-5" y="14" z="6" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1540,7 +1431,7 @@
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MyProgrammableBlock">
               <SubtypeName>SmallProgrammableBlockReskin</SubtypeName>
-              <EntityId>82758542267045621</EntityId>
+              <EntityId>115287019081929217</EntityId>
               <Min x="-6" y="16" z="0" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -1605,7 +1496,7 @@
                           <Sprites>
                             <Length>0</Length>
                           </Sprites>
-                          <UpdateStartOfFirstTexture>503199416</UpdateStartOfFirstTexture>
+                          <UpdateStartOfFirstTexture>2174631848</UpdateStartOfFirstTexture>
                         </MySerializedTextPanelData>
                         <MySerializedTextPanelData>
                           <ChangeInterval>0</ChangeInterval>
@@ -1658,43 +1549,14 @@
                           <Sprites>
                             <Length>0</Length>
                           </Sprites>
-                          <UpdateStartOfFirstTexture>503199416</UpdateStartOfFirstTexture>
+                          <UpdateStartOfFirstTexture>2174631848</UpdateStartOfFirstTexture>
                         </MySerializedTextPanelData>
                       </TextPanelsContents>
                     </Component>
                   </ComponentData>
-                  <ComponentData>
-                    <TypeId>MyModStorageComponentBase</TypeId>
-                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                      <Storage>
-                        <dictionary>
-                          <item>
-                            <Key>74de02b3-27f9-4960-b1c4-27351f2b06d1</Key>
-                            <Value>; Villanor's Plane Control Script. Run arguments:
-;   gear, gear_down, gear_up        landing gear (group "Landing Gear")
-;   brake_toggle, brake_on, brake_off   handbrake when no wheels are on the main grid
-; Wheels on subgrids steer and drive with WASD.
-[Plane Wheels]
-Wheel ignore name tag=Ignore
-Braking constant=0.1
-Detect blocks over connectors=false
-Draw title screen=true
-
-; Hinges/rotors in the gear group are driven to the limit you set and locked there; limits are never changed.
-; gear_set_down: run with the gear down if up/down are backwards.
-[WitM Landing Gear]
-Gear group name=Landing Gear
-Gear speed if a motor is set to 0 (RPM)=18
-Turn off suspension AirShock=true
-Pull subgrid wheels in when stowed=true
-</Value>
-                          </item>
-                        </dictionary>
-                      </Storage>
-                    </Component>
-                  </ComponentData>
                 </Components>
               </ComponentContainer>
+              <CustomName>PB - Plane Assist</CustomName>
               <ShowOnHUD>false</ShowOnHUD>
               <ShowInTerminal>true</ShowInTerminal>
               <ShowInToolbarConfig>true</ShowInToolbarConfig>
@@ -2913,10 +2775,11 @@ static class BlueScreenOfDeath
 #endregion
 </Program>
               <Storage />
+              <DefaultRunArgument>gear_set_down</DefaultRunArgument>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_Canopy_1SlopeFramed</SubtypeName>
-              <EntityId>80006279210094190</EntityId>
+              <EntityId>103157300345448522</EntityId>
               <Min x="-7" y="16" z="0" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -2931,23 +2794,74 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SmallWindow1x1FlatInv</SubtypeName>
-              <EntityId>124573569067685787</EntityId>
+              <EntityId>81301079959689367</EntityId>
               <Min x="-7" y="15" z="0" />
               <BlockOrientation Forward="Forward" Up="Down" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
-              <SubtypeName>CAP_Cowling_Fill_3x3</SubtypeName>
-              <EntityId>98377283763704318</EntityId>
-              <Min x="-7" y="17" z="0" />
-              <BlockOrientation Forward="Down" Up="Left" />
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorSorter">
+              <SubtypeName>WitM_FixedHMG_Offset</SubtypeName>
+              <EntityId>121661129845846684</EntityId>
+              <Min x="-6" y="17" z="1" />
+              <BlockOrientation Forward="Up" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <ShareMode>Faction</ShareMode>
+              <ComponentContainer>
+                <Components>
+                  <ComponentData>
+                    <TypeId>MyInventoryBase</TypeId>
+                    <Component xsi:type="MyObjectBuilder_Inventory">
+                      <CanPutItems>true</CanPutItems>
+                      <Items>
+                        <MyObjectBuilder_InventoryItem>
+                          <Amount>2</Amount>
+                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
+                            <SubtypeName>CAP_50CalMag</SubtypeName>
+                            <ProjectilesCount>0</ProjectilesCount>
+                          </PhysicalContent>
+                          <ItemId>0</ItemId>
+                        </MyObjectBuilder_InventoryItem>
+                      </Items>
+                      <nextItemId>1</nextItemId>
+                      <Volume>0.015</Volume>
+                      <Mass>9223372036854.775807</Mass>
+                      <MaxItemCount>2147483647</MaxItemCount>
+                      <Size xsi:nil="true" />
+                      <InventoryFlags>CanSend</InventoryFlags>
+                      <RemoveEntityOnEmpty>false</RemoveEntityOnEmpty>
+                    </Component>
+                  </ComponentData>
+                  <ComponentData>
+                    <TypeId>MyModStorageComponentBase</TypeId>
+                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
+                      <Storage>
+                        <dictionary>
+                          <item>
+                            <Key>75bbb4f5-4fb9-4230-beef-bb79c9811501</Key>
+                            <Value>+nzeAQoKCAAQvwEdAAAAABLPAQgAEkMtAAD6RDI8CAAQABgAIAAoADAASABYAHgAgAEAkAEAoAEAsAEAwAEA0AEA2AEA6AEA8AEA+AEBsAIA0AIA4AIA6AIAGkUSCg0AAAAAEAAgigEYACCXgICAgICAgAIwADgAQABIAlIjGhsJAAAAAAAAAAAhAAAAAAAAAAA5AAAAAAAAAAAgACgAMAAiLQgAEAAgACoGIMP6//8HMhsJAAAAAAAAAAAhAAAAAAAAAAA5AAAAAAAAAAA4ACoQCAAgASgAMAA4AEABSAFQAQgi</Value>
+                          </item>
+                        </dictionary>
+                      </Storage>
+                    </Component>
+                  </ComponentData>
+                </Components>
+              </ComponentContainer>
+              <ShowOnHUD>false</ShowOnHUD>
+              <ShowInTerminal>true</ShowInTerminal>
+              <ShowInToolbarConfig>true</ShowInToolbarConfig>
+              <ShowInInventory>true</ShowInInventory>
+              <NumberInGrid>2</NumberInGrid>
+              <Enabled>true</Enabled>
+              <IsWhiteList>false</IsWhiteList>
+              <DefinitionIds />
+              <DefinitionTypes />
+              <DrainAll>false</DrainAll>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>AWGGlass1x2HalfSlope</SubtypeName>
-              <EntityId>98180656317504575</EntityId>
+              <EntityId>78922287368933528</EntityId>
               <Min x="-7" y="12" z="-1" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -2955,7 +2869,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>AWGGlass1x2HalfSlopeRight</SubtypeName>
-              <EntityId>75707877022570787</EntityId>
+              <EntityId>140493139377265971</EntityId>
               <Min x="-7" y="12" z="1" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -2963,7 +2877,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorStator">
               <SubtypeName>AWGMinimalHingeBase</SubtypeName>
-              <EntityId>79123780052719210</EntityId>
+              <EntityId>107287972604051564</EntityId>
               <Min x="-5" y="15" z="-3" />
               <BlockOrientation Forward="Left" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -2976,16 +2890,16 @@ static class BlueScreenOfDeath
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>3</NumberInGrid>
               <Enabled>true</Enabled>
-              <TopBlockId>117615099797705244</TopBlockId>
+              <TopBlockId>142546342760065138</TopBlockId>
               <ShareInertiaTensor>false</ShareInertiaTensor>
               <SafetyDetach>5</SafetyDetach>
               <RotorEntityId xsi:nil="true" />
               <WeldedEntityId xsi:nil="true" />
-              <TargetVelocity>0.299999952</TargetVelocity>
-              <MinAngle>1.57079637</MinAngle>
+              <TargetVelocity>0.133333325</TargetVelocity>
+              <MinAngle>1.70549035</MinAngle>
               <MaxAngle>3.403392</MaxAngle>
-              <CurrentAngle>3.37925363</CurrentAngle>
-              <LimitsActive>false</LimitsActive>
+              <CurrentAngle>3.421564</CurrentAngle>
+              <LimitsActive>true</LimitsActive>
               <DummyDisplacement>0.0500000119</DummyDisplacement>
               <RotorLock>true</RotorLock>
               <Torque>150000</Torque>
@@ -2993,7 +2907,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorStator">
               <SubtypeName>AWGMinimalHingeBase</SubtypeName>
-              <EntityId>140937181454444016</EntityId>
+              <EntityId>141993136876126584</EntityId>
               <Min x="-5" y="15" z="3" />
               <BlockOrientation Forward="Left" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3006,15 +2920,15 @@ static class BlueScreenOfDeath
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>1</NumberInGrid>
               <Enabled>true</Enabled>
-              <TopBlockId>141862228203688251</TopBlockId>
+              <TopBlockId>83895897382148159</TopBlockId>
               <ShareInertiaTensor>false</ShareInertiaTensor>
               <SafetyDetach>5</SafetyDetach>
               <RotorEntityId xsi:nil="true" />
               <WeldedEntityId xsi:nil="true" />
-              <TargetVelocity>0.299999952</TargetVelocity>
-              <MinAngle>1.57079637</MinAngle>
+              <TargetVelocity>0.133333325</TargetVelocity>
+              <MinAngle>1.71735811</MinAngle>
               <MaxAngle>3.403392</MaxAngle>
-              <CurrentAngle>3.37518454</CurrentAngle>
+              <CurrentAngle>3.379179</CurrentAngle>
               <LimitsActive>false</LimitsActive>
               <DummyDisplacement>0.0500000119</DummyDisplacement>
               <RotorLock>true</RotorLock>
@@ -3023,7 +2937,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>130527618949783813</EntityId>
+              <EntityId>124966633251775807</EntityId>
               <Min x="-5" y="15" z="-6" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3031,7 +2945,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>75989605312838787</EntityId>
+              <EntityId>98336079757005075</EntityId>
               <Min x="-5" y="15" z="-7" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3039,7 +2953,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>140842741961307512</EntityId>
+              <EntityId>128773793661969954</EntityId>
               <Min x="-5" y="15" z="-8" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3047,7 +2961,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>103638837907392290</EntityId>
+              <EntityId>93085300791216263</EntityId>
               <Min x="-5" y="15" z="-9" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3055,7 +2969,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>125847868310201371</EntityId>
+              <EntityId>113243850054419325</EntityId>
               <Min x="-5" y="15" z="-10" />
               <BlockOrientation Forward="Forward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3063,7 +2977,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>119411813441411029</EntityId>
+              <EntityId>76626003385949381</EntityId>
               <Min x="-5" y="15" z="6" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3071,7 +2985,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>93365245634926148</EntityId>
+              <EntityId>100741056276385274</EntityId>
               <Min x="-5" y="15" z="7" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3079,7 +2993,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>84294418200668972</EntityId>
+              <EntityId>132922713573476828</EntityId>
               <Min x="-5" y="15" z="8" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3087,7 +3001,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>95101822298697164</EntityId>
+              <EntityId>78775469964534022</EntityId>
               <Min x="-5" y="15" z="9" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3095,7 +3009,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillOffset</SubtypeName>
-              <EntityId>93610455635760629</EntityId>
+              <EntityId>72928538117609812</EntityId>
               <Min x="-5" y="15" z="10" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3103,7 +3017,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingWheelWellCoverOffset</SubtypeName>
-              <EntityId>138261126764963294</EntityId>
+              <EntityId>139137758135620727</EntityId>
               <Min x="-5" y="14" z="-3" />
               <BlockOrientation Forward="Forward" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3111,7 +3025,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingWheelWellCoverOffset</SubtypeName>
-              <EntityId>135699194492074072</EntityId>
+              <EntityId>144005455497379166</EntityId>
               <Min x="-5" y="14" z="3" />
               <BlockOrientation Forward="Up" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3119,7 +3033,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Thrust">
               <SubtypeName>3BladePlanePropeller</SubtypeName>
-              <EntityId>119108588103129323</EntityId>
+              <EntityId>73378080938918596</EntityId>
               <Min x="-5" y="20" z="0" />
               <BlockOrientation Forward="Down" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3152,7 +3066,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Cockpit">
               <SubtypeName>TankSeatCushionedHigher</SubtypeName>
-              <EntityId>103486333397700741</EntityId>
+              <EntityId>117635002541660085</EntityId>
               <Min x="-6" y="15" z="0" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3165,7 +3079,7 @@ static class BlueScreenOfDeath
               <NumberInGrid>1</NumberInGrid>
               <UseSingleWeaponMode>false</UseSingleWeaponMode>
               <Toolbar>
-                <ToolbarType>Character</ToolbarType>
+                <ToolbarType>Ship</ToolbarType>
                 <SelectedSlot xsi:nil="true" />
                 <Slots>
                   <Slot>
@@ -3173,7 +3087,7 @@ static class BlueScreenOfDeath
                     <Item />
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
                       <Action>OnOff</Action>
-                      <BlockEntityId>119108588103129323</BlockEntityId>
+                      <BlockEntityId>73378080938918596</BlockEntityId>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3181,7 +3095,7 @@ static class BlueScreenOfDeath
                     <Item />
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
                       <Action>DecreaseOverride</Action>
-                      <BlockEntityId>119108588103129323</BlockEntityId>
+                      <BlockEntityId>73378080938918596</BlockEntityId>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3189,7 +3103,7 @@ static class BlueScreenOfDeath
                     <Item />
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
                       <Action>IncreaseOverride</Action>
-                      <BlockEntityId>119108588103129323</BlockEntityId>
+                      <BlockEntityId>73378080938918596</BlockEntityId>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3198,8 +3112,8 @@ static class BlueScreenOfDeath
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalGroup">
                       <Action>WCMouseToggle</Action>
                       <GridEntityId>0</GridEntityId>
-                      <BlockEntityId>103486333397700741</BlockEntityId>
-                      <GroupName>Re2000 - MGs</GroupName>
+                      <BlockEntityId>117635002541660085</BlockEntityId>
+                      <GroupName>Re. 2000 - MGs</GroupName>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3214,7 +3128,15 @@ static class BlueScreenOfDeath
                         </MyObjectBuilder_ToolbarItemActionParameter>
                       </Parameters>
                       <CustomIconTitle>gear</CustomIconTitle>
-                      <BlockEntityId>82758542267045621</BlockEntityId>
+                      <BlockEntityId>115287019081929217</BlockEntityId>
+                    </Data>
+                  </Slot>
+                  <Slot>
+                    <Index>6</Index>
+                    <Item />
+                    <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
+                      <Action>Recharge</Action>
+                      <BlockEntityId>94592879074071494</BlockEntityId>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3223,8 +3145,8 @@ static class BlueScreenOfDeath
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalGroup">
                       <Action>Stockpile</Action>
                       <GridEntityId>0</GridEntityId>
-                      <BlockEntityId>103486333397700741</BlockEntityId>
-                      <GroupName>Re2000 - Fuel/Hydrogen Tanks</GroupName>
+                      <BlockEntityId>117635002541660085</BlockEntityId>
+                      <GroupName>Re. 2000 - Fuel/Hydrogen Tanks</GroupName>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3232,7 +3154,7 @@ static class BlueScreenOfDeath
                     <Item />
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
                       <Action>OnOff</Action>
-                      <BlockEntityId>143534339455625662</BlockEntityId>
+                      <BlockEntityId>95672206746372164</BlockEntityId>
                     </Data>
                   </Slot>
                 </Slots>
@@ -3242,7 +3164,7 @@ static class BlueScreenOfDeath
                     <Item />
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
                       <Action>OnOff</Action>
-                      <BlockEntityId>119108588103129323</BlockEntityId>
+                      <BlockEntityId>73378080938918596</BlockEntityId>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3250,7 +3172,7 @@ static class BlueScreenOfDeath
                     <Item />
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
                       <Action>DecreaseOverride</Action>
-                      <BlockEntityId>119108588103129323</BlockEntityId>
+                      <BlockEntityId>73378080938918596</BlockEntityId>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3258,7 +3180,7 @@ static class BlueScreenOfDeath
                     <Item />
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
                       <Action>IncreaseOverride</Action>
-                      <BlockEntityId>119108588103129323</BlockEntityId>
+                      <BlockEntityId>73378080938918596</BlockEntityId>
                     </Data>
                   </Slot>
                   <Slot>
@@ -3266,37 +3188,38 @@ static class BlueScreenOfDeath
                     <Item />
                     <Data xsi:type="MyObjectBuilder_ToolbarItemTerminalBlock">
                       <Action>OnOff</Action>
-                      <BlockEntityId>143534339455625662</BlockEntityId>
+                      <BlockEntityId>95672206746372164</BlockEntityId>
                     </Data>
                   </Slot>
                 </SlotsGamepad>
               </Toolbar>
               <SelectedGunId xsi:nil="true" />
               <BuildToolbar>
-                <ToolbarType>Character</ToolbarType>
+                <ToolbarType>BuildCockpit</ToolbarType>
                 <SelectedSlot xsi:nil="true" />
                 <Slots />
                 <SlotsGamepad />
               </BuildToolbar>
               <OnLockedToolbar>
-                <ToolbarType>Character</ToolbarType>
+                <ToolbarType>ButtonPanel</ToolbarType>
                 <SelectedSlot xsi:nil="true" />
                 <Slots />
                 <SlotsGamepad />
               </OnLockedToolbar>
+              <OccupiedAt>272820</OccupiedAt>
               <PilotRelativeWorld>
-                <Position x="-1.8620729446411133" y="2.6025643348693848" z="-0.85436052083969116" />
-                <Forward x="0.269057035" y="-0.953106642" z="-0.138549611" />
-                <Up x="0.6600543" y="0.07771402" z="0.747187257" />
+                <Position x="-2.104698657989502" y="-0.7631981372833252" z="-1.1636910438537598" />
+                <Forward x="0.6520939" y="-0.131185248" z="0.7467021" />
+                <Up x="0.329537421" y="0.9360525" z="-0.123333089" />
                 <Orientation>
-                  <X>0.143487319</X>
-                  <Y>0.640419066</Y>
-                  <Z>0.6637427</Z>
-                  <W>-0.3587763</W>
+                  <X>0.1787994</X>
+                  <Y>0.9172687</Y>
+                  <Z>0.00214009988</Z>
+                  <W>-0.35587132</W>
                 </Orientation>
               </PilotRelativeWorld>
-              <PilotGunDefinition Type="MyObjectBuilder_Welder" Subtype="Welder" />
-              <IsInFirstPersonView>true</IsInFirstPersonView>
+              <PilotGunDefinition Type="MyObjectBuilder_AngleGrinder" Subtype="AngleGrinder2" />
+              <IsInFirstPersonView>false</IsInFirstPersonView>
               <OxygenLevel>0</OxygenLevel>
               <PilotJetpackEnabled xsi:nil="true" />
               <TargetData>
@@ -3304,11 +3227,11 @@ static class BlueScreenOfDeath
                 <IsTargetLocked>false</IsTargetLocked>
                 <LockingProgress>0</LockingProgress>
               </TargetData>
-              <SitAnimation>0</SitAnimation>
+              <SitAnimation>665980</SitAnimation>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Gyro">
               <SubtypeName>SmallBlockGyro</SubtypeName>
-              <EntityId>112036275695288799</EntityId>
+              <EntityId>116305490136377906</EntityId>
               <Min x="-6" y="14" z="0" />
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3324,7 +3247,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SmallWindow1x2Slope</SubtypeName>
-              <EntityId>120617378549019458</EntityId>
+              <EntityId>95476565109175321</EntityId>
               <Min x="-7" y="12" z="0" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3332,7 +3255,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_BatteryBlock">
               <SubtypeName>SmallBlockSmallBatteryBlock</SubtypeName>
-              <EntityId>90935097879433650</EntityId>
+              <EntityId>94592879074071494</EntityId>
               <Min x="-5" y="14" z="0" />
               <BlockOrientation Forward="Forward" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3353,7 +3276,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorConnector">
               <SubtypeName>ConveyorTubeDuctSmallCurved</SubtypeName>
-              <EntityId>81714521778793853</EntityId>
+              <EntityId>84604860864096144</EntityId>
               <Min x="-4" y="16" z="0" />
               <BlockOrientation Forward="Right" Up="Up" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3361,7 +3284,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CargoContainer">
               <SubtypeName>SmallBlockSmallContainer</SubtypeName>
-              <EntityId>141498707721676873</EntityId>
+              <EntityId>130626514149367579</EntityId>
               <Min x="-4" y="15" z="0" />
               <BlockOrientation Forward="Up" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3373,8 +3296,17 @@ static class BlueScreenOfDeath
                     <TypeId>MyInventoryBase</TypeId>
                     <Component xsi:type="MyObjectBuilder_Inventory">
                       <CanPutItems>true</CanPutItems>
-                      <Items />
-                      <nextItemId>0</nextItemId>
+                      <Items>
+                        <MyObjectBuilder_InventoryItem>
+                          <Amount>16</Amount>
+                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
+                            <SubtypeName>CAP_50CalMag</SubtypeName>
+                            <ProjectilesCount>0</ProjectilesCount>
+                          </PhysicalContent>
+                          <ItemId>0</ItemId>
+                        </MyObjectBuilder_InventoryItem>
+                      </Items>
+                      <nextItemId>1</nextItemId>
                       <Volume>0.125</Volume>
                       <Mass>9223372036854.775807</Mass>
                       <MaxItemCount>2147483647</MaxItemCount>
@@ -3385,15 +3317,16 @@ static class BlueScreenOfDeath
                   </ComponentData>
                 </Components>
               </ComponentContainer>
+              <CustomName>Small Cargo Container 2</CustomName>
               <ShowOnHUD>false</ShowOnHUD>
               <ShowInTerminal>true</ShowInTerminal>
-              <ShowInToolbarConfig>true</ShowInToolbarConfig>
+              <ShowInToolbarConfig>false</ShowInToolbarConfig>
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>3</NumberInGrid>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ShipConnector">
               <SubtypeName>SmallBlockInsetConnector</SubtypeName>
-              <EntityId>110273325824539722</EntityId>
+              <EntityId>135920177062475185</EntityId>
               <Min x="-4" y="14" z="0" />
               <BlockOrientation Forward="Right" Up="Up" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3425,7 +3358,7 @@ static class BlueScreenOfDeath
                       <TimerEnabled>true</TimerEnabled>
                       <RemoveEntityOnTimer>false</RemoveEntityOnTimer>
                       <TimerType>Frame10</TimerType>
-                      <FramesFromLastTrigger>50</FramesFromLastTrigger>
+                      <FramesFromLastTrigger>20</FramesFromLastTrigger>
                       <TimerTickInFrames>80</TimerTickInFrames>
                       <IsSessionUpdateEnabled>false</IsSessionUpdateEnabled>
                     </Component>
@@ -3449,28 +3382,47 @@ static class BlueScreenOfDeath
               <IsApproaching>false</IsApproaching>
               <IsConnecting>false</IsConnecting>
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_FunctionalBlock">
-              <SubtypeName>WW2-Core-Air-Fighter</SubtypeName>
-              <EntityId>115986314270763875</EntityId>
-              <Min x="-6" y="17" z="0" />
-              <BlockOrientation Forward="Up" Up="Left" />
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorSorter">
+              <SubtypeName>WitM_FixedHMG_Offset</SubtypeName>
+              <EntityId>95847969596828985</EntityId>
+              <Min x="-6" y="17" z="-1" />
+              <BlockOrientation Forward="Up" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
               <ShareMode>Faction</ShareMode>
               <ComponentContainer>
                 <Components>
                   <ComponentData>
+                    <TypeId>MyInventoryBase</TypeId>
+                    <Component xsi:type="MyObjectBuilder_Inventory">
+                      <CanPutItems>true</CanPutItems>
+                      <Items>
+                        <MyObjectBuilder_InventoryItem>
+                          <Amount>2</Amount>
+                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
+                            <SubtypeName>CAP_50CalMag</SubtypeName>
+                            <ProjectilesCount>0</ProjectilesCount>
+                          </PhysicalContent>
+                          <ItemId>0</ItemId>
+                        </MyObjectBuilder_InventoryItem>
+                      </Items>
+                      <nextItemId>1</nextItemId>
+                      <Volume>0.015</Volume>
+                      <Mass>9223372036854.775807</Mass>
+                      <MaxItemCount>2147483647</MaxItemCount>
+                      <Size xsi:nil="true" />
+                      <InventoryFlags>CanSend</InventoryFlags>
+                      <RemoveEntityOnEmpty>false</RemoveEntityOnEmpty>
+                    </Component>
+                  </ComponentData>
+                  <ComponentData>
                     <TypeId>MyModStorageComponentBase</TypeId>
                     <Component xsi:type="MyObjectBuilder_ModStorageComponent">
                       <Storage>
                         <dictionary>
                           <item>
-                            <Key>a8807ad4-524d-441a-a89a-0671fbfb1dd3</Key>
-                            <Value>1</Value>
-                          </item>
-                          <item>
-                            <Key>3521026e-9025-4c62-9de7-98379fd2439d</Key>
-                            <Value>144115188075855895</Value>
+                            <Key>75bbb4f5-4fb9-4230-beef-bb79c9811501</Key>
+                            <Value>+nzeAQoKCAAQvwEdAAAAABLPAQgAEkMtAAD6RDI8CAAQABgAIAAoADAASABYAHgAgAEAkAEAoAEAsAEAwAEA0AEA2AEA6AEA8AEA+AEBsAIA0AIA4AIA6AIAGkUSCg0AAAAAEAAgiQEYACCXgICAgICAgAIwADgAQABIAlIjGhsJAAAAAAAAAAAhAAAAAAAAAAA5AAAAAAAAAAAgACgAMAAiLQgAEAAgACoGIMj6//8HMhsJAAAAAAAAAAAhAAAAAAAAAAA5AAAAAAAAAAA4ACoQCAAgASgAMAA4AEABSAFQAQgi</Value>
                           </item>
                         </dictionary>
                       </Storage>
@@ -3478,12 +3430,17 @@ static class BlueScreenOfDeath
                   </ComponentData>
                 </Components>
               </ComponentContainer>
+              <CustomName>Fixed HMG [12.7 mm, Offset] 1</CustomName>
               <ShowOnHUD>false</ShowOnHUD>
               <ShowInTerminal>true</ShowInTerminal>
               <ShowInToolbarConfig>true</ShowInToolbarConfig>
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>1</NumberInGrid>
               <Enabled>true</Enabled>
+              <IsWhiteList>false</IsWhiteList>
+              <DefinitionIds />
+              <DefinitionTypes />
+              <DrainAll>false</DrainAll>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_ArmorSlope</SubtypeName>
@@ -3536,7 +3493,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4SlopeCorner_3</SubtypeName>
-              <EntityId>120711446227062845</EntityId>
+              <EntityId>74339064850658944</EntityId>
               <Min x="-4" y="9" z="-1" />
               <BlockOrientation Forward="Down" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3544,7 +3501,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4SlopeCorner_4</SubtypeName>
-              <EntityId>110472981802153745</EntityId>
+              <EntityId>114911151451902077</EntityId>
               <Min x="-4" y="8" z="-1" />
               <BlockOrientation Forward="Down" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3601,7 +3558,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4SlopeCorner_3</SubtypeName>
-              <EntityId>123239959113291034</EntityId>
+              <EntityId>79098413272727331</EntityId>
               <Min x="-4" y="9" z="1" />
               <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3609,7 +3566,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4SlopeCorner_4</SubtypeName>
-              <EntityId>126362900688247845</EntityId>
+              <EntityId>88022849674842500</EntityId>
               <Min x="-4" y="8" z="1" />
               <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3617,7 +3574,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4Slope_3</SubtypeName>
-              <EntityId>105620200483987147</EntityId>
+              <EntityId>123989419779525514</EntityId>
               <Min x="-4" y="8" z="0" />
               <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3625,7 +3582,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4Slope_2</SubtypeName>
-              <EntityId>101913928356529231</EntityId>
+              <EntityId>102606271002312428</EntityId>
               <Min x="-4" y="9" z="0" />
               <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3633,7 +3590,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_1x4Slope_1</SubtypeName>
-              <EntityId>123457546871237859</EntityId>
+              <EntityId>143230193846205781</EntityId>
               <Min x="-4" y="10" z="0" />
               <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3659,7 +3616,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorSuspension">
               <SubtypeName>CAP_1x1Suspension</SubtypeName>
-              <EntityId>112638969662077275</EntityId>
+              <EntityId>94375607421152668</EntityId>
               <Min x="-5" y="7" z="0" />
               <BlockOrientation Forward="Right" Up="Forward" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3671,7 +3628,7 @@ static class BlueScreenOfDeath
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>2</NumberInGrid>
               <Enabled>true</Enabled>
-              <TopBlockId>142221307091181495</TopBlockId>
+              <TopBlockId>93500688726781783</TopBlockId>
               <ShareInertiaTensor>false</ShareInertiaTensor>
               <SafetyDetach>5</SafetyDetach>
               <RotorEntityId xsi:nil="true" />
@@ -3682,13 +3639,13 @@ static class BlueScreenOfDeath
               <Propulsion>true</Propulsion>
               <Friction>2.8</Friction>
               <Power>0</Power>
-              <Height>-0.03</Height>
+              <Height>-1.86264515E-09</Height>
               <MaxSteerAngle>0.5235988</MaxSteerAngle>
               <InvertSteer>false</InvertSteer>
               <InvertPropulsion>false</InvertPropulsion>
               <SpeedLimit>270</SpeedLimit>
               <PowerNew>0.6</PowerNew>
-              <StrengthNew>0.12</StrengthNew>
+              <StrengthNew>0.15</StrengthNew>
               <FrictionNew>0.6</FrictionNew>
               <AirShockEnabled>false</AirShockEnabled>
               <BrakingEnabled>true</BrakingEnabled>
@@ -3698,7 +3655,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillCollisionlessOffsetMirror</SubtypeName>
-              <EntityId>110667469163701597</EntityId>
+              <EntityId>130880583920046918</EntityId>
               <Min x="-6" y="15" z="3" />
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3706,7 +3663,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillCollisionlessOffsetMirror</SubtypeName>
-              <EntityId>89128424599021106</EntityId>
+              <EntityId>106959834328859172</EntityId>
               <Min x="-6" y="15" z="-3" />
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3714,7 +3671,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_CanopyFrame_Fill</SubtypeName>
-              <EntityId>136137862032100711</EntityId>
+              <EntityId>106201497595568271</EntityId>
               <Min x="-7" y="14" z="0" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3722,7 +3679,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>AWGGlass1x2SingleInverse</SubtypeName>
-              <EntityId>99907578499315827</EntityId>
+              <EntityId>115091067946536110</EntityId>
               <Min x="-7" y="15" z="1" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3730,7 +3687,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>PropellerCone</SubtypeName>
-              <EntityId>138665911136369906</EntityId>
+              <EntityId>92995930180267249</EntityId>
               <Min x="-6" y="20" z="0" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3738,7 +3695,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillEdgeCollisionless_F</SubtypeName>
-              <EntityId>94040740511645807</EntityId>
+              <EntityId>98583179371663069</EntityId>
               <Min x="-4" y="5" z="0" />
               <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3746,7 +3703,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillCollisionlessOffset_F</SubtypeName>
-              <EntityId>86113059081320482</EntityId>
+              <EntityId>139683477644189940</EntityId>
               <Min x="-6" y="7" z="1" />
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3754,7 +3711,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingFillCollisionlessOffset</SubtypeName>
-              <EntityId>119832852834586305</EntityId>
+              <EntityId>91869918049986906</EntityId>
               <Min x="-3" y="15" z="0" />
               <BlockOrientation Forward="Forward" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3762,7 +3719,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingtipRoundOffsetMirror</SubtypeName>
-              <EntityId>92294000731815684</EntityId>
+              <EntityId>99135317262549353</EntityId>
               <Min x="-5" y="16" z="-11" />
               <BlockOrientation Forward="Up" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3770,7 +3727,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingtipRoundOffset</SubtypeName>
-              <EntityId>113924850054838177</EntityId>
+              <EntityId>126484553034181397</EntityId>
               <Min x="-5" y="16" z="11" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3778,7 +3735,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingtipHalfRoundOffset</SubtypeName>
-              <EntityId>89906936697045482</EntityId>
+              <EntityId>127392615174270638</EntityId>
               <Min x="-5" y="15" z="-11" />
               <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3786,7 +3743,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingtipHalfRoundOffset</SubtypeName>
-              <EntityId>132761645412124682</EntityId>
+              <EntityId>102496999637318332</EntityId>
               <Min x="-5" y="15" z="11" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3794,7 +3751,7 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingtipRoundToEdgeOffsetMirror</SubtypeName>
-              <EntityId>83798821533932502</EntityId>
+              <EntityId>93629031323337863</EntityId>
               <Min x="-5" y="14" z="-11" />
               <BlockOrientation Forward="Up" Up="Right" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
@@ -3802,15 +3759,15 @@ static class BlueScreenOfDeath
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>SlimWingtipRoundToEdgeOffset</SubtypeName>
-              <EntityId>119352350779853873</EntityId>
+              <EntityId>139904141067341247</EntityId>
               <Min x="-5" y="14" z="11" />
               <BlockOrientation Forward="Up" Up="Left" />
               <ColorMaskHSV x="0.458333343" y="-0.73" z="-0.18" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
           </CubeBlocks>
-          <LinearVelocity x="-0.0013538301" y="0.0208991654" z="-0.0177307874" />
-          <AngularVelocity x="0.00316945463" y="-0.00420622854" z="0.009325637" />
+          <LinearVelocity x="0.0202821754" y="0.0339435861" z="-0.05384028" />
+          <AngularVelocity x="0.00253737275" y="0.003124609" z="0.002945676" />
           <ZMirroxPlane x="0" y="18" z="0" />
           <ConveyorLines>
             <MyObjectBuilder_ConveyorLine>
@@ -3830,10 +3787,10 @@ static class BlueScreenOfDeath
               <ConveyorLineType>SMALL_LINE</ConveyorLineType>
             </MyObjectBuilder_ConveyorLine>
             <MyObjectBuilder_ConveyorLine>
-              <StartPosition x="-5" y="17" z="0" />
-              <StartDirection>Down</StartDirection>
-              <EndPosition x="-5" y="16" z="0" />
-              <EndDirection>Up</EndDirection>
+              <StartPosition x="-5" y="16" z="0" />
+              <StartDirection>Up</StartDirection>
+              <EndPosition x="-5" y="17" z="0" />
+              <EndDirection>Down</EndDirection>
               <Sections />
               <ConveyorLineType>SMALL_LINE</ConveyorLineType>
             </MyObjectBuilder_ConveyorLine>
@@ -3982,10 +3939,129 @@ static class BlueScreenOfDeath
               <Sections />
               <ConveyorLineType>SMALL_LINE</ConveyorLineType>
             </MyObjectBuilder_ConveyorLine>
+            <MyObjectBuilder_ConveyorLine>
+              <StartPosition x="-6" y="17" z="0" />
+              <StartDirection>Backward</StartDirection>
+              <EndPosition x="-6" y="17" z="1" />
+              <EndDirection>Forward</EndDirection>
+              <Sections />
+              <ConveyorLineType>SMALL_LINE</ConveyorLineType>
+            </MyObjectBuilder_ConveyorLine>
+            <MyObjectBuilder_ConveyorLine>
+              <StartPosition x="-6" y="17" z="0" />
+              <StartDirection>Forward</StartDirection>
+              <EndPosition x="-6" y="17" z="-1" />
+              <EndDirection>Backward</EndDirection>
+              <Sections />
+              <ConveyorLineType>SMALL_LINE</ConveyorLineType>
+            </MyObjectBuilder_ConveyorLine>
+            <MyObjectBuilder_ConveyorLine>
+              <StartPosition x="-5" y="17" z="0" />
+              <StartDirection>Left</StartDirection>
+              <EndPosition x="-6" y="17" z="0" />
+              <EndDirection>Right</EndDirection>
+              <Sections />
+              <ConveyorLineType>SMALL_LINE</ConveyorLineType>
+            </MyObjectBuilder_ConveyorLine>
           </ConveyorLines>
           <BlockGroups>
             <MyObjectBuilder_BlockGroup>
-              <Name>Re2000 - Landing Gear</Name>
+              <Name>Re. 2000 - MGs</Name>
+              <Blocks>
+                <Vector3I>
+                  <X>-6</X>
+                  <Y>17</Y>
+                  <Z>-1</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-6</X>
+                  <Y>17</Y>
+                  <Z>1</Z>
+                </Vector3I>
+              </Blocks>
+            </MyObjectBuilder_BlockGroup>
+            <MyObjectBuilder_BlockGroup>
+              <Name>Re. 2000 - Fuel/Hydrogen Tanks</Name>
+              <Blocks>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>15</Y>
+                  <Z>-1</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>15</Y>
+                  <Z>-4</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>15</Y>
+                  <Z>5</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>15</Y>
+                  <Z>4</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>14</Y>
+                  <Z>-2</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>15</Y>
+                  <Z>-2</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>14</Y>
+                  <Z>2</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>15</Y>
+                  <Z>2</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>14</Y>
+                  <Z>1</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>15</Y>
+                  <Z>1</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>14</Y>
+                  <Z>-5</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>14</Y>
+                  <Z>-4</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>14</Y>
+                  <Z>5</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>14</Y>
+                  <Z>4</Z>
+                </Vector3I>
+                <Vector3I>
+                  <X>-5</X>
+                  <Y>15</Y>
+                  <Z>-5</Z>
+                </Vector3I>
+              </Blocks>
+            </MyObjectBuilder_BlockGroup>
+            <MyObjectBuilder_BlockGroup>
+              <Name>Re. 2000 - Landing Gear</Name>
               <Blocks>
                 <Vector3I>
                   <X>-5</X>
@@ -3996,101 +4072,6 @@ static class BlueScreenOfDeath
                   <X>-5</X>
                   <Y>15</Y>
                   <Z>3</Z>
-                </Vector3I>
-              </Blocks>
-            </MyObjectBuilder_BlockGroup>
-            <MyObjectBuilder_BlockGroup>
-              <Name>Re2000 - Fuel/Hydrogen Tanks</Name>
-              <Blocks>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>15</Y>
-                  <Z>-1</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>15</Y>
-                  <Z>-4</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>15</Y>
-                  <Z>5</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>15</Y>
-                  <Z>4</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>14</Y>
-                  <Z>-2</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>15</Y>
-                  <Z>-2</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>14</Y>
-                  <Z>2</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>15</Y>
-                  <Z>2</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>14</Y>
-                  <Z>1</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>15</Y>
-                  <Z>1</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>14</Y>
-                  <Z>-5</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>14</Y>
-                  <Z>-4</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>14</Y>
-                  <Z>5</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>14</Y>
-                  <Z>4</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-5</X>
-                  <Y>15</Y>
-                  <Z>-5</Z>
-                </Vector3I>
-              </Blocks>
-            </MyObjectBuilder_BlockGroup>
-            <MyObjectBuilder_BlockGroup>
-              <Name>Re2000 - MGs</Name>
-              <Blocks>
-                <Vector3I>
-                  <X>-6</X>
-                  <Y>17</Y>
-                  <Z>1</Z>
-                </Vector3I>
-                <Vector3I>
-                  <X>-6</X>
-                  <Y>17</Y>
-                  <Z>-1</Z>
                 </Vector3I>
               </Blocks>
             </MyObjectBuilder_BlockGroup>
@@ -4108,47 +4089,34 @@ static class BlueScreenOfDeath
         </CubeGrid>
         <CubeGrid>
           <SubtypeName />
-          <EntityId>99001197735134969</EntityId>
+          <EntityId>97020819170359080</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
-          <Name>99001197735134969</Name>
+          <Name>97020819170359080</Name>
           <PositionAndOrientation>
-            <Position x="1.267578125" y="8.01611328125" z="-1.029296875" />
-            <Forward x="-0.852715135" y="0.158596188" z="0.4977187" />
-            <Up x="0.521707" y="0.210350454" z="0.826785564" />
+            <Position x="6.0580596923828125" y="-3.65655517578125" z="-4.10498046875" />
+            <Forward x="0.0638695359" y="-0.6995095" z="0.711763" />
+            <Up x="-0.522059441" y="-0.631264" z="-0.573549747" />
             <Orientation>
-              <X>0.573105156</X>
-              <Y>0.648390234</Y>
-              <Z>0.257633984</Z>
-              <W>0.429843426</W>
+              <X>0.89352417</X>
+              <Y>-0.239783645</Y>
+              <Z>-0.131326556</Z>
+              <W>-0.356190562</W>
             </Orientation>
           </PositionAndOrientation>
           <LocalPositionAndOrientation xsi:nil="true" />
-          <ComponentContainer>
-            <Components>
-              <ComponentData>
-                <TypeId>MyModStorageComponentBase</TypeId>
-                <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                  <Storage>
-                    <dictionary>
-                    </dictionary>
-                  </Storage>
-                </Component>
-              </ComponentData>
-            </Components>
-          </ComponentContainer>
           <GridSizeEnum>Small</GridSizeEnum>
           <CubeBlocks>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorAdvancedRotor">
               <SubtypeName>AWGFlatHingeHead</SubtypeName>
-              <EntityId>117615099797705244</EntityId>
+              <EntityId>142546342760065138</EntityId>
               <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <ParentEntityId>82543447609969808</ParentEntityId>
+              <ParentEntityId>128894257613005678</ParentEntityId>
               <YieldLastComponent>false</YieldLastComponent>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorStator">
               <SubtypeName>CAP_Flat_Rotor</SubtypeName>
-              <EntityId>126643187556909504</EntityId>
+              <EntityId>122154947562008956</EntityId>
               <Min x="0" y="0" z="-1" />
               <BlockOrientation Forward="Down" Up="Forward" />
               <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
@@ -4161,7 +4129,7 @@ static class BlueScreenOfDeath
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>1</NumberInGrid>
               <Enabled>true</Enabled>
-              <TopBlockId>127233968106170335</TopBlockId>
+              <TopBlockId>96300360886236351</TopBlockId>
               <ShareInertiaTensor>false</ShareInertiaTensor>
               <SafetyDetach>5</SafetyDetach>
               <RotorEntityId xsi:nil="true" />
@@ -4169,18 +4137,18 @@ static class BlueScreenOfDeath
               <TargetVelocity>-0.300000042</TargetVelocity>
               <MinAngle>0</MinAngle>
               <MaxAngle>1.57079685</MaxAngle>
-              <CurrentAngle>-0.0191365983</CurrentAngle>
+              <CurrentAngle>-0.0196323767</CurrentAngle>
               <LimitsActive>true</LimitsActive>
               <RotorLock>true</RotorLock>
               <Torque>49999.9922</Torque>
               <BrakingTorque>49999.9922</BrakingTorque>
             </MyObjectBuilder_CubeBlock>
           </CubeBlocks>
-          <LinearVelocity x="0.174963027" y="0.06896624" z="-0.00421458855" />
-          <AngularVelocity x="-0.0285817571" y="-0.0191258341" z="-0.07383695" />
+          <LinearVelocity x="0.02279675" y="0.02816934" z="-0.04843874" />
+          <AngularVelocity x="-0.00101930252" y="-0.00145026506" z="-0.00106238085" />
           <BlockGroups>
             <MyObjectBuilder_BlockGroup>
-              <Name>Re2000 - Landing Gear</Name>
+              <Name>Re. 2000 - Landing Gear</Name>
               <Blocks>
                 <Vector3I>
                   <X>0</X>
@@ -4200,47 +4168,264 @@ static class BlueScreenOfDeath
         </CubeGrid>
         <CubeGrid>
           <SubtypeName />
-          <EntityId>121482916256509335</EntityId>
+          <EntityId>116124551667431201</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
-          <Name>121482916256509335</Name>
+          <Name>116124551667431201</Name>
           <PositionAndOrientation>
-            <Position x="-0.306640625" y="7.3857421875" z="-3.50390625" />
-            <Forward x="-0.8521563" y="0.154935539" z="0.499824524" />
-            <Up x="0.5227877" y="0.2103371" z="0.8261061" />
+            <Position x="6.0581512451171875" y="-3.6561126708984375" z="-4.1055145263671875" />
+            <Forward x="0.505202353" y="0.6383151" z="0.580795944" />
+            <Up x="0.07004698" y="-0.701104939" z="0.7096088" />
             <Orientation>
-              <X>0.572789</X>
-              <Y>0.6494806</Y>
-              <Z>0.258348972</Z>
-              <W>0.428186327</W>
+              <X>0.8862921</X>
+              <Y>-0.0698884055</Y>
+              <Z>-0.255027264</Z>
+              <W>0.380214453</W>
             </Orientation>
           </PositionAndOrientation>
           <LocalPositionAndOrientation xsi:nil="true" />
-          <ComponentContainer>
-            <Components>
-              <ComponentData>
-                <TypeId>MyModStorageComponentBase</TypeId>
-                <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                  <Storage>
-                    <dictionary>
-                    </dictionary>
-                  </Storage>
-                </Component>
-              </ComponentData>
-            </Components>
-          </ComponentContainer>
+          <GridSizeEnum>Small</GridSizeEnum>
+          <CubeBlocks>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorRotor">
+              <SubtypeName>CAP_Flat_Rotor_Head</SubtypeName>
+              <EntityId>96300360886236351</EntityId>
+              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <ParentEntityId>111705809865310924</ParentEntityId>
+              <YieldLastComponent>false</YieldLastComponent>
+            </MyObjectBuilder_CubeBlock>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorSuspension">
+              <SubtypeName>CAP_1x1Suspension</SubtypeName>
+              <EntityId>112209198938189577</EntityId>
+              <Min x="0" y="1" z="0" />
+              <BlockOrientation Forward="Up" Up="Forward" />
+              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <CustomName>Landing Suspension Wheel Left</CustomName>
+              <ShowOnHUD>false</ShowOnHUD>
+              <ShowInTerminal>true</ShowInTerminal>
+              <ShowInToolbarConfig>true</ShowInToolbarConfig>
+              <ShowInInventory>true</ShowInInventory>
+              <NumberInGrid>1</NumberInGrid>
+              <Enabled>true</Enabled>
+              <TopBlockId>106182748441665195</TopBlockId>
+              <ShareInertiaTensor>false</ShareInertiaTensor>
+              <SafetyDetach>5</SafetyDetach>
+              <RotorEntityId xsi:nil="true" />
+              <WeldedEntityId xsi:nil="true" />
+              <SteerAngle>0</SteerAngle>
+              <Steering>false</Steering>
+              <Damping>0.9</Damping>
+              <Strength>3.40282347E+38</Strength>
+              <Propulsion>true</Propulsion>
+              <Friction>2.8</Friction>
+              <Power>0</Power>
+              <Height>0.049999997</Height>
+              <MaxSteerAngle>0.349066</MaxSteerAngle>
+              <InvertSteer>false</InvertSteer>
+              <InvertPropulsion>false</InvertPropulsion>
+              <SpeedLimit>360</SpeedLimit>
+              <PowerNew>0.3</PowerNew>
+              <StrengthNew>0.2</StrengthNew>
+              <FrictionNew>0.5</FrictionNew>
+              <AirShockEnabled>false</AirShockEnabled>
+              <BrakingEnabled>true</BrakingEnabled>
+              <SteeringOverride>-0</SteeringOverride>
+              <PropulsionOverride>0</PropulsionOverride>
+              <IsParkingEnabled>true</IsParkingEnabled>
+            </MyObjectBuilder_CubeBlock>
+          </CubeBlocks>
+          <LinearVelocity x="0.0204735789" y="0.01843811" z="-0.0320718065" />
+          <AngularVelocity x="-0.007589699" y="-0.0137146022" z="-0.0129303467" />
+          <DisplayName>Subgrid</DisplayName>
+          <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
+          <IsRespawnGrid>false</IsRespawnGrid>
+          <LocalCoordSys>0</LocalCoordSys>
+          <TargetingTargets />
+          <NPCGridClaimElapsed xsi:nil="true" />
+        </CubeGrid>
+        <CubeGrid>
+          <SubtypeName />
+          <EntityId>95119495549942556</EntityId>
+          <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>95119495549942556</Name>
+          <PositionAndOrientation>
+            <Position x="6.1341094970703125" y="-4.414764404296875" z="-3.3378143310546875" />
+            <Forward x="0.6548734" y="0.154626563" z="-0.739751" />
+            <Up x="0.5052327" y="0.638378263" z="0.580700457" />
+            <Orientation>
+              <X>0.2144198</X>
+              <Y>-0.290083855</Y>
+              <Z>-0.367198825</Z>
+              <W>0.857345045</W>
+            </Orientation>
+          </PositionAndOrientation>
+          <LocalPositionAndOrientation xsi:nil="true" />
+          <GridSizeEnum>Small</GridSizeEnum>
+          <CubeBlocks>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Wheel">
+              <SubtypeName>CAP_1x1Wheel</SubtypeName>
+              <EntityId>106182748441665195</EntityId>
+              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <YieldLastComponent>false</YieldLastComponent>
+            </MyObjectBuilder_CubeBlock>
+          </CubeBlocks>
+          <LinearVelocity x="0.000565784751" y="-0.000231747981" z="9.904988E-05" />
+          <AngularVelocity x="-0.0007651034" y="-0.00267109135" z="-0.0019040443" />
+          <DisplayName>Wheel</DisplayName>
+          <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
+          <IsRespawnGrid>false</IsRespawnGrid>
+          <LocalCoordSys>0</LocalCoordSys>
+          <TargetingTargets />
+          <NPCGridClaimElapsed xsi:nil="true" />
+        </CubeGrid>
+        <CubeGrid>
+          <SubtypeName />
+          <EntityId>83384596189965600</EntityId>
+          <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>83384596189965600</Name>
+          <PositionAndOrientation>
+            <Position x="7.6244049072265625" y="-1.7625732421875" z="-2.3847503662109375" />
+            <Forward x="0.538005054" y="0.624154747" z="0.5665519" />
+            <Up x="0.02798967" y="-0.684969962" z="0.728033245" />
+            <Orientation>
+              <X>0.8794883</X>
+              <Y>-0.09887522</Y>
+              <Z>-0.262650579</Z>
+              <W>0.384367883</W>
+            </Orientation>
+          </PositionAndOrientation>
+          <LocalPositionAndOrientation xsi:nil="true" />
+          <GridSizeEnum>Small</GridSizeEnum>
+          <CubeBlocks>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorRotor">
+              <SubtypeName>CAP_Flat_Rotor_Head</SubtypeName>
+              <EntityId>91390024998145236</EntityId>
+              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <ParentEntityId>104843123255170034</ParentEntityId>
+              <YieldLastComponent>false</YieldLastComponent>
+            </MyObjectBuilder_CubeBlock>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorSuspension">
+              <SubtypeName>CAP_1x1Suspension</SubtypeName>
+              <EntityId>100395297780761893</EntityId>
+              <Min x="0" y="1" z="0" />
+              <BlockOrientation Forward="Up" Up="Backward" />
+              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <CustomName>Landing Suspension Wheel Right</CustomName>
+              <ShowOnHUD>false</ShowOnHUD>
+              <ShowInTerminal>true</ShowInTerminal>
+              <ShowInToolbarConfig>true</ShowInToolbarConfig>
+              <ShowInInventory>true</ShowInInventory>
+              <NumberInGrid>1</NumberInGrid>
+              <Enabled>true</Enabled>
+              <TopBlockId>73249562084381246</TopBlockId>
+              <ShareInertiaTensor>false</ShareInertiaTensor>
+              <SafetyDetach>5</SafetyDetach>
+              <RotorEntityId xsi:nil="true" />
+              <WeldedEntityId xsi:nil="true" />
+              <SteerAngle>0</SteerAngle>
+              <Steering>false</Steering>
+              <Damping>0.9</Damping>
+              <Strength>3.40282347E+38</Strength>
+              <Propulsion>true</Propulsion>
+              <Friction>2.8</Friction>
+              <Power>0</Power>
+              <Height>0.049999997</Height>
+              <MaxSteerAngle>0.349066</MaxSteerAngle>
+              <InvertSteer>false</InvertSteer>
+              <InvertPropulsion>false</InvertPropulsion>
+              <SpeedLimit>360</SpeedLimit>
+              <PowerNew>0.3</PowerNew>
+              <StrengthNew>0.2</StrengthNew>
+              <FrictionNew>0.5</FrictionNew>
+              <AirShockEnabled>false</AirShockEnabled>
+              <BrakingEnabled>true</BrakingEnabled>
+              <SteeringOverride>-0</SteeringOverride>
+              <PropulsionOverride>-0</PropulsionOverride>
+              <IsParkingEnabled>true</IsParkingEnabled>
+            </MyObjectBuilder_CubeBlock>
+          </CubeBlocks>
+          <LinearVelocity x="0.0168121625" y="0.0249625854" z="-0.0420695022" />
+          <AngularVelocity x="-0.00775264064" y="-0.008983944" z="-0.008331905" />
+          <DisplayName>Subgrid</DisplayName>
+          <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
+          <IsRespawnGrid>false</IsRespawnGrid>
+          <LocalCoordSys>0</LocalCoordSys>
+          <TargetingTargets />
+          <NPCGridClaimElapsed xsi:nil="true" />
+        </CubeGrid>
+        <CubeGrid>
+          <SubtypeName />
+          <EntityId>143651195240723869</EntityId>
+          <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>143651195240723869</Name>
+          <PositionAndOrientation>
+            <Position x="7.655853271484375" y="-2.4994964599609375" z="-1.602996826171875" />
+            <Forward x="-0.7869451" y="0.129305214" z="0.6033226" />
+            <Up x="-0.5371545" y="-0.624707758" z="-0.566750169" />
+            <Orientation>
+              <X>0.795557439</X>
+              <Y>-0.410791457</Y>
+              <Z>0.4236062</Z>
+              <W>-0.137464881</W>
+            </Orientation>
+          </PositionAndOrientation>
+          <LocalPositionAndOrientation xsi:nil="true" />
+          <GridSizeEnum>Small</GridSizeEnum>
+          <CubeBlocks>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Wheel">
+              <SubtypeName>CAP_1x1Wheel</SubtypeName>
+              <EntityId>73249562084381246</EntityId>
+              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <YieldLastComponent>false</YieldLastComponent>
+            </MyObjectBuilder_CubeBlock>
+          </CubeBlocks>
+          <LinearVelocity x="-0.000245336618" y="-5.50892437E-05" z="0.0007932498" />
+          <AngularVelocity x="0.00120249065" y="-0.0005637263" z="-0.0005637654" />
+          <DisplayName>Wheel</DisplayName>
+          <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
+          <IsRespawnGrid>false</IsRespawnGrid>
+          <LocalCoordSys>0</LocalCoordSys>
+          <TargetingTargets />
+          <NPCGridClaimElapsed xsi:nil="true" />
+        </CubeGrid>
+        <CubeGrid>
+          <SubtypeName />
+          <EntityId>73781853115725238</EntityId>
+          <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>73781853115725238</Name>
+          <PositionAndOrientation>
+            <Position x="7.624267578125" y="-1.7626953125" z="-2.384490966796875" />
+            <Forward x="0.02767691" y="-0.684806" z="0.72819984" />
+            <Up x="-0.5217445" y="-0.6312739" z="-0.573825836" />
+            <Orientation>
+              <X>0.8961203</X>
+              <Y>-0.247119978</Y>
+              <Z>-0.112273514</Z>
+              <W>-0.351133585</W>
+            </Orientation>
+          </PositionAndOrientation>
+          <LocalPositionAndOrientation xsi:nil="true" />
           <GridSizeEnum>Small</GridSizeEnum>
           <CubeBlocks>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorAdvancedRotor">
               <SubtypeName>AWGFlatHingeHead</SubtypeName>
-              <EntityId>141862228203688251</EntityId>
+              <EntityId>83895897382148159</EntityId>
               <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <ParentEntityId>129824822621541432</ParentEntityId>
+              <ParentEntityId>114284044342849317</ParentEntityId>
               <YieldLastComponent>false</YieldLastComponent>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorStator">
               <SubtypeName>CAP_Flat_Rotor</SubtypeName>
-              <EntityId>118008739333706592</EntityId>
+              <EntityId>75018128538033847</EntityId>
               <Min x="0" y="0" z="-1" />
               <BlockOrientation Forward="Down" Up="Forward" />
               <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
@@ -4253,7 +4438,7 @@ static class BlueScreenOfDeath
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>1</NumberInGrid>
               <Enabled>true</Enabled>
-              <TopBlockId>139411649463158268</TopBlockId>
+              <TopBlockId>91390024998145236</TopBlockId>
               <ShareInertiaTensor>false</ShareInertiaTensor>
               <SafetyDetach>5</SafetyDetach>
               <RotorEntityId xsi:nil="true" />
@@ -4261,18 +4446,18 @@ static class BlueScreenOfDeath
               <TargetVelocity>0.299999952</TargetVelocity>
               <MinAngle>4.712389</MinAngle>
               <MaxAngle>6.28318548</MaxAngle>
-              <CurrentAngle>6.25312328</CurrentAngle>
-              <LimitsActive>false</LimitsActive>
+              <CurrentAngle>6.302369</CurrentAngle>
+              <LimitsActive>true</LimitsActive>
               <RotorLock>true</RotorLock>
               <Torque>49999.9922</Torque>
               <BrakingTorque>49999.9922</BrakingTorque>
             </MyObjectBuilder_CubeBlock>
           </CubeBlocks>
-          <LinearVelocity x="-0.306762874" y="0.03195478" z="0.0239457563" />
-          <AngularVelocity x="0.00753731839" y="0.00232818723" z="-0.009912963" />
+          <LinearVelocity x="0.0156799778" y="0.0256461427" z="-0.0513515845" />
+          <AngularVelocity x="-0.00530250045" y="-0.006736029" z="-0.0060975356" />
           <BlockGroups>
             <MyObjectBuilder_BlockGroup>
-              <Name>Re2000 - Landing Gear</Name>
+              <Name>Re. 2000 - Landing Gear</Name>
               <Blocks>
                 <Vector3I>
                   <X>0</X>
@@ -4292,328 +4477,33 @@ static class BlueScreenOfDeath
         </CubeGrid>
         <CubeGrid>
           <SubtypeName />
-          <EntityId>100195962433527946</EntityId>
+          <EntityId>132708028858547976</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
-          <Name>100195962433527946</Name>
+          <Name>132708028858547976</Name>
           <PositionAndOrientation>
-            <Position x="1.041015625" y="3.55615234375" z="-1.56640625" />
-            <Forward x="0.849599957" y="-0.1909599" z="-0.491644323" />
-            <Up x="0.524635136" y="0.210183412" z="0.8249732" />
+            <Position x="3.262664794921875" y="-0.66796875" z="-2.2345733642578125" />
+            <Forward x="-0.6859114" y="-0.08889915" z="0.72223413" />
+            <Up x="-0.522071838" y="-0.6312813" z="-0.573519468" />
             <Orientation>
-              <X>0.246967047</X>
-              <Y>-0.439528257</Y>
-              <Z>-0.5778543</Z>
-              <W>0.6417995</W>
+              <X>0.8456409</X>
+              <Y>-0.382110715</Y>
+              <Z>0.3170681</Z>
+              <W>-0.195833355</W>
             </Orientation>
           </PositionAndOrientation>
           <LocalPositionAndOrientation xsi:nil="true" />
-          <ComponentContainer>
-            <Components>
-              <ComponentData>
-                <TypeId>MyModStorageComponentBase</TypeId>
-                <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                  <Storage>
-                    <dictionary>
-                    </dictionary>
-                  </Storage>
-                </Component>
-              </ComponentData>
-            </Components>
-          </ComponentContainer>
           <GridSizeEnum>Small</GridSizeEnum>
           <CubeBlocks>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Wheel">
               <SubtypeName>CAP_1x1Wheel</SubtypeName>
-              <EntityId>142221307091181495</EntityId>
+              <EntityId>93500688726781783</EntityId>
               <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
               <YieldLastComponent>false</YieldLastComponent>
             </MyObjectBuilder_CubeBlock>
           </CubeBlocks>
-          <LinearVelocity x="-0.00208021887" y="0.008004433" z="-0.001417364" />
-          <AngularVelocity x="0.009833515" y="0.008119937" z="0.03268191" />
-          <DisplayName>Wheel</DisplayName>
-          <DestructibleBlocks>true</DestructibleBlocks>
-          <CreatePhysics>false</CreatePhysics>
-          <IsRespawnGrid>false</IsRespawnGrid>
-          <LocalCoordSys>0</LocalCoordSys>
-          <TargetingTargets />
-          <NPCGridClaimElapsed xsi:nil="true" />
-        </CubeGrid>
-        <CubeGrid>
-          <SubtypeName />
-          <EntityId>110842843672552321</EntityId>
-          <PersistentFlags>CastShadows InScene</PersistentFlags>
-          <Name>110842843672552321</Name>
-          <PositionAndOrientation>
-            <Position x="1.26953125" y="8.01513671875" z="-1.03125" />
-            <Forward x="-0.5209333" y="-0.228994668" z="-0.8223077" />
-            <Up x="-0.853401661" y="0.160347149" z="0.495978177" />
-            <Orientation>
-              <X>0.09437091</X>
-              <Y>0.2827371</Y>
-              <Z>0.641030848</Z>
-              <W>0.707271755</W>
-            </Orientation>
-          </PositionAndOrientation>
-          <LocalPositionAndOrientation xsi:nil="true" />
-          <ComponentContainer>
-            <Components>
-              <ComponentData>
-                <TypeId>MyModStorageComponentBase</TypeId>
-                <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                  <Storage>
-                    <dictionary>
-                    </dictionary>
-                  </Storage>
-                </Component>
-              </ComponentData>
-            </Components>
-          </ComponentContainer>
-          <GridSizeEnum>Small</GridSizeEnum>
-          <CubeBlocks>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorRotor">
-              <SubtypeName>CAP_Flat_Rotor_Head</SubtypeName>
-              <EntityId>127233968106170335</EntityId>
-              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
-              <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <ParentEntityId>83100349628697480</ParentEntityId>
-              <YieldLastComponent>false</YieldLastComponent>
-            </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorSuspension">
-              <SubtypeName>CAP_1x1Suspension</SubtypeName>
-              <EntityId>118224492689263058</EntityId>
-              <Min x="0" y="1" z="0" />
-              <BlockOrientation Forward="Up" Up="Forward" />
-              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
-              <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <CustomName>Landing Suspension Wheel Left</CustomName>
-              <ShowOnHUD>false</ShowOnHUD>
-              <ShowInTerminal>true</ShowInTerminal>
-              <ShowInToolbarConfig>true</ShowInToolbarConfig>
-              <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>1</NumberInGrid>
-              <Enabled>true</Enabled>
-              <TopBlockId>75347573760866116</TopBlockId>
-              <ShareInertiaTensor>false</ShareInertiaTensor>
-              <SafetyDetach>5</SafetyDetach>
-              <RotorEntityId xsi:nil="true" />
-              <WeldedEntityId xsi:nil="true" />
-              <SteerAngle>0</SteerAngle>
-              <Steering>false</Steering>
-              <Damping>0.9</Damping>
-              <Strength>3.40282347E+38</Strength>
-              <Propulsion>true</Propulsion>
-              <Friction>2.8</Friction>
-              <Power>0</Power>
-              <Height>-0.03</Height>
-              <MaxSteerAngle>0.349066</MaxSteerAngle>
-              <InvertSteer>false</InvertSteer>
-              <InvertPropulsion>false</InvertPropulsion>
-              <SpeedLimit>360</SpeedLimit>
-              <PowerNew>0.3</PowerNew>
-              <StrengthNew>0.15</StrengthNew>
-              <FrictionNew>0.5</FrictionNew>
-              <AirShockEnabled>false</AirShockEnabled>
-              <BrakingEnabled>true</BrakingEnabled>
-              <SteeringOverride>0</SteeringOverride>
-              <PropulsionOverride>0</PropulsionOverride>
-              <IsParkingEnabled>true</IsParkingEnabled>
-            </MyObjectBuilder_CubeBlock>
-          </CubeBlocks>
-          <LinearVelocity x="-0.09340815" y="0.0304256156" z="-0.062363714" />
-          <AngularVelocity x="0.03068139" y="0.149805322" z="0.0265473612" />
-          <DisplayName>Subgrid</DisplayName>
-          <DestructibleBlocks>true</DestructibleBlocks>
-          <CreatePhysics>false</CreatePhysics>
-          <IsRespawnGrid>false</IsRespawnGrid>
-          <LocalCoordSys>0</LocalCoordSys>
-          <TargetingTargets />
-          <NPCGridClaimElapsed xsi:nil="true" />
-        </CubeGrid>
-        <CubeGrid>
-          <SubtypeName />
-          <EntityId>94930531242376062</EntityId>
-          <PersistentFlags>CastShadows InScene</PersistentFlags>
-          <Name>94930531242376062</Name>
-          <PositionAndOrientation>
-            <Position x="-0.306640625" y="7.3857421875" z="-3.50390625" />
-            <Forward x="-0.522411644" y="-0.239407063" z="-0.818394959" />
-            <Up x="-0.8526515" y="0.156161711" z="0.498596668" />
-            <Orientation>
-              <X>0.09202952</X>
-              <Y>0.286937416</Y>
-              <Z>0.6430006</Z>
-              <W>0.7040936</W>
-            </Orientation>
-          </PositionAndOrientation>
-          <LocalPositionAndOrientation xsi:nil="true" />
-          <ComponentContainer>
-            <Components>
-              <ComponentData>
-                <TypeId>MyModStorageComponentBase</TypeId>
-                <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                  <Storage>
-                    <dictionary>
-                    </dictionary>
-                  </Storage>
-                </Component>
-              </ComponentData>
-            </Components>
-          </ComponentContainer>
-          <GridSizeEnum>Small</GridSizeEnum>
-          <CubeBlocks>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorRotor">
-              <SubtypeName>CAP_Flat_Rotor_Head</SubtypeName>
-              <EntityId>139411649463158268</EntityId>
-              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
-              <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <ParentEntityId>109429770667476947</ParentEntityId>
-              <YieldLastComponent>false</YieldLastComponent>
-            </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorSuspension">
-              <SubtypeName>CAP_1x1Suspension</SubtypeName>
-              <EntityId>81628023194545200</EntityId>
-              <Min x="0" y="1" z="0" />
-              <BlockOrientation Forward="Up" Up="Backward" />
-              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
-              <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <CustomName>Landing Suspension Wheel Right</CustomName>
-              <ShowOnHUD>false</ShowOnHUD>
-              <ShowInTerminal>true</ShowInTerminal>
-              <ShowInToolbarConfig>true</ShowInToolbarConfig>
-              <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>1</NumberInGrid>
-              <Enabled>true</Enabled>
-              <TopBlockId>123625568225830395</TopBlockId>
-              <ShareInertiaTensor>false</ShareInertiaTensor>
-              <SafetyDetach>5</SafetyDetach>
-              <RotorEntityId xsi:nil="true" />
-              <WeldedEntityId xsi:nil="true" />
-              <SteerAngle>0</SteerAngle>
-              <Steering>false</Steering>
-              <Damping>0.9</Damping>
-              <Strength>3.40282347E+38</Strength>
-              <Propulsion>true</Propulsion>
-              <Friction>2.8</Friction>
-              <Power>0</Power>
-              <Height>-0.03</Height>
-              <MaxSteerAngle>0.349066</MaxSteerAngle>
-              <InvertSteer>false</InvertSteer>
-              <InvertPropulsion>false</InvertPropulsion>
-              <SpeedLimit>360</SpeedLimit>
-              <PowerNew>0.3</PowerNew>
-              <StrengthNew>0.15</StrengthNew>
-              <FrictionNew>0.5</FrictionNew>
-              <AirShockEnabled>false</AirShockEnabled>
-              <BrakingEnabled>true</BrakingEnabled>
-              <SteeringOverride>0</SteeringOverride>
-              <PropulsionOverride>0</PropulsionOverride>
-              <IsParkingEnabled>true</IsParkingEnabled>
-            </MyObjectBuilder_CubeBlock>
-          </CubeBlocks>
-          <LinearVelocity x="0.08357668" y="-0.0421972275" z="0.06740456" />
-          <AngularVelocity x="0.0531651936" y="-0.116436236" z="-0.0326453075" />
-          <DisplayName>Subgrid</DisplayName>
-          <DestructibleBlocks>true</DestructibleBlocks>
-          <CreatePhysics>false</CreatePhysics>
-          <IsRespawnGrid>false</IsRespawnGrid>
-          <LocalCoordSys>0</LocalCoordSys>
-          <TargetingTargets />
-          <NPCGridClaimElapsed xsi:nil="true" />
-        </CubeGrid>
-        <CubeGrid>
-          <SubtypeName />
-          <EntityId>124775064060570043</EntityId>
-          <PersistentFlags>CastShadows InScene</PersistentFlags>
-          <Name>124775064060570043</Name>
-          <PositionAndOrientation>
-            <Position x="0.40234375" y="8.1787109375" z="-0.52734375" />
-            <Forward x="0.581569135" y="0.610480547" z="-0.537671447" />
-            <Up x="-0.5204036" y="-0.228815287" z="-0.8226925" />
-            <Orientation>
-              <X>-0.12833406</X>
-              <Y>-0.4633515</Y>
-              <Z>0.7732646</Z>
-              <W>0.41339764</W>
-            </Orientation>
-          </PositionAndOrientation>
-          <LocalPositionAndOrientation xsi:nil="true" />
-          <ComponentContainer>
-            <Components>
-              <ComponentData>
-                <TypeId>MyModStorageComponentBase</TypeId>
-                <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                  <Storage>
-                    <dictionary>
-                    </dictionary>
-                  </Storage>
-                </Component>
-              </ComponentData>
-            </Components>
-          </ComponentContainer>
-          <GridSizeEnum>Small</GridSizeEnum>
-          <CubeBlocks>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Wheel">
-              <SubtypeName>CAP_1x1Wheel</SubtypeName>
-              <EntityId>75347573760866116</EntityId>
-              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
-              <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <YieldLastComponent>false</YieldLastComponent>
-            </MyObjectBuilder_CubeBlock>
-          </CubeBlocks>
-          <LinearVelocity x="-0.0145606585" y="-0.00544791669" z="-0.0219164975" />
-          <AngularVelocity x="-0.0104445666" y="0.1482822" z="-0.0299770534" />
-          <DisplayName>Wheel</DisplayName>
-          <DestructibleBlocks>true</DestructibleBlocks>
-          <CreatePhysics>false</CreatePhysics>
-          <IsRespawnGrid>false</IsRespawnGrid>
-          <LocalCoordSys>0</LocalCoordSys>
-          <TargetingTargets />
-          <NPCGridClaimElapsed xsi:nil="true" />
-        </CubeGrid>
-        <CubeGrid>
-          <SubtypeName />
-          <EntityId>97065708971930136</EntityId>
-          <PersistentFlags>CastShadows InScene</PersistentFlags>
-          <Name>97065708971930136</Name>
-          <PositionAndOrientation>
-            <Position x="-1.171875" y="7.54443359375" z="-2.998046875" />
-            <Forward x="0.8033347" y="0.184736341" z="-0.56614995" />
-            <Up x="0.521974564" y="0.239249036" z="0.81872" />
-            <Orientation>
-              <X>0.346878648</X>
-              <Y>-0.310805768</Y>
-              <Z>-0.509951651</Z>
-              <W>0.7232042</W>
-            </Orientation>
-          </PositionAndOrientation>
-          <LocalPositionAndOrientation xsi:nil="true" />
-          <ComponentContainer>
-            <Components>
-              <ComponentData>
-                <TypeId>MyModStorageComponentBase</TypeId>
-                <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                  <Storage>
-                    <dictionary>
-                    </dictionary>
-                  </Storage>
-                </Component>
-              </ComponentData>
-            </Components>
-          </ComponentContainer>
-          <GridSizeEnum>Small</GridSizeEnum>
-          <CubeBlocks>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Wheel">
-              <SubtypeName>CAP_1x1Wheel</SubtypeName>
-              <EntityId>123625568225830395</EntityId>
-              <ColorMaskHSV x="0.269444436" y="-0.51" z="-0.35" />
-              <SkinSubtypeId>Weldless</SkinSubtypeId>
-              <YieldLastComponent>false</YieldLastComponent>
-            </MyObjectBuilder_CubeBlock>
-          </CubeBlocks>
-          <LinearVelocity x="0.0177395251" y="-0.0440879837" z="0.00677114539" />
-          <AngularVelocity x="0.0698321462" y="-0.23486416" z="-0.0297144875" />
+          <LinearVelocity x="0.00369187072" y="-0.002801475" z="-0.000214384869" />
+          <AngularVelocity x="-0.0130151566" y="-0.01604483" z="-0.0144600477" />
           <DisplayName>Wheel</DisplayName>
           <DestructibleBlocks>true</DestructibleBlocks>
           <CreatePhysics>false</CreatePhysics>
@@ -4624,6 +4514,7 @@ static class BlueScreenOfDeath
         </CubeGrid>
       </CubeGrids>
       <EnvironmentType>None</EnvironmentType>
+      <NPCSeatlessUpDirectionOverride xsi:nil="true" />
       <WorkshopId>0</WorkshopId>
       <WorkshopIds>
         <WorkshopId>
