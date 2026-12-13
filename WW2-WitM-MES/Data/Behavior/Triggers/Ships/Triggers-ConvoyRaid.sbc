@@ -129,7 +129,6 @@
 			[Triggers:WW2-Trigger-ConvoyRaid-AgainSure-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-Fire-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-Heard-Gray]
-			[Triggers:WW2-Trigger-ConvoyRaid-TestSet-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL1-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL2-Gray]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL3-Gray]
@@ -582,7 +581,6 @@
 			[Triggers:WW2-Trigger-ConvoyRaid-AgainSure-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-Fire-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-Heard-Green]
-			[Triggers:WW2-Trigger-ConvoyRaid-TestSet-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL1-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL2-Green]
 			[Triggers:WW2-Trigger-ConvoyRaid-WL3-Green]
@@ -1406,94 +1404,5 @@
 			</Description>
         </EntityComponent>
 
-<!-- TEST ONLY: the TestSet triggers/actions and the WW2-TestRaid-Command profile (used by /witm testraid, TestCommands.cs) come out before the Workshop upload. -->
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Trigger-ConvoyRaid-TestSet-Gray</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Trigger]
-
-			[UseTrigger:true]
-			[Type:CommandReceived]
-			[CommandReceiveCode:WW2_TestRaid_Set]
-			[StartsReady:true]
-			[MaxActions:-1]
-			[Actions:WW2-Action-ConvoyRaid-TestSet-Gray]
-
-			</Description>
-        </EntityComponent>
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Action-ConvoyRaid-TestSet-Gray</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Action]
-
-			[SetCounters:WitM_ConvoyEscort]
-			[SetCountersValues:29]
-			[EnableTriggers:true]
-			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray,WW2-Trigger-ConvoyRaid-WaveSure-Gray]
-			[DisableTriggers:true]
-			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray,WW2-Trigger-ConvoyRaid-AgainSure-Gray]
-
-			</Description>
-        </EntityComponent>
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Trigger-ConvoyRaid-TestSet-Green</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Trigger]
-
-			[UseTrigger:true]
-			[Type:CommandReceived]
-			[CommandReceiveCode:WW2_TestRaid_Set]
-			[StartsReady:true]
-			[MaxActions:-1]
-			[Actions:WW2-Action-ConvoyRaid-TestSet-Green]
-
-			</Description>
-        </EntityComponent>
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Action-ConvoyRaid-TestSet-Green</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Action]
-
-			[SetCounters:WitM_ConvoyEscort]
-			[SetCountersValues:29]
-			[EnableTriggers:true]
-			[EnableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green,WW2-Trigger-ConvoyRaid-WaveSure-Green]
-			[DisableTriggers:true]
-			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green,WW2-Trigger-ConvoyRaid-AgainSure-Green]
-
-			</Description>
-        </EntityComponent>
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-TestRaid-Command</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Command]
-
-			[CommandCode:WW2_TestRaid_Set]
-			[IgnoreAntennaRequirement:true]
-			[IgnoreReceiverAntennaRequirement:true]
-			[Radius:150]
-
-			</Description>
-        </EntityComponent>
 	</EntityComponents>
 </Definitions>
