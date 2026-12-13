@@ -7,7 +7,7 @@ in its own requirements, listed under **Pulled in automatically**, so you don't 
 
 | Mod | Workshop ID | What it does here |
 |---|---|---|
-| WW2-WitM-MES | 3793633400 | The encounters: ships, aircraft, ground vehicles, ports, airfields, garages and hangars. Brings in the Framework and every weapon and part pack the vehicles use. |
+| WW2-WitM-MES | 3793633400 | The encounters: ships, aircraft, ground vehicles, ports, airfields, garages and hangars. Brings in the Framework, WitM-Block-Weapons and every weapon and part pack the vehicles use. |
 | WW2-WitM-Planet | 3788435958 | The Mediterranean planet with its historic locations and roads. |
 | Fletcher Armaments [Weaponcore Edition] | 2844434226 | Naval guns on the warships. |
 | (IAP) Inconvenient Additions Pack | 2883075089 | Blocks used by several vehicles. |
@@ -39,7 +39,8 @@ Quality of life: Build Info (514062285), HUD Compass (1469072169), Colorful Icon
 
 ## Pulled in automatically
 
-WW2-WitM-Framework, Modular Encounters Systems, WeaponCore 3.0, Water Mod, Ship Core Framework, [CAP] Consty's Aircraft
+WW2-WitM-Framework, WitM-Block-Weapons (3852211496; the glazed plane turrets, Breda 20/65 and 38, SA 18 and 130 mm quad;
+it must load before the Framework and MES), WitM-Hand-Weapons (3850975169), Modular Encounters Systems, WeaponCore 3.0, Water Mod, Ship Core Framework, [CAP] Consty's Aircraft
 Pack, Consty Aircraft Pack - Ordnance, Thin Wings Plane Parts & Control Surfaces, Plane Parts, Aerodynamic Control
 Surface Mod Component, Carrier Landing - Arrestor Cable and Tailhook, Boat Parts, AQD - Armor Expansion,
 ArmourEssentials, SETB Community Tank Parts, KONTAKT Ground Systems, SETB Handweapons, Yakobe's Machinations, Terran Titans - Naval Blocks,
