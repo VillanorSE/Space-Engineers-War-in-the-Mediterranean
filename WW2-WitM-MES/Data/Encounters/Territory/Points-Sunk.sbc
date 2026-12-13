@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+
+<!-- Sinking scores the kill, like losing the Remote Control (the ship keeps power, so Compromised never fires).
+     Two triggers per group: -Unhit also adds War Activity, as the Compromised kill does for a never-attacked ship.
+     Both end Retired, so nothing scores the hull again. -->
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Condition-SunkUnhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[MatchAnyCondition:false]
+			[CheckTrueBooleans:true]
+			[TrueBooleans:Sunk]
+			[CheckFalseBooleans:true]
+			[FalseBooleans:Retired]
+			[FalseBooleans:Attacked]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Condition-SunkAttacked</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[MatchAnyCondition:false]
+			[CheckTrueBooleans:true]
+			[TrueBooleans:Sunk]
+			[TrueBooleans:Attacked]
+			[CheckFalseBooleans:true]
+			[FalseBooleans:Retired]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Carrier-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Carrier]
+			[Actions:WW2-WarLevel-Action-Kill-Carrier]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Carrier</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Carrier]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Battleship-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Battleship]
+			[Actions:WW2-WarLevel-Action-Kill-Battleship]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Battleship</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Battleship]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-HeavyCruiser-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-HeavyCruiser]
+			[Actions:WW2-WarLevel-Action-Kill-HeavyCruiser]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-HeavyCruiser</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-HeavyCruiser]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Cruiser-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Cruiser]
+			[Actions:WW2-WarLevel-Action-Kill-Cruiser]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Cruiser</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Cruiser]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Destroyer-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Destroyer]
+			[Actions:WW2-WarLevel-Action-Kill-Destroyer]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Destroyer</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Destroyer]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Corvette-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Corvette]
+			[Actions:WW2-WarLevel-Action-Kill-Corvette]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-Corvette</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-Corvette]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-UtilityNaval-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-UtilityNaval]
+			[Actions:WW2-WarLevel-Action-Kill-UtilityNaval]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Gray-UtilityNaval</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Gray-UtilityNaval]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Carrier-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Carrier]
+			[Actions:WW2-WarLevel-Action-Kill-Carrier]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Carrier</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Carrier]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Battleship-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Battleship]
+			[Actions:WW2-WarLevel-Action-Kill-Battleship]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Battleship</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Battleship]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-HeavyCruiser-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-HeavyCruiser]
+			[Actions:WW2-WarLevel-Action-Kill-HeavyCruiser]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-HeavyCruiser</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-HeavyCruiser]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Cruiser-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Cruiser]
+			[Actions:WW2-WarLevel-Action-Kill-Cruiser]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Cruiser</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Cruiser]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Destroyer-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Destroyer]
+			[Actions:WW2-WarLevel-Action-Kill-Destroyer]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Destroyer</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Destroyer]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Corvette-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Corvette]
+			[Actions:WW2-WarLevel-Action-Kill-Corvette]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-Corvette</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-Corvette]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-UtilityNaval-Unhit</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkUnhit]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-UtilityNaval]
+			[Actions:WW2-WarLevel-Action-Kill-UtilityNaval]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Points-Trigger-Sunk-Green-UtilityNaval</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Points-Condition-SunkAttacked]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-Loss-Green-UtilityNaval]
+			[Actions:WW2-Points-Action-Retire]
+
+			</Description>
+		</EntityComponent>
+
+	</EntityComponents>
+</Definitions>

@@ -70,6 +70,8 @@ namespace WW2WitM.Supply
                 MyAPIGateway.Utilities.MessageEnteredSender += OnChat;
                 chatHooked = true;
             }
+            if (isServer)
+                LoadBounties();
         }
 
         public override void BeforeStart()
@@ -107,6 +109,8 @@ namespace WW2WitM.Supply
                 MyAPIGateway.ContractSystem.CustomCanActivateContract = otherCanActivate;
                 MyAPIGateway.ContractSystem.CustomActivateContract -= OnAccepted;
             }
+            if (isServer)
+                UnloadBounties();
             State = new CargoState();
         }
 
@@ -142,6 +146,7 @@ namespace WW2WitM.Supply
                     Offer(site);
                 SyncCopies();
                 CheckDanger();
+                BountyPass();
                 if (!dirty)
                     return;
                 dirty = false;
@@ -329,12 +334,14 @@ namespace WW2WitM.Supply
             if (c.Copies.Exists(x => x.Block == start.EntityId))
                 return;
             var where = CargoGoods.SiteName(c.Site);
+            // Money reward stays 0: the game would take it from the block owner and pay it again on finish. Reputation is shown only
+            // (the game pays none for block contracts); the script pays both.
             var result = MyAPIGateway.ContractSystem.AddContract(new MyContractCustom(
                 MyDefinitionId.Parse("MyObjectBuilder_ContractTypeDefinition/" + ContractType), start.EntityId, 0, 0, DeliverMinutes,
                 Money(c.Pay) + ": " + CargoGoods.Describe(c) + " to " + where,
                 "Bring " + CargoGoods.Describe(c) + " to " + where + ". Pay on delivery: " + Money(c.Pay)
                 + ". Park at the site, then finish the contract at its Contract block or type /deliver in chat.",
-                0, 0, end.EntityId));
+                Reputation, 0, end.EntityId));
             if (result.Success)
                 c.Copies.Add(new CargoCopy { Block = start.EntityId, GameId = result.ContractId });
             else
@@ -355,7 +362,12 @@ namespace WW2WitM.Supply
         {
             var c = ByGameId(contractId);
             if (c == null)
+            {
+                var b = BountyByGameId(contractId);
+                if (b != null)
+                    return b.Player == 0 && BountyRefusal(b, identity) == null ? MyActivationCustomResults.Success : MyActivationCustomResults.Fail_General;
                 return otherCanActivate != null ? otherCanActivate(contractId, identity) : MyActivationCustomResults.Success;
+            }
             return c.Player == 0 && Refusal(c, identity) == null ? MyActivationCustomResults.Success : MyActivationCustomResults.Fail_General;
         }
 
@@ -376,7 +388,12 @@ namespace WW2WitM.Supply
         {
             var c = ByGameId(contractId);
             if (c == null)
+            {
+                var b = BountyByGameId(contractId);
+                if (b != null && b.Player == 0)
+                    BountyAccepted(b, contractId, identity);
                 return;
+            }
             c.Player = identity;
             c.GameId = contractId;
             Withdraw(c, contractId);
@@ -418,6 +435,9 @@ namespace WW2WitM.Supply
             CargoContract c = null;
             if (int.TryParse(number, out n))
                 c = State.Contracts.Find(x => x.Number == n && x.Player == 0 && x.Copies.Count > 0);
+            var bounty = c == null ? State.Bounties.Find(x => x.Number == n && x.Player == 0 && x.Copies.Count > 0) : null;
+            if (bounty != null)
+                return TakeBounty(bounty, identity);
             if (c == null)
                 return "There is no open contract with that number. Type /contracts for the list.";
             var no = Refusal(c, identity);
@@ -438,7 +458,7 @@ namespace WW2WitM.Supply
         {
             var side = Scoreboard.SideOf(identity);
             if (side.Length == 0)
-                return "Pick a side with /alliance GRAY or /alliance GREEN to get cargo contracts.";
+                return "Pick a side with /alliance GRAY or /alliance GREEN to get contracts.";
             var mine = new StringBuilder();
             var rows = new List<KeyValuePair<double, string>>();
             foreach (var c in State.Contracts)
@@ -451,10 +471,11 @@ namespace WW2WitM.Supply
                 double d = Vector3D.Distance(from, block.GetPosition());
                 rows.Add(new KeyValuePair<double, string>(d, c.Number + ". " + Line(c) + " (" + (d / 1000).ToString("0") + " km away)"));
             }
+            ListBounties(identity, side, from, mine, rows);
             rows.Sort((a, b) => a.Key.CompareTo(b.Key));
             var sb = new StringBuilder();
             if (mine.Length > 0)
-                sb.Append("YOUR CONTRACTS\n").Append(mine).Append("Park at the site and type /deliver.\n\n");
+                sb.Append("YOUR CONTRACTS\n").Append(mine).Append("Cargo: park at the site and type /deliver. Bounties pay when the target is disabled.\n\n");
             sb.Append("OPEN CONTRACTS\n");
             foreach (var r in rows)
                 sb.Append(r.Value).Append('\n');
@@ -470,7 +491,17 @@ namespace WW2WitM.Supply
         {
             var c = ByGameId(contractId);
             if (c == null || c.Player == 0)
+            {
+                if (PaidBounties.Contains(contractId))
+                    return true;
+                var b = BountyByGameId(contractId);
+                if (b != null)
+                {
+                    Tell(b.Player, "Bounty " + b.Number + " pays when the target is disabled; there is nothing to hand in.");
+                    return false;
+                }
                 return otherFinish != null && otherFinish(conditionId, contractId);
+            }
             string reply;
             bool done = HandOver(c, out reply);
             Reply(MyAPIGateway.Players.TryGetSteamId(c.Player), reply);
@@ -728,7 +759,7 @@ namespace WW2WitM.Supply
         private static void Show(string text)
         {
             if (text.Contains("\n"))
-                MyAPIGateway.Utilities.ShowMissionScreen("Cargo contracts", "", "", text, null, "Close");
+                MyAPIGateway.Utilities.ShowMissionScreen("Contracts", "", "", text, null, "Close");
             else
                 MyAPIGateway.Utilities.ShowMessage("Contracts", text);
         }

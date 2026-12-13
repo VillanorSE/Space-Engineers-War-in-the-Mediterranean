@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+
+<!-- Sunk NPC ships stop. A ship is sunk when its main deck is under water on two checks 5 s apart.
+     Every NPC ship has its Remote Control 3.75 m below the main deck (Aquila: hangar deck), so one depth
+     fits all: the deck is then 1 m under. Check: check_sinking.py (se-mod-production). -->
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-TriggerGroup-Sinking</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI TriggerGroup]
+
+			[Triggers:WW2-Trigger-SunkCheck]
+			[Triggers:WW2-Trigger-Sunk]
+			[Triggers:WW2-Trigger-SunkWreckDespawn]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-SunkCheck</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+			[StartsReady:false]
+			[Conditions:WW2-Condition-Underwater]
+			[Actions:WW2-Action-SunkCheck-Under]
+			[UseElseActions:true]
+			[ElseActions:WW2-Action-SunkCheck-Clear]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Condition-Underwater</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[UnderwaterCheck:true]
+			[IsUnderwater:true]
+			[MinDistanceUnderwater:4.75]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-SunkCheck-Under</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Action]
+			[IncreaseCounters:SunkChecks]
+			[IncreaseCountersAmount:1]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-SunkCheck-Clear</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Action]
+			[ResetCounters:SunkChecks]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-Sunk</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Condition-SunkConfirmed]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Action-Sunk]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Condition-SunkConfirmed</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:SunkChecks]
+			[CustomCountersTargets:2]
+			[CounterCompareTypes:GreaterOrEqual]
+
+			</Description>
+		</EntityComponent>
+
+<!-- Power and lights stay on. A capturing player switches the blocks back on by hand. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-Sunk</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Action]
+
+			[SetBooleansTrue:Sunk]
+
+			[StopAllThrust:true]
+			[StopAllRotation:true]
+			[ChangeBehaviorSubclass:true]
+			[NewBehaviorSubclass:Passive]
+
+			[ToggleBlocksOfType:true]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/100mmSingleMain]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/100mmTwinMain]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/138mmMain]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/13mmQuad]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/13mmTwinMain]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/152mm55RF]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/203mm50MLE]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/203mm50NRF]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/37mm50MLE]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/37mmFlakSingle]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/380mm45MLE]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/5Inch38Twin]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/5InchSingleMain]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/BoforSingleRemodel]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/BoforTwinRemodel]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/CAP_50CalOffset]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/FA90mmOTO]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/FAM2BrowningTurret]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/FL2cm]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/OTO152mm55]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/OTO203mm53Model1929]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/OTO381mm]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/OerlikonDual]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/OerlikonMain]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/Platform_Turret_NR]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/ShipPlatformEFTurret]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/TTMK15Triple]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/Type96Single]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_ConveyorSorter/WitM_130Quad_Mle1932]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Gyro/LargeBlockGyro]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Gyro/SmallBlockGyro]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Gyro/TTRudder1shiprudder]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_LargeGatlingTurret/YtD_6mm_Lmg_2_mounted]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/3BladePlanePropellerDouble]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/BoatProp3Blade]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/BoatProp3BladeYellow]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/BoatProp3BladeYellowPower]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/BoatProp4Blade]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/BoatProp4BladeYellow]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/TTfullblockprop]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/TTfullblockpropLP]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/TTfullblockpropMP]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/TThalfblockprop]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/TThalfblockpropLP]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_Thrust/TorpedoRearThrust]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_TurretControlBlock/LargeTurretControlBlock]
+			[BlockTypeToggles:Off]
+			[BlockTypesToToggle:MyObjectBuilder_TurretControlBlock/SmallTurretControlBlock]
+			[BlockTypeToggles:Off]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Trigger-SunkCheck]
+			[DisableTriggerNames:WW2-Trigger-AggressionSwitch-Carrier]
+			[DisableTriggerNames:WW2-Trigger-PassiveSwitch-Carrier]
+			[DisableTriggerNames:WW2-Trigger-PassiveSwitchNoTarget-Carrier]
+			[DisableTriggerNames:WW2-Trigger-AggressionSwitch-Corvette]
+			[DisableTriggerNames:WW2-Trigger-PassiveSwitch-Corvette]
+			[DisableTriggerNames:WW2-Trigger-PassiveSwitchNoTarget-Corvette]
+			[DisableTriggerNames:WW2-Trigger-AggressionSwitch-Cruiser]
+			[DisableTriggerNames:WW2-Trigger-PassiveSwitch-Cruiser]
+			[DisableTriggerNames:WW2-Trigger-PassiveSwitchNoTarget-Cruiser]
+			[DisableTriggerNames:WW2-Trigger-AggressionSwitch-Destroyer]
+			[DisableTriggerNames:WW2-Trigger-PassiveSwitch-Destroyer]
+			[DisableTriggerNames:WW2-Trigger-PassiveSwitchNoTarget-Destroyer]
+			[DisableTriggerNames:WW2-Trigger-StartBroadside]
+			[DisableTriggerNames:WW2-Trigger-Broadside]
+			[DisableTriggerNames:WW2-Trigger-EndBroadside]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Gray]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Gray]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Heard-Gray]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Wave-Green]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Again-Green]
+			[DisableTriggerNames:WW2-Trigger-ConvoyRaid-Heard-Green]
+			[DisableTriggerNames:WW2-Trigger-CarrierSpawn-Aquila]
+			[DisableTriggerNames:WW2-Trigger-CarrierSpawn-Bearn]
+			[DisableTriggerNames:WW2-Trigger-BotCrew-3]
+			[DisableTriggerNames:WW2-Trigger-BotCrew-5]
+			[DisableTriggerNames:WW2-Trigger-BotCrew-10]
+			[DisableTriggerNames:WW2-Trigger-CargoDamage]
+			[DisableTriggerNames:WW2-Trigger-FriendlyNear-Cargo]
+			[DisableTriggerNames:WW2-Trigger-HostileNear-Cargo]
+			[DisableTriggerNames:WW2-Territory-Trigger-CargoShip-RouteArrived]
+			[DisableTriggerNames:WW2-Territory-Trigger-CargoShip-UnloadTimer]
+			[DisableTriggerNames:WW2-Territory-Trigger-Delivery-Gray-LaSpezia-Tripoli]
+			[DisableTriggerNames:WW2-Territory-Trigger-Delivery-Gray-Tripoli-LaSpezia]
+			[DisableTriggerNames:WW2-Territory-Trigger-Delivery-Gray-LaSpezia-Civitavecchia]
+			[DisableTriggerNames:WW2-Territory-Trigger-Delivery-Gray-Civitavecchia-LaSpezia]
+			[DisableTriggerNames:WW2-Territory-Trigger-Delivery-Green-Oran-Toulon]
+			[DisableTriggerNames:WW2-Territory-Trigger-Delivery-Green-Toulon-Oran]
+			[DisableTriggerNames:WW2-Territory-Trigger-Delivery-Green-Toulon-Alexandria]
+			[DisableTriggerNames:WW2-Territory-Trigger-Delivery-Green-Alexandria-Toulon]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Attacked-Carrier]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Attacked-Battleship]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Attacked-HeavyCruiser]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Attacked-Cruiser]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Attacked-Destroyer]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Attacked-Corvette]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Attacked-UtilityNaval]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-Trigger-SunkWreckDespawn]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-Trigger-SunkWreckDespawn]
+
+			</Description>
+		</EntityComponent>
+
+<!-- 60 minutes after sinking, then as soon as no player is within 5 km. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-SunkWreckDespawn</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:false]
+			[Type:PlayerFar]
+			[TargetDistance:5000]
+			[MinCooldownMs:3600000]
+			[MaxCooldownMs:3600001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Actions:WW2-Action-SunkWreckDespawn]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-SunkWreckDespawn</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Action]
+			[ForceDespawn:true]
+
+			</Description>
+		</EntityComponent>
+
+	</EntityComponents>
+</Definitions>
