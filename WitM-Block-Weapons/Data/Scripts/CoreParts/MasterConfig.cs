@@ -11,7 +11,9 @@ namespace Scripts
                 WitM_SA18_Fixed,
                 WitM_130Quad_Mle1932,
                 WitM_GlazedTurret_LMG,
-                WitM_GlazedTurret_HMG
+                WitM_GlazedTurret_HMG,
+                WitM_PintleGun_LMG,
+                WitM_PintleGun_HMG
             );
         }
     }
