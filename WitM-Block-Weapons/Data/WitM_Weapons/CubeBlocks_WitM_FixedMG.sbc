@@ -1,0 +1,242 @@
+<?xml version="1.0"?>
+<!-- Fixed (non-turret) 7.7 mm MAC 1934 MG (1x1x1, rear-mounted) and 12.7 mm Breda-SAFAT HMG (1x1x2, matching CAP_50Cal) in Regular and Offset (-0.125 m Y) models.
+     1:1 small-grid scale with 6-side mountpoints and 3 small conveyor ports (single cell for 7.7 mm MG, rear cell for 12.7 mm HMG).
+     WeaponCore parts WitM_FixedMG and WitM_FixedHMG (Scripts/CoreParts). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <CubeBlocks>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_FixedMG</SubtypeId>
+      </Id>
+      <DisplayName>Fixed MG [7.7 mm]</DisplayName>
+      <Description>Compact 1x1x1 fixed 7.7 mm aircraft machine gun (MAC 1934), mounted at the rear of the block. Uses KGS Type-0 Conventional Magazine. Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_FixedMG.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\FixedMG\WitM_FixedMG.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+        <Component Subtype="SmallTube" Count="2" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\FixedMG\WitM_FixedMG_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\FixedMG\WitM_FixedMG_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_FixedMG</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="0" />
+      <BuildTimeSeconds>8</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.048</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>80</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_FixedMG_Offset</SubtypeId>
+      </Id>
+      <DisplayName>Fixed MG [7.7 mm, Offset]</DisplayName>
+      <Description>Compact 1x1x1 fixed 7.7 mm aircraft machine gun (MAC 1934), mounted at the rear of the block and offset down 0.125 m to match slim offset wings. Uses KGS Type-0 Conventional Magazine. Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_FixedMG_Offset.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\FixedMG\WitM_FixedMG_Offset.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+        <Component Subtype="SmallTube" Count="2" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\FixedMG\WitM_FixedMG_Offset_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\FixedMG\WitM_FixedMG_Offset_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_FixedMG_Offset</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="0" />
+      <BuildTimeSeconds>8</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.048</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>80</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_FixedHMG</SubtypeId>
+      </Id>
+      <DisplayName>Fixed HMG [12.7 mm]</DisplayName>
+      <Description>Fixed 12.7 mm aircraft heavy machine gun (Breda-SAFAT). Uses 50 Cal Ammo Box (CAP). Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_FixedHMG.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="2" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\FixedMG\WitM_FixedHMG.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="SmallTube" Count="2" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="PrototechFrame" Count="1" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\FixedMG\WitM_FixedHMG_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\FixedMG\WitM_FixedHMG_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_FixedHMG</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="1" />
+      <BuildTimeSeconds>8</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.015</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>80</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_FixedHMG_Offset</SubtypeId>
+      </Id>
+      <DisplayName>Fixed HMG [12.7 mm, Offset]</DisplayName>
+      <Description>Fixed 12.7 mm aircraft heavy machine gun (Breda-SAFAT), offset down 0.125 m to match slim offset wings. Uses 50 Cal Ammo Box (CAP). Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_FixedHMG_Offset.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="2" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\FixedMG\WitM_FixedHMG_Offset.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="SmallTube" Count="2" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="PrototechFrame" Count="1" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\FixedMG\WitM_FixedHMG_Offset_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\FixedMG\WitM_FixedHMG_Offset_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_FixedHMG_Offset</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="1" />
+      <BuildTimeSeconds>8</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.015</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>80</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+  </CubeBlocks>
+  <BlockVariantGroups>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_FixedMG_Group" />
+      <Icon>Textures\GUI\Icons\WitM\WitM_FixedMG.dds</Icon>
+      <DisplayName>Fixed MG [7.7 mm]</DisplayName>
+      <Description>Fixed 7.7 mm MAC 1934 aircraft machine gun: regular and 0.125 m offset versions</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_FixedMG" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_FixedMG_Offset" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_FixedHMG_Group" />
+      <Icon>Textures\GUI\Icons\WitM\WitM_FixedHMG.dds</Icon>
+      <DisplayName>Fixed HMG [12.7 mm]</DisplayName>
+      <Description>Fixed 12.7 mm Breda-SAFAT aircraft heavy machine gun: regular and 0.125 m offset versions</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_FixedHMG" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_FixedHMG_Offset" />
+      </Blocks>
+    </BlockVariantGroup>
+  </BlockVariantGroups>
+</Definitions>
