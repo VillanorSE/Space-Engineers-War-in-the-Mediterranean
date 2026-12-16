@@ -37,6 +37,24 @@ namespace Scripts {
                         IconName = "TestIcon.dds"
                     },
                     new MountPointDef {
+                        SubtypeId = "WitM_Breda2065_Fixed_100",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.25f,
+                        IconName = "TestIcon.dds"
+                    },
+                    new MountPointDef {
+                        SubtypeId = "WitM_Breda2065_Fixed_100_Offset",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.25f,
+                        IconName = "TestIcon.dds"
+                    },
+                    new MountPointDef {
                         SubtypeId = "WitM_Breda2065_Fixed_Vehicle",
                         SpinPartId = "None",
                         MuzzlePartId = "None",

@@ -154,6 +154,106 @@
       </TargetingGroups>
       <UseModelIntersection>true</UseModelIntersection>
     </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_Breda2065_Fixed_100</SubtypeId>
+      </Id>
+      <DisplayName>Breda 20/65 Cannon [100%]</DisplayName>
+      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses YM Small Caliber Magazine [M]. Made by Villanor at 100% (real) scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_Fixed.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="3" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Breda2065\WitM_Breda2065_Fixed_100.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+        <Component Subtype="SmallTube" Count="2" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Breda2065\WitM_Breda2065_Fixed_100_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Breda2065\WitM_Breda2065_Fixed_100_BS2.mwm" />
+      </BuildProgressModels>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="2" />
+      <BuildTimeSeconds>8</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.020</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>80</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_Breda2065_Fixed_100_Offset</SubtypeId>
+      </Id>
+      <DisplayName>Breda 20/65 Cannon [Offset] [100%]</DisplayName>
+      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses YM Small Caliber Magazine [M]. Offset to the rear. Made by Villanor at 100% (real) scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_Fixed_Offset.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="3" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Breda2065\WitM_Breda2065_Fixed_100_Offset.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+        <Component Subtype="SmallTube" Count="2" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Breda2065\WitM_Breda2065_Fixed_100_Offset_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Breda2065\WitM_Breda2065_Fixed_100_Offset_BS2.mwm" />
+      </BuildProgressModels>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="2" />
+      <BuildTimeSeconds>8</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.020</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>80</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
     <Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
       <Id>
         <TypeId>LargeGatlingTurret</TypeId>
@@ -215,11 +315,13 @@
       <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_Breda2065_CannonGroup" />
       <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_Fixed.png</Icon>
       <DisplayName>Breda 20/65 Cannon</DisplayName>
-      <Description>Fixed 20 mm Breda 20/65 mod. 35: regular and offset, field and vehicle</Description>
+      <Description>Fixed 20 mm Breda 20/65 mod. 35: regular and offset, field and vehicle; 100% regular and offset</Description>
       <Blocks>
         <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_Breda2065_Fixed" />
         <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_Breda2065_Fixed_Offset" />
         <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_Breda2065_Fixed_Vehicle" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_Breda2065_Fixed_100" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_Breda2065_Fixed_100_Offset" />
       </Blocks>
     </BlockVariantGroup>
   </BlockVariantGroups>
