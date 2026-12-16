@@ -287,13 +287,15 @@ namespace WW2WitM.FlightAssist
             }
         }
 
-        // Stick packet: [PacketStick][pitch float][yaw float][roll float], from the pilot's client.
+        // Stick packet: [PacketStick][pitch float][yaw float][roll float][aim angle off the nose float, degrees], from the
+        // pilot's client. A 13-byte packet (no angle) is still read, the angle then estimated from the stick.
         void SetStick(ulong steamId, byte[] data)
         {
-            if (steamId == 0 || data.Length != 13)
+            if (steamId == 0 || (data.Length != 13 && data.Length != 17))
                 return;
             float pitch = BitConverter.ToSingle(data, 1), yaw = BitConverter.ToSingle(data, 5), roll = BitConverter.ToSingle(data, 9);
-            if (float.IsNaN(pitch) || float.IsNaN(yaw) || float.IsNaN(roll))
+            float off = data.Length == 17 ? BitConverter.ToSingle(data, 13) : -1f;
+            if (float.IsNaN(pitch) || float.IsNaN(yaw) || float.IsNaN(roll) || float.IsNaN(off))
                 return;
             foreach (var p in planes)
             {
@@ -302,6 +304,8 @@ namespace WW2WitM.FlightAssist
                 p.StickPitch = Math.Max(-1f, Math.Min(1f, pitch));
                 p.StickYaw = Math.Max(-1f, Math.Min(1f, yaw));
                 p.StickRoll = Math.Max(-1f, Math.Min(1f, roll));
+                p.StickOffDeg = off >= 0f ? Math.Min(off, 180f)
+                    : Math.Sqrt(p.StickPitch * p.StickPitch + p.StickYaw * p.StickYaw) * p.Settings.AimFullRateDeg;
                 p.StickFrame = MyAPIGateway.Session.GameplayFrameCounter;
             }
         }

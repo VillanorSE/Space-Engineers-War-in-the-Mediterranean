@@ -24,7 +24,7 @@ namespace WW2WitM.FlightAssist
         bool hasAim;
         Vector2 offset;
         Vector2 sent;
-        float sentRoll;
+        float sentRoll, sentOffDeg;
         int tick, sendTick;
         AssistSettings settings = AssistSettings.Default;
         long settingsId;
@@ -111,18 +111,23 @@ namespace WW2WitM.FlightAssist
             double downDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Down), fwd));
             double rightDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Right), fwd));
             offset = new Vector2((float)(downDeg / s.AimFullRateDeg), (float)(rightDeg / s.AimFullRateDeg));
+            // The whole angle off the nose (the stick stops growing at the full-rate angle): the bank fades with it.
+            float offDeg = (float)MathHelper.ToDegrees(Math.Acos(MathHelper.Clamp(fwd, -1.0, 1.0)));
 
             Vector2 output = Output(s);
-            if (Vector2.DistanceSquared(output, sent) < 1e-5f && Math.Abs(roll - sentRoll) < 0.003f && tick - sendTick < HeartbeatTicks)
+            if (Vector2.DistanceSquared(output, sent) < 1e-5f && Math.Abs(roll - sentRoll) < 0.003f
+                && Math.Abs(offDeg - sentOffDeg) < 0.1f && tick - sendTick < HeartbeatTicks)
                 return null;
             sent = output;
             sentRoll = roll;
+            sentOffDeg = offDeg;
             sendTick = tick;
-            var packet = new byte[13];
+            var packet = new byte[17];
             packet[0] = 3;
             Array.Copy(BitConverter.GetBytes(output.X), 0, packet, 1, 4);
             Array.Copy(BitConverter.GetBytes(output.Y), 0, packet, 5, 4);
             Array.Copy(BitConverter.GetBytes(roll), 0, packet, 9, 4);
+            Array.Copy(BitConverter.GetBytes(offDeg), 0, packet, 13, 4);
             return packet;
         }
 
