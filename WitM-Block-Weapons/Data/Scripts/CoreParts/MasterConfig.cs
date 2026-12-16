@@ -15,7 +15,9 @@ namespace Scripts
                 WitM_PintleGun_LMG_Low,
                 WitM_PintleGun_LMG_High,
                 WitM_PintleGun_HMG_Low,
-                WitM_PintleGun_HMG_High
+                WitM_PintleGun_HMG_High,
+                WitM_FixedMG,
+                WitM_FixedHMG
             );
         }
     }
