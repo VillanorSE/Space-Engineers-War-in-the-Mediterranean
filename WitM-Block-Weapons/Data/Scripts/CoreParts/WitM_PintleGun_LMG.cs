@@ -1,6 +1,6 @@
 // Open pintle tail gun mount LMG: WitM_PintleGun_LMG_{Low,High}, 1x1x1 small-grid LargeGatlingTurret with
 // GatlingTurretBase1 (swivel sleeve) / GatlingTurretBase2 (yoke + MAC 1934 7.5 mm) subparts pivoting at yoke hinge.
-// 360 deg traverse, -15..+90 deg elevation, 600 rpm, KGS_TYPE_0_CONVENTIONAL_MAG via WitM_GlazedTurret_LMG_Ammo,
+// 360 deg traverse, -15..+90 deg elevation, 600 rpm, WitM_Ammo_MG via WitM_GlazedTurret_LMG_Ammo,
 // AI 400 m, MaxTrackingTime 300, Threats Grids + Characters.
 // HardWare.Offset.y from measured _Gun.mwm Y bounds: -0.0220 (Low), 0.0495 (High).
 using static Scripts.Structure;
@@ -100,7 +100,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.048f,
+                    InventorySize = 0.0121f, // 12 L = 6 MG Belts (600 rounds).
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: -0.0220, z: 0),
@@ -260,7 +260,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.048f,
+                    InventorySize = 0.0121f, // 12 L = 6 MG Belts (600 rounds).
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0.0495, z: 0),

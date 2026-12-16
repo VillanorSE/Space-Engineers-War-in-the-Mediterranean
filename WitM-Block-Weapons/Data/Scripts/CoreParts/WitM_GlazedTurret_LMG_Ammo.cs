@@ -1,4 +1,4 @@
-// Rifle-calibre ammo for the Glazed Turret MG (D-103): interim KGS 100-round magazine (KGS_TYPE_0_CONVENTIONAL_MAG)
+// Rifle-calibre ammo for the Glazed Turret MG (D-103): WitM 100-round belt (WitM_Ammo_MG)
 // with WitM rifle MG ballistics and damage limits (MaxIntegrity 600, characters x10.1, Large grid -0.8x).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
@@ -20,7 +20,7 @@ namespace Scripts
     {
         private AmmoDef WitM_GlazedTurret_LMG_Ammo => new AmmoDef
         {
-            AmmoMagazine = "KGS_TYPE_0_CONVENTIONAL_MAG",
+            AmmoMagazine = "WitM_Ammo_MG",
             AmmoRound = "7.5mm Drum",
             HybridRound = false,
             EnergyCost = 0f,

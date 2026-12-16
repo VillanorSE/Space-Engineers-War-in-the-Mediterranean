@@ -1,6 +1,6 @@
 // Fixed 12.7 mm heavy machine gun (Breda-SAFAT): WitM_FixedHMG and WitM_FixedHMG_Offset, 1x1x2 ConveyorSorter.
 // Fixed gun (no turret parts), 720 rpm burst (360 DPS / 450 vs Heavy), heat-limited to 150 sustained DPS
-// (HeatPerShot 3, HeatSinkRate 15, MaxHeat 200), interim CAP_50CalMag via WitM_HMG127_Ammo, MaxTrackingTime 300.
+// (HeatPerShot 3, HeatSinkRate 15, MaxHeat 200), WitM_Ammo_HMG via WitM_HMG127_Ammo, MaxTrackingTime 300.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -107,7 +107,7 @@ namespace Scripts
                     MaxElevation = 0,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.015f,
+                    InventorySize = 0.0081f, // 8 L = 4 Heavy MG Belts (400 rounds).
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
@@ -130,7 +130,7 @@ namespace Scripts
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 1,
-                    MagsToLoad = 1,
+                    MagsToLoad = 2,
                     DelayUntilFire = 0,
                     HeatPerShot = 3,
                     MaxHeat = 200,

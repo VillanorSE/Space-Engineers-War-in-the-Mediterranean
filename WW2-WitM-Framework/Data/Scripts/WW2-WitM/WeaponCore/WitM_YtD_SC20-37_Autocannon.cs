@@ -98,7 +98,7 @@ namespace Scripts {
 
                     IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
 
-                    InventorySize = 0.1f,
+                    InventorySize = 0.0041f, // 4 L = 4 x 20 mm Belts (240 rounds).
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {
@@ -119,15 +119,15 @@ namespace Scripts {
                     SpinFree = false, // Spin barrel while not firing
                     StayCharged = false, // Will start recharging whenever power cap is not full
 
-                    ReloadTime = 320, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    ReloadTime = 256, // 20 rounds then 256 ticks: same rate as the old 25 rounds then 320.
                     DelayUntilFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
                     HeatPerShot = 10, //heat generated per shot
                     MaxHeat = 5000, //max heat before weapon enters cooldown (70% of max heat)
                     Cooldown = .95f, //percent of max heat to be under to start firing again after overheat accepts .2-.95
                     HeatSinkRate = 400, //amount of heat lost per second
                     DegradeRof = false, // progressively lower rate of fire after 80% heat threshold (80% of max heat)
-                    ShotsInBurst = 10,
-                    DelayAfterBurst = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    ShotsInBurst = 20, // 20 rounds then 256 ticks: same rate as the old 25 rounds then 320.
+                    DelayAfterBurst = 256, // 20 rounds then 256 ticks: same rate as the old 25 rounds then 320.
                     FireFull = false,
                 },
                 Audio = new HardPointAudioDef {

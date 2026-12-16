@@ -43,7 +43,7 @@ namespace Scripts
         // (YtD_Basic_Ammo.cs YtD_light_MG_ammo) copied in. Only the magazine and round name are KGS's.
         private AmmoDef WitM_KGS_762_MG => new AmmoDef
 		{
-			AmmoMagazine = "KGS_TYPE_0_CONVENTIONAL_MAG", // KGS 100-round box (YtD: YtD_light_basic_ammo)
+			AmmoMagazine = "WitM_Ammo_MG", // WitM 100-round MG Belt
             AmmoRound = "7.62mm MG Ammo", // KGS name (YtD: "Standard Magazine")
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.

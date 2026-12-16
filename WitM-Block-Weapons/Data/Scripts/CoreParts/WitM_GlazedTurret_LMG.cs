@@ -1,6 +1,6 @@
 // Glazed plane turret LMG (D-103): WitM_GlazedTurret_LMG_{Centered,Even}{,_Tall}, LargeGatlingTurret with
 // GatlingTurretBase1 (cupola) / GatlingTurretBase2 (MAC 1934 7.5 mm) subparts.
-// 360 deg traverse, -15..+90 deg elevation, 600 rpm, interim KGS_TYPE_0_CONVENTIONAL_MAG, AI 400 m,
+// 360 deg traverse, -15..+90 deg elevation, 600 rpm, WitM_Ammo_MG, AI 400 m,
 // MaxTrackingTime 300, Threats Grids + Characters. HardWare.Offset.y = -0.0395 from measured Z bounds.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -126,7 +126,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.048f,
+                    InventorySize = 0.0121f, // 12 L = 6 MG Belts (600 rounds).
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: -0.0395, z: 0),

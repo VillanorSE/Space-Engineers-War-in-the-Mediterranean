@@ -97,7 +97,7 @@ namespace Scripts
                     FixedOffset = false,
                     Type = BlockWeapon,
                     IdlePower = 0f,
-                    InventorySize = 0.18f,
+                    InventorySize = 0.0081f, // 8 L = 4 MG Belts (400 rounds).
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {
@@ -116,15 +116,15 @@ namespace Scripts
                     MagsToLoad = 1,
                     SpinFree = false,
                     StayCharged = false,
-                    ReloadTime = 280, // MG6-35
+                    ReloadTime = 280, // 25 rounds then 280 ticks, as with the old 25-round magazine.
                     DelayUntilFire = 15,
                     HeatPerShot = 10,
                     MaxHeat = 70000,
                     Cooldown = .95f,
                     HeatSinkRate = 9000,
                     DegradeRof = false,
-                    ShotsInBurst = 0,
-                    DelayAfterBurst = 0,
+                    ShotsInBurst = 25, // 25 rounds then 280 ticks, as with the old 25-round magazine.
+                    DelayAfterBurst = 280, // 25 rounds then 280 ticks, as with the old 25-round magazine.
                     FireFull = false,
                 },
                 Audio = new HardPointAudioDef {

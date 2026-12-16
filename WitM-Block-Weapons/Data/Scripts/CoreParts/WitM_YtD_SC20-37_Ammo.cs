@@ -44,7 +44,7 @@ namespace Scripts
 		// 20mm AP ammo
 		private AmmoDef YtD_SC20_AP_ammo => new AmmoDef
 		{
-			AmmoMagazine = "YtD_light_basic_ammo", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+			AmmoMagazine = "WitM_Ammo_20mm", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
             AmmoRound = "AP 20mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
@@ -628,7 +628,7 @@ namespace Scripts
 		// 20mm HE ammo
 		private AmmoDef YtD_SC20_HE_ammo => new AmmoDef
 		{
-			AmmoMagazine = "YtD_light_basic_ammo", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+			AmmoMagazine = "WitM_Ammo_20mm", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
             AmmoRound = "HE 20mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.

@@ -79,7 +79,7 @@ namespace Scripts
                     LockOnFocus = false,
                 },
                 HardWare = new HardwareDef {
-                    InventorySize = 0.15f,
+                    InventorySize = 0.0361f, // 36 L = 18 MG Belts (1800 rounds).
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
                 },

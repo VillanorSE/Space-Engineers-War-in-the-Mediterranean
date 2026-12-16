@@ -43,7 +43,7 @@ namespace Scripts
         // YtD's magazine and round name, so the M13/40's MG6-35 magazines fit.
         private AmmoDef WitM_Breda38_Ammo => new AmmoDef
 		{
-			AmmoMagazine = "YtD_light_basic_ammo", // as the MG6-35
+			AmmoMagazine = "WitM_Ammo_MG", // as the MG6-35
             AmmoRound = "Standard Magazine", // as the MG6-35
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.

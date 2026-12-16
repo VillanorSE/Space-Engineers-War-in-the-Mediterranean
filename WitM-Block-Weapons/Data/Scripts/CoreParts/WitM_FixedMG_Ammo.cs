@@ -1,5 +1,5 @@
-// Rifle-calibre ammo for the fixed 7.7 mm MG (WitM_FixedMG / WitM_FixedMG_Offset): interim KGS 100-round
-// magazine (KGS_TYPE_0_CONVENTIONAL_MAG) until WitM_Ammo_MG is added. Tuned for fixed aircraft/vehicle gun
+// Rifle-calibre ammo for the fixed 7.7 mm MG (WitM_FixedMG / WitM_FixedMG_Offset): WitM 100-round
+// belt (WitM_Ammo_MG). Tuned for fixed aircraft/vehicle gun
 // against light targets and infantry (12 dmg, 750 m/s, 1600 m max trajectory, MaxIntegrity 600, Characters x8.5).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
@@ -21,7 +21,7 @@ namespace Scripts
     {
         private AmmoDef WitM_FixedMG_Ammo => new AmmoDef
         {
-            AmmoMagazine = "KGS_TYPE_0_CONVENTIONAL_MAG",
+            AmmoMagazine = "WitM_Ammo_MG",
             AmmoRound = "7.7 mm Belt",
             TerminalName = "7.7 mm Belt",
             HybridRound = false,

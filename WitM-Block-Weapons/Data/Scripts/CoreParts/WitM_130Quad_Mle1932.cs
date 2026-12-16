@@ -100,7 +100,7 @@ namespace Scripts {
                     MaxElevation = 75,
                     HomeAzimuth = 0, // Default resting rotation angle
                     HomeElevation = 0, // Default resting elevation
-                    InventorySize = 1f, // Inventory capacity in kL.
+                    InventorySize = 0.201f, // 200 L = 100 Heavy Shells.
                     IdlePower = 0.25f, // Constant base power draw in MW.
                     FixedOffset = false, // Deprecated.
                     Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
