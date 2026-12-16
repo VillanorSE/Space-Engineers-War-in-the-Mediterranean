@@ -10,7 +10,7 @@
         <TypeId>LargeGatlingTurret</TypeId>
         <SubtypeId>WitM_PintleGun_LMG_Low</SubtypeId>
       </Id>
-      <DisplayName>Pintle MG [7.5-7.92 mm, Low]</DisplayName>
+      <DisplayName>Open Turret MG [7.5-7.92 mm, Low]</DisplayName>
       <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_LMG_Low.png</Icon>
       <Description>Open pintle post with an unshielded drum-fed 7.5 mm MAC 1934 machine gun. Compact 1 x 1 x 1 low mount with a 0.13 m barrel line above the mount face for open-top positions; bottom mount and small conveyor port only. Uses KGS Type-0 Conventional Magazine. Made by Villanor at 1:1 scale.</Description>
       <CubeSize>Small</CubeSize>
@@ -40,7 +40,7 @@
       <AiEnabled>false</AiEnabled>
       <CameraDummyName>camera</CameraDummyName>
       <MinElevationDegrees>-15</MinElevationDegrees>
-      <MaxElevationDegrees>60</MaxElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
       <MinAzimuthDegrees>-180</MinAzimuthDegrees>
       <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
       <IdleRotation>false</IdleRotation>
@@ -65,7 +65,7 @@
         <TypeId>LargeGatlingTurret</TypeId>
         <SubtypeId>WitM_PintleGun_LMG_High</SubtypeId>
       </Id>
-      <DisplayName>Pintle MG [7.5-7.92 mm, High]</DisplayName>
+      <DisplayName>Open Turret MG [7.5-7.92 mm, High]</DisplayName>
       <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_LMG_High.png</Icon>
       <Description>Open raised pintle post with an unshielded drum-fed 7.5 mm MAC 1934 machine gun. Fits a 1 x 1 x 1 footprint with a 0.40 m barrel line above the mount face to shoot clear over 0.25 m half-block shields; bottom mount and small conveyor port only. Uses KGS Type-0 Conventional Magazine. Made by Villanor at 1:1 scale.</Description>
       <CubeSize>Small</CubeSize>
@@ -95,7 +95,7 @@
       <AiEnabled>false</AiEnabled>
       <CameraDummyName>camera</CameraDummyName>
       <MinElevationDegrees>-15</MinElevationDegrees>
-      <MaxElevationDegrees>60</MaxElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
       <MinAzimuthDegrees>-180</MinAzimuthDegrees>
       <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
       <IdleRotation>false</IdleRotation>
@@ -120,7 +120,7 @@
         <TypeId>LargeGatlingTurret</TypeId>
         <SubtypeId>WitM_PintleGun_HMG_Low</SubtypeId>
       </Id>
-      <DisplayName>Pintle HMG [12.7 mm, Low]</DisplayName>
+      <DisplayName>Open Turret HMG [12.7 mm, Low]</DisplayName>
       <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_HMG_Low.png</Icon>
       <Description>Open pintle post with an unshielded belt-fed 12.7 mm Breda-SAFAT heavy machine gun. Compact 1 x 1 x 1 low mount with a 0.13 m barrel line above the mount face for open-top positions; bottom mount and small conveyor port only. Uses 50 Cal Ammo Box (CAP). Made by Villanor at 1:1 scale.</Description>
       <CubeSize>Small</CubeSize>
@@ -151,7 +151,7 @@
       <AiEnabled>false</AiEnabled>
       <CameraDummyName>camera</CameraDummyName>
       <MinElevationDegrees>-15</MinElevationDegrees>
-      <MaxElevationDegrees>60</MaxElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
       <MinAzimuthDegrees>-180</MinAzimuthDegrees>
       <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
       <IdleRotation>false</IdleRotation>
@@ -176,7 +176,7 @@
         <TypeId>LargeGatlingTurret</TypeId>
         <SubtypeId>WitM_PintleGun_HMG_High</SubtypeId>
       </Id>
-      <DisplayName>Pintle HMG [12.7 mm, High]</DisplayName>
+      <DisplayName>Open Turret HMG [12.7 mm, High]</DisplayName>
       <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_HMG_High.png</Icon>
       <Description>Open raised pintle post with an unshielded belt-fed 12.7 mm Breda-SAFAT heavy machine gun. Fits a 1 x 1 x 1 footprint with a 0.40 m barrel line above the mount face to shoot clear over 0.25 m half-block shields; bottom mount and small conveyor port only. Uses 50 Cal Ammo Box (CAP). Made by Villanor at 1:1 scale.</Description>
       <CubeSize>Small</CubeSize>
@@ -207,7 +207,7 @@
       <AiEnabled>false</AiEnabled>
       <CameraDummyName>camera</CameraDummyName>
       <MinElevationDegrees>-15</MinElevationDegrees>
-      <MaxElevationDegrees>60</MaxElevationDegrees>
+      <MaxElevationDegrees>90</MaxElevationDegrees>
       <MinAzimuthDegrees>-180</MinAzimuthDegrees>
       <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
       <IdleRotation>false</IdleRotation>
@@ -228,18 +228,4 @@
       <PCU>100</PCU>
     </Definition>
   </CubeBlocks>
-  <BlockVariantGroups>
-    <BlockVariantGroup>
-      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_PintleGun_Group" />
-      <Icon>Textures\GUI\Icons\WitM\WitM_PintleGun_LMG_High.png</Icon>
-      <DisplayName>Pintle Tail Gun</DisplayName>
-      <Description>Open pintle aircraft mounts with 7.5 mm MAC 1934 or 12.7 mm Breda-SAFAT guns, in low (0.13 m) and high (0.40 m, half-block shield clearing) posts</Description>
-      <Blocks>
-        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_PintleGun_LMG_Low" />
-        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_PintleGun_LMG_High" />
-        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_PintleGun_HMG_Low" />
-        <Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="WitM_PintleGun_HMG_High" />
-      </Blocks>
-    </BlockVariantGroup>
-  </BlockVariantGroups>
 </Definitions>
