@@ -1,5 +1,5 @@
 // Breda 20/65 mod. 35 AA turret (D-078): WitM_Breda2065_AA, vanilla turret type with GatlingTurretBase1/2 subparts.
-// Built from WitM's CAP 20 mm override as a turret; since 2026-11-11 (owner) the SC20-37's ammo, reload, heat and spread: 360 traverse, -10..+80, 240 rpm, AI range 1200 m,
+// Built from WitM's CAP 20 mm override as a turret; since 2026-11-11 (owner) the SC20-37's ammo, reload and spread: 360 traverse, -10..+80, 240 rpm, AI range 1200 m,
 // grids + characters.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -93,7 +93,7 @@ namespace Scripts {
                     MaxElevation = 80, // clears the carriage -10..+80 (se-mod-production tools/breda-2065/sweep_check.py)
                     HomeAzimuth = 0, // Default resting rotation angle
                     HomeElevation = 0, // Default resting elevation
-                    InventorySize = 0.0241f, // 24 L = 4 x 20 mm Belts (240 rounds).
+                    InventorySize = 0.0051f, // 1 20 mm Belt; 100 rounds with the loaded one
                     IdlePower = 0.02f, // Constant base power draw in MW.
                     FixedOffset = false, // Deprecated.
                     Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
@@ -120,20 +120,21 @@ namespace Scripts {
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 240, // Breda 35 cyclic rate (owner, D-078; HISTORICAL_ESTIMATE)
+                    RateOfFire = 240,
                     BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
                     TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
                     SkipBarrels = 0, // Number of muzzles to skip after each fire event.
-                    ReloadTime = 256, // 20 rounds then 256 ticks: same rate as the old 25 rounds then 320.
-                    MagsToLoad = 1, // Number of physical magazines to consume on reload.
+                    ReloadTime = 256,
+                    MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0, // How long the weapon waits before shooting after being told to fire. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    HeatPerShot = 10, // heat as the SC20-37 (owner 2026-11-11).
-                    MaxHeat = 5000,
-                    Cooldown = .95f, // Percentage of max heat to be under to start firing again after overheat; accepts 0 - 0.95
-                    HeatSinkRate = 400,
+                    HeatPerShot = 113, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
                     DegradeRof = false,
-                    ShotsInBurst = 20, // 20 rounds then 256 ticks: same rate as the old 25 rounds then 320.
-                    DelayAfterBurst = 256, // 20 rounds then 256 ticks: same rate as the old 25 rounds then 320.
+                    ShotsInBurst = 0,
+                    DelayAfterBurst = 0,
                     FireFull = false, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
                     GiveUpAfter = false, // Whether the weapon should drop its current target and reacquire a new target after finishing its magazine or burst.
                     BarrelSpinRate = 0, // Visual only, 0 disables and uses RateOfFire.

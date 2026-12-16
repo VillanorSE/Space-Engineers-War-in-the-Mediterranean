@@ -81,7 +81,7 @@ namespace Scripts
                 },
                 Grids = new GridSizeDef
                 {
-                    Large = 0.25f,
+                    Large = -1f, // full damage, as the turrets (owner)
                     Small = -1f,
                 },
                 Armor = new ArmorDef

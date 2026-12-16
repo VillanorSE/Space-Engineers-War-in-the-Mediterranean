@@ -97,7 +97,7 @@ namespace Scripts
                     FixedOffset = false,
                     Type = BlockWeapon,
                     IdlePower = 0f,
-                    InventorySize = 0.0321f, // 32 L = 4 MG Belts (400 rounds).
+                    InventorySize = 0.0161f, // 2 MG Belts; 300 rounds with the loaded one
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {
@@ -108,23 +108,24 @@ namespace Scripts
                     Debug = false,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 1200, // MG balance proposal (owner to adjust)
+                    RateOfFire = 1000,
                     BarrelSpinRate = 0,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     SpinFree = false,
                     StayCharged = false,
-                    ReloadTime = 150, // MG balance proposal (owner to adjust)
+                    ReloadTime = 360,
                     DelayUntilFire = 15,
-                    HeatPerShot = 10,
-                    MaxHeat = 70000,
-                    Cooldown = .95f,
-                    HeatSinkRate = 9000,
+                    HeatPerShot = 32, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
                     DegradeRof = false,
-                    ShotsInBurst = 25, // 25 rounds then 280 ticks, as with the old 25-round magazine.
-                    DelayAfterBurst = 150, // MG balance proposal (owner to adjust)
+                    ShotsInBurst = 0,
+                    DelayAfterBurst = 0,
                     FireFull = false,
                 },
                 Audio = new HardPointAudioDef {

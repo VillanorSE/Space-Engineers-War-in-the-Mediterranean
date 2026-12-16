@@ -1,7 +1,7 @@
 // Glazed plane turret HMG (D-103): WitM_GlazedTurret_HMG_{Centered,Even}{,_Tall}, LargeGatlingTurret with
 // GatlingTurretBase1 (cupola) / GatlingTurretBase2 (Breda-SAFAT 12.7 mm) subparts.
-// 360 deg traverse, -15..+90 deg elevation, 600 rpm (heat-limited to ~120 dmg/s sustained: HeatPerShot 3,
-// HeatSinkRate 12, MaxHeat 200), WitM_Ammo_HMG via WitM_HMG127_Ammo, AI 400 m, MaxTrackingTime 300,
+// 360 deg traverse, -15..+90 deg elevation, 600 rpm (overheats after about 25 s of fire),
+// WitM_Ammo_HMG via WitM_HMG127_Ammo, AI 400 m, MaxTrackingTime 300,
 // Threats Grids + Characters. HardWare.Offset.y = -0.0310 from measured Z bounds.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -127,7 +127,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.0321f, // 32 L = 8 Heavy MG Belts (800 rounds).
+                    InventorySize = 0.0041f, // 1 Heavy MG Belt; 200 rounds with the loaded one
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: -0.0310, z: 0),
@@ -150,13 +150,14 @@ namespace Scripts
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 1,
-                    MagsToLoad = 2,
+                    MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 4, // MG balance proposal (owner to adjust)
-                    MaxHeat = 200,
-                    Cooldown = 0.5f, // MG balance proposal (owner to adjust)
-                    HeatSinkRate = 8, // MG balance proposal (owner to adjust)
-                    DegradeRof = false, // MG balance proposal (owner to adjust)
+                    HeatPerShot = 34, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
+                    DegradeRof = false,
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,
                     FireFull = false,

@@ -1,6 +1,6 @@
 // Fixed 12.7 mm heavy machine gun (Breda-SAFAT): WitM_FixedHMG and WitM_FixedHMG_Offset, 1x1x2 ConveyorSorter.
-// Fixed gun (no turret parts), 720 rpm burst (360 DPS / 450 vs Heavy), heat-limited to 150 sustained DPS
-// (HeatPerShot 3, HeatSinkRate 15, MaxHeat 200), WitM_Ammo_HMG via WitM_HMG127_Ammo, MaxTrackingTime 300.
+// Fixed gun (no turret parts), 720 rpm (360 DPS / 450 vs Heavy), overheats after about 25 s
+// of fire, WitM_Ammo_HMG via WitM_HMG127_Ammo, MaxTrackingTime 300.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -107,7 +107,7 @@ namespace Scripts
                     MaxElevation = 0,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.0161f, // 16 L = 4 Heavy MG Belts (400 rounds).
+                    InventorySize = 0.0041f, // 1 Heavy MG Belt; 200 rounds with the loaded one
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
@@ -130,13 +130,14 @@ namespace Scripts
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 1,
-                    MagsToLoad = 2,
+                    MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 4, // MG balance proposal (owner to adjust)
-                    MaxHeat = 200,
-                    Cooldown = 0.5f, // MG balance proposal (owner to adjust)
-                    HeatSinkRate = 10, // MG balance proposal (owner to adjust)
-                    DegradeRof = false, // MG balance proposal (owner to adjust)
+                    HeatPerShot = 29, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
+                    DegradeRof = false,
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,
                     FireFull = false,
