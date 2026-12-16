@@ -8,6 +8,7 @@
           <SubtypeName />
           <EntityId>133444541856090448</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>133444541856090448</Name>
           <PositionAndOrientation>
             <Position x="0" y="0" z="0" />
             <Forward x="0.0579513535" y="-0.7076772" z="0.704154968" />
@@ -2292,37 +2293,6 @@
                       </TextPanelsContents>
                     </Component>
                   </ComponentData>
-                  <ComponentData>
-                    <TypeId>MyModStorageComponent</TypeId>
-                    <Component xsi:type="MyObjectBuilder_ModStorageComponent">
-                      <Storage>
-                        <dictionary>
-                          <item>
-                            <Key>74de02b3-27f9-4960-b1c4-27351f2b06d1</Key>
-                            <Value>; Villanor's Plane Control Script. Run arguments:
-;   gear, gear_down, gear_up        landing gear (group "Landing Gear")
-;   brake_toggle, brake_on, brake_off   handbrake when no wheels are on the main grid
-; Wheels on subgrids steer and drive with WASD.
-[Plane Wheels]
-Wheel ignore name tag=Ignore
-Braking constant=0.1
-Detect blocks over connectors=false
-Draw title screen=true
-
-; Hinges/rotors in the gear group stop short of anything they jam against and lock when done.
-; gear_set_down: run with the gear down if up/down are backwards. gear_reset_limits: undo limit changes.
-[WitM Landing Gear]
-Gear group name=Landing Gear
-Gear speed if a motor is set to 0 (RPM)=18
-Stop short of a jam by (degrees)=3
-Turn off suspension AirShock=true
-Pull subgrid wheels in when stowed=true
-</Value>
-                          </item>
-                        </dictionary>
-                      </Storage>
-                    </Component>
-                  </ComponentData>
                 </Components>
               </ComponentContainer>
               <CustomName>PB - Plane Assist</CustomName>
@@ -2346,18 +2316,16 @@ Landing gear:
 1.) Put every landing-gear hinge and rotor in one block group named "Landing Gear", or ending in it
     (e.g. "Re2000 - Landing Gear")
     (change the name in Custom Data, [WitM Landing Gear] section).
-2.) Set each hinge/rotor's limits to the deployed and stowed angles. A limit set past where
-    the gear physically jams is fine: the first time the gear stops short of a limit, the
-    script moves that limit to just shy of the jam point (3 degrees; Custom Data).
+2.) Set each hinge/rotor's limits to the deployed and stowed angles. The script never changes
+    the limits: the gear is driven toward the limit you set and locked when it gets there.
     Stowed wheels are pulled up their suspension so they don't rub on the airframe.
 3.) Hotbar arguments:
       gear              deploy or stow (toggle)
       gear_down         deploy
       gear_up           stow
       gear_set_down     run once with the gear DOWN if the script has the directions backwards
-      gear_reset_limits restore the limits the script changed
-The gear is unlocked to move and locked again when it stops. Braking torque is raised to at
-least the motor torque, and suspension AirShock is turned off (both on every setup scan).
+The gear is unlocked to move; when it arrives (or after 20 seconds) it is locked and its motor
+speed set to 0. Suspension AirShock is turned off on every setup scan.
 
 Flight assist is not in this script any more: the WW2-WitM Framework mod flies every plane with
 an air Ship Core (Fighter, Attacker, Bomber, Utility Air) through its gyro. Chat: /assist on, off
@@ -2369,8 +2337,8 @@ These notes also appear at the top of each section in the block's Custom Data.
 */
 
 
-const string VERSION = "1.8";
-const string DATE = "2026/10/25";
+const string VERSION = "1.9";
+const string DATE = "2026/12/13";
 
 const string INI_SECTION_SWCS = "Plane Wheels";
 const string INI_KEY_IGNORE_TAG = "Wheel ignore name tag";
@@ -2415,7 +2383,6 @@ void ParseIni()
         drawTitleScreen = _ini.Get(INI_SECTION_SWCS, INI_KEY_TITLE_SCREEN).ToBoolean(drawTitleScreen);
         gearGroupName = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_GROUP).ToString(gearGroupName);
         gearDefaultRpm = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_RPM).ToSingle(gearDefaultRpm);
-        gearMarginDeg = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_MARGIN).ToSingle(gearMarginDeg);
         gearDisableAirShock = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_AIRSHOCK).ToBoolean(gearDisableAirShock);
         gearTuckWheels = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_TUCK).ToBoolean(gearTuckWheels);
     }
@@ -2431,7 +2398,6 @@ void ParseIni()
     _ini.Set(INI_SECTION_SWCS, INI_KEY_TITLE_SCREEN, drawTitleScreen);
     _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_GROUP, gearGroupName);
     _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_RPM, gearDefaultRpm);
-    _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_MARGIN, gearMarginDeg);
     _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_AIRSHOCK, gearDisableAirShock);
     _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_TUCK, gearTuckWheels);
 
@@ -2442,8 +2408,8 @@ void ParseIni()
         "   brake_toggle, brake_on, brake_off   handbrake when no wheels are on the main grid\n" +
         " Wheels on subgrids steer and drive with WASD.");
     _ini.SetSectionComment(INI_SECTION_GEAR,
-        " Hinges/rotors in the gear group stop short of anything they jam against and lock when done.\n" +
-        " gear_set_down: run with the gear down if up/down are backwards. gear_reset_limits: undo limit changes.");
+        " Hinges/rotors in the gear group are driven to the limit you set and locked there; limits are never changed.\n" +
+        " gear_set_down: run with the gear down if up/down are backwards.");
     string output = _ini.ToString();
     if (!string.Equals(output, customData))
         Me.CustomData = output;
@@ -2547,8 +2513,6 @@ void Main(string arg, UpdateType updateSource)
                 case "gear_set_down":
                     RecordGearDown();
                     break;
-                case "gear_reset_limits":
-                    ResetGearLimits();
                     break;
             }
         }
@@ -2758,22 +2722,17 @@ void GetBlocks()
 const string INI_SECTION_GEAR = "WitM Landing Gear";
 const string INI_KEY_GEAR_GROUP = "Gear group name";
 const string INI_KEY_GEAR_RPM = "Gear speed if a motor is set to 0 (RPM)";
-const string INI_KEY_GEAR_MARGIN = "Stop short of a jam by (degrees)";
 const string INI_KEY_GEAR_AIRSHOCK = "Turn off suspension AirShock";
 const string INI_KEY_GEAR_TUCK = "Pull subgrid wheels in when stowed";
 
 const string STORAGE_SECTION_GEAR = "Gear";
 const double GearUpdateHz = 6;
 const double GearDoneToleranceRad = 0.0175; // about 1 degree from the target limit counts as arrived
-const double GearStallMinRad = 0.002;       // a motor counts as stopped below 10% of its commanded movement, and never below this
-const int GearStallUpdates = 4;             // stopped this many updates in a row (about 0.7 s) = jammed
-const double GearMinSeconds = 1.0;          // give the motors time to start before judging a jam
 const double GearTimeoutSeconds = 20.0;
 
 string gearGroupName = "Landing Gear";
 readonly List&lt;IMyBlockGroup&gt; gearGroups = new List&lt;IMyBlockGroup&gt;();
 float gearDefaultRpm = 18f;
-float gearMarginDeg = 3f;
 bool gearDisableAirShock = true;
 bool gearTuckWheels = true;
 
@@ -2782,8 +2741,6 @@ class GearMotor
     public IMyMotorStator Block;
     public int DownSide;   // +1: the upper limit is the deployed position; -1: the lower limit; 0: unusable
     public int TargetSide;
-    public float LastAngle;
-    public int StalledUpdates;
     public bool Done;
 }
 
@@ -2792,7 +2749,6 @@ readonly List&lt;IMyMotorStator&gt; gearScratch = new List&lt;IMyMotorStator&gt;
 readonly Dictionary&lt;long, GearMotor&gt; gearMotorCache = new Dictionary&lt;long, GearMotor&gt;();
 Func&lt;IMyMotorStator, bool&gt; gearSameConstruct;
 readonly Dictionary&lt;long, int&gt; gearDownSides = new Dictionary&lt;long, int&gt;();
-readonly Dictionary&lt;long, Vector2D&gt; gearOriginalLimits = new Dictionary&lt;long, Vector2D&gt;(); // X lower, Y upper (rad)
 readonly Dictionary&lt;long, float&gt; gearWheelHeights = new Dictionary&lt;long, float&gt;();        // suspension height before tucking
 ITerminalProperty&lt;float&gt; suspensionHeightProp;
 readonly MyIni gearStorageIni = new MyIni();
@@ -2820,13 +2776,6 @@ void LoadGearState()
         {
             gearDownSides[id] = gearStorageIni.Get(key).ToInt32(0);
         }
-        else if (parts[1] == "Limits")
-        {
-            string[] lim = gearStorageIni.Get(key).ToString("").Split(';');
-            double lo, hi;
-            if (lim.Length == 2 &amp;&amp; double.TryParse(lim[0], out lo) &amp;&amp; double.TryParse(lim[1], out hi))
-                gearOriginalLimits[id] = new Vector2D(lo, hi);
-        }
         else if (parts[1] == "Height")
         {
             gearWheelHeights[id] = gearStorageIni.Get(key).ToSingle(0f);
@@ -2840,8 +2789,6 @@ void SaveGearState()
     gearStorageIni.Set(STORAGE_SECTION_GEAR, "Down", gearDown);
     foreach (var pair in gearDownSides)
         gearStorageIni.Set(STORAGE_SECTION_GEAR, pair.Key + ".Side", pair.Value);
-    foreach (var pair in gearOriginalLimits)
-        gearStorageIni.Set(STORAGE_SECTION_GEAR, pair.Key + ".Limits", pair.Value.X + ";" + pair.Value.Y);
     foreach (var pair in gearWheelHeights)
         gearStorageIni.Set(STORAGE_SECTION_GEAR, pair.Key + ".Height", pair.Value);
     Storage = gearStorageIni.ToString();
@@ -2892,9 +2839,6 @@ void GetGearBlocks()
     int unusable = 0;
     foreach (var block in gearScratch)
     {
-        if (block.BrakingTorque &lt; block.Torque)
-            block.BrakingTorque = block.Torque;
-
         int side;
         if (!gearDownSides.TryGetValue(block.EntityId, out side))
         {
@@ -2946,8 +2890,6 @@ void MoveGear(bool down)
             rpm = gearDefaultRpm;
         gm.Block.RotorLock = false;
         gm.Block.TargetVelocityRPM = gm.TargetSide * rpm;
-        gm.LastAngle = gm.Block.Angle;
-        gm.StalledUpdates = 0;
         gm.Done = false;
     }
     gearElapsed = 0;
@@ -2972,17 +2914,10 @@ void UpdateGear()
         float angle = block.Angle;
         double limit = gm.TargetSide &gt; 0 ? block.UpperLimitRad : block.LowerLimitRad;
         double remaining = Wrap(limit - angle) * gm.TargetSide; // &gt; 0: still short of the target limit
-        if (remaining &lt;= GearDoneToleranceRad) { gm.Done = true; done++; continue; }
-
-        // Pressed against an obstruction a motor jitters rather than standing still, so compare with
-        // the movement its speed should give instead of looking for zero.
-        double expected = Math.Abs(block.TargetVelocityRPM) * (Math.PI / 30.0) / GearUpdateHz;
-        double stallBelow = Math.Max(GearStallMinRad, 0.1 * expected);
-        gm.StalledUpdates = Math.Abs(Wrap(angle - gm.LastAngle)) &lt; stallBelow ? gm.StalledUpdates + 1 : 0;
-        gm.LastAngle = angle;
-        if (gearElapsed &gt;= GearMinSeconds &amp;&amp; gm.StalledUpdates &gt;= GearStallUpdates)
+        if (remaining &lt;= GearDoneToleranceRad)
         {
-            PullLimitShortOfJam(gm, angle, limit, remaining);
+            block.TargetVelocityRPM = 0f;
+            block.RotorLock = true;
             gm.Done = true;
             done++;
         }
@@ -2995,38 +2930,12 @@ void UpdateGear()
     {
         if (gm.Block.Closed || gm.DownSide == 0)
             continue;
-        if (!gm.Done &amp;&amp; gm.Block.IsAttached)
-        {
-            // Timed out short of its limit: treat where it stopped as the jam point.
-            float angle = gm.Block.Angle;
-            double limit = gm.TargetSide &gt; 0 ? gm.Block.UpperLimitRad : gm.Block.LowerLimitRad;
-            PullLimitShortOfJam(gm, angle, limit, Wrap(limit - angle) * gm.TargetSide);
-        }
+        gm.Block.TargetVelocityRPM = 0f;
         gm.Block.RotorLock = true;
     }
     gearMoving = false;
     gearStatus = (gearDown ? "down" : "up") + (gearElapsed &gt;= GearTimeoutSeconds ? " (timed out, locked where it stopped)" : "");
     SaveGearState();
-}
-
-// The motor stopped before its limit: something is in the way. Move that limit to just
-// short of where it stopped, so it no longer presses against the obstruction.
-void PullLimitShortOfJam(GearMotor gm, float angle, double limit, double remaining)
-{
-    double margin = MathHelper.ToRadians(gearMarginDeg);
-    if (remaining &lt;= margin)
-        return;
-
-    var block = gm.Block;
-    if (!gearOriginalLimits.ContainsKey(block.EntityId))
-        gearOriginalLimits[block.EntityId] = new Vector2D(block.LowerLimitRad, block.UpperLimitRad);
-
-    // Computed from the old limit so a rotor's 0..360 angle stays on the same side of its limits.
-    double newLimit = limit - gm.TargetSide * (remaining + margin);
-    if (gm.TargetSide &gt; 0)
-        block.UpperLimitRad = (float)newLimit;
-    else
-        block.LowerLimitRad = (float)newLimit;
 }
 
 // Stowed wheels pressed against the airframe make the plane shake, so pull each subgrid wheel
@@ -3089,20 +2998,6 @@ void RecordGearDown()
     gearDown = true;
     gearMotors.Clear();
     GetGearBlocks();
-    SaveGearState();
-}
-
-void ResetGearLimits()
-{
-    foreach (var gm in gearMotors)
-    {
-        Vector2D limits;
-        if (!gearOriginalLimits.TryGetValue(gm.Block.EntityId, out limits))
-            continue;
-        gm.Block.LowerLimitRad = (float)limits.X;
-        gm.Block.UpperLimitRad = (float)limits.Y;
-    }
-    gearOriginalLimits.Clear();
     SaveGearState();
 }
 
@@ -3618,23 +3513,7 @@ static class BlueScreenOfDeath
 }
 #endregion
 </Program>
-              <Storage>[Gear]
-Down=true
-118417301784830558.Side=-1
-110590362365932780.Side=1
-81135283083169098.Side=-1
-125773840563291689.Side=1
-84995617394285230.Side=-1
-128102511122458409.Side=1
-116155917317025464.Side=-1
-87695684833535727.Side=1
-72757387937317422.Side=-1
-121466128667881950.Side=1
-142119909556775803.Side=-1
-88151491389726653.Side=1
-112992195893983320.Side=-1
-98970823003327153.Side=1
-</Storage>
+              <Storage />
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>AWGGlass1x2SingleInverse</SubtypeName>
@@ -7040,6 +6919,7 @@ Down=true
           <Icon>Textures\GUI\Icons\StoreVehicles\Ba88.png</Icon>
           <TooltipImage>Textures\GUI\Icons\StoreVehicles\Ba88.png</TooltipImage>
           <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>
           <LocalCoordSys>0</LocalCoordSys>
           <TargetingTargets />
@@ -7049,6 +6929,7 @@ Down=true
           <SubtypeName />
           <EntityId>141081897023002165</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>141081897023002165</Name>
           <PositionAndOrientation>
             <Position x="-1.029296875" y="1.326171875" z="1.416015625" />
             <Forward x="0.99818635" y="0.0522943437" z="-0.0298171639" />
@@ -7075,6 +6956,7 @@ Down=true
           <AngularVelocity x="-0.210137784" y="-0.01676336" z="0.00347307324" />
           <DisplayName>Wheel</DisplayName>
           <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>
           <LocalCoordSys>0</LocalCoordSys>
           <TargetingTargets />
@@ -7084,6 +6966,7 @@ Down=true
           <SubtypeName />
           <EntityId>126063155316370487</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>126063155316370487</Name>
           <PositionAndOrientation>
             <Position x="-8.13720703125" y="-0.08203125" z="4.134765625" />
             <Forward x="0.007233017" y="-0.721354961" z="-0.6925278" />
@@ -7162,6 +7045,7 @@ Down=true
           </BlockGroups>
           <DisplayName>Subgrid</DisplayName>
           <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>
           <LocalCoordSys>0</LocalCoordSys>
           <TargetingTargets />
@@ -7171,6 +7055,7 @@ Down=true
           <SubtypeName />
           <EntityId>118463425767249309</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>118463425767249309</Name>
           <PositionAndOrientation>
             <Position x="-7.93994140625" y="-1.326171875" z="2.9296875" />
             <Forward x="0.972808361" y="-0.12630111" z="-0.1941433" />
@@ -7197,6 +7082,7 @@ Down=true
           <AngularVelocity x="-0.409825534" y="-0.288118333" z="0.3010224" />
           <DisplayName>Wheel</DisplayName>
           <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>
           <LocalCoordSys>0</LocalCoordSys>
           <TargetingTargets />
@@ -7206,6 +7092,7 @@ Down=true
           <SubtypeName />
           <EntityId>136871815541992311</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>136871815541992311</Name>
           <PositionAndOrientation>
             <Position x="-8.4267578125" y="3.455078125" z="0.615234375" />
             <Forward x="0.003020348" y="-0.688609838" z="-0.72512573" />
@@ -7284,6 +7171,7 @@ Down=true
           </BlockGroups>
           <DisplayName>Subgrid</DisplayName>
           <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>
           <LocalCoordSys>0</LocalCoordSys>
           <TargetingTargets />
@@ -7293,6 +7181,7 @@ Down=true
           <SubtypeName />
           <EntityId>83337630677834662</EntityId>
           <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>83337630677834662</Name>
           <PositionAndOrientation>
             <Position x="-8.2919921875" y="2.697265625" z="-0.1875" />
             <Forward x="0.9169191" y="0.3094237" z="0.252023965" />
@@ -7319,6 +7208,7 @@ Down=true
           <AngularVelocity x="-0.00178721733" y="0.371214956" z="-0.3166321" />
           <DisplayName>Wheel</DisplayName>
           <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>
           <LocalCoordSys>0</LocalCoordSys>
           <TargetingTargets />
