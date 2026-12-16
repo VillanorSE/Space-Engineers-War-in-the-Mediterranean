@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UpgradeModule>
+  <TypeId>UpgradeModule</TypeId>
+  <SubtypeId>WW2-HeavyBomberModule</SubtypeId>
+  <UniqueName>HeavyBomberModule</UniqueName>
+  <!-- Placeholder bonuses: blocks and mass get set to the heaviest heavy bomber + 6.6 % (D-060) in phase 3. -->
+  <BlockLimitModifiers>
+    <BlockLimitName>SpecialWeapons</BlockLimitName>
+    <Value>10</Value>
+    <ModifierType>Additive</ModifierType>
+  </BlockLimitModifiers>
+  <BlockLimitModifiers>
+    <BlockLimitName>BasicWeapons</BlockLimitName>
+    <Value>-1</Value>
+    <ModifierType>Additive</ModifierType>
+  </BlockLimitModifiers>
+  <BlockLimitModifiers>
+    <BlockLimitName>Turrets</BlockLimitName>
+    <Value>3</Value>
+    <ModifierType>Additive</ModifierType>
+  </BlockLimitModifiers>
+  <BlockLimitModifiers>
+    <BlockLimitName>Propellers</BlockLimitName>
+    <Value>2</Value>
+    <ModifierType>Additive</ModifierType>
+  </BlockLimitModifiers>
+  <BlockLimitModifiers>
+    <BlockLimitName>Engines</BlockLimitName>
+    <Value>2</Value>
+    <ModifierType>Additive</ModifierType>
+  </BlockLimitModifiers>
+  <BlockLimitModifiers>
+    <BlockLimitName>Cargo</BlockLimitName>
+    <Value>3</Value>
+    <ModifierType>Additive</ModifierType>
+  </BlockLimitModifiers>
+  <CapacityModifiers>
+    <Stat>MaxBlocks</Stat>
+    <Value>700</Value>
+    <ModifierType>Additive</ModifierType>
+  </CapacityModifiers>
+  <CapacityModifiers>
+    <Stat>MaxMass</Stat>
+    <Value>10000</Value>
+    <ModifierType>Additive</ModifierType>
+  </CapacityModifiers>
+  <CapacityModifiers>
+    <Stat>MaxPCU</Stat>
+    <Value>3500</Value>
+    <ModifierType>Additive</ModifierType>
+  </CapacityModifiers>
+</UpgradeModule>
