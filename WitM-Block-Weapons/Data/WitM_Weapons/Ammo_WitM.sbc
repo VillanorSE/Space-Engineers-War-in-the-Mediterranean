@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- WitM ammo items: one item per calibre band; each weapon keeps its own rounds (AP, HE...) in WeaponCore
-     and eats the item of its band. Vanilla icons and models. Plan: se-mod-production design/plan-ammo.md. -->
+     and eats the item of its band. Vanilla icons and models. Basic ingots only; the WitM Framework adds Salvaged Ordnance costs
+     (ModAdjuster/TechCosts-BlockWeapons.xml). Plan: se-mod-production design/plan-ammo.md. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <AmmoMagazines>
     <AmmoMagazine>
@@ -341,7 +342,6 @@
         <Item Amount="2" TypeId="Ingot" SubtypeId="Iron" />
         <Item Amount="1.5" TypeId="Ingot" SubtypeId="Nickel" />
         <Item Amount="3" TypeId="Ingot" SubtypeId="Magnesium" />
-        <Item Amount="0.25" TypeId="Ingot" SubtypeId="SalvagedOrdnance" />
       </Prerequisites>
       <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Cruiser" />
       <BaseProductionTimeInSeconds>10</BaseProductionTimeInSeconds>
@@ -357,7 +357,6 @@
         <Item Amount="7" TypeId="Ingot" SubtypeId="Iron" />
         <Item Amount="4" TypeId="Ingot" SubtypeId="Nickel" />
         <Item Amount="8" TypeId="Ingot" SubtypeId="Magnesium" />
-        <Item Amount="1" TypeId="Ingot" SubtypeId="SalvagedOrdnance" />
       </Prerequisites>
       <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Capital" />
       <BaseProductionTimeInSeconds>15</BaseProductionTimeInSeconds>
@@ -373,7 +372,6 @@
         <Item Amount="30" TypeId="Ingot" SubtypeId="Iron" />
         <Item Amount="15" TypeId="Ingot" SubtypeId="Nickel" />
         <Item Amount="15" TypeId="Ingot" SubtypeId="Magnesium" />
-        <Item Amount="2" TypeId="Ingot" SubtypeId="SalvagedOrdnance" />
       </Prerequisites>
       <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Torpedo" />
       <BaseProductionTimeInSeconds>20</BaseProductionTimeInSeconds>
