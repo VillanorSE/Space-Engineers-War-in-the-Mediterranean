@@ -84,10 +84,10 @@ namespace Scripts
                     Type = BlockWeapon,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 450, // MG6-35 (KGS 600)
+                    RateOfFire = 750, // MG balance proposal (owner to adjust)
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
-                    ReloadTime = 280, // MG6-35 (KGS 120)
+                    ReloadTime = 240, // MG balance proposal (owner to adjust)
                     DelayUntilFire = 0,
                     HeatPerShot = 0,
                     MaxHeat = 70000,

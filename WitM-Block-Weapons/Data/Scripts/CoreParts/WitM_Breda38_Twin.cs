@@ -108,7 +108,7 @@ namespace Scripts
                     Debug = false,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 700, // 2 x 350 rpm, one barrel per shot, alternating
+                    RateOfFire = 1200, // MG balance proposal (owner to adjust)
                     BarrelSpinRate = 0,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
@@ -116,7 +116,7 @@ namespace Scripts
                     MagsToLoad = 1,
                     SpinFree = false,
                     StayCharged = false,
-                    ReloadTime = 280, // 25 rounds then 280 ticks, as with the old 25-round magazine.
+                    ReloadTime = 150, // MG balance proposal (owner to adjust)
                     DelayUntilFire = 15,
                     HeatPerShot = 10,
                     MaxHeat = 70000,
@@ -124,7 +124,7 @@ namespace Scripts
                     HeatSinkRate = 9000,
                     DegradeRof = false,
                     ShotsInBurst = 25, // 25 rounds then 280 ticks, as with the old 25-round magazine.
-                    DelayAfterBurst = 280, // 25 rounds then 280 ticks, as with the old 25-round magazine.
+                    DelayAfterBurst = 150, // MG balance proposal (owner to adjust)
                     FireFull = false,
                 },
                 Audio = new HardPointAudioDef {

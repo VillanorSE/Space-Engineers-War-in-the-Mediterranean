@@ -118,17 +118,17 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 600,
+                    RateOfFire = 900, // MG balance proposal (owner to adjust)
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,
                     MagsToLoad = 1,
                     DelayUntilFire = 0,
-                    HeatPerShot = 10,
-                    MaxHeat = 70000,
-                    Cooldown = 0.95f,
-                    HeatSinkRate = 9000,
+                    HeatPerShot = 1, // MG balance proposal (owner to adjust)
+                    MaxHeat = 200, // MG balance proposal (owner to adjust)
+                    Cooldown = 0.5f, // MG balance proposal (owner to adjust)
+                    HeatSinkRate = 8, // MG balance proposal (owner to adjust)
                     DegradeRof = false,
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,
@@ -278,17 +278,17 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 600,
+                    RateOfFire = 900, // MG balance proposal (owner to adjust)
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,
                     MagsToLoad = 1,
                     DelayUntilFire = 0,
-                    HeatPerShot = 10,
-                    MaxHeat = 70000,
-                    Cooldown = 0.95f,
-                    HeatSinkRate = 9000,
+                    HeatPerShot = 1, // MG balance proposal (owner to adjust)
+                    MaxHeat = 200, // MG balance proposal (owner to adjust)
+                    Cooldown = 0.5f, // MG balance proposal (owner to adjust)
+                    HeatSinkRate = 8, // MG balance proposal (owner to adjust)
                     DegradeRof = false,
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,

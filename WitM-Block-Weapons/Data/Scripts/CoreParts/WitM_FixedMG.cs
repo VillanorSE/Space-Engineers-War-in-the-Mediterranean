@@ -134,9 +134,9 @@ namespace Scripts
                     DelayUntilFire = 0,
                     HeatPerShot = 1,
                     MaxHeat = 200,
-                    Cooldown = 0.95f,
-                    HeatSinkRate = 16,
-                    DegradeRof = true,
+                    Cooldown = 0.5f, // MG balance proposal (owner to adjust)
+                    HeatSinkRate = 8, // MG balance proposal (owner to adjust)
+                    DegradeRof = false, // MG balance proposal (owner to adjust)
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,
                     FireFull = false,

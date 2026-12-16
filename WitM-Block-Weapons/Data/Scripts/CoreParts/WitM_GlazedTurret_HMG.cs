@@ -152,11 +152,11 @@ namespace Scripts
                     ReloadTime = 1,
                     MagsToLoad = 2,
                     DelayUntilFire = 0,
-                    HeatPerShot = 3,
+                    HeatPerShot = 4, // MG balance proposal (owner to adjust)
                     MaxHeat = 200,
-                    Cooldown = 0.95f,
-                    HeatSinkRate = 12,
-                    DegradeRof = true,
+                    Cooldown = 0.5f, // MG balance proposal (owner to adjust)
+                    HeatSinkRate = 8, // MG balance proposal (owner to adjust)
+                    DegradeRof = false, // MG balance proposal (owner to adjust)
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,
                     FireFull = false,
