@@ -93,7 +93,7 @@ namespace Scripts {
                     MaxElevation = 80, // clears the carriage -10..+80 (se-mod-production tools/breda-2065/sweep_check.py)
                     HomeAzimuth = 0, // Default resting rotation angle
                     HomeElevation = 0, // Default resting elevation
-                    InventorySize = 0.0041f, // 4 L = 4 x 20 mm Belts (240 rounds).
+                    InventorySize = 0.0241f, // 24 L = 4 x 20 mm Belts (240 rounds).
                     IdlePower = 0.02f, // Constant base power draw in MW.
                     FixedOffset = false, // Deprecated.
                     Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.

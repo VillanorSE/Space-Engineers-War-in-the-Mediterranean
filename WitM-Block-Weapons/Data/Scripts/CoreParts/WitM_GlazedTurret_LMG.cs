@@ -126,7 +126,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.0121f, // 12 L = 6 MG Belts (600 rounds).
+                    InventorySize = 0.0481f, // 48 L = 6 MG Belts (600 rounds).
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: -0.0395, z: 0),

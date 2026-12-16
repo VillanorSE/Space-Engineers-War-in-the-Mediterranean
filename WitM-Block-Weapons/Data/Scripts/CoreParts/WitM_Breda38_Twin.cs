@@ -97,7 +97,7 @@ namespace Scripts
                     FixedOffset = false,
                     Type = BlockWeapon,
                     IdlePower = 0f,
-                    InventorySize = 0.0081f, // 8 L = 4 MG Belts (400 rounds).
+                    InventorySize = 0.0321f, // 32 L = 4 MG Belts (400 rounds).
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {

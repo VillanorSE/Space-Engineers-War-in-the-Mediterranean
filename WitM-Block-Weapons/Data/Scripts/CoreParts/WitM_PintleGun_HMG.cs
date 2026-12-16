@@ -100,7 +100,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.0161f, // 16 L = 8 Heavy MG Belts (800 rounds).
+                    InventorySize = 0.0321f, // 32 L = 8 Heavy MG Belts (800 rounds).
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: -0.0170, z: 0),
@@ -260,7 +260,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.0161f, // 16 L = 8 Heavy MG Belts (800 rounds).
+                    InventorySize = 0.0321f, // 32 L = 8 Heavy MG Belts (800 rounds).
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0.0545, z: 0),
