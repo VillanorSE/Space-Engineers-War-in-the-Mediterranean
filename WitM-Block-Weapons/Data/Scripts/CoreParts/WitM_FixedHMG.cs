@@ -1,5 +1,5 @@
 // Fixed 12.7 mm heavy machine gun (Breda-SAFAT): WitM_FixedHMG and WitM_FixedHMG_Offset, 1x1x2 ConveyorSorter.
-// Fixed gun (no turret parts), 720 rpm (360 DPS / 450 vs Heavy), overheats after about 25 s
+// Fixed gun (no turret parts), 600 rpm (300 DPS / 375 vs Heavy), overheats after about 25 s
 // of fire, WitM_Ammo_HMG via WitM_HMG127_Ammo, MaxTrackingTime 300.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -72,7 +72,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Fixed HMG [12.7 mm]",
-                DeviateShotAngle = 0.18f,
+                DeviateShotAngle = 0.20f,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Advanced,
                 DelayCeaseFire = 0,
@@ -125,7 +125,7 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 720,
+                    RateOfFire = 600,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
@@ -133,7 +133,7 @@ namespace Scripts
                     MagsToLoad = 1,
                     InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 29, // heat style: full rate, then cool (owner to adjust)
+                    HeatPerShot = 34, // heat style: full rate, then cool (owner to adjust)
                     MaxHeat = 3000,
                     Cooldown = 0.4f, // fires again about 8 s after overheating
                     HeatSinkRate = 225,

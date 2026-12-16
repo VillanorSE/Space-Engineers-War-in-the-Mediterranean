@@ -84,14 +84,14 @@ namespace Scripts
                     Type = BlockWeapon,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 750,
+                    RateOfFire = 900,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 240,
                     MagsToLoad = 1,
                     InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 32, // heat style: full rate, then cool (owner to adjust)
+                    HeatPerShot = 30, // heat style: full rate, then cool (owner to adjust)
                     MaxHeat = 3000,
                     Cooldown = 0.4f, // fires again about 8 s after overheating
                     HeatSinkRate = 225,

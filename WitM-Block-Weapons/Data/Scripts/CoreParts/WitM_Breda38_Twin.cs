@@ -108,7 +108,7 @@ namespace Scripts
                     Debug = false,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 1000,
+                    RateOfFire = 800, // 2 x 400 rpm, one barrel per shot, alternating
                     BarrelSpinRate = 0,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
@@ -117,15 +117,15 @@ namespace Scripts
                     InventoryFillAmount = 1f, // pull until the inventory is full
                     SpinFree = false,
                     StayCharged = false,
-                    ReloadTime = 360,
+                    ReloadTime = 240,
                     DelayUntilFire = 15,
                     HeatPerShot = 32, // heat style: full rate, then cool (owner to adjust)
                     MaxHeat = 3000,
                     Cooldown = 0.4f, // fires again about 8 s after overheating
                     HeatSinkRate = 225,
                     DegradeRof = false,
-                    ShotsInBurst = 0,
-                    DelayAfterBurst = 0,
+                    ShotsInBurst = 50, // 25 per gun, then the same pause as a reload
+                    DelayAfterBurst = 240,
                     FireFull = false,
                 },
                 Audio = new HardPointAudioDef {
