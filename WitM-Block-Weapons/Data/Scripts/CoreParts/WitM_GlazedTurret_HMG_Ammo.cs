@@ -1,5 +1,5 @@
 // 12.7 mm Breda-SAFAT ammo definition for Glazed Turret HMG (D-103): uses WitM_Ammo_HMG (100 rounds, 2 L)
-// with new WitM balance numbers (30 dmg, Heavy x1.25, Characters x2, 730 m/s, 2000 m max trajectory).
+// with new WitM balance numbers (20 dmg, Heavy x1.25, Characters x2, 730 m/s, 2000 m max trajectory).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef;
