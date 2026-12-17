@@ -5490,11 +5490,44 @@ Down=true
               <ColorMaskHSV x="0.105555557" y="-0.15" z="-0.19" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
-              <SubtypeName>CAP_ArmorBlock</SubtypeName>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_MotorSuspension">
+              <SubtypeName>CAP_1-5x1-5SuspensionSphere</SubtypeName>
+              <EntityId>141179654191750054</EntityId>
               <Min x="20" y="7" z="23" />
+              <BlockOrientation Forward="Down" Up="Left" />
               <ColorMaskHSV x="0.191666663" y="-0.38" z="-0.31" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <CustomName>Wheel Suspension 1.5 x 1.5 (Sphere Collision) - Tail</CustomName>
+              <ShowOnHUD>false</ShowOnHUD>
+              <ShowInTerminal>true</ShowInTerminal>
+              <ShowInToolbarConfig>true</ShowInToolbarConfig>
+              <ShowInInventory>true</ShowInInventory>
+              <NumberInGrid>1</NumberInGrid>
+              <Enabled>true</Enabled>
+              <TopBlockId>123983142120258044</TopBlockId>
+              <ShareInertiaTensor>false</ShareInertiaTensor>
+              <SafetyDetach>5</SafetyDetach>
+              <RotorEntityId xsi:nil="true" />
+              <WeldedEntityId xsi:nil="true" />
+              <SteerAngle>0</SteerAngle>
+              <Damping>0.9</Damping>
+              <Strength>3.40282347E+38</Strength>
+              <Propulsion>true</Propulsion>
+              <Friction>2.8</Friction>
+              <Power>0</Power>
+              <Height>0.05</Height>
+              <MaxSteerAngle>0.6108654</MaxSteerAngle>
+              <InvertSteer>false</InvertSteer>
+              <InvertPropulsion>false</InvertPropulsion>
+              <SpeedLimit>360</SpeedLimit>
+              <PowerNew>0.6</PowerNew>
+              <StrengthNew>0.7</StrengthNew>
+              <FrictionNew>0.5</FrictionNew>
+              <AirShockEnabled>false</AirShockEnabled>
+              <BrakingEnabled>true</BrakingEnabled>
+              <SteeringOverride>0</SteeringOverride>
+              <PropulsionOverride>0</PropulsionOverride>
+              <IsParkingEnabled>true</IsParkingEnabled>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
               <SubtypeName>CAP_ArmorCorner2Base</SubtypeName>
@@ -10415,6 +10448,43 @@ Down=true
             </MyObjectBuilder_BlockGroup>
           </BlockGroups>
           <DisplayName>SM79</DisplayName>
+          <DestructibleBlocks>true</DestructibleBlocks>
+          <CreatePhysics>false</CreatePhysics>
+          <IsRespawnGrid>false</IsRespawnGrid>
+          <LocalCoordSys>0</LocalCoordSys>
+          <TargetingTargets />
+          <NPCGridClaimElapsed xsi:nil="true" />
+        </CubeGrid>
+        <CubeGrid>
+          <SubtypeName />
+          <EntityId>131580286432448367</EntityId>
+          <PersistentFlags>CastShadows InScene</PersistentFlags>
+          <Name>131580286432448367</Name>
+          <PositionAndOrientation>
+            <Position x="12.775497436523438" y="-8.5911750793457031" z="-0.9022064208984375" />
+            <Forward x="-0.8868439" y="-0.323003322" z="0.3304196" />
+            <Up x="-0.157471567" y="0.883550942" z="0.441067427" />
+            <Orientation>
+              <X>0.0558118857</X>
+              <Y>0.8136921</Y>
+              <Z>0.23475422</Z>
+              <W>0.528848469</W>
+            </Orientation>
+          </PositionAndOrientation>
+          <LocalPositionAndOrientation xsi:nil="true" />
+          <GridSizeEnum>Small</GridSizeEnum>
+          <CubeBlocks>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Wheel">
+              <SubtypeName>CAP_1-5x1-5WheelSphere</SubtypeName>
+              <EntityId>123983142120258044</EntityId>
+              <ColorMaskHSV x="0.191666663" y="-0.38" z="-0.31" />
+              <SkinSubtypeId>Weldless</SkinSubtypeId>
+              <YieldLastComponent>false</YieldLastComponent>
+            </MyObjectBuilder_CubeBlock>
+          </CubeBlocks>
+          <LinearVelocity x="-0.0010713106" y="0.001229265" z="-0.000295099162" />
+          <AngularVelocity x="0.00268236455" y="0.00301363459" z="0.00274459017" />
+          <DisplayName>Wheel</DisplayName>
           <DestructibleBlocks>true</DestructibleBlocks>
           <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>
