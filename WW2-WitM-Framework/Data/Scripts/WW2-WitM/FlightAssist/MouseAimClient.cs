@@ -1,6 +1,7 @@
 using System;
 using Sandbox.ModAPI;
 using VRage.Game;
+using VRage.Game.ModAPI;
 using VRage.Game.ModAPI.Ingame.Utilities;
 using VRage.Input;
 using VRage.Utils;
@@ -19,6 +20,8 @@ namespace WW2WitM.FlightAssist
         const int HeartbeatTicks = 30;
 
         public bool Active;
+        // W/S/A/D fly the plane (from the server): a keyed axis keeps the aim point on the nose.
+        public bool Keys;
 
         Vector3D aim;
         bool hasAim;
@@ -31,6 +34,11 @@ namespace WW2WitM.FlightAssist
         string settingsText;
         MyKeys recenterKey = MyKeys.X;
         readonly MyIni ini = new MyIni();
+        int wheelLeft;
+        IMyHudNotification throttleNote;
+
+        const int WheelNotch = 120;
+        static readonly MyStringId LookAround = MyStringId.GetOrCompute("LOOKAROUND");
 
         static readonly MyStringId Dot = MyStringId.GetOrCompute("WhiteDot");
         static readonly MyStringId Line = MyStringId.GetOrCompute("Square");
@@ -38,8 +46,9 @@ namespace WW2WitM.FlightAssist
         static readonly Vector4 HudColor = new Color(180, 180, 180, 180).ToVector4();
         static readonly Vector4 HudDim = HudColor * 0.5f;
 
-        public void SetActive(bool on)
+        public void SetActive(bool on, bool keys = false)
         {
+            Keys = on && keys;
             if (on != Active)
             {
                 hasAim = false;
@@ -96,6 +105,20 @@ namespace WW2WitM.FlightAssist
                     aim = m.Forward;
             }
 
+            // A held W/S (A/D) flies pitch (yaw) on the server: the aim keeps to the nose in that axis meanwhile.
+            if (Keys)
+            {
+                Vector3 move = c.MoveIndicator;
+                bool pitchKey = Math.Abs(move.Z) > 0.1f, yawKey = Math.Abs(move.X) > 0.1f;
+                if (pitchKey || yawKey)
+                {
+                    double f = Math.Max(Vector3D.Dot(aim, m.Forward), 1e-3);
+                    double down = pitchKey ? 0.0 : Vector3D.Dot(aim, m.Down) / f;
+                    double right = yawKey ? 0.0 : Vector3D.Dot(aim, m.Right) / f;
+                    aim = Vector3D.Normalize(m.Forward + m.Down * down + m.Right * right);
+                }
+            }
+
             // Keep the aim within the max angle of the nose: it rides along at the edge when the nose lags behind.
             double maxRad = MathHelper.ToRadians(s.AimMaxDeg);
             double cos = Vector3D.Dot(aim, m.Forward);
@@ -139,6 +162,38 @@ namespace WW2WitM.FlightAssist
                 return Vector2.Zero;
             double scaled = Math.Min((len - s.StickDeadZone) / Math.Max(1.0 - s.StickDeadZone, 1e-3), 1.0);
             return new Vector2((float)(offset.X / len * scaled), (float)(offset.Y / len * scaled));
+        }
+
+        // Scroll wheel notches for the throttle (+ = wheel up), while flying a cockpit and not zooming: Alt (look around)
+        // + wheel zooms the third-person camera, and a camera block's view zooms on the wheel alone.
+        public int ReadWheel()
+        {
+            var input = MyAPIGateway.Input;
+            int delta = input.DeltaMouseScrollWheelValue();
+            var c = Cockpit;
+            if (c == null || !InputFree() || input.IsAnyAltKeyPressed() || input.IsGameControlPressed(LookAround)
+                || MyAPIGateway.Session.CameraController is IMyCameraBlock)
+            {
+                wheelLeft = 0;
+                return 0;
+            }
+            if (delta == 0)
+                return 0;
+            wheelLeft += delta;
+            int notches = wheelLeft / WheelNotch;
+            wheelLeft -= notches * WheelNotch;
+            return Math.Max(-10, Math.Min(10, notches));
+        }
+
+        public void ShowThrottle(int percent)
+        {
+            string text = "Throttle " + percent + "%";
+            if (throttleNote == null)
+                throttleNote = MyAPIGateway.Utilities.CreateNotification(text, 1500, MyFontEnum.White);
+            throttleNote.Hide();
+            throttleNote.Text = text;
+            throttleNote.AliveTime = 1500;
+            throttleNote.Show();
         }
 
         static bool InputFree()

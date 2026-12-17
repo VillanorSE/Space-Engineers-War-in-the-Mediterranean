@@ -99,6 +99,11 @@ namespace WW2WitM.FlightAssist
         public string SettingsSource;
         public readonly List<IMyGyro> Gyros = new List<IMyGyro>();
         public bool Engaged;
+        // Keys and scroll throttle: settings from the air core (or the cockpit), and the propellers.
+        public IMyTerminalBlock Core;
+        public ControlSettings Controls = ControlSettings.Default;
+        public readonly PlaneThrottle Throttle = new PlaneThrottle();
+        public bool StickKeys;
 
         // Mouse aim from the pilot's client: the aim point's angle off the nose as a stick (-1..1; pitch + = nose down, yaw + = right).
         public const int StickStaleTicks = 180;
@@ -124,9 +129,15 @@ namespace WW2WitM.FlightAssist
             var c = Controller;
             if (c == null || c.Closed || c.MarkedForClose || !c.IsUnderControl || !c.CanControlShip || Grid.Physics == null)
             {
-                Release();
+                ReleaseAll();
                 return false;
             }
+
+            // The throttle and the W/S hold work at any speed (taxi and take-off), not only while the gyros are assisted.
+            if (Eligible && playerWantsAssist)
+                Throttle.Apply(Controls);
+            else
+                Throttle.Release();
 
             double speed = c.GetShipSpeed();
             var s = Settings;
@@ -161,6 +172,27 @@ namespace WW2WitM.FlightAssist
                 inPitch = MathHelper.Clamp(mouse.X / MouseFullScale, -1f, 1f);
                 inYaw = MathHelper.Clamp(mouse.Y / MouseFullScale, -1f, 1f);
             }
+            // W/S and A/D (the cockpit's move input, from the pilot's client): a held key flies its axis directly, in place
+            // of the mouse; the pilot's client keeps the aim point on the nose in that axis, so letting go holds the new
+            // heading instead of swinging back. No automatic bank while a key is held: A/D is a flat rudder turn.
+            bool keys = false;
+            var ctl = Controls;
+            if (ctl.KeyPitchYaw)
+            {
+                Vector3 move = c.MoveIndicator;
+                if (Math.Abs(move.Z) > 0.1f)
+                {
+                    double z = MathHelper.Clamp(move.Z, -1f, 1f);
+                    // W is move -Z; pitch + is nose down.
+                    inPitch = (ctl.WNoseDown ? -z : z) * ctl.KeyStrength;
+                    keys = true;
+                }
+                if (Math.Abs(move.X) > 0.1f)
+                {
+                    inYaw = MathHelper.Clamp(move.X, -1f, 1f) * ctl.KeyStrength;
+                    keys = true;
+                }
+            }
             smoothedPitch += (inPitch - smoothedPitch) * s.Alpha;
             smoothedYaw += (inYaw - smoothedYaw) * s.Alpha;
 
@@ -186,7 +218,13 @@ namespace WW2WitM.FlightAssist
                 if (!stick && Math.Abs(bankDeg) >= 90.0)
                     turnRoll *= 1.0 - weight;
             }
-            if (stick)
+            if (keys)
+            {
+                turnRoll = 0;
+                // Mouse aim takes over again from the roll the pilot is giving now.
+                turn.Roll = MathHelper.Clamp(rollInput, -1.0, 1.0);
+            }
+            else if (stick)
             {
                 // Yaw, roll and pull blended by how far the aim still is from the nose; the bank fades in and out with it,
                 // and the return to level is part of the same blend (MouseAimTurn). The nose's swing rate (roll left out)
@@ -200,7 +238,8 @@ namespace WW2WitM.FlightAssist
                 pitchScale = turn.PitchScale;
             }
             double roll = rollInput + turnRoll;
-            if (!stick && !pilotRolling && !pilotTurning && hasDown)
+            // With keys held the wings are kept level (unless the pilot rolls), so a rudder turn stays flat.
+            if ((keys || (!stick && !pilotTurning)) && !pilotRolling && hasDown)
             {
                 double absBank = Math.Abs(bankDeg);
                 double fade = absBank <= 90.0 || s.LevelFadeEndDeg >= 180f ? 1.0
@@ -287,6 +326,13 @@ namespace WW2WitM.FlightAssist
             smoothedPitch = 0;
             smoothedYaw = 0;
             turn.Reset();
+        }
+
+        // Also clears the propellers' W/S holds: the pilot has left, or the plane is no longer flown with the assist.
+        public void ReleaseAll()
+        {
+            Release();
+            Throttle.Release();
         }
 
         // One /assist log line: flight state, rotation per axis, wing lift and its moment about the whole plane's centre of

@@ -8,6 +8,7 @@ using VRage.Game.ModAPI;
 using VRage.Game.ModAPI.Ingame.Utilities;
 using VRage.ModAPI;
 using VRage.Utils;
+using VRageMath;
 
 namespace WW2WitM.FlightAssist
 {
@@ -19,6 +20,7 @@ namespace WW2WitM.FlightAssist
         const byte PacketCommand = 1;
         const byte PacketReply = 2;
         const byte PacketStick = 3, PacketStickState = 4;
+        const byte PacketThrottle = 5, PacketThrottleShown = 6;
         const byte CmdStatus = 0, CmdOn = 1, CmdOff = 2, CmdToggle = 3, CmdLog = 4, CmdServerOn = 5, CmdServerOff = 6;
         // Sandbox variables, saved with the world: pilots who turned it off (Steam IDs, comma-separated), and the admin switch.
         const string OffVariable = "WitM-FlightAssistOff";
@@ -50,6 +52,8 @@ namespace WW2WitM.FlightAssist
         readonly MyIni ini = new MyIni();
         readonly Dictionary<long, AssistSettings> settingsCache = new Dictionary<long, AssistSettings>();
         readonly Dictionary<long, string> settingsText = new Dictionary<long, string>();
+        readonly Dictionary<long, ControlSettings> controlsCache = new Dictionary<long, ControlSettings>();
+        readonly Dictionary<long, string> controlsText = new Dictionary<long, string>();
 
         public override void LoadData()
         {
@@ -76,7 +80,7 @@ namespace WW2WitM.FlightAssist
                 {
                     MyAPIGateway.Entities.OnEntityAdd -= OnEntityAdd;
                     foreach (var p in planes)
-                        p.Release();
+                        p.ReleaseAll();
                 }
             }
             catch (Exception e)
@@ -108,6 +112,22 @@ namespace WW2WitM.FlightAssist
                         Log("stick: " + e);
                     stickClient.Active = false;
                 }
+                try
+                {
+                    int notches = stickClient.ReadWheel();
+                    if (notches != 0)
+                    {
+                        if (isServer)
+                            SetThrottle(MyAPIGateway.Session.Player != null ? MyAPIGateway.Session.Player.SteamUserId : 0, notches);
+                        else
+                            MyAPIGateway.Multiplayer.SendMessageToServer(NetChannel, new byte[] { PacketThrottle, (byte)(sbyte)notches }, true);
+                    }
+                }
+                catch (Exception e)
+                {
+                    if (++errors <= 5)
+                        Log("wheel: " + e);
+                }
             }
             if (!isServer)
                 return;
@@ -135,7 +155,7 @@ namespace WW2WitM.FlightAssist
                     if (!p.Tick(!serverOff && !OffFor(p.PilotSteamId), logOn.Contains(p.PilotSteamId)))
                         DropAt(i);
                     else
-                        SyncStickShown(p, p.Engaged && p.Settings.MouseAim);
+                        SyncStickShown(p, p.Engaged && p.Settings.MouseAim, p.Controls.KeyPitchYaw);
                 }
             }
             catch (Exception e)
@@ -144,7 +164,7 @@ namespace WW2WitM.FlightAssist
                     Log("update: " + e);
                 foreach (var p in planes)
                 {
-                    try { p.Release(); } catch { }
+                    try { p.ReleaseAll(); } catch { }
                 }
                 planes.Clear();
                 planeByGrid.Clear();
@@ -154,13 +174,20 @@ namespace WW2WitM.FlightAssist
         void DropAt(int i)
         {
             var p = planes[i];
-            p.Release();
-            SyncStickShown(p, false);
+            p.ReleaseAll();
+            SyncStickShown(p, false, false);
             planeByGrid.Remove(p.Grid.EntityId);
             if (p.Controller != null)
             {
                 settingsCache.Remove(p.Controller.EntityId);
                 settingsText.Remove(p.Controller.EntityId);
+                controlsCache.Remove(p.Controller.EntityId);
+                controlsText.Remove(p.Controller.EntityId);
+            }
+            if (p.Core != null)
+            {
+                controlsCache.Remove(p.Core.EntityId);
+                controlsText.Remove(p.Core.EntityId);
             }
             planes.RemoveAtFast(i);
         }
@@ -199,8 +226,8 @@ namespace WW2WitM.FlightAssist
                 }
                 else if (plane.Controller != controller || plane.PilotSteamId != player.SteamUserId)
                 {
-                    plane.Release();
-                    SyncStickShown(plane, false);
+                    plane.ReleaseAll();
+                    SyncStickShown(plane, false, false);
                     plane.Controller = controller;
                     plane.PilotSteamId = player.SteamUserId;
                     Check(plane);
@@ -232,6 +259,9 @@ namespace WW2WitM.FlightAssist
                 groupGrids.Add(grid);
             if (!plane.Engaged)
                 plane.Gyros.Clear();
+            plane.Core = null;
+            MatrixD cockpit = plane.Controller.WorldMatrix;
+            plane.Throttle.BeginCollect();
             foreach (var g in groupGrids)
             {
                 blockScratch.Clear();
@@ -241,7 +271,12 @@ namespace WW2WitM.FlightAssist
                     var block = slim.FatBlock;
                     string subtype = block.BlockDefinition.SubtypeId;
                     if (subtype.StartsWith(AirCorePrefix, StringComparison.Ordinal))
+                    {
                         air = true;
+                        var core = block as IMyTerminalBlock;
+                        if (core != null && (plane.Core == null || g == grid))
+                            plane.Core = core;
+                    }
                     else if (subtype.StartsWith(GroundCorePrefix, StringComparison.Ordinal) || subtype.StartsWith(NavalCorePrefix, StringComparison.Ordinal))
                         surface = true;
                     var rc = block as IMyRemoteControl;
@@ -251,12 +286,17 @@ namespace WW2WitM.FlightAssist
                     var gyro = block as IMyGyro;
                     if (gyro != null && g == grid && !plane.Engaged)
                         plane.Gyros.Add(gyro);
+                    var thrust = block as IMyThrust;
+                    if (thrust != null)
+                        plane.Throttle.Collect(thrust, cockpit);
                 }
             }
             blockScratch.Clear();
             groupGrids.Clear();
 
+            plane.Throttle.EndCollect();
             bool section = ReadSettings(plane);
+            ReadControls(plane);
             bool npcOwned = false;
             foreach (var owner in grid.BigOwners)
                 if (owner != 0 && MyAPIGateway.Players.TryGetSteamId(owner) == 0)
@@ -310,21 +350,51 @@ namespace WW2WitM.FlightAssist
             }
         }
 
-        // Tells the pilot's client when the stick is in use, so it reads the mouse and draws the marker only then.
-        void SyncStickShown(Plane p, bool shown)
+        // Throttle packet: [PacketThrottle][wheel notches, signed byte] from the pilot's client. The pilot sees the new
+        // throttle on the HUD; nothing happens (and nothing is shown) when the plane's core has the scroll throttle off.
+        void SetThrottle(ulong steamId, int notches)
         {
-            if (p.StickShown == shown)
+            if (steamId == 0 || notches == 0)
+                return;
+            foreach (var p in planes)
+            {
+                if (p.PilotSteamId != steamId)
+                    continue;
+                if (!p.Eligible || !p.Controls.ScrollThrottle || serverOff || OffFor(steamId))
+                    return;
+                int pct = p.Throttle.Nudge(notches, p.Controls.ThrottleStep);
+                var local = MyAPIGateway.Session.Player;
+                if (local != null && local.SteamUserId == steamId)
+                {
+                    if (stickClient != null)
+                        stickClient.ShowThrottle(pct);
+                }
+                else
+                {
+                    MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, new byte[] { PacketThrottleShown, (byte)pct }, steamId);
+                }
+                return;
+            }
+        }
+
+        // Tells the pilot's client when the stick is in use, so it reads the mouse and draws the marker only then, and
+        // whether W/S/A/D fly the plane (the client then keeps the aim point on the nose in a keyed axis).
+        void SyncStickShown(Plane p, bool shown, bool keys)
+        {
+            keys = shown && keys;
+            if (p.StickShown == shown && p.StickKeys == keys)
                 return;
             p.StickShown = shown;
+            p.StickKeys = keys;
             var local = MyAPIGateway.Session.Player;
             if (local != null && local.SteamUserId == p.PilotSteamId)
             {
                 if (stickClient != null)
-                    stickClient.SetActive(shown);
+                    stickClient.SetActive(shown, keys);
                 return;
             }
             if (p.PilotSteamId != 0)
-                MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, new byte[] { PacketStickState, (byte)(shown ? 1 : 0) }, p.PilotSteamId);
+                MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, new byte[] { PacketStickState, (byte)((shown ? 1 : 0) | (keys ? 2 : 0)) }, p.PilotSteamId);
         }
 
         bool ReadSettings(Plane plane)
@@ -352,6 +422,40 @@ namespace WW2WitM.FlightAssist
             return parsed != null;
         }
 
+        // Keys and throttle settings: the air core's [Flight Assist] section, which gets any missing line written with its
+        // default; a plane without a core reads the cockpit's section. Re-read every check (2 s), so edits apply live.
+        void ReadControls(Plane plane)
+        {
+            var block = plane.Core ?? (IMyTerminalBlock)plane.Controller;
+            string text = block.CustomData ?? "";
+            ControlSettings cached;
+            string old;
+            if (controlsCache.TryGetValue(block.EntityId, out cached) && controlsText.TryGetValue(block.EntityId, out old) && string.Equals(old, text))
+            {
+                plane.Controls = cached;
+                return;
+            }
+            ControlSettings parsed = ControlSettings.Default;
+            ini.Clear();
+            if (ini.TryParse(text))
+            {
+                if (plane.Core != null && ControlSettings.AddMissing(ini))
+                {
+                    text = ini.ToString();
+                    block.CustomData = text;
+                }
+                parsed = ControlSettings.Build(ini);
+            }
+            else if (plane.Core != null)
+            {
+                Log("the core's Custom Data on " + plane.Grid.DisplayName + " is not INI; plane controls use their defaults");
+            }
+            ini.Clear();
+            controlsCache[block.EntityId] = parsed;
+            controlsText[block.EntityId] = text;
+            plane.Controls = parsed;
+        }
+
         // Clears gyro override left in a saved or pasted player plane (the save happens with the assist engaged).
         void OnEntityAdd(IMyEntity entity)
         {
@@ -376,7 +480,7 @@ namespace WW2WitM.FlightAssist
                         npc = true;
                 if (npc)
                     continue;
-                bool air = false, overridden = false;
+                bool air = false, overridden = false, held = false;
                 blockScratch.Clear();
                 grid.GetBlocks(blockScratch, b => b.FatBlock != null);
                 foreach (var slim in blockScratch)
@@ -387,12 +491,24 @@ namespace WW2WitM.FlightAssist
                     var gyro = block as IMyGyro;
                     if (gyro != null && gyro.GyroOverride)
                         overridden = true;
+                    var thrust = block as IMyThrust;
+                    if (thrust != null && PlaneThrottle.IsHold(thrust.ThrustOverridePercentage))
+                        held = true;
                 }
                 if (air && overridden)
                 {
                     foreach (var slim in blockScratch)
                         Plane.ReleaseGyro(slim.FatBlock as IMyGyro);
                     Log("cleared leftover gyro override on " + grid.DisplayName);
+                }
+                if (held)
+                {
+                    foreach (var slim in blockScratch)
+                    {
+                        var thrust = slim.FatBlock as IMyThrust;
+                        if (thrust != null && PlaneThrottle.IsHold(thrust.ThrustOverridePercentage))
+                            thrust.ThrustOverridePercentage = 0f;
+                    }
                 }
                 blockScratch.Clear();
             }
@@ -477,7 +593,15 @@ namespace WW2WitM.FlightAssist
                 }
                 else if (data[0] == PacketStickState && fromServer && !isServer && data.Length == 2 && stickClient != null)
                 {
-                    stickClient.SetActive(data[1] != 0);
+                    stickClient.SetActive((data[1] & 1) != 0, (data[1] & 2) != 0);
+                }
+                else if (data[0] == PacketThrottle && isServer && !fromServer && data.Length == 2)
+                {
+                    SetThrottle(sender, Math.Max(-10, Math.Min(10, (int)(sbyte)data[1])));
+                }
+                else if (data[0] == PacketThrottleShown && fromServer && !isServer && data.Length == 2 && stickClient != null)
+                {
+                    stickClient.ShowThrottle(data[1]);
                 }
             }
             catch (Exception e)
@@ -537,6 +661,13 @@ namespace WW2WitM.FlightAssist
                 if (!p.Eligible) sb.Append("not assisted, ").Append(p.Reason).Append('.');
                 else if (p.Engaged) sb.Append("assisting (").Append(p.Reason).Append(").");
                 else sb.Append("ready, engages above ").Append(p.Settings.MinSpeed.ToString("0")).Append(" m/s (").Append(p.Reason).Append(").");
+                if (p.Eligible)
+                {
+                    var ctl = p.Controls;
+                    sb.Append(" Scroll wheel throttle ").Append(ctl.ScrollThrottle ? "on (" + (p.Throttle.Level * 100).ToString("0") + "%)" : "off")
+                        .Append(", W/S pitch and A/D yaw ").Append(ctl.KeyPitchYaw ? (ctl.WNoseDown ? "on (W nose down)" : "on (W nose up)") : "off")
+                        .Append(p.Core != null ? " (the core's Custom Data)." : " (the cockpit's Custom Data).");
+                }
                 if (cmd == CmdStatus)
                     sb.Append(p.Stats.Report());
                 break;
