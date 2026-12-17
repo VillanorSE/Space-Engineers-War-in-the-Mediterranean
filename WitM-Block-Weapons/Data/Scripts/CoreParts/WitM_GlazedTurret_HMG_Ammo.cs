@@ -24,7 +24,7 @@ namespace Scripts
             AmmoRound = "12.7 mm Belt",
             HybridRound = false,
             EnergyCost = 0f,
-            BaseDamage = 30f,
+            BaseDamage = 20f,
             Mass = 0.35f,
             Health = 0f,
             BackKickForce = 125f,

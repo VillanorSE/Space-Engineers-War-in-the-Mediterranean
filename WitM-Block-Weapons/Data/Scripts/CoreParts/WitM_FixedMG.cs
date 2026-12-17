@@ -1,6 +1,6 @@
 // Fixed 7.7 mm machine gun (MAC 1934): WitM_FixedMG and WitM_FixedMG_Offset, 1x1x1 rear-mounted ConveyorSorter.
 // Fixed gun (no turret parts), 900 rpm, 240-tick (4 s) reload per 100-rd WitM_Ammo_MG,
-// overheats after about 37 s of fire, MaxTrackingTime 300.
+// overheats after about 20 s of shooting, MaxTrackingTime 300.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -133,7 +133,7 @@ namespace Scripts
                     MagsToLoad = 1,
                     InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 30, // heat style: full rate, then cool (owner to adjust)
+                    HeatPerShot = 31, // heat style: full rate, then cool (owner to adjust)
                     MaxHeat = 3000,
                     Cooldown = 0.4f, // fires again about 8 s after overheating
                     HeatSinkRate = 225,

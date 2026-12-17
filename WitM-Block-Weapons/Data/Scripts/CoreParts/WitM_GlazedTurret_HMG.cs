@@ -1,6 +1,6 @@
 // Glazed plane turret HMG (D-103): WitM_GlazedTurret_HMG_{Centered,Even}{,_Tall}, LargeGatlingTurret with
 // GatlingTurretBase1 (cupola) / GatlingTurretBase2 (Breda-SAFAT 12.7 mm) subparts.
-// 360 deg traverse, -15..+90 deg elevation, 600 rpm (overheats after about 25 s of fire),
+// 360 deg traverse, -15..+90 deg elevation, 600 rpm (overheats after about 10 s of fire),
 // WitM_Ammo_HMG via WitM_HMG127_Ammo, AI 400 m, MaxTrackingTime 300,
 // Threats Grids + Characters. HardWare.Offset.y = -0.0310 from measured Z bounds.
 using static Scripts.Structure;
@@ -153,7 +153,7 @@ namespace Scripts
                     MagsToLoad = 1,
                     InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 34, // heat style: full rate, then cool (owner to adjust)
+                    HeatPerShot = 52, // heat style: full rate, then cool (owner to adjust)
                     MaxHeat = 3000,
                     Cooldown = 0.4f, // fires again about 8 s after overheating
                     HeatSinkRate = 225,
