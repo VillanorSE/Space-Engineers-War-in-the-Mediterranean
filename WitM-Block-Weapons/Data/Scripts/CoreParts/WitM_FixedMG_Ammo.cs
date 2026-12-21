@@ -1,6 +1,6 @@
-// Rifle-calibre ammo for the fixed 7.7 mm MG (WitM_FixedMG / WitM_FixedMG_Offset): interim KGS 100-round
-// magazine (KGS_TYPE_0_CONVENTIONAL_MAG) until WitM_Ammo_MG is added. Tuned for fixed aircraft/vehicle gun
-// against light targets and infantry (12 dmg, 750 m/s, 1600 m max trajectory, MaxIntegrity 600, Characters x8.5).
+// Rifle-calibre ammo for the fixed 7.7 mm MG (WitM_FixedMG / WitM_FixedMG_Offset): WitM 100-round
+// belt (WitM_Ammo_MG). Tuned for fixed aircraft/vehicle gun
+// against light targets and infantry (same figures as the turret and coax MGs (owner)).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef;
@@ -21,15 +21,15 @@ namespace Scripts
     {
         private AmmoDef WitM_FixedMG_Ammo => new AmmoDef
         {
-            AmmoMagazine = "KGS_TYPE_0_CONVENTIONAL_MAG",
+            AmmoMagazine = "WitM_Ammo_MG",
             AmmoRound = "7.7 mm Belt",
             TerminalName = "7.7 mm Belt",
             HybridRound = false,
             EnergyCost = 0f,
-            BaseDamage = 12f,
+            BaseDamage = 10f,
             Mass = 0.25f,
             Health = 0f,
-            BackKickForce = 100f,
+            BackKickForce = 120f,
             DecayPerShot = 0f,
             HardPointUsable = true,
             EnergyMagazineSize = 1,
@@ -37,7 +37,7 @@ namespace Scripts
             IgnoreVoxels = false,
             HeatModifier = -1f,
             NpcSafe = false,
-            NoGridOrArmorScaling = false,
+            NoGridOrArmorScaling = true,
             Sync = new SynchronizeDef
             {
                 Full = false,
@@ -73,15 +73,15 @@ namespace Scripts
                 SelfDamage = false,
                 HealthHitModifier = 0.15,
                 VoxelHitModifier = 1f,
-                Characters = 8.5f,
+                Characters = 10.1f,
                 FallOff = new FallOffDef
                 {
-                    Distance = 500f,
+                    Distance = 0f,
                     MinMultipler = 0.5f,
                 },
                 Grids = new GridSizeDef
                 {
-                    Large = 0.25f,
+                    Large = -0.8f,
                     Small = -1f,
                 },
                 Armor = new ArmorDef
@@ -115,9 +115,9 @@ namespace Scripts
                 Guidance = None,
                 MaxLifeTime = 900,
                 AccelPerSec = 0f,
-                DesiredSpeed = 750f,
-                MaxTrajectory = 1600f,
-                GravityMultiplier = 1.15f,
+                DesiredSpeed = 550f,
+                MaxTrajectory = 2000f,
+                GravityMultiplier = 1.25f,
             },
             AmmoGraphics = new GraphicDef
             {

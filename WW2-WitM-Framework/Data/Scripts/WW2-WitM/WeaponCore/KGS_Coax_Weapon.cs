@@ -79,20 +79,22 @@ namespace Scripts
                     LockOnFocus = false,
                 },
                 HardWare = new HardwareDef {
-                    InventorySize = 0.15f,
+                    InventorySize = 0.0161f, // 2 MG Belts; 300 rounds with the loaded one
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 450, // MG6-35 (KGS 600)
+                    RateOfFire = 900,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
-                    ReloadTime = 280, // MG6-35 (KGS 120)
+                    ReloadTime = 240,
+                    MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 0,
-                    MaxHeat = 70000,
-                    Cooldown = .95f,
-                    HeatSinkRate = 9000,
+                    HeatPerShot = 31, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
                 },
                 Audio = new HardPointAudioDef {
                     FiringSound = "KGS_762_Shot",

@@ -43,7 +43,7 @@ namespace Scripts
 	{
 		private AmmoDef YtD_CC30_AP => new AmmoDef
 		{
-			AmmoMagazine = "YtD_light_basic_ammo_single", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+			AmmoMagazine = "WitM_Ammo_Light", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
             AmmoRound = "AP 30mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0.01f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
@@ -787,7 +787,7 @@ namespace Scripts
 		// High-Explosive Ammo Type
 		private AmmoDef YtD_CC30_HE => new AmmoDef
 		{
-			 AmmoMagazine = "YtD_light_basic_ammo_single", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+			 AmmoMagazine = "WitM_Ammo_Light", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
 			 AmmoRound = "HE 30mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
 			 HybridRound = false, // Use both a physical ammo magazine and energy per shot.
 			 EnergyCost = 0.01f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
@@ -1125,7 +1125,7 @@ namespace Scripts
 		// 30mm Canister
 		private AmmoDef YtD_CC30_Buckshot => new AmmoDef
 		{
-			AmmoMagazine = "YtD_light_basic_ammo_single", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+			AmmoMagazine = "WitM_Ammo_Light", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
             AmmoRound = "Canister 30mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0.001f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.

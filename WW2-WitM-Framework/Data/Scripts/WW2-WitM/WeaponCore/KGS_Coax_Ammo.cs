@@ -43,14 +43,14 @@ namespace Scripts
         // (YtD_Basic_Ammo.cs YtD_light_MG_ammo) copied in. Only the magazine and round name are KGS's.
         private AmmoDef WitM_KGS_762_MG => new AmmoDef
 		{
-			AmmoMagazine = "KGS_TYPE_0_CONVENTIONAL_MAG", // KGS 100-round box (YtD: YtD_light_basic_ammo)
+			AmmoMagazine = "WitM_Ammo_MG", // WitM 100-round MG Belt
             AmmoRound = "7.62mm MG Ammo", // KGS name (YtD: "Standard Magazine")
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
             BaseDamage = 10, // Direct damage; one steel plate is worth 100.
             Mass = 0.25f, // In kilograms; how much force the impact will apply to the target.
             Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
-            BackKickForce = 200f, // Recoil.
+            BackKickForce = 120f, // Recoil.
             DecayPerShot = 0f, // Damage to the firing weapon itself. 
 			//float.MaxValue will drop the weapon to the first build state and destroy all components used for construction
 			//If greater than cube integrity it will remove the cube upon firing, without causing deformation (makes it look like the whole "block" flew away)
@@ -259,10 +259,10 @@ namespace Scripts
 				Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
 				TargetLossDegree = 80f, // Degrees, Is pointed forward
 				TargetLossTime = 0, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				MaxLifeTime = 1800, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
+				MaxLifeTime = 900, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
 				AccelPerSec = 0f, // Acceleration in Meters Per Second. Projectile starts on tick 0 at its parents (weapon/other projectiles) travel velocity.
 				DesiredSpeed = 550, // voxel phasing if you go above 5100
-				MaxTrajectory = 12000, // Max Distance the projectile or beam can Travel.
+				MaxTrajectory = 2000, // Max Distance the projectile or beam can Travel.
 				DeaccelTime = 0, // 0 is disabled, a value causes the projectile to come to rest overtime, (Measured in game ticks, 60 = 1 second)
 				GravityMultiplier = 1.25f, // Gravity multiplier, influences the trajectory of the projectile, value greater than 0 to enable. Natural Gravity Only.
 				SpeedVariance = Random(start: 0, end: 0), // subtracts value from DesiredSpeed. Be warned, you can make your projectile go backwards.

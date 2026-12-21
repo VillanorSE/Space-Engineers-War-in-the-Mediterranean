@@ -1,6 +1,6 @@
 // Fixed 7.7 mm machine gun (MAC 1934): WitM_FixedMG and WitM_FixedMG_Offset, 1x1x1 rear-mounted ConveyorSorter.
-// Fixed gun (no turret parts), 1200 rpm, 180-tick (3 s) reload per 100-rd KGS_TYPE_0_CONVENTIONAL_MAG,
-// heat-limited to ~150 sustained DPS against light aircraft and 1-shot anti-infantry, MaxTrackingTime 300.
+// Fixed gun (no turret parts), 900 rpm, 240-tick (4 s) reload per 100-rd WitM_Ammo_MG,
+// overheats after about 20 s of shooting, MaxTrackingTime 300.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -72,7 +72,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Fixed MG [7.7 mm]",
-                DeviateShotAngle = 0.22f,
+                DeviateShotAngle = 0.24f,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Advanced,
                 DelayCeaseFire = 0,
@@ -107,7 +107,7 @@ namespace Scripts
                     MaxElevation = 0,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.048f,
+                    InventorySize = 0.0161f, // 2 MG Belts; 300 rounds with the loaded one
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
@@ -125,18 +125,19 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1200,
+                    RateOfFire = 900,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
-                    ReloadTime = 180,
+                    ReloadTime = 240,
                     MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 1,
-                    MaxHeat = 200,
-                    Cooldown = 0.95f,
-                    HeatSinkRate = 16,
-                    DegradeRof = true,
+                    HeatPerShot = 31, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
+                    DegradeRof = false,
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,
                     FireFull = false,

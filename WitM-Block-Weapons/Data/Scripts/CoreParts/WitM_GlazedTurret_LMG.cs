@@ -1,6 +1,6 @@
 // Glazed plane turret LMG (D-103): WitM_GlazedTurret_LMG_{Centered,Even}{,_Tall}, LargeGatlingTurret with
 // GatlingTurretBase1 (cupola) / GatlingTurretBase2 (MAC 1934 7.5 mm) subparts.
-// 360 deg traverse, -15..+90 deg elevation, 600 rpm, interim KGS_TYPE_0_CONVENTIONAL_MAG, AI 400 m,
+// 360 deg traverse, -15..+90 deg elevation, 900 rpm, WitM_Ammo_MG, AI 400 m,
 // MaxTrackingTime 300, Threats Grids + Characters. HardWare.Offset.y = -0.0395 from measured Z bounds.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -126,7 +126,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.048f,
+                    InventorySize = 0.0161f, // 2 MG Belts; 300 rounds with the loaded one
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: -0.0395, z: 0),
@@ -144,17 +144,18 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 600,
+                    RateOfFire = 900,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,
                     MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 10,
-                    MaxHeat = 70000,
-                    Cooldown = 0.95f,
-                    HeatSinkRate = 9000,
+                    HeatPerShot = 31, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
                     DegradeRof = false,
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,
