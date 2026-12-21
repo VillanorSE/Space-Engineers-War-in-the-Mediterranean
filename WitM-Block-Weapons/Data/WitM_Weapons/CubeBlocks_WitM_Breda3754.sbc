@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!-- Cannone-Mitragliera da 37/54 (Breda) fixed aircraft autocannon, 1:1 small-grid scale.
-     Drop-in 1x1x6 replacement for the FC 20 nose gun (Center z=4, rear port at z=0, side ports at z=-1).
+     1x1x5 replacement for the FC 20 nose gun (Center z=4, mitered rear + side ports in z=-1).
      Basic vanilla components only; Military Components (PrototechFrame) live in WW2-WitM-Framework
      Data/ModAdjuster/TechCosts-BlockWeapons.xml. WeaponCore part: WitM_Breda3754_Fixed. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
@@ -15,7 +15,7 @@
       <Icon>Textures\GUI\Icons\WitM\WitM_Breda3754_Fixed.png</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
-      <Size x="1" y="1" z="6" />
+      <Size x="1" y="1" z="5" />
       <ModelOffset x="0" y="0" z="0" />
       <Model>Models\WitM\Breda3754\WitM_Breda3754_Fixed.mwm</Model>
       <Components>
@@ -31,10 +31,10 @@
       <CriticalComponent Subtype="Computer" Index="0" />
       <MountPoints>
         <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
-        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
-        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
-        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="6.00" />
-        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="6.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="5.00" />
+        <MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="5.00" />
       </MountPoints>
       <BuildProgressModels>
         <Model BuildPercentUpperBound="0.50" File="Models\WitM\Breda3754\WitM_Breda3754_Fixed_BS1.mwm" />
