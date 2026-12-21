@@ -422,6 +422,33 @@
 				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
 			</Offer>
 		</StoreItem>
+		<!-- WitM-Hand-Weapons Boys AT Rifle Mk I and shared AT Rifle Ammo -->
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Rifle-BoysAT</StoreItemId>
+			<ItemType>Tool</ItemType>
+			<ItemSubtypeId>WitM_BoysAT</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>400</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>10</MinAmount>
+				<MaxAmount>20</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Ammo-ATRifle</StoreItemId>
+			<ItemType>Ammo</ItemType>
+			<ItemSubtypeId>WitM_ATRifleAmmo</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>15</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>200</MinAmount>
+				<MaxAmount>400</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
 
 		<!-- 2026-11-11 (owner, D-081): Port Goods also buys basic components, same terms as the supply stores
 		     (WW2-Store-StoreItems-Supply.xml; keep the two in step). Component CustomPrice = the Manufactory catalog's (cost helper, D-012); the supply stores pay 45-60 % of it

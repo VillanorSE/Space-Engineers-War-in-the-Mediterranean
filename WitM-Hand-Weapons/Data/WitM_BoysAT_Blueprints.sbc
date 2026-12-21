@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_BoysAT_BP</SubtypeId>
+      </Id>
+      <DisplayName>Boys AT Rifle Mk I</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_BoysAT.dds</Icon>
+      <Prerequisites>
+        <Item Amount="24" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="10" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="6" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="5" TypeId="Ingot" SubtypeId="Cobalt" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="PhysicalGunObject" SubtypeId="WitM_BoysAT" />
+      <BaseProductionTimeInSeconds>10</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+  </Blueprints>
+</Definitions>

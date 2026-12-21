@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Weapons>
+    <Weapon>
+      <Id>
+        <TypeId>WeaponDefinition</TypeId>
+        <SubtypeId>WitM_BoysAT_Weapon</SubtypeId>
+      </Id>
+      <ProjectileAmmoData RateOfFire="24" ShootSoundName="WepShipAutocannonShot" ShotsInBurst="1" />
+      <NoAmmoSoundName>WepPlayRifleNoAmmo</NoAmmoSoundName>
+      <ReloadSoundName>WepRifleReload</ReloadSoundName>
+      <DeviateShotAngle>3.0</DeviateShotAngle>
+      <DeviateShotAngleAiming>0.1</DeviateShotAngleAiming>
+      <ReleaseTimeAfterFire>150</ReleaseTimeAfterFire>
+      <MuzzleFlashLifeSpan>60</MuzzleFlashLifeSpan>
+      <UseDefaultMuzzleFlash>false</UseDefaultMuzzleFlash>
+      <Effects>
+        <Effect Action="Shoot" Dummy="muzzle_projectile" ParticleForIronsights="Muzzle_Flash_Ironsights" Particle="Muzzle_Flash" Loop="true" InstantStop="true" ParentToWeapon="true" />
+        <Effect Action="Shoot" Dummy="Shell_Casings" Particle="Shell_Casings" InstantStop="false" />
+      </Effects>
+      <AmmoMagazines>
+        <AmmoMagazine Subtype="WitM_ATRifleAmmo" />
+      </AmmoMagazines>
+      <ReloadTime>3800</ReloadTime>
+      <RecoilJetpackVertical>45</RecoilJetpackVertical>
+      <RecoilJetpackHorizontal>20</RecoilJetpackHorizontal>
+      <RecoilGroundVertical>5</RecoilGroundVertical>
+      <RecoilGroundHorizontal>2.5</RecoilGroundHorizontal>
+      <RecoilMultiplierDataNames>
+        <string>Standing</string>
+        <string>Walking</string>
+        <string>Running</string>
+        <string>Crouching</string>
+        <string>Aiming</string>
+      </RecoilMultiplierDataNames>
+      <RecoilMultiplierDataVerticals>
+        <float>1.3</float>
+        <float>1.3</float>
+      </RecoilMultiplierDataVerticals>
+      <RecoilMultiplierDataHorizontals>
+        <float>1.2</float>
+        <float>1.2</float>
+      </RecoilMultiplierDataHorizontals>
+      <RecoilResetTimeMilliseconds>150</RecoilResetTimeMilliseconds>
+      <ShootDirectionUpdateTime>60</ShootDirectionUpdateTime>
+      <EquipDuration>1.5</EquipDuration>
+    </Weapon>
+  </Weapons>
+</Definitions>

@@ -194,6 +194,7 @@ namespace WW2WitM.Supply
             new CargoGoods("Component/Superconductor", "superconductors", 3340, "AD"),
             new CargoGoods("PhysicalGunObject/BoltAction", "SMLE rifles", 100, "AD"),
             new CargoGoods("PhysicalGunObject/WitM_CarcanoM38", "Carcano rifles", 100, "AD"),
+            new CargoGoods("PhysicalGunObject/WitM_BoysAT", "Boys AT rifles", 400, "AD"),
             new CargoGoods("AmmoMagazine/CAP_50CalMag", ".50 cal ammo boxes", 43, "AD"),
             new CargoGoods("AmmoMagazine/20mmHEMag", "20 mm belts", 56, "AD"),
             new CargoGoods("AmmoMagazine/CAP_Bomb250Mag", "250 lb bombs", 40, "A"),

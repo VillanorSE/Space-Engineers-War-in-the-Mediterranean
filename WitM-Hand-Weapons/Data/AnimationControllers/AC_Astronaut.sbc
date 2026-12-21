@@ -15235,6 +15235,15 @@
             <Variables />
           </Node>
           <Node>
+            <Name>WitM_BoysAT</Name>
+            <EdPos>
+              <X>-188</X>
+              <Y>-71</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
             <Name>UltimateRifleGun</Name>
             <EdPos>
               <X>-190</X>
@@ -17666,6 +17675,9 @@
           <Transition From="WitM_LeeEnfieldSMLE" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
             <Priority xsi:nil="true" />
           </Transition>
+          <Transition From="WitM_BoysAT" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
           <Transition From="UltimateRifleGun" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
             <Priority xsi:nil="true" />
           </Transition>
@@ -17701,6 +17713,9 @@
             <Priority xsi:nil="true" />
           </Transition>
           <Transition Name="WitM_LeeEnfieldSMLE" From="Equip" To="WitM_LeeEnfieldSMLE" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition Name="WitM_BoysAT" From="Equip" To="WitM_BoysAT" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
             <Priority xsi:nil="true" />
           </Transition>
           <Transition Name="RapidFireRifleGun" From="Equip" To="RapidFireRifleGun" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
