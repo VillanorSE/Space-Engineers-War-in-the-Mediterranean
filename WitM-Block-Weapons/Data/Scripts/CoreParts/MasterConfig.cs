@@ -8,6 +8,7 @@ namespace Scripts
                 WitM_Breda38_Twin,
                 WitM_Breda2065_Fixed,
                 WitM_Breda2065_AA,
+                WitM_Breda3754_Fixed,
                 WitM_SA18_Fixed,
                 WitM_130Quad_Mle1932,
                 WitM_GlazedTurret_LMG,
