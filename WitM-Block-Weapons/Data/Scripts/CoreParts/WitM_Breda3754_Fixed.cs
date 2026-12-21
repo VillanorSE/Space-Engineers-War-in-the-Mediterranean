@@ -156,7 +156,7 @@ namespace Scripts
                     {
                         Name = "Muzzle_Flash_MediumCalibre",
                         Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: 0),
+                        Offset = Vector(x: 0, y: 0, z: 0.25),
                         Extras = new ParticleOptionDef
                         {
                             Loop = false,
@@ -170,7 +170,7 @@ namespace Scripts
                     {
                         Name = "Smoke_Autocannon",
                         Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: 0),
+                        Offset = Vector(x: 0, y: 0, z: 0.25),
                         Extras = new ParticleOptionDef
                         {
                             Loop = false,
