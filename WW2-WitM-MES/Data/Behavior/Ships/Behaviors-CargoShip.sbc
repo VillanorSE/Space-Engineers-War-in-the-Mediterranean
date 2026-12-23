@@ -13,18 +13,7 @@
 	     ordinary depths, since 100m is a large trigger radius at sea level. These ships already sail
 	     a route we've verified is clear water, so the safety net wasn't earning its keep here.
 	     CollisionEvasionWaypointDistance left in place, inert while the flag above is false, in case
-	     evasion is ever turned back on.
-
-	     Same day, follow-up: disabling evasion did NOT fix the 1 m/s crawl - proved it wasn't the
-	     (sole) cause. Root cause found in ThrustSystem.cs/AutoPilotSystem.cs: MaxSpeed is
-	     IdealMaxSpeed (10 here) unless overridden, and the ONLY branch that commands active forward
-	     thrust is "velocityAmount < MaxSpeed - MaxSpeedTolerance". This profile never set
-	     MaxSpeedTolerance, so it sat at the class default of 15 - making that check
-	     "velocityAmount < 10 - 15", i.e. "< -5", which a non-negative speed can never satisfy. The
-	     ship was NEVER commanded to accelerate; the "Drifting At Desired Speed" label in the earlier
-	     debug dump was misleading, since a 15-wide tolerance calls anything from about -5 to 25 m/s
-	     "close enough". Added [MaxSpeedTolerance:1] below so the accelerate branch actually
-	     triggers below ~9 m/s. Not yet confirmed in-game. -->
+	     evasion is ever turned back on. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -40,7 +29,7 @@
 			[FlyLevelWithGravity:true]
 			[LevelWithGravityWhenIdle:true]
 			[AllowStrafing:false]
-			[WaypointTolerance:50]
+			[WaypointTolerance:150]
 			[IdealMinSpeed:12]
 			[IdealMaxSpeed:12]
 			[MaxSpeedTolerance:1]

@@ -76,7 +76,7 @@ namespace WW2WitM.Supply
                     return;
                 var centre = planet.PositionComp.WorldAABB.Center;
                 double sea = planet.MinimumRadius * SeaRadius;
-                if (RaidDeep(planet, centre, sea, grid.GetPosition(), RaidReach))
+                if (RaidDeep(planet, centre, sea, grid.GetPosition(), RaidReach) && !WW2WitM.WarNewsSystem.SpainBorder.Contains(grid.GetPosition()))
                     return;
                 var from = ship.GetPosition();
                 var here = grid.GetPosition();
@@ -91,7 +91,7 @@ namespace WW2WitM.Supply
                         var dir = bearing * Math.Cos(rad) + Vector3D.Cross(upHere, bearing) * Math.Sin(rad);
                         var up = Vector3D.Normalize(from + dir * d - centre);
                         var spot = centre + up * height;
-                        if (!RaidDeep(planet, centre, sea, spot, RaidSpotReach))
+                        if (!RaidDeep(planet, centre, sea, spot, RaidSpotReach) || WW2WitM.WarNewsSystem.SpainBorder.Contains(spot))
                             continue;
                         var forward = Vector3D.Normalize(Vector3D.Reject(grid.WorldMatrix.Forward, up));
                         var mes = SupplySession.Mes();
@@ -108,7 +108,7 @@ namespace WW2WitM.Supply
                         });
                         return;
                     }
-                Log("raid " + group + ": shallow water and no deep spot within 4 km astern; left where MES put it");
+                Log("raid " + group + ": shallow water or Spain and no deep spot within 4 km astern; left where MES put it");
             }
             catch (Exception e)
             {

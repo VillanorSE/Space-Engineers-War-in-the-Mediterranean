@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!-- Spanish contract documents (Scripts/WW2-WarNews/SpanishContracts.cs). Made by the script, taken back at hand-in, worth nothing
+     anywhere else: no store, blueprint or economy entry. Vanilla Package type, models and icons. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <PhysicalItems>
+    <PhysicalItem xsi:type="MyObjectBuilder_PackageDefinition">
+      <Id>
+        <TypeId>Package</TypeId>
+        <SubtypeId>WitM_FlightLog</SubtypeId>
+      </Id>
+      <DisplayName>Flight Log</DisplayName>
+      <Description>The log book of a crashed aircraft. The Spanish Authorities at Cartagena want it.</Description>
+      <Icon>Textures\GUI\Icons\Items\Datapad_Item.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.1</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>1</Mass>
+      <Volume>1</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <CanPlayerOrder>false</CanPlayerOrder>
+      <DepositAllEnabled>false</DepositAllEnabled>
+    </PhysicalItem>
+    <PhysicalItem xsi:type="MyObjectBuilder_PackageDefinition">
+      <Id>
+        <TypeId>Package</TypeId>
+        <SubtypeId>WitM_ShipsPapers</SubtypeId>
+      </Id>
+      <DisplayName>Ship's Papers</DisplayName>
+      <Description>The papers of a wrecked ship. The Spanish Authorities at Cartagena want them.</Description>
+      <Icon>Textures\GUI\Icons\Items\TechnicalBlueprints.dds</Icon>
+      <Size>
+        <X>0.25</X>
+        <Y>0.25</Y>
+        <Z>0.25</Z>
+      </Size>
+      <Mass>1</Mass>
+      <Volume>1</Volume>
+      <Model>Models\Items\TechnicalBlueprints.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <CanPlayerOrder>false</CanPlayerOrder>
+      <DepositAllEnabled>false</DepositAllEnabled>
+    </PhysicalItem>
+    <PhysicalItem xsi:type="MyObjectBuilder_PackageDefinition">
+      <Id>
+        <TypeId>Package</TypeId>
+        <SubtypeId>WitM_DiplomaticPouch</SubtypeId>
+      </Id>
+      <DisplayName>Diplomatic Pouch</DisplayName>
+      <Description>Sealed official mail of the Spanish Authorities. Deliver it unopened.</Description>
+      <Icon>Textures\GUI\Icons\Items\ContractPackage.dds</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.2</Y>
+        <Z>0.1</Z>
+      </Size>
+      <Mass>2</Mass>
+      <Volume>2</Volume>
+      <Model>Models\Components\ContractPackage.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <CanPlayerOrder>false</CanPlayerOrder>
+      <DepositAllEnabled>false</DepositAllEnabled>
+    </PhysicalItem>
+  </PhysicalItems>
+</Definitions>

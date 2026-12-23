@@ -83,7 +83,7 @@ namespace WW2WitM.WarNewsSystem
 
                 if (side.Length == 0)
                 {
-                    Block(frame, "Pick a side with /alliance GRAY or /alliance GREEN to see your side's missions.", corner, ref y, width, bottom, dim, TextScale);
+                    Block(frame, "Make or join a faction, then pick a side with /alliance GRAY or /alliance GREEN to see your side's missions.", corner, ref y, width, bottom, dim, TextScale);
                     return;
                 }
 

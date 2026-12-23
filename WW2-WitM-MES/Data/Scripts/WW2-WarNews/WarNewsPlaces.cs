@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
@@ -65,6 +66,33 @@ namespace WW2WitM.WarNewsSystem
             return Find(position, WW2WitM.Refresh.SiteKind.Depot);
         }
 
+        // Estimated distance in metres from `from` to the named place (its own position, not any hidden target), along the
+        // planet's surface; -1 when the name is not a known place.
+        public static double DistanceTo(string place, Vector3D from)
+        {
+            if (string.IsNullOrEmpty(place))
+                return -1;
+            foreach (var s in Sites)
+            {
+                if (s.Name != place)
+                    continue;
+                MyPlanet planet = NearestPlanet(from);
+                if (planet == null)
+                    return -1;
+                return ArcMetres(from - planet.PositionComp.GetPosition(), s.Dir, planet.AverageRadius);
+            }
+            return -1;
+        }
+
+        // Surface distance between two directions from a planet's centre.
+        public static double ArcMetres(Vector3D fromDir, Vector3D siteDir, double radius)
+        {
+            if (fromDir.LengthSquared() < 1)
+                return -1;
+            double dot = Math.Max(-1, Math.Min(1, Vector3D.Dot(Vector3D.Normalize(fromDir), Vector3D.Normalize(siteDir))));
+            return Math.Acos(dot) * radius;
+        }
+
         public static string AnchorName(string id)
         {
             string name;
@@ -108,6 +136,12 @@ namespace WW2WitM.WarNewsSystem
 
         private static Vector3D PlanetCentre(Vector3D position)
         {
+            var nearest = NearestPlanet(position);
+            return nearest != null ? nearest.PositionComp.GetPosition() : Vector3D.Zero;
+        }
+
+        private static MyPlanet NearestPlanet(Vector3D position)
+        {
             if (planets.Count == 0)
                 MyAPIGateway.Entities.GetEntities(null, AddPlanet);
 
@@ -124,7 +158,7 @@ namespace WW2WitM.WarNewsSystem
                     nearest = p;
                 }
             }
-            return nearest != null ? nearest.PositionComp.GetPosition() : Vector3D.Zero;
+            return nearest;
         }
 
         private static bool AddPlanet(IMyEntity e)

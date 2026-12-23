@@ -4,7 +4,8 @@
 <!-- Manufactory (NPC-WW2-Manufactory, owner 2026-11-08). Like the ground factories: factory points on kill,
      reputation and retaliation triggers, defense spawn, plus 10 bots (WW2-Trigger-BotCrew-10, player within 800 m,
      once; same trigger as the Battleship and Carrier) and the component store (WW2-Store-Behavior-ManufactorySales.sbc,
-     store block "Store-Manufactory"). No factory activation chat (its text is about vehicle factories). -->
+     store block "Store-Manufactory"). TEST (Keen bots step 1): the Gray Manufactory has no AI Enabled crew; it has a
+     one-shot crew of 10 Italian Keen bots instead (WW2-KeenCrew-Italian-10-*, within 300 m). Step 2: the Green Manufactory likewise has a one-shot crew of 10 French Keen bots (WW2-KeenCrew-French-10-*) and no AI Enabled crew. No factory activation chat (its text is about vehicle factories). -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -16,7 +17,9 @@
 			[TriggerGroups:WW2-Points-Group-Gray-Factory]
 			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
 			[TriggerGroups:WW2-TriggerGroup-Retaliation-Tag-Gray]
-			[Triggers:WW2-Trigger-BotCrew-10]
+			[Triggers:WW2-KeenCrew-Italian-10-Spawn-Trigger]
+			[Triggers:WW2-KeenCrew-Italian-10-Watch-Trigger]
+			[Triggers:WW2-KeenCrew-Italian-10-Rearm-Trigger]
 			[Triggers:WW2-Trigger-DefenseSpawn-Gray]
 			[Triggers:WW2-Store-Trigger-UpdateSales-Manufactory]
 			</Description>
@@ -32,7 +35,9 @@
 			[TriggerGroups:WW2-Points-Group-Green-Factory]
 			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
 			[TriggerGroups:WW2-TriggerGroup-Retaliation-Tag-Green]
-			[Triggers:WW2-Trigger-BotCrew-10]
+			[Triggers:WW2-KeenCrew-French-10-Spawn-Trigger]
+			[Triggers:WW2-KeenCrew-French-10-Watch-Trigger]
+			[Triggers:WW2-KeenCrew-French-10-Rearm-Trigger]
 			[Triggers:WW2-Trigger-DefenseSpawn-Green]
 			[Triggers:WW2-Store-Trigger-UpdateSales-Manufactory]
 			</Description>

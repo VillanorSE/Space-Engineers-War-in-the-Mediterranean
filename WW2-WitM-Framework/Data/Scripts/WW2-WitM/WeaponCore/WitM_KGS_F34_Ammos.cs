@@ -41,7 +41,7 @@ namespace Scripts
     {
         private AmmoDef KGS_F34_APHE_Primary => new AmmoDef // APFSDS
         {
-            AmmoMagazine = "KGS_Type_3_APHE_Magazine", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+            AmmoMagazine = "WitM_Ammo_Medium", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
             AmmoRound = "APHE BR350A MD8", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0.1f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
@@ -1051,7 +1051,7 @@ namespace Scripts
         };
         private AmmoDef KGS_F34_HE_Primary => new AmmoDef // HE
         {
-            AmmoMagazine = "KGS_Type_3_HE_Magazine", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+            AmmoMagazine = "WitM_Ammo_Medium", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
             AmmoRound = "HE OF350M", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0.1f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
@@ -2237,7 +2237,7 @@ namespace Scripts
         };
         private AmmoDef KGS_F34_SMOKE_Primary => new AmmoDef // Your ID, for slotting into the Weapon CS
         {
-            AmmoMagazine = "KGS_Type_3_SMOKE_Magazine", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+            AmmoMagazine = "WitM_Ammo_Medium", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
             AmmoRound = "SMOKE UD-352", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0.01f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.

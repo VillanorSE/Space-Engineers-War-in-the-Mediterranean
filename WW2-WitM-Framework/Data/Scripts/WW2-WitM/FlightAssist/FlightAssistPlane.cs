@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Sandbox.Definitions;
+using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
+using VRage.Game.Components;
 using VRage.Game.ModAPI;
 using VRage.Game.ModAPI.Ingame.Utilities;
 using VRage.Utils;
@@ -27,8 +29,14 @@ namespace WW2WitM.FlightAssist
         // Half as sensitive (owner 2026-12-12): was 0.08.
         public float AimDegPerMouse = 0.04f;
         public float AimMaxDeg = 30f;
-        public float AimFullRateDeg = 15f;
-        public float StickDeadZone = 0.05f;
+        // How fast every turn ramps up (owner 2026-12-19, "ramp into them faster", big turns too): full rate this far off the
+        // nose, was 15. Lower = quicker.
+        public float AimFullRateDeg = 10f;
+        // Soft zone around the nose (owner 2026-12-19): was 0.05, and taken off every offset.
+        public float StickDeadZone = 0.03f;
+        // Damping (2026-12-19), needed by the quicker ramp: the turn eases off this far ahead of the nose reaching the aim.
+        // More = no overshoot but a softer arrival; less = may overshoot or wobble.
+        public float AimDampingSec = 0.15f;
         public string StickRecenterKey = "X";
         public float LevelDeadZoneDeg = 3f;
         public float LevelFadeEndDeg = 150f;
@@ -54,6 +62,7 @@ namespace WW2WitM.FlightAssist
                 s.AimMaxDeg = Clamp(ini.Get(Section, "Mouse aim: max aim angle off the nose (degrees)").ToSingle(s.AimMaxDeg), 5f, 60f);
                 s.AimFullRateDeg = Clamp(ini.Get(Section, "Mouse aim: full turn rate this far off the nose (degrees)").ToSingle(s.AimFullRateDeg), 2f, 60f);
                 s.StickDeadZone = Clamp(ini.Get(Section, "Mouse aim: dead zone (share of the full-rate angle, 0-0.5)").ToSingle(s.StickDeadZone), 0f, 0.5f);
+                s.AimDampingSec = Clamp(ini.Get(Section, "Mouse aim: damping (seconds, 0 off)").ToSingle(s.AimDampingSec), 0f, 0.5f);
                 s.StickRecenterKey = ini.Get(Section, "Mouse aim: re-center key").ToString(s.StickRecenterKey);
                 s.Level = Clamp(ini.Get(Section, "Return to level (0-1)").ToSingle(s.Level), 0f, 1f);
                 s.LevelDeadZoneDeg = Clamp(ini.Get(Section, "Level dead zone (degrees of bank)").ToSingle(s.LevelDeadZoneDeg), 0f, 45f);
@@ -87,6 +96,9 @@ namespace WW2WitM.FlightAssist
         const double PathReturnGain = 3.0;
         const double ReleaseFraction = 0.4;
         const float WriteEpsilon = 0.002f;
+        // Virtual stick (as before mouse aim, 2026-12-11): a held stick asks for a bank, up to this at full turn, and leaves
+        // the bank alone once the plane is past this much (on its side or inverted).
+        const double StickBankDeg = 80.0, StickBankIgnoreDeg = 120.0;
 
         public IMyCubeGrid Grid;
         public IMyShipController Controller;
@@ -102,29 +114,37 @@ namespace WW2WitM.FlightAssist
         // Keys and scroll throttle: settings from the air core (or the cockpit), and the propellers.
         public IMyTerminalBlock Core;
         public ControlSettings Controls = ControlSettings.Default;
+        // The pilot's own choices (Settings tab): which keys fly what, mouse aim or virtual stick.
+        public PilotPrefs Prefs = PilotPrefs.Default;
         public readonly PlaneThrottle Throttle = new PlaneThrottle();
         public bool StickKeys;
 
         // Mouse aim from the pilot's client: the aim point's angle off the nose as a stick (-1..1; pitch + = nose down, yaw + = right).
         public const int StickStaleTicks = 180;
         public double StickPitch, StickYaw, StickRoll, StickOffDeg;
+        // The same stick with the client's damping, for the turn rates (the raw stick sets the yaw, roll and pull mix).
+        public double StickRatePitch, StickRateYaw;
         public int StickFrame = int.MinValue / 2;
         public bool StickShown;
+        public bool ThrottleShown;
 
         public readonly PitchStats Stats = new PitchStats();
 
         const double LogMinSpeed = 100.0;
         const int LogEveryTicks = 6;
 
-        double smoothedPitch, smoothedYaw;
+        double smoothedPitch, smoothedYaw, smoothedRatePitch, smoothedRateYaw;
         readonly MouseAimTurn turn = new MouseAimTurn();
+        // Ticks since the assist engaged, for the handoff.
+        int engagedTicks;
         double lastAskedUp;
         bool hasLastAsked;
         int logTick;
         readonly List<IMyCubeGrid> logGroup = new List<IMyCubeGrid>();
 
-        // Returns false when the controller can no longer be flown (the plane is then dropped).
-        public bool Tick(bool playerWantsAssist, bool log)
+        // Returns false when the controller can no longer be flown (the plane is then dropped). throttle: the scroll wheel
+        // and throttle keys work (also with the pilot's assist off); playerWantsAssist: the gyros and the keys are flown.
+        public bool Tick(bool throttle, bool playerWantsAssist, bool log)
         {
             var c = Controller;
             if (c == null || c.Closed || c.MarkedForClose || !c.IsUnderControl || !c.CanControlShip || Grid.Physics == null)
@@ -134,8 +154,8 @@ namespace WW2WitM.FlightAssist
             }
 
             // The throttle and the W/S hold work at any speed (taxi and take-off), not only while the gyros are assisted.
-            if (Eligible && playerWantsAssist)
-                Throttle.Apply(Controls);
+            if (Eligible && throttle)
+                Throttle.Apply(Controls, playerWantsAssist && Prefs.Ws != PilotPrefs.WsGame, playerWantsAssist);
             else
                 Throttle.Release();
 
@@ -151,15 +171,20 @@ namespace WW2WitM.FlightAssist
                 return true;
             }
 
-            double inPitch, inYaw, aimOffDeg = 0;
+            double inPitch, inYaw, inRatePitch = 0, inRateYaw = 0, aimOffDeg = 0;
             double rollInput = c.RollIndicator;
-            bool stick = s.MouseAim;
-            if (stick)
+            // The client's stick: mouse aim (stick) or the virtual stick (vstick), as the pilot chose; off in the cockpit's
+            // Custom Data, the mouse turns the plane directly.
+            bool vstick = s.MouseAim && Prefs.Mouse == PilotPrefs.VirtualStickMode;
+            bool stick = s.MouseAim && !vstick;
+            if (stick || vstick)
             {
                 // The pilot's client sends the stick; a stale one (client gone quiet) counts as centred.
                 bool fresh = MyAPIGateway.Session.GameplayFrameCounter - StickFrame <= StickStaleTicks;
                 inPitch = fresh ? StickPitch : 0.0;
                 inYaw = fresh ? StickYaw : 0.0;
+                inRatePitch = fresh ? StickRatePitch : 0.0;
+                inRateYaw = fresh ? StickRateYaw : 0.0;
                 aimOffDeg = fresh ? StickOffDeg : 0.0;
                 // The client's roll is the keys or gamepad only: Rover Camera adds roll to the cockpit's input on every
                 // mouse move (sized for vanilla gyros, far too strong here), and mouse aim moves the mouse all the time.
@@ -172,29 +197,43 @@ namespace WW2WitM.FlightAssist
                 inPitch = MathHelper.Clamp(mouse.X / MouseFullScale, -1f, 1f);
                 inYaw = MathHelper.Clamp(mouse.Y / MouseFullScale, -1f, 1f);
             }
-            // W/S and A/D (the cockpit's move input, from the pilot's client): a held key flies its axis directly, in place
-            // of the mouse; the pilot's client keeps the aim point on the nose in that axis, so letting go holds the new
-            // heading instead of swinging back. No automatic bank while a key is held: A/D is a flat rudder turn.
+            // Keys, as the pilot chose (the cockpit's move input, from the pilot's client): W/S pitch (or throttle, done on the
+            // client, or the game's own thrust); A/D yaw, or A/D roll with Q/E yaw. A held pitch or yaw key flies its axis
+            // directly, in place of the mouse; the pilot's client keeps the aim point on the nose in that axis, so letting go
+            // holds the new heading instead of swinging back. No automatic bank while one is held: yaw is a flat rudder turn.
             bool keys = false;
             var ctl = Controls;
-            if (ctl.KeyPitchYaw)
+            var prefs = Prefs;
+            Vector3 move = c.MoveIndicator;
+            if (prefs.Ws == PilotPrefs.WsPitch && Math.Abs(move.Z) > 0.1f)
             {
-                Vector3 move = c.MoveIndicator;
-                if (Math.Abs(move.Z) > 0.1f)
+                double z = MathHelper.Clamp(move.Z, -1f, 1f);
+                // W is move -Z; pitch + is nose down.
+                inPitch = (ctl.WNoseDown ? -z : z) * ctl.KeyStrength;
+                keys = true;
+            }
+            if (prefs.Ad == PilotPrefs.AdRoll)
+            {
+                // Q/E (the roll keys) yaw; A/D roll (move X + is D, roll + is right).
+                double qe = rollInput;
+                rollInput = MathHelper.Clamp(move.X, -1f, 1f);
+                if (Math.Abs(qe) > 0.1)
                 {
-                    double z = MathHelper.Clamp(move.Z, -1f, 1f);
-                    // W is move -Z; pitch + is nose down.
-                    inPitch = (ctl.WNoseDown ? -z : z) * ctl.KeyStrength;
-                    keys = true;
-                }
-                if (Math.Abs(move.X) > 0.1f)
-                {
-                    inYaw = MathHelper.Clamp(move.X, -1f, 1f) * ctl.KeyStrength;
+                    inYaw = MathHelper.Clamp(qe, -1.0, 1.0) * ctl.KeyStrength;
                     keys = true;
                 }
             }
+            else if (Math.Abs(move.X) > 0.1f)
+            {
+                inYaw = MathHelper.Clamp(move.X, -1f, 1f) * ctl.KeyStrength;
+                keys = true;
+            }
             smoothedPitch += (inPitch - smoothedPitch) * s.Alpha;
             smoothedYaw += (inYaw - smoothedYaw) * s.Alpha;
+            smoothedRatePitch += (inRatePitch - smoothedRatePitch) * s.Alpha;
+            smoothedRateYaw += (inRateYaw - smoothedRateYaw) * s.Alpha;
+            // What the turn rates are made from: the stick, or with mouse aim its damped copy (below).
+            double ratePitch = smoothedPitch, rateYaw = smoothedYaw;
 
             MatrixD m = c.WorldMatrix;
             double turnRoll = s.TurnRoll * smoothedYaw;
@@ -214,10 +253,19 @@ namespace WW2WitM.FlightAssist
                 // weight: how far the wings are from vertical; near zero the bank angle means nothing.
                 weight = Math.Sqrt(right * right + below * below);
                 bankDeg = MathHelper.ToDegrees(Math.Atan2(right, below));
+                if (vstick)
+                {
+                    // A held stick would roll forever at a rate: it asks for a bank instead, full roll 30 degrees short of it.
+                    double target = smoothedYaw * StickBankDeg;
+                    turnRoll = !pilotTurning || Math.Abs(bankDeg) >= StickBankIgnoreDeg ? 0.0
+                        : s.TurnRoll * MathHelper.Clamp((target - bankDeg) / 30.0, -1.0, 1.0) * weight;
+                }
                 // On its side or inverted the hull's yaw no longer says which way the turn is (e.g. Rover Camera).
-                if (!stick && Math.Abs(bankDeg) >= 90.0)
+                else if (!stick && Math.Abs(bankDeg) >= 90.0)
                     turnRoll *= 1.0 - weight;
             }
+            else if (vstick)
+                turnRoll = 0.0;
             if (keys)
             {
                 turnRoll = 0;
@@ -236,6 +284,8 @@ namespace WW2WitM.FlightAssist
                 turnRoll = turn.Roll;
                 yawScale = turn.YawScale;
                 pitchScale = turn.PitchScale;
+                ratePitch = smoothedRatePitch;
+                rateYaw = smoothedRateYaw;
             }
             double roll = rollInput + turnRoll;
             // With keys held the wings are kept level (unless the pilot rolls), so a rudder turn stays flat.
@@ -250,8 +300,8 @@ namespace WW2WitM.FlightAssist
             roll = MathHelper.Clamp(roll, -1.0, 1.0);
 
             // Same axes and signs as the game's cockpit gyro control (MyShipController.MoveAndRotate: -X, -Y, -roll).
-            Vector3D worldRate = m.Right * (-smoothedPitch * pitchScale * s.PitchRate)
-                + m.Up * (-smoothedYaw * yawScale * s.YawRate)
+            Vector3D worldRate = m.Right * (-ratePitch * pitchScale * s.PitchRate)
+                + m.Up * (-rateYaw * yawScale * s.YawRate)
                 + m.Backward * (-roll * s.RollRate);
 
             var velocities = c.GetShipVelocities();
@@ -275,8 +325,17 @@ namespace WW2WitM.FlightAssist
                 }
             }
 
-            // Ramp-safe step (MyGridGyroSystem.UpdateOverrideAccelerationRampFrames; knowledge se-gyro-override-ramp).
+            // Handoff: from the turn rates the plane has now, with the game's own gyro damping, to the full assist.
             Vector3D current = velocities.AngularVelocity;
+            double share = AssistFeel.Share(engagedTicks * Dt);
+            engagedTicks++;
+            if (share < 1.0)
+                worldRate = new Vector3D(AssistFeel.Blend(current.X, worldRate.X, share),
+                    AssistFeel.Blend(current.Y, worldRate.Y, share), AssistFeel.Blend(current.Z, worldRate.Z, share));
+            if (hasDown)
+                SideGrip(Grid, m, velocity, share);
+
+            // Ramp-safe step (MyGridGyroSystem.UpdateOverrideAccelerationRampFrames; knowledge se-gyro-override-ramp).
             Vector3D step = worldRate - current;
             double stepSq = step.LengthSquared();
             if (stepSq > MaxRateStep * MaxRateStep)
@@ -314,6 +373,20 @@ namespace WW2WitM.FlightAssist
             return true;
         }
 
+        // Makes the flight path follow the nose: most planes' fins are far too weak for their weight, so a yaw turned the
+        // nose and the plane kept sliding the old way (owner 2026-12-22: V-156, SM.79). Through the whole plane's centre of
+        // mass, as the wings' lift, so it never turns the plane. The pilot's client calls it too: it flies planes with
+        // fixed gear itself (MyCubeGrid.UpdatePredictionFlag), and would be pulled back without the same force.
+        public static void SideGrip(IMyCubeGrid plane, MatrixD m, Vector3D velocity, double share)
+        {
+            double accel = AssistFeel.SideAccel(Vector3D.Dot(velocity, m.Right), velocity.Length(), share);
+            var grid = plane as MyCubeGrid;
+            if (Math.Abs(accel) < 0.01 || grid == null || plane.Physics == null)
+                return;
+            var whole = MyGridPhysicalGroupData.GetGroupSharedProperties(grid);
+            plane.Physics.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, m.Right * (accel * whole.Mass), whole.CoMWorld, null);
+        }
+
         public void Release()
         {
             if (Engaged)
@@ -322,9 +395,14 @@ namespace WW2WitM.FlightAssist
                     ReleaseGyro(gyro);
             }
             Engaged = false;
+            engagedTicks = 0;
+            // The aim of an earlier flight never carries over into the next handoff.
+            StickFrame = int.MinValue / 2;
             hasLastAsked = false;
             smoothedPitch = 0;
             smoothedYaw = 0;
+            smoothedRatePitch = 0;
+            smoothedRateYaw = 0;
             turn.Reset();
         }
 

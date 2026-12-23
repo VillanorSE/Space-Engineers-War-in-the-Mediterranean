@@ -1,0 +1,44 @@
+# Neutral Spain: the border, as circles on the planet surface.
+# Gray and Green players may not hold a Base, Outpost or Miner core inside Spain (see the design in design/).
+#
+# HOW TO ADD A CIRCLE
+#   1. In game, stand at the centre of the circle, open the GPS list (K), "Add current position", then
+#      copy the GPS entry (the line that looks like  GPS:Spain north:1234.5:-2345.6:3456.7:#FF75C9F1: ).
+#   2. Add one line below:   INCLUDE <radius> <the GPS line>
+#      The radius is measured along the ground: 150km or 150000m both work. Use INCLUDE for Spain and
+#      EXCLUDE for a place inside Spain's circles that is NOT Spain (Gibraltar). An EXCLUDE always wins.
+#   3. In game as an admin: /witm spain reload, then /witm spain show to see the circles as GPS marks
+#      (green = Spain, red = excluded; centre and eight points on the rim). /witm spain hide removes the marks.
+#   Lines starting with # are ignored. One circle per line. Names must not contain a colon.
+#
+# Examples (not real positions, remove the # to use the pattern):
+#   INCLUDE 150km GPS:Spain south coast:1234.5:-2345.6:3456.7:#FF75C9F1:
+#   EXCLUDE 5km GPS:Gibraltar:2345.6:-3456.7:4567.8:#FFFF0000:
+#
+# TIMING (optional)
+#   GRACE: seconds a Gray or Green core in Spain is warned before it is switched off (default 600 = 10 minutes).
+#   SWEEP: seconds between checks of all cores already in Spain (default 60).
+#   Use GRACE 60 for a quick test, then back to 600.
+GRACE 600
+SWEEP 60
+
+# ---- CIRCLES: add below this line ----
+# Border from design/spain-zone-map (fit_circles.py), 2026-12-20: 9 mainland circles + 3 islands.
+INCLUDE 10.7km GPS:Spain 1:9946.95:-9863.85:-26643.25:#FF75C9F1:
+INCLUDE 5.2km GPS:Spain 2:21208.04:-17290.24:-12544.59:#FF75C9F1:
+INCLUDE 9.5km GPS:Spain 3:10368.77:-3850.86:-27995.71:#FF75C9F1:
+INCLUDE 7.6km GPS:Spain 4:4628.12:-14782.94:-25809.79:#FF75C9F1:
+INCLUDE 12.4km GPS:Spain 5:14958.78:-10330.71:-23991.91:#FF75C9F1:
+INCLUDE 5.7km GPS:Spain 6:11684.48:1739.36:-27686.60:#FF75C9F1:
+INCLUDE 4.3km GPS:Spain 7:21786.41:-19809.15:-6249.02:#FF75C9F1:
+INCLUDE 6.8km GPS:Spain 8:14815.34:-18326.75:-18727.95:#FF75C9F1:
+INCLUDE 8.8km GPS:Spain 9:7185.36:-4192.66:-28929.10:#FF75C9F1:
+INCLUDE 3.1km GPS:Spain Mallorca:27907.32:-10557.99:-3976.27:#FF75C9F1:
+INCLUDE 1.7km GPS:Spain Menorca:27477.24:-12224.32:1291.47:#FF75C9F1:
+INCLUDE 2km GPS:Spain Ibiza:26792.20:-7197.22:-11682.40:#FF75C9F1:
+# 2026-12-22: north-west corner reaches up into the mountains; two circles join the Balearic islands.
+INCLUDE 5.8km GPS:Spain NW:5487.84:-19095.21:-22613.20:#FF75C9F1:
+INCLUDE 2.3km GPS:Spain Balearic 1:27547.85:-8746.34:-8409.40:#FF75C9F1:
+INCLUDE 1.1km GPS:Spain Balearic 2:27748.59:-11646.87:-683.14:#FF75C9F1:
+
+EXCLUDE 2km GPS:Gibraltar:12205.18:8990.40:-26019.61:#FFFF0000:

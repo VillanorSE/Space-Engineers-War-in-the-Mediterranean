@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+
+<!-- Gray recon patrol: MES planetary cargo-ship spawn near a player, War Level 2+, story live, one per 20-30 min (cooldown set by the plane). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-ReconPatrol-Gray</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+
+			[PlanetaryCargoShip:true]
+			[SkipAirDensityCheck:true]
+			[PlanetRequiresAtmo:true]
+			[IgnoreCombatPhase:true]
+			[SandboxVariables:WW2-StoryLive]
+			[FalseSandboxVariables:WW2-ReconPatrol-Cooldown-Gray]
+
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:2]
+			[SandboxCounterCompareTypes:GreaterOrEqual]
+			</Description>
+		</EntityComponent>
+
+	</EntityComponents>
+</Definitions>

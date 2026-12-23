@@ -10,6 +10,7 @@ using VRage.Game.Components;
 using VRage.Game.ModAPI;
 using VRage.ModAPI;
 using VRage.Utils;
+using VRageMath;
 
 namespace WW2WitM.WarNewsSystem
 {
@@ -21,6 +22,9 @@ namespace WW2WitM.WarNewsSystem
         [ProtoMember(3)] public int Combat;
         [ProtoMember(4)] public int Cargo;
         [ProtoMember(5)] public int Recon;
+        // Points earned while allied with each side (War Score tab). Older saves have none; the rest of Total counts for the current side.
+        [ProtoMember(6)] public int GrayPoints;
+        [ProtoMember(7)] public int GreenPoints;
         public int Total { get { return Combat + Cargo + Recon; } }
     }
 
@@ -48,6 +52,9 @@ namespace WW2WitM.WarNewsSystem
         private const int SyncTicks = 600;
         private const int PruneTicks = 3600;
         private const int AttackerCacheTicks = 120;
+        private const int GrindSampleTicks = 15;
+        private const int GrindMemoryTicks = 300;
+        private const double GrindRange = 40;
 
         // Points per disabled grid: ten times the war score values in Territory-Points.sbc / Points-Ground.sbc, so shares of small
         // targets do not round to nothing. Truck and ArmoredCar are extra (trucks score as UtilityNaval there, armored cars not at all).
@@ -62,7 +69,15 @@ namespace WW2WitM.WarNewsSystem
         private class Hits
         {
             public float Total;
+            public float Npc;
             public readonly Dictionary<long, float> ByPlayer = new Dictionary<long, float>();
+        }
+
+        // Where and when a player was last seen grinding (hand grinder or ship grinder).
+        private struct GrindMark
+        {
+            public Vector3D Position;
+            public int Tick;
         }
 
         private struct Attacker
@@ -77,6 +92,8 @@ namespace WW2WitM.WarNewsSystem
         private readonly Dictionary<long, Hits> hits = new Dictionary<long, Hits>();
         private readonly Dictionary<long, Attacker> attackers = new Dictionary<long, Attacker>();
         private readonly HashSet<long> paid = new HashSet<long>();
+        private readonly Dictionary<long, GrindMark> grinding = new Dictionary<long, GrindMark>();
+        private readonly List<IMyPlayer> players = new List<IMyPlayer>();
         private readonly List<long> drop = new List<long>();
         private bool isServer;
         private bool dirty;
@@ -140,8 +157,55 @@ namespace WW2WitM.WarNewsSystem
                 if (MyAPIGateway.Multiplayer.MultiplayerActive)
                     MyAPIGateway.Multiplayer.SendMessageToOthers(NetChannel, MyAPIGateway.Utilities.SerializeToBinary(State));
             }
+            if (tick % GrindSampleTicks == 0)
+                SampleGrinding();
             if (tick % PruneTicks == 0)
                 Prune();
+        }
+
+        // Grinding makes no damage event, so who ground a Remote Control out is found by who was grinding nearby (see GrinderOf).
+        private void SampleGrinding()
+        {
+            players.Clear();
+            MyAPIGateway.Players.GetPlayers(players, p => !p.IsBot);
+            foreach (var p in players)
+            {
+                var character = p.Character;
+                if (character == null || character.IsDead)
+                    continue;
+                var hand = character.EquippedTool as IMyAngleGrinder;
+                if (hand != null && hand.IsShooting)
+                {
+                    grinding[p.IdentityId] = new GrindMark { Position = character.GetPosition(), Tick = tick };
+                    continue;
+                }
+                var seat = p.Controller != null ? p.Controller.ControlledEntity as IMyCubeBlock : null;
+                if (seat == null)
+                    continue;
+                var blocks = new List<IMySlimBlock>();
+                seat.CubeGrid.GetBlocks(blocks, b => b.FatBlock is IMyShipGrinder && ((IMyShipGrinder)b.FatBlock).IsActivated);
+                if (blocks.Count > 0)
+                    grinding[p.IdentityId] = new GrindMark { Position = blocks[0].FatBlock.GetPosition(), Tick = tick };
+            }
+        }
+
+        // The human who was grinding closest to the grid in the last few seconds, or 0.
+        private long GrinderOf(IMyCubeGrid grid)
+        {
+            long best = 0;
+            double bestDistance = GrindRange;
+            foreach (var kv in grinding)
+            {
+                if (tick - kv.Value.Tick > GrindMemoryTicks)
+                    continue;
+                double d = grid.WorldAABB.Distance(kv.Value.Position);
+                if (d <= bestDistance)
+                {
+                    bestDistance = d;
+                    best = kv.Key;
+                }
+            }
+            return best;
         }
 
         // ---------------- points ----------------
@@ -151,15 +215,22 @@ namespace WW2WitM.WarNewsSystem
         {
             if (instance == null || !instance.isServer || identity == 0 || points <= 0)
                 return;
-            Add(Row(State.Players, identity, PlayerName(identity)), points, kind);
+            var player = Row(State.Players, identity, PlayerName(identity));
+            Add(player, points, kind);
             var faction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(identity);
             if (faction != null && faction.Tag != "GRAY" && faction.Tag != "GREEN")
                 Add(Row(State.Factions, faction.FactionId, faction.Name), points, kind);
             var side = SideOf(identity);
             if (side == "Gray")
+            {
                 State.Gray += points;
+                player.GrayPoints += points;
+            }
             else if (side == "Green")
+            {
                 State.Green += points;
+                player.GreenPoints += points;
+            }
             instance.dirty = true;
         }
 
@@ -206,6 +277,7 @@ namespace WW2WitM.WarNewsSystem
             Hits h;
             if (!Values.TryGetValue(type, out value) || !paid.Add(grid.EntityId))
                 return;
+            CreditGrinder(grid, victim);
             if (Disabled != null)
             {
                 try
@@ -222,16 +294,83 @@ namespace WW2WitM.WarNewsSystem
             if (!hits.TryGetValue(grid.EntityId, out h))
                 return;
             hits.Remove(grid.EntityId);
+            var record = new StringBuilder();
+            foreach (var kv in h.ByPlayer)
+                record.Append(" ").Append(PlayerName(kv.Key)).Append(" ").Append((int)kv.Value);
+            WarNewsSession.Log("scoreboard: damage record for " + grid.CustomName + ": total " + (int)h.Total + ", NPCs " + (int)h.Npc + ", players" + (record.Length == 0 ? " none" : record.ToString()));
             foreach (var kv in h.ByPlayer)
             {
                 if (SideOf(kv.Key) == victim)
                     continue;
                 int points = (int)Math.Round(value * kv.Value / h.Total);
-                if (points <= 0)
-                    continue;
-                Award(kv.Key, points, ScoreKind.Combat);
-                WarNewsSession.Log("scoreboard: " + PlayerName(kv.Key) + " +" + points + " for " + victim + " " + type + " " + grid.CustomName);
+                if (points > 0)
+                {
+                    Award(kv.Key, points, ScoreKind.Combat);
+                    WarNewsSession.Log("scoreboard: " + PlayerName(kv.Key) + " +" + points + " for " + victim + " " + type + " " + grid.CustomName);
+                }
+                if (kv.Value >= h.Total / 3f)
+                    KillReputation(kv.Key, victim, type, grid);
             }
+        }
+
+        // Kill reputation (owner design, #95): a plane or ship disabled costs the killer -100 (-250 for a warship) with the victim's side
+        // and gives half of that back with the other side. The MES triggers for this never run with an attacker, so it is paid here.
+        // Needs a third of the damage, like bounties, so finishing off someone else's kill is not punished.
+        private const int KillRepCivilian = 100;
+        private const int KillRepMilitary = 250;
+        private static readonly HashSet<string> WarshipTypes = new HashSet<string> { "Carrier", "Battleship", "HeavyCruiser", "Cruiser", "Destroyer", "Corvette" };
+        private static readonly HashSet<string> CivilianKillTypes = new HashSet<string> { "UtilityNaval", "UtilityAir", "Bomber", "Attacker", "Fighter" };
+
+        private static void KillReputation(long killer, string victim, string type, IMyCubeGrid grid)
+        {
+            int amount = WarshipTypes.Contains(type) ? KillRepMilitary : CivilianKillTypes.Contains(type) ? KillRepCivilian : 0;
+            if (amount == 0 || (victim != "Gray" && victim != "Green"))
+                return;
+            var factions = MyAPIGateway.Session.Factions;
+            var enemy = factions.TryGetFactionByTag(victim.ToUpperInvariant());
+            var friend = factions.TryGetFactionByTag(victim == "Gray" ? "GREEN" : "GRAY");
+            // Same as the light tier: the whole faction of the killer takes the change.
+            var people = new List<long> { killer };
+            var own = factions.TryGetPlayerFaction(killer);
+            if (own != null)
+                foreach (var member in own.Members.Keys)
+                    if (member != 0 && !people.Contains(member))
+                        people.Add(member);
+            foreach (var id in people)
+            {
+                Change(id, enemy, -amount);
+                Change(id, friend, amount / 2);
+            }
+            WarNewsSession.Log("scoreboard: kill reputation " + PlayerName(killer) + " -" + amount + " " + victim + " (" + type + " " + grid.CustomName + ")");
+        }
+
+        private static void Change(long identity, IMyFaction faction, int amount)
+        {
+            if (faction == null)
+                return;
+            var factions = MyAPIGateway.Session.Factions;
+            int rep = factions.GetReputationBetweenPlayerAndFaction(identity, faction.FactionId);
+            factions.SetReputationBetweenPlayerAndFaction(identity, faction.FactionId, Math.Max(-1500, Math.Min(1500, rep + amount)));
+        }
+
+        // The owner's rule: a player who grinds out or otherwise removes a ship's Remote Control (the AI block) gets the kill. Grinding
+        // makes no damage event, so the grinder is added to the damage record with as much damage as the ship already took.
+        private void CreditGrinder(IMyCubeGrid grid, string victim)
+        {
+            if (HasBlock(grid, b => b.FatBlock is IMyRemoteControl && b.FatBlock.IsFunctional))
+                return;
+            var grinder = GrinderOf(grid);
+            if (grinder == 0 || SideOf(grinder) == victim)
+                return;
+            Hits h;
+            if (!hits.TryGetValue(grid.EntityId, out h))
+                hits[grid.EntityId] = h = new Hits();
+            float add = Math.Max(h.Total, 1f);
+            h.Total += add;
+            float had;
+            h.ByPlayer.TryGetValue(grinder, out had);
+            h.ByPlayer[grinder] = had + add;
+            WarNewsSession.Log("scoreboard: " + PlayerName(grinder) + " ground out the Remote Control of " + grid.CustomName + " and gets the kill");
         }
 
         private Dictionary<long, float> Damage(IMyCubeGrid grid, out float total)
@@ -314,7 +453,10 @@ namespace WW2WitM.WarNewsSystem
                 float amount = Math.Min(info.Amount, block.Integrity);
                 h.Total += amount;
                 if (IsNpc(attacker))
+                {
+                    h.Npc += amount;
                     return;
+                }
                 float had;
                 h.ByPlayer.TryGetValue(attacker, out had);
                 h.ByPlayer[attacker] = had + amount;

@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <Bots>
+        <Bot xsi:type="MyObjectBuilder_HumanoidBotDefinition">
+            <Id>
+                <TypeId>MyObjectBuilder_HumanoidBot</TypeId>
+                <SubtypeId>WW2_FrenchSoldier</SubtypeId>
+            </Id>
+            <DisplayName>DisplayName_Astronaut</DisplayName>
+            <Icon>Textures\GUI\Icons\AstronautBackpack.dds</Icon>
+            <BotModel>WW2_FrenchRifleman_NPC</BotModel>
+            <!-- Character model picked per spawned bot by Weight; <BotModel> is used only when this has no valid entry -->
+            <BotModels>
+                <BotModel Weight="1">WW2_FrenchRifleman_NPC</BotModel>
+            </BotModels>
+            <BotBehaviorTree Subtype="CombatBehavior" />
+            <!-- Which behavior tree to use -->
+            <BehaviorType>CombatAstronaut</BehaviorType>
+            <!-- Which actions (and logic) class to use -->
+            <TargetType>Astronaut</TargetType>
+            <!-- Fallback weapon when the spawn group configures no NPCWeaponsContainerType; InventoryItems must accompany StartingItem even when empty -->
+            <StartingItem Subtype="WitM_LeeEnfieldSMLE" />
+            <InventoryItems />
+            <PlayerGreetingAnimation>Wave</PlayerGreetingAnimation>
+            <AdditionalAimErrorAngle>0</AdditionalAimErrorAngle>
+            <!-- An unreachable goal is flown to with the jetpack; false keeps the bot walking only -->
+            <AllowRouteFlight>false</AllowRouteFlight>
+            <!-- Seconds a bot only walks after a failed flight (stalled, landed short, nothing to land on) -->
+            <RouteFlightFailureCooldown>15</RouteFlightFailureCooldown>
+            <!-- Meters a goal must move before a bot already flying to it starts a new flight leg -->
+            <FlightRetargetDistance>10</FlightRetargetDistance>
+            <!-- On a large grid, take off only from air open to space (a hangar, a roof, the far side of an openable door) and land where the goal is walkable -->
+            <UseFlightSites>true</UseFlightSites>
+            <UseDoorFlightSites>true</UseDoorFlightSites>
+            <!-- Candidate sites checked per decision, cheapest detour first; each is one navmesh query -->
+            <MaxFlightSiteChecks>6</MaxFlightSiteChecks>
+            <!-- Chat lines from NpcChatMessages.sbc; spawn group / prefab NPCChatMessageSet overrides this -->
+            <ChatMessageSet>Default</ChatMessageSet>
+            <!-- Rifle/pistol + launcher bundles (ContainerTypes.sbc Sets): the launcher comes out against a character this far away or farther... -->
+            <RocketLauncherPreferredDistance>50</RocketLauncherPreferredDistance>
+            <!-- ...and goes away again once the character is closer than this -->
+            <RocketLauncherReleaseDistance>40</RocketLauncherReleaseDistance>
+            <!-- How far bots spot, track and shoot targets, by loadout. One value for every scan in CombatBehavior;
+                 LauncherSightRange must stay at or above RocketLauncherPreferredDistance or the launcher is never drawn -->
+            <SmallArmsSightRange>200</SmallArmsSightRange>
+            <LauncherSightRange>400</LauncherSightRange>
+            <!-- A bot holding a rifle or pistol fires only inside this distance and closes in from sight range until it is; a launcher in hand
+                 fires anywhere in sight range. Never above SmallArmsSightRange -->
+            <SmallArmsFireRange>150</SmallArmsFireRange>
+            <!-- Hull hits and gunshots this close to the alert the squad already holds only refresh it (a burst, one block under fire);
+                 a farther one moves the alert and the squad restarts Seek at the new point -->
+            <AlertMergeDistance>5</AlertMergeDistance>
+            <!-- No launch closer than missile explosion radius x this (Missile200mm: 4 m x 2.5 = 10 m); the bot is not immune to its own rockets -->
+            <RocketBlastSafetyFactor>2.5</RocketBlastSafetyFactor>
+            <!-- Rockets per bot, 0 = unlimited; one spent rocket comes back every RocketRegenerationSeconds -->
+            <MaxRockets>4</MaxRockets>
+            <RocketRegenerationSeconds>30</RocketRegenerationSeconds>
+            <!-- A rifle or pistol at or below this fraction of its magazine is reloaded instead of fired dry; 0 = reload only when empty. Launchers reload only when empty -->
+            <ReloadMagazineFraction>0.1</ReloadMagazineFraction>
+            <!-- Boarded players are shot at through their seat block; TargetGrids below stays false, that flag means biting grids -->
+            <CanTargetBlocks>true</CanTargetBlocks>
+            <!-- Seconds a bot holds cover from a turret that can shoot it, rolled per hold; a launcher carrier peeks out to rocket the turret when the hold ends -->
+            <CoverHoldMinSeconds>5</CoverHoldMinSeconds>
+            <CoverHoldMaxSeconds>15</CoverHoldMaxSeconds>
+            <Public>true</Public>
+            <AvailableInSurvival>false</AvailableInSurvival>
+            <RemoveAfterDeath>true</RemoveAfterDeath>
+            <AttackLength>1000</AttackLength>
+            <AttackRadius>0.5</AttackRadius>
+            <CharacterDamage>12</CharacterDamage>
+            <GridDamage>0</GridDamage>
+            <TargetGrids>false</TargetGrids>
+            <TargetCharacters>true</TargetCharacters>
+            <AttackSound>ArcBotWolfAttack</AttackSound>
+            <!-- Agent sizes are discretized to navmesh cells at build; see MyAgentDefinition.AgentHeight. -->
+            <AgentHeight>1.6</AgentHeight>
+            <AgentRadius>0.32</AgentRadius>
+            <AgentMaxClimb>0.28125</AgentMaxClimb>
+            <AgentMaxSlope>66</AgentMaxSlope>
+            <PathArrivalRadius>0.08</PathArrivalRadius>
+            <CanOpenDoors>true</CanOpenDoors>
+            <UseFactionColor>false</UseFactionColor>
+            <JoinSpawnerFaction>true</JoinSpawnerFaction>
+            <DisableBroadcasting>true</DisableBroadcasting>
+            <!-- Must stay vulnerable: an invulnerable character early-outs of DoDamage, which would mute the bot-shot alert -->
+            <Invulnerable>false</Invulnerable>
+            <IgnoredByAITargeting>false</IgnoredByAITargeting>
+            <DoorOpenDistance>2</DoorOpenDistance>
+            <SteeringBehaviors>
+                <SteeringBehavior xsi:type="MyObjectBuilder_BotCharacterAvoidanceSteering">
+                    <Weight>0.8</Weight>
+                    <AvoidSameFactionOnly>false</AvoidSameFactionOnly>
+                    <DetectionRadius>3.0</DetectionRadius>
+                    <FlightBendGain>1.0</FlightBendGain>
+                    <FlightMaxBend>1.0</FlightMaxBend>
+                </SteeringBehavior>
+            </SteeringBehaviors>
+        </Bot>
+    </Bots>
+</Definitions>

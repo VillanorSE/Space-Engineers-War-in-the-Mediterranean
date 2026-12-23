@@ -3,7 +3,7 @@
 	
 	<ContainerTypes>
 	
-	<!-- Vanilla combat bot loadout (#72 trial): SETB SMLE Mk III plus .303 clips, rolled as one set -->
+	<!-- Vanilla combat bot loadout (#72 trial): WitM Lee-Enfield plus rifle ammo, rolled as one set -->
 		<ContainerType CountMin="1" CountMax="1">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
@@ -14,18 +14,66 @@
 					<Frequency>1.0</Frequency>
 					<Id>
 						<TypeId>PhysicalGunObject</TypeId>
-						<SubtypeId>BoltAction</SubtypeId>
+						<SubtypeId>WitM_LeeEnfieldSMLE</SubtypeId>
 					</Id>
 				</Item>
 				<Item AmountMin="3" AmountMax="5" Set="SMLE">
 					<Frequency>0</Frequency>
 					<Id>
 						<TypeId>AmmoMagazine</TypeId>
-						<SubtypeId>BoltActionMag</SubtypeId>
+						<SubtypeId>WitM_RifleAmmo</SubtypeId>
 					</Id>
 				</Item>
 			</Items>
 		</ContainerType>
-		
+
+	<!-- Italian Keen bot loadout (step 1 of the Keen bots plan): Carcano M38 plus rifle clips -->
+		<ContainerType CountMin="1" CountMax="1">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-BotWeapons-Carcano</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="1" AmountMax="1" Set="Carcano">
+					<Frequency>1.0</Frequency>
+					<Id>
+						<TypeId>PhysicalGunObject</TypeId>
+						<SubtypeId>WitM_CarcanoM38</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="5" Set="Carcano">
+					<Frequency>0</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_RifleAmmo</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+
+	<!-- French Keen bot loadout (step 2 of the Keen bots plan): Lee-Enfield SMLE plus rifle clips -->
+		<ContainerType CountMin="1" CountMax="1">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-BotWeapons-LeeEnfield</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="1" AmountMax="1" Set="LeeEnfield">
+					<Frequency>1.0</Frequency>
+					<Id>
+						<TypeId>PhysicalGunObject</TypeId>
+						<SubtypeId>WitM_LeeEnfieldSMLE</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="5" Set="LeeEnfield">
+					<Frequency>0</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_RifleAmmo</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+
 	</ContainerTypes>
 </Definitions>

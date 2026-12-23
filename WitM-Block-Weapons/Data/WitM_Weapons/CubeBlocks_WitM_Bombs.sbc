@@ -1,0 +1,165 @@
+<?xml version="1.0"?>
+<!-- Top-mounted WWII aerial bomb racks (250 lb Dual, 500 lb, 1000 lb) in 1:1 small-grid scale.
+     Vanilla component costs only (no Framework tech-cost overrides); 250 lb Dual and 500 lb share
+     identical cost and ShipCore SpecialWeapons weight (1) with distinct trade-offs.
+     Top mountpoint and small conveyor ports on top only; one inventory detector over the sides and bottom for hand loading.
+     WeaponCore parts WitM_BombRack_250, WitM_BombRack_500, and WitM_BombRack_1000 (Scripts/CoreParts). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <CubeBlocks>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombRack_250</SubtypeId>
+      </Id>
+      <DisplayName>250 lb Dual Bomb Rack</DisplayName>
+      <Description>Small 1x1x3 top-mounted dual aerial bomb rack carrying two 250 lb bombs side by side. Feeds from small conveyors on top. Load by hand from either side or from below. Uses 250 lb Bomb ammo (HE). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombRack_250.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="3" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombRack_250.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="Construction" Count="4" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombRack_250_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombRack_250_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombRack_250</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="1" />
+      <BuildTimeSeconds>10</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.2</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>80</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombRack_500</SubtypeId>
+      </Id>
+      <DisplayName>500 lb Bomb Rack</DisplayName>
+      <Description>Small 1x1x4 top-mounted medium aerial bomb rack carrying a single 500 lb bomb. Feeds from small conveyors on top. Load by hand from either side or from below. Uses 500 lb Bomb ammo (switchable HE / AP Anti-Ship). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombRack_500.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="4" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombRack_500.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="Construction" Count="4" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="4.00" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombRack_500_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombRack_500_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombRack_500</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="1" />
+      <BuildTimeSeconds>10</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.2</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>80</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombRack_1000</SubtypeId>
+      </Id>
+      <DisplayName>1000 lb Bomb Rack</DisplayName>
+      <Description>Small 1x1x6 top-mounted heavy aerial bomb rack carrying a single 1000 lb bomb. Fits side by side in 1-cell bomb bays. Feeds from small conveyors on top. Load by hand from either side or from below. Uses 1000 lb Bomb ammo (switchable HE / AP Anti-Ship). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombRack_1000.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="6" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombRack_1000.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="Construction" Count="6" />
+        <Component Subtype="SmallTube" Count="6" />
+        <Component Subtype="Motor" Count="1" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="4" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="6.00" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombRack_1000_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombRack_1000_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombRack_1000</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="2" />
+      <BuildTimeSeconds>14</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.350</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>100</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+  </CubeBlocks>
+  <BlockVariantGroups>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_BombRack_Group" />
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombRack_250.png</Icon>
+      <DisplayName>Aerial Bomb Racks</DisplayName>
+      <Description>WWII top-mounted aerial bomb racks: 250 lb Dual, 500 lb, and 1000 lb</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombRack_250" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombRack_500" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombRack_1000" />
+      </Blocks>
+    </BlockVariantGroup>
+  </BlockVariantGroups>
+</Definitions>

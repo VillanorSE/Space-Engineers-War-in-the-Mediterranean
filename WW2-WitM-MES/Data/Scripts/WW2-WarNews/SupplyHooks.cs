@@ -15,7 +15,6 @@ namespace WW2WitM.Supply
     //   WW2-Action-DefenseSpawn-{F}                                Triggers-DefensiveSpawn.sbc (charged only from an airfield)
     //   WW2-Action-DefenseSpawn-Port-{F}                           Triggers-DefensiveSpawn-Port.sbc (port Home, not refunded)
     //   WW2-Action-Airfield-AirCargoSpawn-{F}                      Triggers-Airfield-AirCargo.sbc
-    //   WW2-Action-Crash-Air                                       Triggers-Crash-Air.sbc (marks a plane lost)
     //   WW2-Territory-Action-Delivery-{F}-{Origin}-{Destination}   Territory-Points.sbc (cargo ships)
     //   WW2-Territory-Action-Delivery-AirCargo-{F}                 Territory-Points.sbc
     //   WW2-Store-Action-UpdateSales-*                             Encounters/Store/*.sbc
@@ -97,11 +96,6 @@ namespace WW2WitM.Supply
                 if (Cut(actionId, "WW2-Store-Action-UpdateSales-", out rest))
                 {
                     s.StoreAction(rc, actionId);
-                    return;
-                }
-                if (actionId == "WW2-Action-Crash-Air")
-                {
-                    MarkLost(rc.CubeGrid);
                     return;
                 }
                 if (Cut(actionId, "WW2-Action-Airfield-", out rest))
@@ -328,7 +322,8 @@ namespace WW2WitM.Supply
             }
         }
 
-        private static void MarkLost(IMyCubeGrid grid)
+        // A downed NPC plane (PlaneCrash) is lost, never refunded.
+        public static void MarkLost(IMyCubeGrid grid)
         {
             var session = SupplySession.Instance;
             if (session == null || grid == null)

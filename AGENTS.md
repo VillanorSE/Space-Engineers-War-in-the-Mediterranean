@@ -18,3 +18,11 @@ Load with the Skill tool before you read or edit what a skill covers, follow-ups
 | `WitM-Characters/`, or models in any mod | `se-dev-seut` and `wwii-se-assets` |
 | Game engine code (lookups) | `se-dev-game-code` |
 | Text players or the public read | `elements-of-style` |
+
+## Test before you ask
+
+Every change gets a runbook file before the owner is asked to look at it: `tests/runbook/YYYY-MM-DD-<change>.md` in
+se-mod-production (one file per change; format in that folder's `README.md`). Automate each check setk or a script can
+judge; mark `in-game` only what needs eyes or hands. Then run, from se-mod-production,
+`python -I tools/runbook/run.py --product <your workspace> --only <change>`. Ask the owner only when it exits 0, and
+hand over the in-game lines it prints.

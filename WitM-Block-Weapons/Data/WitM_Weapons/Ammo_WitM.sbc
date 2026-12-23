@@ -1,0 +1,374 @@
+<?xml version="1.0"?>
+<!-- WitM ammo items: one item per calibre band; each weapon keeps its own rounds (AP, HE...) in WeaponCore
+     and eats the item of its band. Vanilla icons and models. Basic ingots only; the WitM Framework adds Salvaged Ordnance costs
+     (ModAdjuster/TechCosts-BlockWeapons.xml). Plan: se-mod-production design/plan-ammo.md. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <AmmoMagazines>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_MG</SubtypeId>
+      </Id>
+      <DisplayName>MG Belt</DisplayName>
+      <Description>6.5-8 mm machine guns (ball, tracer).</Description>
+      <Icon>Textures\GUI\Icons\WitM_Ammo_MG.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>24</Mass>
+      <Volume>8</Volume>
+      <Model>Models\WitM\Ammo\WitM_Ammo_MG.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>100</Capacity>
+      <AmmoDefinitionId Subtype="SmallCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_HMG</SubtypeId>
+      </Id>
+      <DisplayName>Heavy MG Belt</DisplayName>
+      <Description>12.7-13.2 mm heavy machine guns (AP, ball).</Description>
+      <Icon>Textures\GUI\Icons\ammo\Ammo_Box.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>32</Mass>
+      <Volume>8</Volume>
+      <Model>Models\Weapons\Ammo_Box.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>100</Capacity>
+      <AmmoDefinitionId Subtype="LargeCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_20mm</SubtypeId>
+      </Id>
+      <DisplayName>20 mm Belt</DisplayName>
+      <Description>20-28 mm cannon and light AA (AP, HE).</Description>
+      <Icon>Textures\GUI\Icons\ammo\AutocanonShellBox.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>40</Mass>
+      <Volume>10</Volume>
+      <Model>Models\Weapons\AutocanonShellBox.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>50</Capacity>
+      <AmmoDefinitionId Subtype="LargeCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Light</SubtypeId>
+      </Id>
+      <DisplayName>Light Shell</DisplayName>
+      <Description>30-60 mm tank and AT guns (hand-loaded) (AP, HE, canister).</Description>
+      <Icon>Textures\GUI\Icons\ammo\AutocanonShell.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>3</Mass>
+      <Volume>8</Volume>
+      <Model>Models\Weapons\AutocanonShell.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="LargeCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_AutoClip</SubtypeId>
+      </Id>
+      <DisplayName>Autocannon Clip</DisplayName>
+      <Description>37-57 mm rapid-fire AA and aircraft cannon (clip or magazine fed) (HE, AP).</Description>
+      <Icon>Textures\GUI\Icons\ammo\AutocanonShellBox.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>32</Mass>
+      <Volume>8</Volume>
+      <Model>Models\Weapons\AutocanonShellBox.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>8</Capacity>
+      <AmmoDefinitionId Subtype="LargeCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Medium</SubtypeId>
+      </Id>
+      <DisplayName>Medium Shell</DisplayName>
+      <Description>65-90 mm tank and AA guns (AP, HE, smoke).</Description>
+      <Icon>Textures\GUI\Icons\ammo\MediumCalibreShell.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>18</Mass>
+      <Volume>10</Volume>
+      <Model>Models\Weapons\MediumCalibreShell.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="LargeCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Heavy</SubtypeId>
+      </Id>
+      <DisplayName>Heavy Shell</DisplayName>
+      <Description>100-140 mm naval guns and howitzers (SAP, HE, AA).</Description>
+      <Icon>Textures\GUI\Icons\ammo\LargeCalibreShell.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>30</Mass>
+      <Volume>15</Volume>
+      <Model>Models\Weapons\LargeCalibreShell.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="LargeCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Cruiser</SubtypeId>
+      </Id>
+      <DisplayName>Cruiser Shell</DisplayName>
+      <Description>150-230 mm cruiser guns and heavy howitzers (AP, HE).</Description>
+      <Icon>Textures\GUI\Icons\ammo\LargeCalibreShell.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.5</Z>
+      </Size>
+      <Mass>200</Mass>
+      <Volume>80</Volume>
+      <Model>Models\Weapons\LargeCalibreShell.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="LargeCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Capital</SubtypeId>
+      </Id>
+      <DisplayName>Battleship Shell</DisplayName>
+      <Description>250-460 mm battleship guns (AP, HE).</Description>
+      <Icon>Textures\GUI\Icons\ammo\LargeCalibreShell.dds</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.5</Z>
+      </Size>
+      <Mass>1400</Mass>
+      <Volume>700</Volume>
+      <Model>Models\Weapons\LargeCalibreShell.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="LargeCaliber" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Torpedo</SubtypeId>
+      </Id>
+      <DisplayName>Torpedo</DisplayName>
+      <Description>450 mm aerial torpedo for the Torpedo Rack.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Torpedo.png</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>1000</Mass>
+      <Volume>950</Volume>
+      <Model>Models\WitM\Torpedo\WitM_Torpedo_Run.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_MG</SubtypeId>
+      </Id>
+      <DisplayName>MG Belt</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM_Ammo_MG.dds</Icon>
+      <Prerequisites>
+        <Item Amount="2" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.5" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="1" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_MG" />
+      <BaseProductionTimeInSeconds>4</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_HMG</SubtypeId>
+      </Id>
+      <DisplayName>Heavy MG Belt</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\Ammo_Box.dds</Icon>
+      <Prerequisites>
+        <Item Amount="4" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="1" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="1" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_HMG" />
+      <BaseProductionTimeInSeconds>5</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_20mm</SubtypeId>
+      </Id>
+      <DisplayName>20 mm Belt</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\AutocanonShellBox.dds</Icon>
+      <Prerequisites>
+        <Item Amount="3.3" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="1.7" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="1.25" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_20mm" />
+      <BaseProductionTimeInSeconds>5</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Light</SubtypeId>
+      </Id>
+      <DisplayName>Light Shell</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\AutocanonShell.dds</Icon>
+      <Prerequisites>
+        <Item Amount="0.6" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.25" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="0.4" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Light" />
+      <BaseProductionTimeInSeconds>2</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_AutoClip</SubtypeId>
+      </Id>
+      <DisplayName>Autocannon Clip</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\AutocanonShellBox.dds</Icon>
+      <Prerequisites>
+        <Item Amount="4.5" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="2" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="3" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_AutoClip" />
+      <BaseProductionTimeInSeconds>8</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Medium</SubtypeId>
+      </Id>
+      <DisplayName>Medium Shell</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\MediumCalibreShell.dds</Icon>
+      <Prerequisites>
+        <Item Amount="3" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="1.5" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="2" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Medium" />
+      <BaseProductionTimeInSeconds>5</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Heavy</SubtypeId>
+      </Id>
+      <DisplayName>Heavy Shell</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\LargeCalibreShell.dds</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.9" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="1.7" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Heavy" />
+      <BaseProductionTimeInSeconds>5</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Cruiser</SubtypeId>
+      </Id>
+      <DisplayName>Cruiser Shell</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\LargeCalibreShell.dds</Icon>
+      <Prerequisites>
+        <Item Amount="2" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="1.5" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="3" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Cruiser" />
+      <BaseProductionTimeInSeconds>10</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Capital</SubtypeId>
+      </Id>
+      <DisplayName>Battleship Shell</DisplayName>
+      <Icon>Textures\GUI\Icons\ammo\LargeCalibreShell.dds</Icon>
+      <Prerequisites>
+        <Item Amount="7" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="4" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="8" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Capital" />
+      <BaseProductionTimeInSeconds>15</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Torpedo</SubtypeId>
+      </Id>
+      <DisplayName>Torpedo</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Torpedo.png</Icon>
+      <Prerequisites>
+        <Item Amount="30" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="15" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="15" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Torpedo" />
+      <BaseProductionTimeInSeconds>20</BaseProductionTimeInSeconds>
+    </Blueprint>
+  </Blueprints>
+  <BlueprintClassEntries>
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_Ammo_MG" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_MG" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_Ammo_HMG" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_HMG" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_Ammo_20mm" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_20mm" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Light" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_AutoClip" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Medium" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Heavy" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Cruiser" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Capital" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Torpedo" />
+  </BlueprintClassEntries>
+</Definitions>

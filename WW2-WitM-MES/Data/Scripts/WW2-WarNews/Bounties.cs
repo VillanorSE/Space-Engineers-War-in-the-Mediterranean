@@ -205,6 +205,10 @@ namespace WW2WitM.Supply
             try
             {
                 var group = SupplySites.SpawnGroupOf(grid);
+                if (group != null && ClaimRecon(grid, group))
+                    return;
+                if (group != null && group.StartsWith("WW2-Spain-", StringComparison.Ordinal) && ClaimSpain(grid, group))
+                    return;
                 if (group == null || !group.StartsWith("WW2-Bounty-", StringComparison.Ordinal))
                     return;
                 foreach (var b in State.Bounties)
@@ -511,6 +515,9 @@ namespace WW2WitM.Supply
                     p = centre + dir * Math.Max(radius, sea);
                 if (Vector3D.DistanceSquared(p, origin) < SpotMin * SpotMin * 0.81)
                     continue;
+                // Neutral Spain stays out of the war: territory no longer reaches it, so a spot there would look free.
+                if (SpainBorder.Contains(p))
+                    continue;
                 bool near = false;
                 foreach (var k in keep)
                     if (Vector3D.DistanceSquared(p, k) < KeepAway * KeepAway)
@@ -680,20 +687,20 @@ namespace WW2WitM.Supply
         }
 
         // Lines for /contracts.
-        private void ListBounties(long identity, string side, Vector3D from, StringBuilder mine, List<KeyValuePair<double, string>> rows)
+        private void ListBounties(long identity, string side, Vector3D from, List<ContractRow> mine, List<ContractRow> rows)
         {
             double now = WarNewsSession.Now();
             foreach (var b in State.Bounties)
             {
                 if (b.Player == identity)
-                    mine.Append(b.Number).Append(". Bounty: ").Append(Describe(b)).Append(", ").Append(Money(b.Pay)).Append(", ")
-                        .Append(Math.Max(0, (int)((b.AcceptedSeconds + BountyMinutes * 60 - now) / 60))).Append(" minutes left\n");
+                    mine.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay, Job = Describe(b),
+                        Time = Math.Max(0, (int)((b.AcceptedSeconds + BountyMinutes * 60 - now) / 60)) + " min" });
                 var block = Block(b.Site);
                 if (b.Player != 0 || b.Side != side || block == null)
                     continue;
-                double d = Vector3D.Distance(from, block.GetPosition());
-                rows.Add(new KeyValuePair<double, string>(d, b.Number + ". Bounty: " + Describe(b) + ", " + Money(b.Pay) + ", "
-                    + BountyMinutes + " minutes, from " + CargoGoods.SiteName(b.Site) + " (" + (d / 1000).ToString("0") + " km away)"));
+                rows.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay,
+                    Distance = WarNewsPlaces.DistanceTo(b.Place, from),
+                    Job = Describe(b) + ", issued by " + CargoGoods.SiteName(b.Site) + ", " + BountyMinutes + " min" });
             }
         }
 

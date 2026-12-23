@@ -74,6 +74,17 @@ namespace WW2WitM.WarNewsSystem
         [ProtoMember(5)] public double Radius;
     }
 
+    // A circle of neutral Spain (Framework Data/Spain/SpainZone.txt): centre in world coordinates, radius in metres along the ground.
+    [ProtoContract]
+    public class MapCircle
+    {
+        [ProtoMember(1)] public bool Exclude;
+        [ProtoMember(2)] public double X;
+        [ProtoMember(3)] public double Y;
+        [ProtoMember(4)] public double Z;
+        [ProtoMember(5)] public double Radius;
+    }
+
     [ProtoContract]
     public class MapPacket
     {
@@ -81,6 +92,7 @@ namespace WW2WitM.WarNewsSystem
         // Answer to a map LCD (no installations).
         [ProtoMember(2)] public bool Lcd;
         [ProtoMember(3)] public List<MapZone> Zones = new List<MapZone>();
+        [ProtoMember(4)] public List<MapCircle> Spain = new List<MapCircle>();
     }
 
     // The territory edge bands and hatching of one map, worked out again only when a zone changes size (WarMapZones.cs).
@@ -90,6 +102,7 @@ namespace WW2WitM.WarNewsSystem
         private readonly List<ZoneShape> shapes = new List<ZoneShape>();
         private readonly double segment, spacing, fillStep;
         private List<MapZone> last = new List<MapZone>();
+        private SpainMask lastSpain;
         private float zoom;
 
         // Height of one tint row in map heights at the zoom last built.
@@ -103,21 +116,23 @@ namespace WW2WitM.WarNewsSystem
             this.fillStep = fillStep;
         }
 
-        public void Update(List<MapZone> zones, float zoom = 1)
+        // spain: neutral Spain, cut out of every territory (see WarMapZones.cs).
+        public void Update(List<MapZone> zones, float zoom = 1, SpainMask spain = null)
         {
-            bool same = zones.Count == last.Count && zoom == this.zoom;
+            bool same = zones.Count == last.Count && zoom == this.zoom && ReferenceEquals(spain, lastSpain);
             for (int i = 0; same && i < zones.Count; i++)
                 same = zones[i].Radius == last[i].Radius && zones[i].X == last[i].X && zones[i].Y == last[i].Y && zones[i].Z == last[i].Z;
             if (same)
                 return;
             last = new List<MapZone>(zones);
+            lastSpain = spain;
             this.zoom = zoom;
             shapes.Clear();
             foreach (var z in zones)
                 shapes.Add(WarMapZones.Shape(z.Green, z.X, z.Y, z.Z, z.Radius));
             int rows = Math.Max(1, (int)Math.Round(zoom / fillStep));
             RowHeight = 1.0 / rows;
-            WarMapZones.Build(shapes, segment / zoom, spacing / zoom, RowHeight, Bands, Hatch, Fill);
+            WarMapZones.Build(shapes, segment / zoom, spacing / zoom, RowHeight, Bands, Hatch, Fill, spain);
         }
     }
 
@@ -156,6 +171,16 @@ namespace WW2WitM.WarNewsSystem
             new[] { "NPC-WW2-Garage", "Garage" }, new[] { "NPC-WW2-Ammo_Depot", "Ammo depot" },
         };
 
+        // The map name of an installation prefab, or null when it is not one. Recon contracts use the same list.
+        public static string InstallationName(string prefab)
+        {
+            if (prefab != null)
+                foreach (var kind in Installations)
+                    if (prefab.StartsWith(kind[0], StringComparison.Ordinal))
+                        return kind[1];
+            return null;
+        }
+
         // What the full-screen map and the map LCDs show on this client.
         public static readonly List<MapMarker> Markers = new List<MapMarker>();
         public static readonly List<MapMarker> LcdMarkers = new List<MapMarker>();
@@ -164,8 +189,46 @@ namespace WW2WitM.WarNewsSystem
         public static readonly List<MapZone> LcdZones = new List<MapZone>();
         public static readonly ZoneOverlay Overlay = new ZoneOverlay(0.008, 0.015, 0.003);
         public static readonly ZoneOverlay LcdOverlay = new ZoneOverlay(0.02, 0.025, 0.006);
-        // Military green (olive drab) for Green's territory, neutral gray for Gray's.
-        public static readonly Color GreenTerritory = new Color(75, 83, 32), GrayTerritory = new Color(150, 150, 150);
+        // Neutral Spain: the circles as this client has them (server: from the Framework; clients: from the server's packet) and the drawing.
+        public static readonly List<MapCircle> Spain = new List<MapCircle>();
+        public static readonly SpainOverlay SpainShape = new SpainOverlay(0.008, 0.015, 0.003);
+        public static readonly SpainOverlay LcdSpainShape = new SpainOverlay(0.02, 0.025, 0.006);
+        // Sand/khaki: not the olive of Green's territory nor Gray's gray.
+        public static readonly Color SpainTerritory = new Color(214, 190, 120);
+        // The Framework sends the circles as text: "I|x|y|z|radius" (include) or "E|..." (exclude), joined by ";".
+        public const long SpainMessageId = 4726801;
+        private static readonly List<MapCircle> spainSource = new List<MapCircle>();
+        // Spain as a test (SpainBorder, the map): rebuilt when the circles change.
+        private static SpainMask spainMask;
+        private static bool spainMaskStale = true;
+        public static SpainMask SpainMask
+        {
+            get
+            {
+                if (spainMaskStale)
+                {
+                    spainMask = Spain.Count > 0 ? new SpainMask(Spain) : null;
+                    spainMaskStale = false;
+                }
+                return spainMask;
+            }
+        }
+
+        // Replaces the circles this client has when they differ; the map's drawing and Spain tests are rebuilt only then.
+        private static void SetSpain(List<MapCircle> circles)
+        {
+            bool same = circles.Count == Spain.Count;
+            for (int i = 0; same && i < circles.Count; i++)
+                same = circles[i].X == Spain[i].X && circles[i].Y == Spain[i].Y && circles[i].Z == Spain[i].Z
+                    && circles[i].Radius == Spain[i].Radius && circles[i].Exclude == Spain[i].Exclude;
+            if (same)
+                return;
+            Spain.Clear();
+            Spain.AddRange(circles);
+            spainMaskStale = true;
+        }
+        // Olive drab for Green's territory, neutral gray (no blue) for Gray's.
+        public static readonly Color GreenTerritory = new Color(75, 83, 32), GrayTerritory = new Color(112, 114, 112);
         // Territories on or off (button and T on the map, "territories=off" in an LCD's custom data) and the look (/map style 1-3).
         public static bool TerritoriesOn = true;
         public static int TerritoryStyle = 3;
@@ -184,20 +247,29 @@ namespace WW2WitM.WarNewsSystem
             instance = this;
             isServer = MyAPIGateway.Multiplayer.IsServer;
             MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(NetChannel, OnMessage);
+            MyAPIGateway.Utilities.RegisterMessageHandler(SpainMessageId, OnSpainMessage);
             if (!MyAPIGateway.Utilities.IsDedicated)
             {
                 MyAPIGateway.Utilities.MessageEnteredSender += OnChat;
                 chatHooked = true;
                 LoadKey();
                 LoadTerritories();
+                FlightSettingsPanel.Shared.Hook();
             }
         }
 
         protected override void UnloadData()
         {
             MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
+            MyAPIGateway.Utilities.UnregisterMessageHandler(SpainMessageId, OnSpainMessage);
             if (chatHooked)
+            {
                 MyAPIGateway.Utilities.MessageEnteredSender -= OnChat;
+                FlightSettingsPanel.Shared.Unhook();
+            }
+            Spain.Clear();
+            spainMaskStale = true;
+            spainSource.Clear();
             Markers.Clear();
             LcdMarkers.Clear();
             Zones.Clear();
@@ -229,6 +301,30 @@ namespace WW2WitM.WarNewsSystem
             Request(false);
             screen = new WarMapScreen();
             screen.Open();
+        }
+
+        // /contracts and the Contracts tab: the map screen on its Contracts tab, with the list the server sent.
+        public static void ShowContracts(ContractWindowData data)
+        {
+            ContractsPanel.Shared.Load(data);
+            OpenTab(1);
+        }
+
+        // Opens the map screen on a tab (see WarMapScreen.tabRects), or switches the open one to it.
+        public static void OpenTab(int tab)
+        {
+            if (instance == null || MyAPIGateway.Session.Player == null)
+                throw new InvalidOperationException("the map is not running");
+            if (instance.screen == null || !instance.screen.IsOpen)
+            {
+                Markers.Clear();
+                instance.Request(false);
+                instance.screen = new WarMapScreen();
+                instance.screen.ShowTab(tab);
+                instance.screen.Open();
+            }
+            else
+                instance.screen.ShowTab(tab);
         }
 
         public override void UpdateAfterSimulation()
@@ -386,6 +482,40 @@ namespace WW2WitM.WarNewsSystem
             }
         }
 
+        // The Framework's circles, as text (see SpainMessageId); an empty or bad message clears them.
+        private static void OnSpainMessage(object message)
+        {
+            try
+            {
+                spainSource.Clear();
+                var text = message as string;
+                if (!string.IsNullOrEmpty(text))
+                    foreach (var part in text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var f = part.Split('|');
+                        double x, y, z, r;
+                        if (f.Length != 5 || (f[0] != "I" && f[0] != "E")
+                            || !double.TryParse(f[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)
+                            || !double.TryParse(f[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out y)
+                            || !double.TryParse(f[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out z)
+                            || !double.TryParse(f[4], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out r))
+                            continue;
+                        spainSource.Add(new MapCircle { Exclude = f[0] == "E", X = x, Y = y, Z = z, Radius = r });
+                    }
+                SetSpain(spainSource);
+            }
+            catch (Exception e)
+            {
+                WarNewsSession.Log("spain message: " + e);
+            }
+        }
+
+        private static void BuildSpain(List<MapCircle> list)
+        {
+            list.Clear();
+            list.AddRange(spainSource);
+        }
+
         // Server and host: each anchor's zone as MES has it now (radius from the sandbox variables, which clients can't read).
         private static void BuildZones(List<MapZone> list)
         {
@@ -421,6 +551,7 @@ namespace WW2WitM.WarNewsSystem
                     var packet = new MapPacket { Lcd = lcd };
                     Build(players[0], lcd, packet.Markers);
                     BuildZones(packet.Zones);
+                    BuildSpain(packet.Spain);
                     MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, MyAPIGateway.Utilities.SerializeToBinary(packet), sender);
                 }
                 else if (fromServer)
@@ -436,6 +567,7 @@ namespace WW2WitM.WarNewsSystem
                     zones.Clear();
                     if (packet.Zones != null)
                         zones.AddRange(packet.Zones);
+                    SetSpain(packet.Spain ?? new List<MapCircle>());
                 }
             }
             catch (Exception e)
@@ -461,6 +593,7 @@ namespace WW2WitM.WarNewsSystem
                 return;
 
             var viewer = player.GetPosition();
+            var viewerSide = Scoreboard.SideOf(player.IdentityId);
             var entities = new HashSet<IMyEntity>();
             MyAPIGateway.Entities.GetEntities(entities, e => e is IMyCubeGrid && ((IMyCubeGrid)e).IsStatic
                 && Vector3D.DistanceSquared(e.GetPosition(), viewer) < InstallationRange * InstallationRange);
@@ -474,9 +607,11 @@ namespace WW2WitM.WarNewsSystem
                 if (owner == null || (owner.Tag != "GRAY" && owner.Tag != "GREEN"))
                     continue;
                 var pos = grid.GetPosition();
-                foreach (var kind in Installations)
-                    if (prefab.StartsWith(kind[0], StringComparison.Ordinal) && !NearSite(list, sites, pos))
-                        Add(list, kind[1], "Installation", owner.Tag == "GRAY" ? "Gray" : "Green", pos);
+                var side = owner.Tag == "GRAY" ? "Gray" : "Green";
+                var name = InstallationName(prefab);
+                // Enemy installations show only while the viewer's side has a live recon mark on them (design 3.7, owner 2026-12-17).
+                if (name != null && !NearSite(list, sites, pos) && (side == viewerSide || ReconLink.Marked(viewerSide, grid.EntityId)))
+                    Add(list, name, "Installation", side, pos);
             }
         }
 
@@ -652,8 +787,9 @@ namespace WW2WitM.WarNewsSystem
         public static Color SideColor(string side)
         {
             // Stronger than the LCD colours, which are too close to white on the terrain.
-            return side == "Gray" ? new Color(125, 150, 185) : side == "Green" ? new Color(140, 215, 105)
-                : side == "Own" ? new Color(255, 140, 40) : Color.White;
+            // Gray: true neutral gray. Own: Sun Gold.
+            return side == "Gray" ? new Color(170, 172, 170) : side == "Green" ? new Color(140, 215, 105)
+                : side == "Own" ? new Color(242, 177, 56) : Color.White;
         }
     }
 
@@ -673,9 +809,11 @@ namespace WW2WitM.WarNewsSystem
         // The map is drawn in tiles of the texture, so a zoomed map's sprites stay near the screen (the game sends sprite
         // positions as half-precision numbers, which get coarse far off screen).
         private const int TilesX = 8, TilesY = 4;
-        // The brand guide's twilight navy, hull ink, steel and salt white.
-        private static readonly Color Navy = new Color(12, 30, 51), Ink = new Color(27, 35, 44),
-            Steel = new Color(169, 180, 194), Salt = new Color(244, 241, 234);
+        // Brand guide v1: Gunmetal panel, Hull Ink, Field Gray borders, Salt White text, Pine and Bow Crimson accents.
+        // Dim text is Salt White toward Field Gray. Khaki Sand is not used here so Spain's sand stays distinct.
+        private static readonly Color Navy = new Color(38, 45, 43), Ink = new Color(20, 24, 26),
+            Steel = new Color(94, 102, 96), Dim = new Color(176, 178, 170), Salt = new Color(244, 241, 234),
+            Pine = new Color(47, 93, 58), Crimson = new Color(204, 54, 41);
         private readonly List<Vector2> placed = new List<Vector2>();
         private readonly List<RectangleF> taken = new List<RectangleF>();
         private readonly List<MapMarker> shown = new List<MapMarker>();
@@ -684,6 +822,9 @@ namespace WW2WitM.WarNewsSystem
         private readonly DateTime opened = DateTime.UtcNow;
         // The Territories button in the title bar (pixels), set in OnDraw and read when the mouse is clicked.
         private RectangleF button;
+        // The tabs in the title bar: 0 Map, 1 Contracts, 2 War Score, 3 Settings, 4 Start Here.
+        private readonly RectangleF[] tabRects = new RectangleF[5];
+        private int tab;
         // The map's rectangle on screen (pixels), set in OnDraw. The view: zoom, and the map position (0..1) at its top left;
         // X wraps around the planet.
         private Vector2 mapCorner, mapSize;
@@ -697,12 +838,61 @@ namespace WW2WitM.WarNewsSystem
         {
         }
 
+        public void ShowTab(int index)
+        {
+            tab = index;
+        }
+
         protected override void OnHandleInput()
         {
             var input = MyAPIGateway.Input;
             if ((DateTime.UtcNow - opened).TotalSeconds > 0.25 && input.IsNewKeyPressed(WarMap.Key))
                 Close();
             var mouse = input.GetMousePosition();
+            if (input.IsNewLeftMousePressed())
+                for (int i = 0; i < tabRects.Length; i++)
+                {
+                    var t = tabRects[i];
+                    if (mouse.X < t.X || mouse.X > t.X + t.Width || mouse.Y < t.Y || mouse.Y > t.Y + t.Height)
+                        continue;
+                    if (i != tab && i == 1)
+                        CargoContracts.Request();
+                    if (i != tab && i == 2)
+                        WarScorePanel.Shared.Request();
+                    if (i != tab && i == 3)
+                        FlightSettingsPanel.Shared.Request();
+                    tab = i;
+                    dragging = false;
+                    return;
+                }
+            if (tab == 1)
+            {
+                dragging = false;
+                if (ContractsPanel.Shared.HandleInput())
+                    Close();
+                return;
+            }
+            if (tab == 2)
+            {
+                dragging = false;
+                if (WarScorePanel.Shared.HandleInput())
+                    Close();
+                return;
+            }
+            if (tab == 3)
+            {
+                dragging = false;
+                if (FlightSettingsPanel.Shared.HandleInput())
+                    Close();
+                return;
+            }
+            if (tab == 4)
+            {
+                dragging = false;
+                if (HowToBeginPanel.Shared.HandleInput())
+                    Close();
+                return;
+            }
             bool click = false, onMap = mouse.X >= mapCorner.X && mouse.X <= mapCorner.X + mapSize.X
                 && mouse.Y >= mapCorner.Y && mouse.Y <= mapCorner.Y + mapSize.Y;
             if (input.IsNewLeftMousePressed())
@@ -802,7 +992,37 @@ namespace WW2WitM.WarNewsSystem
             Box(frame - new Vector2(line * 2), window + new Vector2(line * 4), Ink * alpha);
             Box(frame - new Vector2(line), window + new Vector2(line * 2), Steel * alpha);
             Box(frame, window, Navy * alpha);
-            Text("WAR IN THE MEDITERRANEAN", frame + new Vector2(window.X * 0.5f, title * 0.5f), text * 1.6f, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
+            Tabs(frame, title, line, text, alpha);
+            // The name sits in the middle of the title bar, or further right when the tabs reach that far.
+            measure.Clear().Append("WAR IN THE MEDITERRANEAN");
+            var last = tabRects[tabRects.Length - 1];
+            float nameAt = Math.Max(frame.X + window.X * 0.5f,
+                last.X + last.Width + title * 0.4f + MyScreenSpaceText.MeasurePixels(Font, measure, text * 1.6f).X * 0.5f);
+            Text("WAR IN THE MEDITERRANEAN", new Vector2(nameAt, frame.Y + title * 0.5f), text * 1.6f, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
+            if (tab == 1)
+            {
+                button = new RectangleF();
+                ContractsPanel.Shared.Draw(new RectangleF(corner.X, corner.Y, size.X, size.Y + legend), text * 1.1f, alpha);
+                return;
+            }
+            if (tab == 2)
+            {
+                button = new RectangleF();
+                WarScorePanel.Shared.Draw(new RectangleF(corner.X, corner.Y, size.X, size.Y + legend), text * 1.1f, alpha);
+                return;
+            }
+            if (tab == 3)
+            {
+                button = new RectangleF();
+                FlightSettingsPanel.Shared.Draw(new RectangleF(corner.X, corner.Y, size.X, size.Y + legend), text * 1.1f, alpha);
+                return;
+            }
+            if (tab == 4)
+            {
+                button = new RectangleF();
+                HowToBeginPanel.Shared.Draw(new RectangleF(corner.X, corner.Y, size.X, size.Y + legend), text * 1.1f, alpha);
+                return;
+            }
             Box(corner - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
             TerritoryButton(frame, window, title, line, text, alpha);
             Legend(corner + new Vector2(0, size.Y + line), new Vector2(size.X, legend - line), icon, text, alpha);
@@ -855,7 +1075,7 @@ namespace WW2WitM.WarNewsSystem
             double dx = next.X - here.X;
             dx -= Math.Round(dx);   // across the left and right edges
             float turn = (float)Math.Atan2(dx * size.X, -(next.Y - here.Y) * size.Y);
-            Sprite(PlayerTexture, mine, new Vector2(icon * 0.7f, icon), Color.Yellow * alpha, turn);
+            Sprite(PlayerTexture, mine, new Vector2(icon * 0.7f, icon), Crimson * alpha, turn);
 
             bool north;
             if (WarMap.BeyondEdge(pos, out north))
@@ -886,6 +1106,21 @@ namespace WW2WitM.WarNewsSystem
             }
         }
 
+        // The tabs: Map, Contracts, War Score, Settings and Start Here, in the title bar's left end; the open one is lit.
+        private void Tabs(Vector2 frame, float title, float line, float text, float alpha)
+        {
+            var names = new[] { "Map", "Contracts", "War Score", "Settings", "Start Here" };
+            var size = new Vector2(title * 2.4f, title * 0.7f);
+            for (int i = 0; i < names.Length; i++)
+            {
+                var at = new Vector2(frame.X + title * 0.4f + i * (size.X + title * 0.25f), frame.Y + (title - size.Y) * 0.5f);
+                tabRects[i] = new RectangleF(at.X, at.Y, size.X, size.Y);
+                Box(at - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
+                Box(at, size, (i == tab ? Pine : Ink) * alpha);
+                Text(names[i], at + size * 0.5f, text * 1.1f, (i == tab ? Salt : Dim) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
+            }
+        }
+
         // The button: a steel-edged box in the title bar's right end, lit while territories are shown.
         private void TerritoryButton(Vector2 frame, Vector2 window, float title, float line, float text, float alpha)
         {
@@ -893,7 +1128,7 @@ namespace WW2WitM.WarNewsSystem
             var at = new Vector2(frame.X + window.X - size.X - title * 0.4f, frame.Y + (title - size.Y) * 0.5f);
             button = new RectangleF(at.X, at.Y, size.X, size.Y);
             Box(at - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
-            Box(at, size, (WarMap.TerritoriesOn ? new Color(40, 62, 40) : Ink) * alpha);
+            Box(at, size, (WarMap.TerritoriesOn ? Pine : Ink) * alpha);
             Text("Territories: " + (WarMap.TerritoriesOn ? "on" : "off") + " (T)", at + size * 0.5f, text, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
         }
 
@@ -902,7 +1137,7 @@ namespace WW2WitM.WarNewsSystem
         private void Territories(Vector2 size, float alpha)
         {
             var overlay = WarMap.Overlay;
-            overlay.Update(WarMap.Zones, zoom);
+            overlay.Update(WarMap.Zones, zoom, WarMap.SpainMask);
             var look = TerritoryLook.Get(WarMap.TerritoryStyle);
             float hairline = Math.Max(1.5f, size.Y * 0.0025f);
             if (look.Fill > 0)
@@ -921,6 +1156,32 @@ namespace WW2WitM.WarNewsSystem
                     Line(s, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f * alpha));
             foreach (var s in overlay.Bands)
                 Line(s, Math.Max(2f, size.Y * look.Band), TerritoryLook.Paint(Tint(s.Green), alpha));
+            SpainTerritory(size, alpha, hairline, look);
+        }
+
+        // Neutral Spain in sand: tint, vertical hatching, then the outline of the joined shape (Gibraltar's edge shows as a hole).
+        private void SpainTerritory(Vector2 size, float alpha, float hairline, TerritoryLook look)
+        {
+            if (WarMap.Spain.Count == 0)
+                return;
+            var spain = WarMap.SpainShape;
+            spain.Update(WarMap.Spain, zoom);
+            if (look.Fill > 0)
+            {
+                float row = (float)(spain.RowHeight * size.Y * zoom);
+                foreach (var s in spain.Fill)
+                    Row(s, row, TerritoryLook.Paint(WarMap.SpainTerritory, look.Fill * alpha));
+            }
+            foreach (var s in spain.Hatch)
+                Line(s, hairline, TerritoryLook.Paint(WarMap.SpainTerritory, look.Hatch * alpha));
+            if (look.Halo > 0)
+                foreach (var s in spain.Bands)
+                    Line(s, size.Y * look.Halo, TerritoryLook.Paint(WarMap.SpainTerritory, look.HaloAlpha * alpha));
+            if (look.Outline > 0)
+                foreach (var s in spain.Bands)
+                    Line(s, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f * alpha));
+            foreach (var s in spain.Bands)
+                Line(s, Math.Max(2f, size.Y * look.Band), TerritoryLook.Paint(WarMap.SpainTerritory, alpha));
         }
 
         private static Color Tint(bool green)
@@ -988,7 +1249,7 @@ namespace WW2WitM.WarNewsSystem
             if (!WarMap.ProjectPole(pos, north, out p))
                 return;
             float turn = WarMap.ProjectPole(ahead, north, out n) ? (float)Math.Atan2(n.X - p.X, -(n.Y - p.Y)) : 0;
-            Sprite(PlayerTexture, at + new Vector2((float)p.X, (float)p.Y) * box, new Vector2(icon * 0.7f, icon), Color.Yellow * alpha, turn);
+            Sprite(PlayerTexture, at + new Vector2((float)p.X, (float)p.Y) * box, new Vector2(icon * 0.7f, icon), Crimson * alpha, turn);
         }
 
         private void Begin()
@@ -1039,13 +1300,18 @@ namespace WW2WitM.WarNewsSystem
                 Text(names[i], at + new Vector2(icon, 0), text, white, left);
                 at.X += column;
             }
-            Sprite(PlayerTexture, at, new Vector2(icon * 0.7f, icon), Color.Yellow * alpha, 0);
+            Sprite(PlayerTexture, at, new Vector2(icon * 0.7f, icon), Crimson * alpha, 0);
             Text("You", at + new Vector2(icon, 0), text, white, left);
 
             at = corner + new Vector2(icon, size.Y * 0.74f);
             foreach (var side in new[] { "Gray", "Green", "" })
             {
                 Text(side == "" ? "Neutral" : WarNewsText.Nation(side), at, text, WarMap.SideColor(side) * alpha, left);
+                at.X += column;
+            }
+            if (WarMap.Spain.Count > 0 && WarMap.TerritoriesOn)
+            {
+                Text("Spain (neutral)", at, text, WarMap.SpainTerritory * alpha, left);
                 at.X += column;
             }
             Text("Wheel zooms, drag pans. " + WarMap.KeyName() + " or Esc closes the map", corner + new Vector2(size.X - icon, size.Y * 0.74f), text, white * 0.7f, MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_CENTER);

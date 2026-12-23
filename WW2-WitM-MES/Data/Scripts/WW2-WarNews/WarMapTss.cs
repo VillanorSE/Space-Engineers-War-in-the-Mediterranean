@@ -113,7 +113,7 @@ namespace WW2WitM.WarNewsSystem
                 }
 
                 Sprite(frame, "Circle", dot, new Vector2(icon * 0.75f), Color.Black, 0);
-                Sprite(frame, "Circle", dot, new Vector2(icon * 0.5f), Color.Yellow, 0);
+                Sprite(frame, "Circle", dot, new Vector2(icon * 0.5f), new Color(204, 54, 41), 0);
             }
         }
 
@@ -124,7 +124,7 @@ namespace WW2WitM.WarNewsSystem
             if (!WarMap.TerritoriesOn || terminalBlock.CustomData.IndexOf("territories=off", StringComparison.OrdinalIgnoreCase) >= 0)
                 return;
             var overlay = WarMap.LcdOverlay;
-            overlay.Update(WarMap.LcdZones);
+            overlay.Update(WarMap.LcdZones, 1, WarMap.SpainMask);
             var look = TerritoryLook.Get(WarMap.TerritoryStyle);
             float hairline = Math.Max(1.5f, size.Y * 0.0025f);
             if (look.Fill > 0)
@@ -143,6 +143,26 @@ namespace WW2WitM.WarNewsSystem
                     Line(frame, s, corner, size, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f));
             foreach (var s in overlay.Bands)
                 Line(frame, s, corner, size, Math.Max(2f, size.Y * look.Band), Tint(s.Green));
+            if (WarMap.Spain.Count == 0)
+                return;
+            var spain = WarMap.LcdSpainShape;
+            spain.Update(WarMap.Spain);
+            if (look.Fill > 0)
+            {
+                float row = (float)(spain.RowHeight * size.Y);
+                foreach (var s in spain.Fill)
+                    Row(frame, s, corner, size, row, TerritoryLook.Paint(WarMap.SpainTerritory, look.Fill));
+            }
+            foreach (var s in spain.Hatch)
+                Line(frame, s, corner, size, hairline, TerritoryLook.Paint(WarMap.SpainTerritory, look.Hatch));
+            if (look.Halo > 0)
+                foreach (var s in spain.Bands)
+                    Line(frame, s, corner, size, size.Y * look.Halo, TerritoryLook.Paint(WarMap.SpainTerritory, look.HaloAlpha));
+            if (look.Outline > 0)
+                foreach (var s in spain.Bands)
+                    Line(frame, s, corner, size, Math.Max(3f, size.Y * look.Outline), TerritoryLook.Paint(Color.Black, 0.7f));
+            foreach (var s in spain.Bands)
+                Line(frame, s, corner, size, Math.Max(2f, size.Y * look.Band), WarMap.SpainTerritory);
         }
 
         private static Color Tint(bool green)

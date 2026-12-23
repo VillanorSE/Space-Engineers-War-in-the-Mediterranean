@@ -14,9 +14,8 @@ using VRage.ModAPI;
 using VRage.ObjectBuilders;
 using VRage.Utils;
 using VRageMath;
-using WW2WitM.Supply;
 
-namespace WW2WitM.WarNewsSystem
+namespace WW2WitM.ReconCamera
 {
     [ProtoContract]
     public class ReconPacket
@@ -79,9 +78,18 @@ namespace WW2WitM.WarNewsSystem
     // enemy grid; the client sends its view direction, the server checks plane, range, cone and line of sight, and again 3 s later.
     // A good photo puts a GPS on the target for the photographer's side (follows it for 15 min) and pays by target class.
     // Player targets pay only under the anti-farming rules in plan section 3.1. Every payout goes to the server log.
+    // Lives in the Framework so the camera works on its own (owner, 2026-12-19). The campaign (recon points, recon contracts, War News,
+    // War Map) is in the MES mod, which links in through ApiId below; without it nothing else changes.
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
     public class Recon : MySessionComponentBase
     {
+        // Mod message channel. The Framework sends its API (a Dictionary<string, Delegate>) at start and again whenever "request"
+        // arrives; a listener hands its hooks back through API["SetHooks"]. Hooks, all optional, server only:
+        //   "KnockedOut"  Func<long, bool>                          grid id: already knocked out, refuse the photo
+        //   "Allow"       Func<long, string, bool>                  grid id, photographer's side: photograph it even if own side or knocked out
+        //   "Points"      Func<long, int, int>                      identity, SC paid: recon points awarded (0 = none)
+        //   "Photo"       Func<Dictionary<string, object>, string>  an accepted photo; returns text added to the reply ("" for none)
+        public const long ApiId = 3857490470001;
         public const string CameraSubtype = "WW2-Recon-Camera";
         public const string CoreSubtype = "WW2-Core-Air-Recon";
         private const ushort NetChannel = 47267;     // 47263-47266 used by Flight Assist, deeds, cargo, tank handling
@@ -95,7 +103,6 @@ namespace WW2WitM.WarNewsSystem
         private const double TargetCooldown = 3 * 3600, StaticCooldown = 24 * 3600;
         private const double OwnerCooldown = 3 * 3600, PairCooldown = 24 * 3600;
         private const double FollowSeconds = 15 * 60, MarkSeconds = 3 * 3600;
-        private const int ScorePer = 50000;          // SC per recon point, as cargo contracts
         private const int MinBlocks = 50;
         private const int UpdateTicks = 1800;        // 30 s: move marks
         private const int HoldTicks = 180;
@@ -152,6 +159,10 @@ namespace WW2WitM.WarNewsSystem
         public static bool SkipFlightCheck;
 
         private static Recon instance;
+        private static Func<long, bool> knockedOut;
+        private static Func<long, string, bool> allow;
+        private static Func<long, int, int> points;
+        private static Func<Dictionary<string, object>, string> photo;
         private bool isServer;
         private int tick;
         private readonly Dictionary<long, Pending> pending = new Dictionary<long, Pending>();
@@ -187,6 +198,7 @@ namespace WW2WitM.WarNewsSystem
             public bool NotTarget;            // debris, a wreck, no core: no mark, no pay
             public string Why = "";           // why it pays nothing (empty: it pays)
             public bool Small;                // a player grid lighter than a quarter of its core's mass cap: tier 1
+            public bool HookOnly;             // allowed by the Allow hook only: no pay, no mark here
             public double Distance;
         }
 
@@ -201,10 +213,12 @@ namespace WW2WitM.WarNewsSystem
             SkipFlightCheck = false;
             isServer = MyAPIGateway.Multiplayer.IsServer;
             MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(NetChannel, OnMessage);
+            MyAPIGateway.Utilities.RegisterMessageHandler(ApiId, OnApiMessage);
         }
 
         public override void BeforeStart()
         {
+            MyAPIGateway.Utilities.SendModMessage(ApiId, Api());
             if (!isServer)
                 return;
             Load();
@@ -215,10 +229,52 @@ namespace WW2WitM.WarNewsSystem
         protected override void UnloadData()
         {
             MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
+            MyAPIGateway.Utilities.UnregisterMessageHandler(ApiId, OnApiMessage);
             if (isServer)
                 MyAPIGateway.Entities.OnEntityAdd -= Track;
             State = new ReconState();
+            knockedOut = null;
+            allow = null;
+            points = null;
+            photo = null;
             instance = null;
+        }
+
+        // ---------------- link to other mods ----------------
+
+        private void OnApiMessage(object message)
+        {
+            if (message as string == "request")
+                MyAPIGateway.Utilities.SendModMessage(ApiId, Api());
+        }
+
+        private Dictionary<string, Delegate> Api()
+        {
+            return new Dictionary<string, Delegate>
+            {
+                { "SetHooks", new Action<Dictionary<string, Delegate>>(SetHooks) },
+                { "Command", new Func<string[], string>(Command) },
+                // Whether a side has a live mark on a grid (the MES mod's War Map hides enemy installations without one).
+                { "Marked", new Func<string, long, bool>((side, grid) => State.Marks.Exists(m => m.Side == side && m.Target == grid && Now() - m.Created <= MarkSeconds)) },
+                // Tests: a photo phase, the clock, the flying check, player grid age, the number of marks.
+                { "Request", new Func<long, int, long, Vector3D, Vector3D?, List<Vector3D>, string>((i, p, c, d, e, m) => Request(i, p, c, d, e, m)) },
+                { "Skew", new Action<double>(s => ClockSkew += s) },
+                { "FlightCheck", new Action<bool>(on => SkipFlightCheck = !on) },
+                { "MinAge", new Action<double>(s => MinAgeSeconds = s) },
+                { "Marks", new Func<int>(() => State.Marks.Count) },
+            };
+        }
+
+        private static void SetHooks(Dictionary<string, Delegate> hooks)
+        {
+            if (hooks == null)
+                return;
+            Delegate d;
+            knockedOut = hooks.TryGetValue("KnockedOut", out d) ? d as Func<long, bool> : null;
+            allow = hooks.TryGetValue("Allow", out d) ? d as Func<long, string, bool> : null;
+            points = hooks.TryGetValue("Points", out d) ? d as Func<long, int, int> : null;
+            photo = hooks.TryGetValue("Photo", out d) ? d as Func<Dictionary<string, object>, string> : null;
+            Log("hooks set: " + string.Join(", ", hooks.Keys));
         }
 
         public override void SaveData()
@@ -245,14 +301,52 @@ namespace WW2WitM.WarNewsSystem
                 }
                 catch (Exception e)
                 {
-                    WarNewsSession.Log("recon marks: " + e);
+                    Log("recon marks: " + e);
                 }
             }
         }
 
+        // Game time, the clock War News uses (stops while the server is down).
+        private static readonly DateTime ClockBase = new DateTime(2081, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
         public static double Now()
         {
-            return WarNewsSession.Now() + ClockSkew;
+            return (MyAPIGateway.Session.GameDateTime - ClockBase).TotalSeconds + ClockSkew;
+        }
+
+        private static void Log(string text)
+        {
+            MyLog.Default.WriteLineAndConsole("WW2-WitM Recon: " + text);
+        }
+
+        // "Gray" / "Green" / "": the player's faction is GRAY or GREEN, or their own or their faction's reputation with one is
+        // above 500 (/alliance). The same rule as the MES mod's scoreboard.
+        public static string SideOf(long identity)
+        {
+            if (identity == 0)
+                return "";
+            var factions = MyAPIGateway.Session.Factions;
+            var own = factions.TryGetPlayerFaction(identity);
+            if (own != null && own.Tag == "GRAY")
+                return "Gray";
+            if (own != null && own.Tag == "GREEN")
+                return "Green";
+            int toGray = Rep(identity, own, factions.TryGetFactionByTag("GRAY"));
+            int toGreen = Rep(identity, own, factions.TryGetFactionByTag("GREEN"));
+            if (toGray > 500 && toGray >= toGreen)
+                return "Gray";
+            return toGreen > 500 ? "Green" : "";
+        }
+
+        private static int Rep(long identity, IMyFaction own, IMyFaction side)
+        {
+            if (side == null)
+                return 0;
+            var factions = MyAPIGateway.Session.Factions;
+            int rep = factions.GetReputationBetweenPlayerAndFaction(identity, side.FactionId);
+            if (own != null)
+                rep = Math.Max(rep, factions.GetReputationBetweenFactions(own.FactionId, side.FactionId));
+            return rep;
         }
 
         // ---------------- toolbar action (every machine) ----------------
@@ -375,7 +469,7 @@ namespace WW2WitM.WarNewsSystem
             }
             catch (Exception e)
             {
-                WarNewsSession.Log("recon message: " + e);
+                Log("recon message: " + e);
             }
         }
 
@@ -387,7 +481,10 @@ namespace WW2WitM.WarNewsSystem
                 holdTick = -1;
                 text = text.Substring(1);
             }
-            MyAPIGateway.Utilities.ShowNotification(text, 5000);
+            // one short notification per line (owner 2026-12-19: one long line ran off the screen)
+            foreach (var line in text.Split('\n'))
+                if (line.Length > 0)
+                    MyAPIGateway.Utilities.ShowNotification(line, 6000);
             MyAPIGateway.Utilities.ShowMessage("Recon", text);
         }
 
@@ -423,7 +520,7 @@ namespace WW2WitM.WarNewsSystem
             }
             catch (Exception e)
             {
-                WarNewsSession.Log("recon: " + e);
+                Log("recon: " + e);
                 reply = "!Photo failed (server error).";
             }
             if (reply != null)
@@ -458,7 +555,7 @@ namespace WW2WitM.WarNewsSystem
                 pending.Remove(identity);
                 return "!" + why;
             }
-            var side = Scoreboard.SideOf(identity);
+            var side = SideOf(identity);
             var target = FindTarget(camera, eye, dir, more, side, out why);
             if (target == null)
             {
@@ -473,7 +570,7 @@ namespace WW2WitM.WarNewsSystem
             if (phase == 0)
             {
                 pending[identity] = new Pending { Camera = cameraId, Target = target.Grid.EntityId, Start = now };
-                return "Hold on the enemy " + Pretty(target.Class) + " for 3 seconds...";
+                return "Hold on the " + (target.Side == side ? "" : "enemy ") + Pretty(target.Class) + " for 3 seconds...";
             }
 
             Pending p;
@@ -492,7 +589,7 @@ namespace WW2WitM.WarNewsSystem
         private IMyCameraBlock CheckPlane(long identity, long cameraId, out string why)
         {
             why = "";
-            if (Scoreboard.SideOf(identity) == "")
+            if (SideOf(identity) == "")
             {
                 why = "Photo refused: you are not on either side of the war.";
                 return null;
@@ -616,7 +713,16 @@ namespace WW2WitM.WarNewsSystem
                 if (!seen.Add(main.EntityId))
                     continue;
                 var t = Describe(main);
-                if (t == null || t.Side == "" || t.Side == side)
+                if (t == null || t.Side == "")
+                    continue;
+                // A hook may ask for a grid that is normally refused (a recon contract's downed plane: own side, or a wreck).
+                // Such a photo pays nothing here and leaves no mark; the hook's mod pays for it.
+                if ((t.Side == side || t.NotTarget) && allow != null && allow(main.EntityId, side))
+                {
+                    t.HookOnly = true;
+                    t.NotTarget = false;
+                }
+                else if (t.Side == side)
                     continue;
                 if (!InSight(origin, grid))
                     continue;
@@ -670,7 +776,7 @@ namespace WW2WitM.WarNewsSystem
             }
             else if (MyAPIGateway.Players.TryGetSteamId(owner) != 0)
             {
-                t.Side = Scoreboard.SideOf(owner);
+                t.Side = SideOf(owner);
                 instance.DescribePlayer(t);
             }
             else
@@ -687,7 +793,7 @@ namespace WW2WitM.WarNewsSystem
             {
                 if (g.Storage != null && g.Storage.ContainsKey(MesNpcKey))
                     mes = true;
-                if (Scoreboard.IsPaid(g.EntityId) || GroundDisable.IsDisabled(g.EntityId))
+                if (knockedOut != null && knockedOut(g.EntityId))
                 {
                     t.NotTarget = true;
                     t.Why = "Photo refused: that enemy is already knocked out.";
@@ -868,6 +974,12 @@ namespace WW2WitM.WarNewsSystem
             var what = Pretty(t.Class);
             if (t.NotTarget)
                 return t.Why;
+            if (t.HookOnly)
+            {
+                Log("recon: " + PlayerName(identity) + " (" + side + ") photographed " + Owner(t) + " " + t.Class + " '" + t.Grid.CustomName
+                    + "' for another mod, no pay here");
+                return "Photo: " + (t.Side == side ? "" : "enemy ") + what + "." + Event(identity, side, t, 0);
+            }
             var targetKey = side + ":" + t.Key;
             string reason = t.Why;
             if (reason == "" && Cooling("tgt:" + targetKey, now))
@@ -880,8 +992,8 @@ namespace WW2WitM.WarNewsSystem
             Mark(identity, side, t, targetKey, now);
             if (reason != "")
             {
-                WarNewsSession.Log("recon: " + PlayerName(identity) + " photographed " + Owner(t) + " " + t.Class + " '" + t.Grid.CustomName + "', no pay (" + reason + ")");
-                return reason;
+                Log("recon: " + PlayerName(identity) + " photographed " + Owner(t) + " " + t.Class + " '" + t.Grid.CustomName + "', no pay (" + reason + ")");
+                return reason + Event(identity, side, t, 0);
             }
 
             int tier;
@@ -897,11 +1009,44 @@ namespace WW2WitM.WarNewsSystem
                 cooldowns["pair:" + identity + ":" + t.Owner] = now + PairCooldown;
             }
             MyAPIGateway.Players.RequestChangeBalance(identity, pay);
-            int points = Math.Max(1, pay / ScorePer);
-            Scoreboard.Award(identity, points, ScoreKind.Recon);
-            WarNewsSession.Log("recon payout: " + PlayerName(identity) + " (" + side + ") photographed " + Owner(t) + " " + t.Class
-                + " '" + t.Grid.CustomName + "' for " + pay + " SC, " + points + " recon points");
-            return "Photo taken: enemy " + what + ". You were paid " + pay.ToString("N0") + " SC and " + points + " recon point" + (points == 1 ? "" : "s") + ".";
+            int awarded = 0;
+            if (points != null)
+            {
+                try
+                {
+                    awarded = points(identity, pay);
+                }
+                catch (Exception e)
+                {
+                    Log("points hook: " + e);
+                }
+            }
+            Log("recon payout: " + PlayerName(identity) + " (" + side + ") photographed " + Owner(t) + " " + t.Class
+                + " '" + t.Grid.CustomName + "' for " + pay + " SC, " + awarded + " recon points");
+            return "Photo: enemy " + what + ". +" + pay.ToString("N0") + " SC"
+                + (awarded > 0 ? ", " + awarded + " recon point" + (awarded == 1 ? "" : "s") : "") + "." + Event(identity, side, t, pay);
+        }
+
+        // Tells the Photo hook about an accepted photo; its text is added to the reply.
+        private static string Event(long identity, string side, Target t, int pay)
+        {
+            if (photo == null)
+                return "";
+            try
+            {
+                var e = new Dictionary<string, object>
+                {
+                    { "Identity", identity }, { "Side", side }, { "Grid", t.Grid.EntityId }, { "TargetSide", t.Side }, { "Class", t.Class },
+                    { "Npc", t.Npc }, { "Static", t.Static }, { "Pay", pay }, { "Position", t.Grid.WorldVolume.Center },
+                };
+                var text = photo(e);
+                return string.IsNullOrEmpty(text) ? "" : "\n" + text;
+            }
+            catch (Exception e)
+            {
+                Log("photo hook: " + e);
+                return "";
+            }
         }
 
         private bool Cooling(string key, double now)
@@ -988,7 +1133,7 @@ namespace WW2WitM.WarNewsSystem
             MyAPIGateway.Players.GetPlayers(players);
             foreach (var p in players)
             {
-                if (Scoreboard.SideOf(p.IdentityId) != m.Side || (!all && m.SentTo.Contains(p.IdentityId)))
+                if (SideOf(p.IdentityId) != m.Side || (!all && m.SentTo.Contains(p.IdentityId)))
                     continue;
                 RemoveGpsFrom(p.IdentityId, m.Name);
                 var desc = (m.LastSeen ? "Last seen " : "Following ") + "enemy " + m.What + ", photographed by " + m.By + ".";
@@ -1046,7 +1191,7 @@ namespace WW2WitM.WarNewsSystem
 
         // ---------------- admin, save ----------------
 
-        // Server, from /witm recon (admins only, checked by RefreshSession).
+        // Server: /witm recon of the MES mod (admins only, checked there) through the API's "Command".
         public static string Command(string[] words)
         {
             if (instance == null)
@@ -1088,7 +1233,7 @@ namespace WW2WitM.WarNewsSystem
             }
             catch (Exception e)
             {
-                WarNewsSession.Log("recon load: " + e);
+                Log("recon load: " + e);
                 State = new ReconState();
             }
             cooldowns.Clear();
@@ -1167,7 +1312,7 @@ namespace WW2WitM.WarNewsSystem
             }
             catch (Exception e)
             {
-                WarNewsSession.Log("recon action: " + e);
+                MyLog.Default.WriteLineAndConsole("WW2-WitM Recon: action: " + e);
             }
         }
     }

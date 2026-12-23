@@ -6,26 +6,8 @@
      For the fixed-route Nautical-path cargo ships in Paths-Nautical.sbc (WW2-Behavior-CargoShip-
      {Gray/Green}-{Anchor}-{Anchor}).
 
-     Verified against MES source (Data/Scripts/ModularEncountersSystems/Behavior/CargoShip.cs):
-     [BehaviorName:Nautical] does NOT support [CustomWaypoints:...] at all - that tag only exists
-     on the CargoShip behavior subclass. Paths-Nautical.sbc's 8 route Behaviors were declaring
-     [BehaviorName:Nautical] + [CustomWaypoints:...] together, so the waypoint list was being
-     silently ignored (Nautical is a pure target-seeking combat behavior with no waypoint concept
-     at all). Fixed alongside this file: all 8 legs switched to [BehaviorName:CargoShip].
-
-     Under CargoShip, every waypoint in the list (including the last) briefly pauses the ship in
-     WaitAtWaypoint mode - governed by the ship's own AutopilotData's [WaypointWaitTimeTrigger]
-     (0 in WW2-Autopilot-CargoShip, so no real pause), firing BehaviorTriggerA - then
-     auto-resumes toward the next point with NO trigger action required to advance. Once the
-     CustomWaypoints list is exhausted, the ship fires BehaviorTriggerD exactly once, at the final
-     waypoint's position, immediately before it would otherwise peel off toward an auto-generated
-     despawn coordinate and vanish out at sea. This is the hook used below: freeze the ship in
-     place right there (so it looks like it's sitting at the dock, not drifting off-route), run the
-     5-minute unload wait, then despawn in place instead of letting MES's own silent despawn logic
-     carry it away first.
-
      Delivery scoring: each route Behavior in Paths-Nautical.sbc lists its own WW2-Territory-Trigger-Delivery-{Route}
-     (+100 to the destination anchor, Territory-Points.sbc), a 5-min timer enabled by BeginUnload below.
+     (+100 to the destination anchor, Territory-Points.sbc), paid at 5 min by the counter timers at the end of this file.
 
      Gravity/roll-over note: does NOT use DisableAutopilot on arrival. Per MES source
      (Behavior/Subsystems/AutoPilot/AutoPilotSystem.cs), DisableAutopilot calls
@@ -71,6 +53,9 @@
 
 			[UseChatBroadcast:true]
 			[ChatData:WW2-Territory-Chat-CargoShip-Arrived]
+
+			[IncreaseCounters:CargoArrived]
+			[IncreaseCountersAmount:1]
 
 			[ResetCooldownTimeOfTriggers:true]
 			[ResetTriggerCooldownNames:WW2-Territory-Trigger-CargoShip-UnloadTimer]
@@ -138,12 +123,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:305000]
-			[MaxCooldownMs:305001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Departing]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-CargoShip-FinishUnload]
 
 			</Description>
@@ -191,6 +178,122 @@
 			[ChatMessages:Cargo transfer finished. {GridName} departing port.]
 			[ChatAudio:ArcHudGPSNotification1]
 			[BroadcastChatType:Chat]
+
+			</Description>
+		</EntityComponent>
+<!-- Counter-based arrival timers. CargoParkedTicks counts 10 s ticks after arrival: 30 = delivery points, 36 = unload and despawn, 60 = safety despawn. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Trigger-CargoShip-ArrivedTick</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
+			[StartsReady:false]
+			[Conditions:WW2-Territory-Condition-CargoShip-Arrived]
+			[Actions:WW2-Territory-Action-CargoShip-ArrivedTick]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Condition-CargoShip-Arrived</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:CargoArrived]
+			[CustomCountersTargets:1]
+			[CounterCompareTypes:GreaterOrEqual]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Action-CargoShip-ArrivedTick</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Action]
+			[IncreaseCounters:CargoParkedTicks]
+			[IncreaseCountersAmount:1]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Trigger-CargoShip-ArrivedDespawn</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-ParkedLong]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-Territory-Action-CargoShip-FinishUnload]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Condition-CargoShip-Unloaded</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:CargoParkedTicks]
+			[CustomCountersTargets:30]
+			[CounterCompareTypes:GreaterOrEqual]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Condition-CargoShip-Departing</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:CargoParkedTicks]
+			[CustomCountersTargets:36]
+			[CounterCompareTypes:GreaterOrEqual]
+
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Condition-CargoShip-ParkedLong</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Condition]
+			[UseConditions:true]
+			[CheckCustomCounters:true]
+			[CustomCounters:CargoParkedTicks]
+			[CustomCountersTargets:60]
+			[CounterCompareTypes:GreaterOrEqual]
 
 			</Description>
 		</EntityComponent>

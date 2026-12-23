@@ -11183,7 +11183,7 @@
               <ShowInToolbarConfig>true</ShowInToolbarConfig>
               <ShowInInventory>true</ShowInInventory>
               <NumberInGrid>4</NumberInGrid>
-              <Enabled>false</Enabled>
+              <Enabled>true</Enabled>
               <Program>/*
 /// Whip's Gravity Alignment Systems v25 - revision: 5/22/18 ///    
 
@@ -11235,7 +11235,7 @@ PID rollPID;
 
 Program()
 {
-    Runtime.UpdateFrequency = UpdateFrequency.Once;
+    Runtime.UpdateFrequency = UpdateFrequency.Update1;
     Echo("If you can read this\nclick the 'Run' button!");
     pitchPID = new PID(proportionalConstant, 0, derivativeConstant, -10, 10, timeLimit);
     rollPID = new PID(proportionalConstant, 0, derivativeConstant, -10, 10, timeLimit);
@@ -11362,8 +11362,6 @@ void AlignWithGravity()
         }
         overrideStatus = "";
         stableStatus = "&gt;&gt; Disabled &lt;&lt;";
-
-        shouldAlign = false;
 
         angleRoll = 0; angleRoll = 0;
         return;
@@ -11569,9 +11567,13 @@ void ApplyGyroOverride(double pitch_speed, double yaw_speed, double roll_speed, 
         var gyroMatrix = thisGyro.WorldMatrix;
         var transformedRotationVec = Vector3D.TransformNormal(relativeRotationVec, Matrix.Transpose(gyroMatrix));
 
-        thisGyro.Pitch = (float)transformedRotationVec.X;
-        thisGyro.Yaw = (float)transformedRotationVec.Y;
-        thisGyro.Roll = (float)transformedRotationVec.Z;
+        //WitM: leave the ship's yaw axis alone so MES can still steer
+        var upInGyro = Vector3D.TransformNormal(shipMatrix.Up, Matrix.Transpose(gyroMatrix));
+        double ax = Math.Abs(upInGyro.X), ay = Math.Abs(upInGyro.Y), az = Math.Abs(upInGyro.Z);
+        int skip = (ax &gt;= ay &amp;&amp; ax &gt;= az) ? 0 : (ay &gt;= az ? 1 : 2);
+        if (skip != 0) thisGyro.Pitch = (float)transformedRotationVec.X;
+        if (skip != 1) thisGyro.Yaw = (float)transformedRotationVec.Y;
+        if (skip != 2) thisGyro.Roll = (float)transformedRotationVec.Z;
         thisGyro.GyroOverride = true;
     }
 }

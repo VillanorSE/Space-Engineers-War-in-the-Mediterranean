@@ -43,14 +43,14 @@ namespace Scripts
         // (YtD_Basic_Ammo.cs YtD_light_MG_ammo) copied in. Only the magazine and round name are KGS's.
         private AmmoDef WitM_KGS_762_MG => new AmmoDef
 		{
-			AmmoMagazine = "KGS_TYPE_0_CONVENTIONAL_MAG", // KGS 100-round box (YtD: YtD_light_basic_ammo)
+			AmmoMagazine = "WitM_Ammo_MG", // WitM 100-round MG Belt
             AmmoRound = "7.62mm MG Ammo", // KGS name (YtD: "Standard Magazine")
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
             BaseDamage = 10, // Direct damage; one steel plate is worth 100.
             Mass = 0.25f, // In kilograms; how much force the impact will apply to the target.
             Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
-            BackKickForce = 200f, // Recoil.
+            BackKickForce = 120f, // Recoil.
             DecayPerShot = 0f, // Damage to the firing weapon itself. 
 			//float.MaxValue will drop the weapon to the first build state and destroy all components used for construction
 			//If greater than cube integrity it will remove the cube upon firing, without causing deformation (makes it look like the whole "block" flew away)
@@ -106,19 +106,7 @@ namespace Scripts
 					GroupDelay = 120, // Delay between each group.
 				},
 			},
-			Pattern = new PatternDef
-			{
-				Patterns = new[] { // If enabled, set of multiple ammos to fire in order instead of the main ammo.
-					"",
-				},
-				Mode = Fragment, // Select when to activate this pattern, options: Never, Weapon, Fragment, Both 
-				TriggerChance = 1f, // This is %
-				Random = false, // This randomizes the number spawned at once, NOT the list order.
-				RandomMin = 1, 
-				RandomMax = 1,
-				SkipParent = false, // Skip the Ammo itself, in the list
-				PatternSteps = 1, // Number of Ammos activated per round, will progress in order and loop. Ignored if Random = true.
-			},
+			Pattern = WitM_Belt("7.62mm MG Ammo", 4),
 			DamageScales = new DamageScaleDef
 			 {
 				 MaxIntegrity = 600f, // Blocks with integrity higher than this value will be immune to damage from this projectile; 0 = disabled.
@@ -126,7 +114,7 @@ namespace Scripts
 				 SelfDamage = false, // Whether to damage the weapon's own grid.
 				 HealthHitModifier = 0.15, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
 				 VoxelHitModifier = 1, // Voxel damage multiplier; defaults to 1 if zero or less.
-				 Characters = 10.1f, // Character damage multiplier; defaults to 1 if zero or less.
+				 Characters = 10f, // Character damage multiplier; defaults to 1 if zero or less.
 				 // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
 				 FallOff = new FallOffDef
 				 {
@@ -259,10 +247,10 @@ namespace Scripts
 				Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
 				TargetLossDegree = 80f, // Degrees, Is pointed forward
 				TargetLossTime = 0, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				MaxLifeTime = 1800, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
+				MaxLifeTime = 900, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
 				AccelPerSec = 0f, // Acceleration in Meters Per Second. Projectile starts on tick 0 at its parents (weapon/other projectiles) travel velocity.
-				DesiredSpeed = 550, // voxel phasing if you go above 5100
-				MaxTrajectory = 12000, // Max Distance the projectile or beam can Travel.
+				DesiredSpeed = 730, // voxel phasing if you go above 5100
+				MaxTrajectory = 2000, // Max Distance the projectile or beam can Travel.
 				DeaccelTime = 0, // 0 is disabled, a value causes the projectile to come to rest overtime, (Measured in game ticks, 60 = 1 second)
 				GravityMultiplier = 1.25f, // Gravity multiplier, influences the trajectory of the projectile, value greater than 0 to enable. Natural Gravity Only.
 				SpeedVariance = Random(start: 0, end: 0), // subtracts value from DesiredSpeed. Be warned, you can make your projectile go backwards.
@@ -292,104 +280,8 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = new AmmoParticleDef
-				{
-					Ammo = new ParticleDef
-					{
-						Name = "",
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 0.15f,
-						},
-					},
-					Hit = new ParticleDef
-					{
-						Name = "", //"KGS_APFSDS_Sparks",
-						ApplyToShield = true,
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 0.15f,
-							HitPlayChance = 1f,
-						},
-					},
-					Eject = new ParticleDef
-					{
-						Name = "",
-						ApplyToShield = false,
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 0.15f,
-							HitPlayChance = 1f,
-						},
-					},
-				},
-				Lines = new LineDef
-				{
-					ColorVariance = Random(start: 30f, end: 20f), // multiply the color by random values within range.
-					WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-					DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
-
-					Tracer = new TracerBaseDef
-					{
-						Enable = true,
-						Length = 0.25f, //
-						Width = 0.05f, //
-						Color = Color(red: 75, green: 75, blue: 75f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-						FactionColor = DontUse, // DontUse, Foreground, Background.
-						VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-						VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-						Textures = new[] { // WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-							"ProjectileTrailLine", // Please always have this Line set, if this Section is enabled.
-						},
-						TextureMode = Normal, // Normal, Cycle, Chaos, Wave
-						Segmentation = new SegmentDef
-						{
-							Enable = false, // If true Tracer TextureMode is ignored
-							Textures = new[] {
-								"", // Please always have this Line set, if this Section is enabled.
-							},
-							SegmentLength = 0f, // Uses the values below.
-							SegmentGap = 0f, // Uses Tracer textures and values
-							Speed = 1f, // meters per second
-							Color = Color(red: 100, green: 100, blue: 100f, alpha: 1),
-							FactionColor = DontUse, // DontUse, Foreground, Background.
-							WidthMultiplier = 0.2f,
-							Reverse = false, 
-							UseLineVariance = true,
-							WidthVariance = Random(start: 0f, end: 0f),
-							ColorVariance = Random(start: 5f, end: 0f)
-						}
-					},
-					Trail = new TrailDef
-					{
-						Enable = true,
-						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-						Textures = new[] {
-							"WeaponLaser", // Please always have this Line set, if this Section is enabled.
-						},
-						TextureMode = Normal,
-						DecayTime = 2, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-						Color = Color(red: 20, green: 10, blue: 5, alpha: 1),
-						FactionColor = DontUse, // DontUse, Foreground, Background.
-						Back = false,
-						CustomWidth = 0,
-						UseWidthVariance = false,
-						UseColorFade = true,
-					},
-					OffsetEffect = new OffsetEffectDef
-					{
-						MaxOffset = 0, // 0 offset value disables this effect
-						MinLength = 0.05f,
-						MaxLength = 0.15,
-					},
-				},
+				Particles = WitM_TracerParticles("", "WitM_MG_Hit", 1f, 0.2f, 2000),
+				Lines = WitM_TracerLines(18.25f, 0.1f, 0.008f, Color(red: 21.16f, green: 15.88f, blue: 5.34f, alpha: 1f), WaveAll, 0),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
@@ -403,5 +295,7 @@ namespace Scripts
 				HitPlayShield = true,
 			},
 		};
+
+        private AmmoDef WitM_KGS_762_MG_Plain => WitM_Plain(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksGun);
     }
 }

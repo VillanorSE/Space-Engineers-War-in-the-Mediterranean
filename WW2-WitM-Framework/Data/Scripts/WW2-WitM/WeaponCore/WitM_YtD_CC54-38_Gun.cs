@@ -85,7 +85,7 @@ namespace Scripts {
 
                     IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
 					
-                    InventorySize = 0.05f,
+                    InventorySize = 0.0481f, // 6 Light Shells.
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {

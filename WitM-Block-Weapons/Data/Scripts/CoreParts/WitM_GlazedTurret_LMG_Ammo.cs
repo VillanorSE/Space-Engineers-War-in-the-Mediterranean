@@ -1,4 +1,4 @@
-// Rifle-calibre ammo for the Glazed Turret MG (D-103): interim KGS 100-round magazine (KGS_TYPE_0_CONVENTIONAL_MAG)
+// Rifle-calibre ammo for the Glazed Turret MG (D-103): WitM 100-round belt (WitM_Ammo_MG)
 // with WitM rifle MG ballistics and damage limits (MaxIntegrity 600, characters x10.1, Large grid -0.8x).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
@@ -20,7 +20,7 @@ namespace Scripts
     {
         private AmmoDef WitM_GlazedTurret_LMG_Ammo => new AmmoDef
         {
-            AmmoMagazine = "KGS_TYPE_0_CONVENTIONAL_MAG",
+            AmmoMagazine = "WitM_Ammo_MG",
             AmmoRound = "7.5mm Drum",
             HybridRound = false,
             EnergyCost = 0f,
@@ -59,11 +59,7 @@ namespace Scripts
                     Enable = false,
                 },
             },
-            Pattern = new PatternDef
-            {
-                Patterns = new[] { "" },
-                Mode = PatternDef.PatternModes.Never,
-            },
+            Pattern = WitM_Belt("7.5mm Drum", 4),
             DamageScales = new DamageScaleDef
             {
                 MaxIntegrity = 600f,
@@ -113,7 +109,7 @@ namespace Scripts
                 Guidance = None,
                 MaxLifeTime = 900,
                 AccelPerSec = 0f,
-                DesiredSpeed = 550f,
+                DesiredSpeed = 730f,
                 MaxTrajectory = 2000f,
                 GravityMultiplier = 1.25f,
             },
@@ -139,38 +135,8 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = new LineDef
-                {
-                    ColorVariance = Random(start: 30f, end: 20f),
-                    WidthVariance = Random(start: 0f, end: 0f),
-                    DropParentVelocity = false,
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 0.35f,
-                        Width = 0.05f,
-                        Color = Color(red: 75f, green: 75f, blue: 75f, alpha: 1f),
-                        FactionColor = DontUse,
-                        Textures = new[]
-                        {
-                            "ProjectileTrailLine",
-                        },
-                        TextureMode = Normal,
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[]
-                        {
-                            "WeaponLaser",
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 2,
-                        Color = Color(red: 20f, green: 10f, blue: 5f, alpha: 1f),
-                        FactionColor = DontUse,
-                        UseColorFade = true,
-                    },
-                },
+                Particles = WitM_TracerParticles("", "WitM_MG_Hit", 1f, 0.2f, 2000),
+                Lines = WitM_TracerLines(18.25f, 0.1f, 0.008f, Color(red: 21.16f, green: 15.88f, blue: 5.34f, alpha: 1f), WaveAll, 0),
             },
             AmmoAudio = new AmmoAudioDef
             {

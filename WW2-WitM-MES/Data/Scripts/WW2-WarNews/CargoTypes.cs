@@ -50,6 +50,139 @@ namespace WW2WitM.Supply
         [ProtoMember(4)] public List<BountyContract> Bounties = new List<BountyContract>();
         [ProtoMember(5)] public List<CargoWait> BountyWaits = new List<CargoWait>();       // a site's bounty slot after one is taken
         [ProtoMember(6)] public List<BountyWait> PlayerWaits = new List<BountyWait>();     // a player who abandoned a bounty
+        [ProtoMember(7)] public List<ReconContract> Recons = new List<ReconContract>();
+        [ProtoMember(8)] public List<CargoWait> ReconWaits = new List<CargoWait>();        // a site's recon slot after one is taken
+        [ProtoMember(9)] public List<BountyWait> ReconPlayerWaits = new List<BountyWait>(); // a player who abandoned a recon contract
+        [ProtoMember(10)] public List<ReconLeftover> ReconLeftovers = new List<ReconLeftover>();   // targets left after a finish
+        [ProtoMember(11)] public List<CargoWait> ReconNews = new List<CargoWait>();        // "Side:site": last supply estimate in War News
+        [ProtoMember(12)] public List<SpainContract> Spains = new List<SpainContract>();   // Spanish Authorities contracts (SpanishContracts.cs)
+        [ProtoMember(13)] public List<CargoWait> SpainWaits = new List<CargoWait>();       // a Spanish offer slot (its kind) after one is taken
+        [ProtoMember(14)] public List<BountyWait> SpainPlayerWaits = new List<BountyWait>(); // a player who abandoned a Spanish contract
+        [ProtoMember(15)] public List<long> SpainMet = new List<long>();     // identities whose Spanish reputation was set to Neutral once
+    }
+
+    // One offered or accepted recon contract (ReconContracts.cs; production repo design/recon-forward-installations-review.md 3.2).
+    [ProtoContract]
+    public class ReconContract
+    {
+        [ProtoMember(1)] public int Number;
+        [ProtoMember(2)] public string Site = "";         // the offering site's spawn group
+        [ProtoMember(3)] public string Side = "";         // who may take it
+        [ProtoMember(4)] public string Type = "";         // ReconType.Key
+        [ProtoMember(5)] public int Pay;
+        [ProtoMember(6)] public double OfferedSeconds;
+        [ProtoMember(7)] public long Player;              // 0 until accepted
+        [ProtoMember(8)] public long GameId;
+        [ProtoMember(9)] public List<CargoCopy> Copies = new List<CargoCopy>();
+        // The target's place, and the search-area marker within its radius of it.
+        [ProtoMember(10)] public double X;
+        [ProtoMember(11)] public double Y;
+        [ProtoMember(12)] public double Z;
+        [ProtoMember(13)] public double SightX;
+        [ProtoMember(14)] public double SightY;
+        [ProtoMember(15)] public double SightZ;
+        [ProtoMember(16)] public double AcceptedSeconds;
+        [ProtoMember(17)] public bool Spawned;
+        [ProtoMember(18)] public double SpawnedSeconds;
+        [ProtoMember(19)] public List<long> Grids = new List<long>();     // the designated grids: a photo of any one finishes it
+        [ProtoMember(20)] public int SpawnTries;
+        [ProtoMember(21)] public string Place = "";
+        [ProtoMember(22)] public List<string> Groups = new List<string>(); // spawn groups to spawn, one per grid
+        [ProtoMember(23)] public string TargetSite = "";  // an enemy site the target is (site recon) or stands by (force buildup)
+        [ProtoMember(24)] public string What = "";        // "the French corvette La Malouine", for the texts
+    }
+
+    // Grids a finished recon contract spawned: removed once no player is near, after a while.
+    [ProtoContract]
+    public class ReconLeftover
+    {
+        [ProtoMember(1)] public long Grid;
+        [ProtoMember(2)] public double AfterSeconds;
+    }
+
+    // One offered or accepted Spanish Authorities contract (SpanishContracts.cs, Spain phase 2): open to everyone, no combat, pays
+    // only SC and Spanish (ESP) reputation.
+    [ProtoContract]
+    public class SpainContract
+    {
+        [ProtoMember(1)] public int Number;
+        [ProtoMember(2)] public string Kind = "";         // "FlightLog", "Papers", "MailOut" (Cartagena to Valencia), "MailIn"
+        [ProtoMember(3)] public int BasePay;              // the comparable war contract's pay; a player gets 50-75% of it
+        [ProtoMember(4)] public double OfferedSeconds;
+        [ProtoMember(5)] public long Player;              // 0 until accepted
+        [ProtoMember(6)] public long GameId;
+        [ProtoMember(7)] public List<CargoCopy> Copies = new List<CargoCopy>();
+        // The wreck (flight log, papers): where it lies.
+        [ProtoMember(8)] public double X;
+        [ProtoMember(9)] public double Y;
+        [ProtoMember(10)] public double Z;
+        [ProtoMember(11)] public double SightX;
+        [ProtoMember(12)] public double SightY;
+        [ProtoMember(13)] public double SightZ;
+        [ProtoMember(14)] public double AcceptedSeconds;
+        [ProtoMember(15)] public bool Spawned;
+        [ProtoMember(16)] public double SpawnedSeconds;
+        [ProtoMember(17)] public List<long> Grids = new List<long>();
+        [ProtoMember(18)] public int SpawnTries;
+        [ProtoMember(19)] public string Place = "";
+        [ProtoMember(20)] public string Group = "";       // the wreck's spawn group
+        [ProtoMember(21)] public string What = "";        // "crashed Italian Re.2000", for the texts (older saves: with an article)
+        [ProtoMember(22)] public bool HasDocument;        // the pouch was handed over, or the document left the wreck's cargo
+        [ProtoMember(23)] public int Pay;                 // fixed for the taker when accepted
+        // The wreck's document lies in this block's inventory; HasDocument is set when it is taken out.
+        [ProtoMember(24)] public long Container;
+        [ProtoMember(25)] public long Hatch;              // the block the player opens (the container itself, or a belly connector)
+        [ProtoMember(26)] public bool Marked;             // the taker came near and the GPS moved to the hatch
+    }
+
+    // How a recon type's target comes to be (design 3.2): spawned for the contract, a live NPC picked, or a fixed site.
+    public enum ReconMechanic { Spawned, Live, Fixed }
+
+    // The recon contract types (design 3.2). Where: P ports, A airfields, D depots. Pay is the base (GroupPay for several grids) plus 25%
+    // per War Level above 1. Friendly: the target is the offering side's own (downed pilot), so the camera is told to allow it.
+    public class ReconType
+    {
+        public readonly string Key, Title;
+        public readonly ReconMechanic Mechanic;
+        public readonly int Pay, GroupPay;
+        public readonly bool Friendly;
+        private readonly string where;
+
+        public ReconType(string key, string title, ReconMechanic mechanic, string where, int pay, int groupPay, bool friendly)
+        {
+            Key = key;
+            Title = title;
+            Mechanic = mechanic;
+            this.where = where;
+            Pay = pay;
+            GroupPay = groupPay;
+            Friendly = friendly;
+        }
+
+        public static readonly ReconType[] All =
+        {
+            new ReconType("Patrol", "Naval patrol", ReconMechanic.Spawned, "P", 150000, 200000, false),
+            new ReconType("Buildup", "Force buildup", ReconMechanic.Spawned, "PAD", 150000, 150000, false),
+            new ReconType("Installation", "Installation identification", ReconMechanic.Fixed, "AD", 100000, 100000, false),
+            new ReconType("Site", "Site reconnaissance", ReconMechanic.Fixed, "PAD", 100000, 100000, false),
+            new ReconType("Pilot", "Downed pilot", ReconMechanic.Spawned, "AD", 100000, 100000, true),
+            new ReconType("Convoy", "Convoy recon", ReconMechanic.Live, "AD", 100000, 100000, false),
+            new ReconType("Defence", "Defensive position", ReconMechanic.Spawned, "D", 100000, 100000, false),
+            new ReconType("Asset", "Abandoned asset", ReconMechanic.Spawned, "PD", 75000, 75000, false),
+        };
+
+        public static ReconType Find(string key)
+        {
+            foreach (var t in All)
+                if (t.Key == key)
+                    return t;
+            return null;
+        }
+
+        public bool For(RefreshSite site)
+        {
+            return where.Contains(site.Kind == SiteKind.Port ? "P" : site.Airfield ? "A" : "D");
+        }
     }
 
     // One offered or accepted bounty (Bounties.cs). Numbers share CargoState.LastNumber with cargo, so /contracts take N is unique.
@@ -154,6 +287,7 @@ namespace WW2WitM.Supply
 
     // What contracts can ask for. Value: base price per unit (per kg for ingots), from the store price list (production repo
     // reference/WitM_Grid_Cost_Helper.md Part 1; port ingot prices). Vehicle ammo leaves out its magnesium, which has no price.
+    // WitM ammo: iron 1 + nickel 23 + silicon 11 per ingot kg of its recipe (Ammo_WitM*.sbc). Loads count litres, so volume changes need no edit here.
     // Items of a mod that isn't loaded are skipped. Where: P ports, A airfields, D depots.
     // Cobalt and the precious metals are left out: a port load would pay over 100M (owner). Reactor, gravity, thruster, military, advanced
     // military and industrial components are left out (owner). Steel plates and construction components are too heavy to fly.
@@ -192,11 +326,14 @@ namespace WW2WitM.Supply
             new CargoGoods("Component/Detector", "detector components", 350, "AD"),
             new CargoGoods("Component/Medical", "medical components", 8170, "AD"),
             new CargoGoods("Component/Superconductor", "superconductors", 3340, "AD"),
-            new CargoGoods("PhysicalGunObject/BoltAction", "SMLE rifles", 100, "AD"),
+            new CargoGoods("PhysicalGunObject/WitM_LeeEnfieldSMLE", "Lee-Enfield rifles", 100, "AD"),
             new CargoGoods("PhysicalGunObject/WitM_CarcanoM38", "Carcano rifles", 100, "AD"),
-            new CargoGoods("AmmoMagazine/CAP_50CalMag", ".50 cal ammo boxes", 43, "AD"),
-            new CargoGoods("AmmoMagazine/20mmHEMag", "20 mm belts", 56, "AD"),
-            new CargoGoods("AmmoMagazine/CAP_Bomb250Mag", "250 lb bombs", 40, "A"),
+            new CargoGoods("PhysicalGunObject/WitM_BoysAT", "Boys AT rifles", 400, "AD"),
+            new CargoGoods("AmmoMagazine/WitM_Ammo_HMG", "heavy MG belts", 27, "AD"),
+            new CargoGoods("AmmoMagazine/WitM_Ammo_20mm", "20 mm belts", 42, "AD"),
+            new CargoGoods("AmmoMagazine/WitM_Ammo_Bomb", "250 lb bombs", 40, "A"),
+            new CargoGoods("AmmoMagazine/WitM_Ammo_Bomb500", "500 lb bombs", 80, "A"),
+            new CargoGoods("AmmoMagazine/WitM_Ammo_Bomb1000", "1,000 lb bombs", 160, "A"),
         };
 
         public static CargoGoods Find(string id)

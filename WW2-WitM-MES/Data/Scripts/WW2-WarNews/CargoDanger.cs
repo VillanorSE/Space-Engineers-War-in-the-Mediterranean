@@ -161,6 +161,8 @@ namespace WW2WitM.Supply
                     continue;
                 up = Vector3D.Normalize(ground - centre);
                 var position = centre + up * (Math.Max(radius, sea) + height);
+                if (SpainBorder.Contains(position))   // no war spawns in neutral Spain
+                    continue;
                 var forward = Vector3D.Normalize(Vector3D.Reject(target - position, up));
                 if (mes.Spawn(group, MatrixD.CreateWorld(position, forward, up)))
                     return 1;

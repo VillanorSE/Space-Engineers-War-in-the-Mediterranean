@@ -1,5 +1,5 @@
-// 12.7 mm Breda-SAFAT ammo definition for Glazed Turret HMG (D-103): uses CAP_50CalMag (200 rounds, 7.5 L)
-// with new WitM balance numbers (30 dmg, Heavy x1.25, Characters x2, 730 m/s, 2000 m max trajectory).
+// 12.7 mm Breda-SAFAT ammo definition for Glazed Turret HMG (D-103): uses WitM_Ammo_HMG (100 rounds, 2 L)
+// with new WitM balance numbers (20 dmg, Heavy x1.25, Characters x2, 760 m/s, 2000 m max trajectory).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef;
@@ -20,11 +20,11 @@ namespace Scripts
     {
         private AmmoDef WitM_HMG127_Ammo => new AmmoDef
         {
-            AmmoMagazine = "CAP_50CalMag",
+            AmmoMagazine = "WitM_Ammo_HMG",
             AmmoRound = "12.7 mm Belt",
             HybridRound = false,
             EnergyCost = 0f,
-            BaseDamage = 30f,
+            BaseDamage = 20f,
             Mass = 0.35f,
             Health = 0f,
             BackKickForce = 125f,
@@ -59,11 +59,7 @@ namespace Scripts
                     Enable = false,
                 },
             },
-            Pattern = new PatternDef
-            {
-                Patterns = new[] { "" },
-                Mode = PatternDef.PatternModes.Never,
-            },
+            Pattern = WitM_Belt("12.7 mm Belt", 4),
             DamageScales = new DamageScaleDef
             {
                 MaxIntegrity = 0f,
@@ -113,7 +109,7 @@ namespace Scripts
                 Guidance = None,
                 MaxLifeTime = 900,
                 AccelPerSec = 0f,
-                DesiredSpeed = 730f,
+                DesiredSpeed = 760f,
                 MaxTrajectory = 2000f,
                 GravityMultiplier = 1f,
             },
@@ -139,54 +135,8 @@ namespace Scripts
                         },
                     },
                 },
-                Particles = new GraphicDef.AmmoParticleDef
-                {
-                    Hit = new ParticleDef
-                    {
-                        Name = "CAP_Small_AP_Impact",
-                        ApplyToShield = true,
-                        Offset = Vector(x: 0, y: 0, z: 0),
-                        DisableCameraCulling = true,
-                        Extras = new ParticleOptionDef
-                        {
-                            Scale = 0.75f,
-                            HitPlayChance = 1f,
-                            MaxDistance = 1200f,
-                        },
-                    },
-                },
-                Lines = new LineDef
-                {
-                    ColorVariance = Random(start: 0.75f, end: 2f),
-                    WidthVariance = Random(start: 0f, end: 0f),
-                    DropParentVelocity = false,
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 6f,
-                        Width = 0.045f,
-                        Color = Color(red: 18f, green: 11f, blue: 5f, alpha: 1f),
-                        FactionColor = DontUse,
-                        Textures = new[]
-                        {
-                            "ProjectileTrailLine",
-                        },
-                        TextureMode = Normal,
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[]
-                        {
-                            "WeaponLaser",
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 2,
-                        Color = Color(red: 12f, green: 12f, blue: 14f, alpha: 0.5f),
-                        FactionColor = DontUse,
-                        UseColorFade = true,
-                    },
-                },
+                Particles = WitM_TracerParticles("", "WitM_HMG_Hit", 0.6f, 0.15f, 2000),
+                Lines = WitM_TracerLines(19f, 0.15f, 0.012f, Color(red: 33.79f, green: 10.76f, blue: 4.95f, alpha: 1f), WaveSmall, 0),
             },
             AmmoAudio = new AmmoAudioDef
             {

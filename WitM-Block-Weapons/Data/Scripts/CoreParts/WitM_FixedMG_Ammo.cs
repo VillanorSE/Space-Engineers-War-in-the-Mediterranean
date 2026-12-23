@@ -1,6 +1,6 @@
-// Rifle-calibre ammo for the fixed 7.7 mm MG (WitM_FixedMG / WitM_FixedMG_Offset): interim KGS 100-round
-// magazine (KGS_TYPE_0_CONVENTIONAL_MAG) until WitM_Ammo_MG is added. Tuned for fixed aircraft/vehicle gun
-// against light targets and infantry (12 dmg, 750 m/s, 1600 m max trajectory, MaxIntegrity 600, Characters x8.5).
+// Rifle-calibre ammo for the fixed 7.7 mm MG (WitM_FixedMG / WitM_FixedMG_Offset): WitM 100-round
+// belt (WitM_Ammo_MG). Tuned for fixed aircraft/vehicle gun
+// against light targets and infantry (same figures as the turret and coax MGs (owner)).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef;
@@ -21,15 +21,15 @@ namespace Scripts
     {
         private AmmoDef WitM_FixedMG_Ammo => new AmmoDef
         {
-            AmmoMagazine = "KGS_TYPE_0_CONVENTIONAL_MAG",
+            AmmoMagazine = "WitM_Ammo_MG",
             AmmoRound = "7.7 mm Belt",
             TerminalName = "7.7 mm Belt",
             HybridRound = false,
             EnergyCost = 0f,
-            BaseDamage = 12f,
+            BaseDamage = 10f,
             Mass = 0.25f,
             Health = 0f,
-            BackKickForce = 100f,
+            BackKickForce = 120f,
             DecayPerShot = 0f,
             HardPointUsable = true,
             EnergyMagazineSize = 1,
@@ -37,7 +37,7 @@ namespace Scripts
             IgnoreVoxels = false,
             HeatModifier = -1f,
             NpcSafe = false,
-            NoGridOrArmorScaling = false,
+            NoGridOrArmorScaling = true,
             Sync = new SynchronizeDef
             {
                 Full = false,
@@ -61,11 +61,7 @@ namespace Scripts
                     Enable = false,
                 },
             },
-            Pattern = new PatternDef
-            {
-                Patterns = new[] { "" },
-                Mode = PatternDef.PatternModes.Never,
-            },
+            Pattern = WitM_Belt("7.7 mm Belt", 4),
             DamageScales = new DamageScaleDef
             {
                 MaxIntegrity = 600f,
@@ -73,15 +69,15 @@ namespace Scripts
                 SelfDamage = false,
                 HealthHitModifier = 0.15,
                 VoxelHitModifier = 1f,
-                Characters = 8.5f,
+                Characters = 10f,
                 FallOff = new FallOffDef
                 {
-                    Distance = 500f,
+                    Distance = 0f,
                     MinMultipler = 0.5f,
                 },
                 Grids = new GridSizeDef
                 {
-                    Large = 0.25f,
+                    Large = -0.8f,
                     Small = -1f,
                 },
                 Armor = new ArmorDef
@@ -115,9 +111,9 @@ namespace Scripts
                 Guidance = None,
                 MaxLifeTime = 900,
                 AccelPerSec = 0f,
-                DesiredSpeed = 750f,
-                MaxTrajectory = 1600f,
-                GravityMultiplier = 1.15f,
+                DesiredSpeed = 730f,
+                MaxTrajectory = 2000f,
+                GravityMultiplier = 1.25f,
             },
             AmmoGraphics = new GraphicDef
             {
@@ -141,38 +137,8 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = new LineDef
-                {
-                    ColorVariance = Random(start: 0.75f, end: 1.5f),
-                    WidthVariance = Random(start: 0f, end: 0f),
-                    DropParentVelocity = false,
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 4f,
-                        Width = 0.035f,
-                        Color = Color(red: 24f, green: 20f, blue: 12f, alpha: 1f),
-                        FactionColor = DontUse,
-                        Textures = new[]
-                        {
-                            "ProjectileTrailLine",
-                        },
-                        TextureMode = Normal,
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[]
-                        {
-                            "WeaponLaser",
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 2,
-                        Color = Color(red: 14f, green: 12f, blue: 10f, alpha: 0.4f),
-                        FactionColor = DontUse,
-                        UseColorFade = true,
-                    },
-                },
+                Particles = WitM_TracerParticles("", "WitM_MG_Hit", 1f, 0.2f, 2000),
+                Lines = WitM_TracerLines(18.25f, 0.1f, 0.008f, Color(red: 21.16f, green: 15.88f, blue: 5.34f, alpha: 1f), WaveAll, 0),
             },
             AmmoAudio = new AmmoAudioDef
             {

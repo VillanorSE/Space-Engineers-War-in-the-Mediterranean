@@ -254,9 +254,10 @@
 			[RequiredOffers:WW2-Goods-HydrogenBottle]
 			[RequiredOffers:WW2-Goods-OxygenBottle]
 			[RequiredOffers:WW2-Goods-Rifle-SMLE]
-			[RequiredOffers:WW2-Goods-Ammo-SMLE]
 			[RequiredOffers:WW2-Goods-Rifle-Carcano]
 			[RequiredOffers:WW2-Goods-Ammo-Rifle]
+			[RequiredOffers:WW2-Goods-Rifle-BoysAT]
+			[RequiredOffers:WW2-Goods-Ammo-ATRifle]
 			[RequiredOrders:WW2-Goods-Buy-SteelPlate]
 			[RequiredOrders:WW2-Goods-Buy-Construction]
 			[RequiredOrders:WW2-Goods-Buy-InteriorPlate]
@@ -298,11 +299,28 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
+			[MinOfferItems:2]
+			[MaxOfferItems:2]
+			[ItemsRequireInventory:false]
+
+			[RequiredOffers:WW2-Vehicle-FrancescoCrispi]
+			[RequiredOffers:WW2-Vehicle-Ro43]
+			</Description>
+		</EntityComponent>
+		<!-- Recon seaplane deeds, Gray airfields (War Level 2). A second seaplane: add its RequiredOffers line and raise both counts. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Profile-ReconSeaplanes-Gray</SubtypeId>
+			</Id>
+			<Description>
+			[MES Store]
+			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
 			[MinOfferItems:1]
 			[MaxOfferItems:1]
 			[ItemsRequireInventory:false]
 
-			[RequiredOffers:WW2-Vehicle-FrancescoCrispi]
+			[RequiredOffers:WW2-Vehicle-Ro43]
 			</Description>
 		</EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -328,11 +346,12 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
-			[MinOfferItems:1]
-			[MaxOfferItems:1]
+			[MinOfferItems:2]
+			[MaxOfferItems:2]
 			[ItemsRequireInventory:false]
 
 			[RequiredOffers:WW2-Vehicle-Littorio]
+			[RequiredOffers:WW2-Vehicle-Aquila]
 			</Description>
 		</EntityComponent>
 
@@ -366,11 +385,28 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
+			[MinOfferItems:2]
+			[MaxOfferItems:2]
+			[ItemsRequireInventory:false]
+
+			[RequiredOffers:WW2-Vehicle-Bougainville]
+			[RequiredOffers:WW2-Vehicle-Loire130]
+			</Description>
+		</EntityComponent>
+		<!-- Recon seaplane deeds, Green airfields (War Level 2). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Profile-ReconSeaplanes-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Store]
+			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
 			[MinOfferItems:1]
 			[MaxOfferItems:1]
 			[ItemsRequireInventory:false]
 
-			[RequiredOffers:WW2-Vehicle-Bougainville]
+			[RequiredOffers:WW2-Vehicle-Loire130]
 			</Description>
 		</EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -381,11 +417,12 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-PortCatalog.xml]
-			[MinOfferItems:1]
-			[MaxOfferItems:1]
+			[MinOfferItems:2]
+			[MaxOfferItems:2]
 			[ItemsRequireInventory:false]
 
 			[RequiredOffers:WW2-Vehicle-Strasbourg]
+			[RequiredOffers:WW2-Vehicle-Bearn]
 			</Description>
 		</EntityComponent>
 
@@ -474,9 +511,10 @@
 			[MaxOrderItems:0]
 			[ItemsRequireInventory:false]
 			[RequiredOffers:WW2-Supply-Rifle-SMLE]
-			[RequiredOffers:WW2-Supply-Ammo-SMLE]
 			[RequiredOffers:WW2-Supply-Rifle-Carcano]
 			[RequiredOffers:WW2-Supply-Ammo-Rifle]
+			[RequiredOffers:WW2-Supply-Rifle-BoysAT]
+			[RequiredOffers:WW2-Supply-Ammo-ATRifle]
 			[RequiredOrders:WW2-Supply-Buy-SteelPlate]
 			[RequiredOrders:WW2-Supply-Buy-Construction]
 			[RequiredOrders:WW2-Supply-Buy-InteriorPlate]

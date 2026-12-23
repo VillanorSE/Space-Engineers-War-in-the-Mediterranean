@@ -115,7 +115,33 @@
 
     </Faction>
 
-  
+<!-- Spanish Authorities (Spain phase 2, owner 2026-12-19): Cartagena HQ, neutral contracts for everyone. Own reputation, moved
+	 only by the Spanish contracts (SpanishContracts.cs); never a side. Same reputation set-up as GRAY/GREEN (not static, no
+	 StartingReputation); Type Trader like TRADER. The tag stays in saves forever: never rename it. -->
+	<Faction Tag="ESP" Founder="The Governor">
+      <Id>
+        <TypeId>MyObjectBuilder_FactionDefinition</TypeId>
+        <SubtypeId>WW2-Spain</SubtypeId>
+      </Id>
+      <DisplayName>Spanish Authorities</DisplayName>
+	  <Description>The neutral Spanish state. Its harbour office at Cartagena offers civilian work to anyone, whatever their side.</Description>
+      <IsDefault>true</IsDefault>
+	  <DefaultRelation>Neutral</DefaultRelation>
+	  <DefaultRelationToPlayers>Neutral</DefaultRelationToPlayers>
+	  <AcceptHumans>false</AcceptHumans>
+      <AutoAcceptMember>false</AutoAcceptMember>
+	  <StartingBalance>1000000000000</StartingBalance>
+	  <Type>Trader</Type>
+	  <DiscoveredByDefault>true</DiscoveredByDefault>
+	  <StaticReputation>false</StaticReputation>
+	  <EnableFriendlyFire>false</EnableFriendlyFire>
+	  <FactionIcon>Textures\FactionLogo\Builders\BuilderIcon_4.dds</FactionIcon>
+	  <BackgroundColor R="0" G="0" B="0" />
+	  <IconColor R="255" G="255" B="255" />
+
+    </Faction>
+
+
 <!-- Vanilla factions overridden so they are not created in the scenario (IsDefault false, not discovered).
      Same pattern as the GVK server's factions.sbc. -->
 	<Faction Tag="SPRT" Founder="Space Pirates">

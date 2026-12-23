@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!-- WWII aerial torpedo rack (twin rails, crutch yokes) in 1:1 small-grid scale, one torpedo.
+     Vanilla component costs only; ShipCore SpecialWeapons weight 2. Top mountpoint, 11 small conveyor ports on top;
+     one inventory detector over the sides and bottom for hand loading. WeaponCore part WitM_TorpedoRack. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <CubeBlocks>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_TorpedoRack</SubtypeId>
+      </Id>
+      <DisplayName>Torpedo Rack</DisplayName>
+      <Description>Small 1x1x11 top-mounted aerial torpedo rack carrying one torpedo. Drop from 10-100 m above the water, flying level; the torpedo settles at 2 m depth, turns gently toward the target for 15 s, then runs straight at 52 m/s out to 4 km. Arms 150 m after it enters the water. Feeds from small conveyors on top. Load by hand from either side or from below. Uses Torpedo ammo.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_TorpedoRack.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="11" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Torpedo\WitM_TorpedoRack.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="10" />
+        <Component Subtype="Construction" Count="10" />
+        <Component Subtype="SmallTube" Count="10" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="6" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="11.00" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Torpedo\WitM_TorpedoRack_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Torpedo\WitM_TorpedoRack_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_TorpedoRack</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="0" z="5" />
+      <BuildTimeSeconds>20</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>1.000</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>100</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+  </CubeBlocks>
+</Definitions>

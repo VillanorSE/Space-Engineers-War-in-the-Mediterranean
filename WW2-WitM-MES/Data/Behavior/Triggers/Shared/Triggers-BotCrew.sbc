@@ -189,6 +189,2584 @@
 			</Description>
         </EntityComponent>
 
+	<!-- Keen bots step 3b: a crew of 10 spawns ONCE when a player comes within 300 m, and the Spawn trigger then switches itself off,
+	     so there are no replacements. Watch (player within 400 m) keeps restarting Rearm's cooldown; Rearm (no player within 400 m) fires
+	     only after 150 s of that, which is longer than Keen's 120 s bot sweep, and switches Spawn back on. Spawn also needs 0 crew bots left,
+	     so a crew never exceeds 10. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-10-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenCrew-Italian-10-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenCrew-Italian-10-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-10-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-Italian]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-10-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:10]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-VanillaSoldier]
+			[BotSpawnBlockOverrides:MyObjectBuilder_CubeBlock/LargeBlockConsoleModule]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenCrew-Italian-10-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-10-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenCrew-Italian-10-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-10-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenCrew-Italian-10-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-10-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenCrew-Italian-10-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-10-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenCrew-Italian-10-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-10-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenCrew-French-10-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenCrew-French-10-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-10-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-French]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-10-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:10]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-FrenchSoldier]
+			[BotSpawnBlockOverrides:MyObjectBuilder_CubeBlock/LargeBlockConsoleModule]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenCrew-French-10-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-10-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenCrew-French-10-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-10-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenCrew-French-10-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-10-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenCrew-French-10-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-10-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenCrew-French-10-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+	<!-- Keen bots step 4: same one-shot crew pattern as the Manufactory (step 3b), for crews of 3 and 5. Italian at Gray bases, French at Green bases. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-3-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenCrew-Italian-3-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenCrew-Italian-3-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-3-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-Italian]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-3-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:3]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Italian-Base]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenCrew-Italian-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-3-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenCrew-Italian-3-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-3-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenCrew-Italian-3-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-3-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenCrew-Italian-3-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-3-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenCrew-Italian-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-3-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenCrew-French-3-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenCrew-French-3-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-3-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-French]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-3-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:3]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-French-Base]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenCrew-French-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-3-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenCrew-French-3-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-3-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenCrew-French-3-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-3-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenCrew-French-3-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-3-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenCrew-French-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-5-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenCrew-Italian-5-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenCrew-Italian-5-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-5-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-Italian]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-5-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:5]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Italian-Base]
+			[BotSpawnBlockOverrides:MyObjectBuilder_CubeBlock/WitM_NoSpawnBlock]
+			[BotSpawnPointOverrides:{X:15 Y:4.5 Z:0}]
+			[BotSpawnPointOverrides:{X:-15 Y:4.5 Z:0}]
+			[BotSpawnPointOverrides:{X:0 Y:4.5 Z:15}]
+			[BotSpawnPointOverrides:{X:0 Y:4.5 Z:-15}]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenCrew-Italian-5-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-5-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenCrew-Italian-5-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-5-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenCrew-Italian-5-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-5-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenCrew-Italian-5-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-Italian-5-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenCrew-Italian-5-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-5-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenCrew-French-5-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenCrew-French-5-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-5-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-French]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-5-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:5]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-French-Base]
+			[BotSpawnBlockOverrides:MyObjectBuilder_CubeBlock/WitM_NoSpawnBlock]
+			[BotSpawnPointOverrides:{X:15 Y:4.5 Z:0}]
+			[BotSpawnPointOverrides:{X:-15 Y:4.5 Z:0}]
+			[BotSpawnPointOverrides:{X:0 Y:4.5 Z:15}]
+			[BotSpawnPointOverrides:{X:0 Y:4.5 Z:-15}]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenCrew-French-5-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-5-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenCrew-French-5-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-5-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenCrew-French-5-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-5-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenCrew-French-5-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenCrew-French-5-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenCrew-French-5-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+	<!-- Keen bots step 4b: ship crews (seated spawn, then Eject) and gated airfield/depot crews (switched on at capture). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenShip-Italian-2-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenShip-Italian-2-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-Italian]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:2]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Italian-Ship]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-Italian-2-Spawn-Trigger]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-Italian-2-Eject-Trigger]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-Italian-2-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenShip-Italian-2-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-Italian-2-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenShip-Italian-2-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-Italian-2-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Eject-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:Timer]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:8000]
+			[MaxCooldownMs:8001]
+
+			[Actions:WW2-KeenShip-Italian-2-Eject-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-2-Eject-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EjectBotsFromSeats:true]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-Italian-2-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenShip-Italian-3-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenShip-Italian-3-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-Italian]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:3]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Italian-Ship]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-Italian-3-Spawn-Trigger]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-Italian-3-Eject-Trigger]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-Italian-3-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenShip-Italian-3-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-Italian-3-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenShip-Italian-3-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-Italian-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Eject-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:Timer]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:8000]
+			[MaxCooldownMs:8001]
+
+			[Actions:WW2-KeenShip-Italian-3-Eject-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-3-Eject-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EjectBotsFromSeats:true]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-Italian-3-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenShip-Italian-5-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenShip-Italian-5-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-Italian]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:5]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Italian-Ship]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-Italian-5-Spawn-Trigger]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-Italian-5-Eject-Trigger]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-Italian-5-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenShip-Italian-5-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-Italian-5-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenShip-Italian-5-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-Italian-5-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Eject-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:Timer]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:8000]
+			[MaxCooldownMs:8001]
+
+			[Actions:WW2-KeenShip-Italian-5-Eject-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-5-Eject-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EjectBotsFromSeats:true]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-Italian-5-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenShip-Italian-10-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenShip-Italian-10-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-Italian]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:10]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Italian-Ship]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-Italian-10-Spawn-Trigger]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-Italian-10-Eject-Trigger]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-Italian-10-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenShip-Italian-10-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-Italian-10-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenShip-Italian-10-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-Italian-10-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Eject-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:Timer]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:8000]
+			[MaxCooldownMs:8001]
+
+			[Actions:WW2-KeenShip-Italian-10-Eject-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-Italian-10-Eject-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EjectBotsFromSeats:true]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-Italian-10-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-Italian-3-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenGate-Italian-3-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenGate-Italian-3-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-Italian-3-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-Italian]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-Italian-3-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:3]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Italian-Base]
+			[BotTags:WitM-Crew-Italian]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenGate-Italian-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-Italian-3-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenGate-Italian-3-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-Italian-3-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenGate-Italian-3-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-Italian-3-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenGate-Italian-3-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-Italian-3-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenGate-Italian-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenShip-French-2-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenShip-French-2-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-French]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:2]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-French-Ship]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-French-2-Spawn-Trigger]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-French-2-Eject-Trigger]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-French-2-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenShip-French-2-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-French-2-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenShip-French-2-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-French-2-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Eject-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:Timer]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:8000]
+			[MaxCooldownMs:8001]
+
+			[Actions:WW2-KeenShip-French-2-Eject-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-2-Eject-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EjectBotsFromSeats:true]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-French-2-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenShip-French-3-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenShip-French-3-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-French]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:3]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-French-Ship]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-French-3-Spawn-Trigger]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-French-3-Eject-Trigger]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-French-3-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenShip-French-3-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-French-3-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenShip-French-3-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-French-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Eject-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:Timer]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:8000]
+			[MaxCooldownMs:8001]
+
+			[Actions:WW2-KeenShip-French-3-Eject-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-3-Eject-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EjectBotsFromSeats:true]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-French-3-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenShip-French-5-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenShip-French-5-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-French]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:5]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-French-Ship]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-French-5-Spawn-Trigger]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-French-5-Eject-Trigger]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-French-5-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenShip-French-5-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-French-5-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenShip-French-5-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-French-5-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Eject-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:Timer]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:8000]
+			[MaxCooldownMs:8001]
+
+			[Actions:WW2-KeenShip-French-5-Eject-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-5-Eject-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EjectBotsFromSeats:true]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-French-5-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenShip-French-10-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenShip-French-10-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-French]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:10]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-French-Ship]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-French-10-Spawn-Trigger]
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-French-10-Eject-Trigger]
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-French-10-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenShip-French-10-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenShip-French-10-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenShip-French-10-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenShip-French-10-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Eject-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:Timer]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:8000]
+			[MaxCooldownMs:8001]
+
+			[Actions:WW2-KeenShip-French-10-Eject-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenShip-French-10-Eject-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EjectBotsFromSeats:true]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenShip-French-10-Eject-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-French-3-Spawn-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerNear]
+			[TargetDistance:300]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Conditions:WW2-KeenGate-French-3-Empty-Condition]
+			[ConditionCheckResetsTimer:true]
+			[Actions:WW2-KeenGate-French-3-Spawn-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-French-3-Empty-Condition</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Condition]
+
+			[UseConditions:true]
+			[CheckBotsRemaining:true]
+			[CheckBotTags:WitM-Crew-French]
+			[MaxRemainingBots:0]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-French-3-Spawn-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[AddBotsToGrid:true]
+			[BotCount:3]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-French-Base]
+			[BotTags:WitM-Crew-French]
+
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-KeenGate-French-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-French-3-Watch-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerNear]
+			[TargetDistance:400]
+
+			[StartsReady:true]
+			[MaxActions:-1]
+			[MinCooldownMs:5000]
+			[MaxCooldownMs:5001]
+
+			[Actions:WW2-KeenGate-French-3-Watch-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-French-3-Watch-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[ResetCooldownTimeOfTriggers:true]
+			[ResetTriggerCooldownNames:WW2-KeenGate-French-3-Rearm-Trigger]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-French-3-Rearm-Trigger</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:false]
+			[Type:PlayerFar]
+			[TargetDistance:400]
+
+			[StartsReady:false]
+			[MaxActions:-1]
+			[MinCooldownMs:150000]
+			[MaxCooldownMs:150001]
+
+			[Actions:WW2-KeenGate-French-3-Rearm-Action]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-KeenGate-French-3-Rearm-Action</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableTriggers:true]
+			[EnableTriggerNames:WW2-KeenGate-French-3-Spawn-Trigger]
+
+			</Description>
+        </EntityComponent>
+
 	<!-- End vanilla combat NPC trial -->
 
 	</EntityComponents>

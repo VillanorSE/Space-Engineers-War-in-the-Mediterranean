@@ -66,6 +66,7 @@ define UTIL    Assembler,Refinery,SurvivalKit,MedicalRoom,CryoChamber,OxygenGene
 
 # --- 1. Ship cores ---
 rule Cores * FunctionalBlock WW2-Core-*
+rule Cores * UpgradeModule WW2-HeavyBomberModule
 
 # --- 2. Exceptions that the type rules below would put in the wrong tab ---
 rule Decor       2289675817 * *
@@ -94,7 +95,7 @@ rule WpnNaval    @NAVAL @WEAPON *
 rule WpnNaval    * ConveyorSorter WitM_130Quad*
 rule WpnNaval    2685161727 * Torpedo*
 rule WpnAir      * LargeGatlingTurret WitM_Breda2065_AA,WitM_GlazedTurret_*,WitM_PintleGun_*
-rule WpnAir      * ConveyorSorter WitM_FixedMG*,WitM_FixedHMG*
+rule WpnAir      * ConveyorSorter WitM_FixedMG*,WitM_FixedHMG*,WitM_Breda3754_Fixed*,WitM_BombRack_*
 rule WpnGround   * LargeGatlingTurret WitM_Breda38*
 rule WpnGround   * ConveyorSorter WitM_Breda2065_Fixed*
 rule WpnGround   * ConveyorSorter WitM_SA18_Fixed*

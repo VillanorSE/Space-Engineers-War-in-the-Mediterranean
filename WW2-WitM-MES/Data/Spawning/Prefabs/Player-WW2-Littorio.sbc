@@ -43276,53 +43276,45 @@ Thrust 0%</Text>
 / //// / Villanor's Ship Control Script / //// /
 War in the Mediterranean (WW2-WitM). Questions and bug reports: Villanor.
 
-Helm for surface ships:
-- W / S taps step the throttle: Full Reverse, Stop, 1/4, 1/2, 3/4, Full (like Klime's ShipThrottle).
-  Thrust ramps to the new setting and holds when you leave the helm. The script starts at Stop (paste,
-  spawn, world load).
-  With the WW2-WitM Framework mod the taps come from the mod, which ignores them while chat or a menu is open.
-- A / D steer through the gyros. They also fire side thrusters (the game does that), so the ship slides and turns.
-  Docking mode (argument "dock", handy on a toolbar) leaves A / D to the side thrusters only: no turning. Throttle
-  and leveling work as usual. It is off again after a recompile or world reload.
-  Replace (or turn off) the ship's old alignment script: two scripts on the
-  same gyros cancel each other, and the helm screen warns about it.
+Keeps a surface ship level. The WW2-WitM Framework mod does the throttle (W / S), the braking at Stop and the turning
+(A / D); up to 1.14 this script did those too. A ship that still has 1.x works as before: the mod then leaves it alone.
 - In gravity the gyros keep the ship level (pitch and roll), all the time by default. A deadzone leaves a smaller
   tilt alone and levels past it: set it with the argument "deadzone 3", or "deadzone+" / "deadzone-" (1 degree
   steps, handy on a toolbar), or in Custom Data. A hull that lists on its own pulses with a deadzone: keep it at 0.
-Propulsion: thrusters in groups whose name ends in "Propellers", else every thruster on the helm's grid that
-faces forward or back. Gyros: all gyros on the helm's grid, ship rudders included. A name containing "Exclude"
-skips a thruster or gyro.
-The throttle shows on each helm's screen (Custom Data picks which; -1 = off), on LCDs with [Throttle] in their
-name, and on this PB's screen, which the Framework mod copies to the pilot's HUD (Text HUD API).
-Inertia dampeners turn off when the throttle leaves Stop and on again at Stop. At Stop the script also brakes with
-the propulsion thrusters (reverse ones while moving ahead, forward ones while moving astern) until the ship is
-nearly still, then leaves the rest to the dampeners. "Brake at Stop" in Custom Data turns this off.
-Arguments: up, down, stop, full, reverse, level (toggle), level_on, level_off, dock (toggle), dock_on, dock_off,
-deadzone &lt;degrees&gt;, deadzone+, deadzone-, rescan
-(the Framework mod also sends key_up, key_down and keys_mod)
-Settings are in Custom Data. Leveling is based on Whiplash141's Gravity Alignment Systems v25 (WASD mod).
+- The mod gives the turn rate; this script puts it on the same gyros, so only one hand holds them.
+  Replace (or turn off) the ship's old alignment script: two scripts on the
+  same gyros cancel each other, and the helm screen warns about it.
+- The throttle and the warnings show on each helm's screen (Custom Data picks which; -1 = off), on LCDs with
+  [Throttle] in their name, and on this PB's screen. The mod shows them on the pilot's HUD (Text HUD API).
+- Without the mod there is no throttle; A / D still turn the ship.
+Gyros: all gyros on the helm's grid, ship rudders included. A name containing "Exclude" skips a gyro (or, for the
+mod, a thruster).
+Arguments, handy on a toolbar: level (toggle), level_on, level_off, deadzone &lt;degrees&gt;, deadzone+, deadzone-, rescan;
+passed on to the mod: up, down, stop, full, reverse, dock (toggle), dock_on, dock_off. Docking mode leaves A / D to the
+side thrusters only: no turning.
+Settings are in Custom Data, the mod's throttle and turning ones too; the mod reads a change within 5 seconds, this
+script after "rescan". Leveling is based on Whiplash141's Gravity Alignment Systems v25 (WASD mod).
 */
 
-const string VERSION = "1.14";
-const double BRAKE_FULL_MPS = 5;    // full braking thrust at or above this speed, less below
-const double BRAKE_DONE_MPS = 0.2;  // below this the dampeners finish the stop
-const double BRAKE_RAMP = 1;        // thrust change per second at Stop (faster than the throttle ramp)
+const string VERSION = "2.0";
+const string MARKER = "SHIP THROTTLE"; // first line on the screens; "THROTTLE" alone tells the mod that a 1.x script runs
 const string DEADZONE_KEY = "Level deadzone degrees";
 const string INI_SECTION = "Ship Control";
-const double DT = 10.0 / 60.0; // control step: every 10 ticks
+const double DT = 10.0 / 60.0; // Update10
 
-string groupSuffix = "Propellers", excludeTag = "Exclude", lcdTag = "[Throttle]";
-double rampPerSecond = 0.3, reverseThrust = 1, yawRate = 0.5, yawRampPerSecond = 1;
+string excludeTag = "Exclude", lcdTag = "[Throttle]";
+double yawRate = 0.5, yawRampPerSecond = 1; // only used without the mod
 double kP = 2, kD = 0.5, deadzoneDeg = 0;
 const double LEVEL_DONE_DEG = 0.5; // once past the deadzone, level to within this
-bool dampenersAtStop = true, brakeAtStop = true, braking, level = true, dock;
+bool level = true;
 int helmScreen = 0;
 
-static readonly string[] STEPS = { "FULL REVERSE", "STOP", "1/4", "1/2", "3/4", "FULL" };
-int state; // -1 reverse, 0 stop, 1..4 quarters
-float fwd, rev, lastZ;
-double yaw, lastPitch, lastRoll;
-bool havePrev, gyrosOn, showClash, gyrosOff, modKeys, fixPitch, fixRoll, dirty = true;
+// The mod's side: null = no mod, or not for this ship. NaN as the turn rate = hands off the gyros.
+ITerminalProperty&lt;float&gt; modYaw;
+ITerminalProperty&lt;string&gt; modText;
+string throttleText;
+double yaw, lastYaw, lastPitch, lastRoll;
+bool havePrev, gyrosOn, showClash, gyrosOff, fixPitch, fixRoll, dirty = true;
 int tick, clashSteps;
 Vector3 set0;
 IMyGyro gyro0;
@@ -43330,49 +43322,48 @@ string status = "";
 
 IMyShipController ctrl;
 readonly List&lt;IMyShipController&gt; ctrls = new List&lt;IMyShipController&gt;();
-readonly List&lt;IMyThrust&gt; fwdThr = new List&lt;IMyThrust&gt;(), revThr = new List&lt;IMyThrust&gt;(), tmpThr = new List&lt;IMyThrust&gt;(), grpThr = new List&lt;IMyThrust&gt;();
 readonly List&lt;IMyGyro&gt; gyros = new List&lt;IMyGyro&gt;(), oldGyros = new List&lt;IMyGyro&gt;(), rudders = new List&lt;IMyGyro&gt;();
 int ruddersOff;
 readonly List&lt;IMyTextPanel&gt; lcds = new List&lt;IMyTextPanel&gt;();
 readonly List&lt;IMyTextSurface&gt; screens = new List&lt;IMyTextSurface&gt;();
 readonly HashSet&lt;IMyTextSurface&gt; styled = new HashSet&lt;IMyTextSurface&gt;();
-readonly List&lt;IMyBlockGroup&gt; groups = new List&lt;IMyBlockGroup&gt;();
 readonly StringBuilder sb = new StringBuilder();
 readonly MyIni ini = new MyIni();
 
 Program()
 {
-    // Start at Stop: a pasted, projected or spawned ship (or a reloaded world) must not keep old overrides.
+    Me.GetSurface(0).WriteText(MARKER); // before anything reads a 1.x script's text from it
     ReadConfig();
     Scan();
-    SetThrust(fwdThr, 0f);
-    SetThrust(revThr, 0f);
-    Runtime.UpdateFrequency = UpdateFrequency.Update1;
+    Runtime.UpdateFrequency = UpdateFrequency.Update10;
 }
 
 void Main(string arg, UpdateType src)
 {
     if (arg.Length &gt; 0) Command(arg.Trim().ToLower());
     Echo(status);
-    if ((src &amp; UpdateType.Update1) == 0) return;
+    if ((src &amp; UpdateType.Update10) == 0) return;
 
-    if (++tick % 300 == 0 || ctrl == null || ctrl.Closed) Scan();
+    if (++tick % 30 == 0 || ctrl == null || ctrl.Closed) Scan();
+    AskMod();
     if (ctrl == null) return;
-
-    // Without the Framework mod, taps are read here every tick so short presses are not missed.
-    if (!modKeys)
-    {
-        float z = ctrl.IsUnderControl ? ctrl.MoveIndicator.Z : 0f;
-        if (z &lt; -0.5f &amp;&amp; lastZ &gt;= -0.5f) SetState(state + 1);      // W
-        else if (z &gt; 0.5f &amp;&amp; lastZ &lt;= 0.5f) SetState(state - 1);   // S
-        lastZ = z;
-    }
-
-    if (tick % 10 != 0) return;
     PickController();
-    Throttle();
     Steer();
     if (dirty) Display();
+}
+
+void AskMod()
+{
+    if (modText == null)
+    {
+        var y = Me.GetProperty("WitM-ShipYaw");
+        var t = Me.GetProperty("WitM-ShipText");
+        if (y == null || t == null) return;
+        modYaw = y.As&lt;float&gt;();
+        modText = t.As&lt;string&gt;();
+    }
+    string s = modText.GetValue(Me);
+    if (s != throttleText) { throttleText = s; dirty = true; }
 }
 
 void Command(string a)
@@ -43388,21 +43379,11 @@ void Command(string a)
     }
     switch (a)
     {
-        case "keys_mod": modKeys = true; break; // Framework mod reads W/S from now on
-        case "key_up": modKeys = true; SetState(state + 1); break;
-        case "key_down": modKeys = true; SetState(state - 1); break;
-        case "up": SetState(state + 1); break;
-        case "down": SetState(state - 1); break;
-        case "stop": SetState(0); break;
-        case "full": SetState(4); break;
-        case "reverse": SetState(-1); break;
         case "level": level = !level; dirty = true; break;
         case "level_on": level = true; dirty = true; break;
         case "level_off": level = false; dirty = true; break;
-        case "dock": dock = !dock; dirty = true; break;
-        case "dock_on": dock = true; dirty = true; break;
-        case "dock_off": dock = false; dirty = true; break;
-        case "rescan": ReadConfig(); Scan(); break;
+        case "rescan": ReadConfig(); Scan(); if (modText != null) modText.SetValue(Me, a); break;
+        default: if (modText != null) modText.SetValue(Me, a); break; // throttle and docking
     }
 }
 
@@ -43416,56 +43397,23 @@ void SetDeadzone(double d)
     dirty = true;
 }
 
-void SetState(int n)
-{
-    n = MathHelper.Clamp(n, -1, 4);
-    if (n == state) return;
-    bool wasStop = state == 0;
-    state = n;
-    dirty = true;
-    if (dampenersAtStop &amp;&amp; ctrl != null &amp;&amp; wasStop != (state == 0)) ctrl.DampenersOverride = state == 0;
-}
-
-void Throttle()
-{
-    float tf = state &gt; 0 ? state * 0.25f : 0f, tr = state &lt; 0 ? (float)reverseThrust : 0f;
-    bool b = false;
-    if (state == 0 &amp;&amp; brakeAtStop)
-    {
-        double v = ctrl.GetShipVelocities().LinearVelocity.Dot(ctrl.WorldMatrix.Forward); // + = moving ahead
-        if (Math.Abs(v) &gt; BRAKE_DONE_MPS)
-        {
-            float t = (float)MathHelper.Clamp(Math.Abs(v) / BRAKE_FULL_MPS, 0.05, 1);
-            if (v &gt; 0) tr = t; else tf = t;
-            b = true;
-        }
-    }
-    if (b != braking) { braking = b; dirty = true; }
-    float step = (float)((state == 0 ? BRAKE_RAMP : rampPerSecond) * DT);
-    float nf = Approach(fwd, tf, step);
-    float nr = Approach(rev, tr, step);
-    if (nf != fwd || nr != rev) dirty = true;
-    fwd = nf; rev = nr;
-    SetThrust(fwdThr, fwd);
-    SetThrust(revThr, rev);
-}
-
-void SetThrust(List&lt;IMyThrust&gt; list, float v)
-{
-    foreach (var t in list)
-        if (Math.Abs(t.ThrustOverridePercentage - v) &gt; 1e-4f) t.ThrustOverridePercentage = v;
-}
-
 void Steer()
 {
-    bool piloted = ctrl.IsUnderControl;
-    yaw = Approach(yaw, piloted &amp;&amp; !dock ? ctrl.MoveIndicator.X * yawRate : 0, yawRampPerSecond * DT);
+    if (throttleText == null) yaw = Approach(yaw, ctrl.IsUnderControl ? ctrl.MoveIndicator.X * yawRate : 0, yawRampPerSecond * DT);
+    else yaw = modYaw.GetValue(Me);
 
     int off = 0;
     foreach (var r in rudders) if (!r.Enabled) off++;
     if (off != ruddersOff) { ruddersOff = off; dirty = true; }
 
     if (gyros.Count == 0) return;
+    if (double.IsNaN(yaw)) // a 1.x script on this ship holds the gyros
+    {
+        if (gyrosOn) ReleaseGyros();
+        yaw = 0;
+        havePrev = false;
+        return;
+    }
 
     // Another script (an old alignment PB) writing the same gyros cancels A/D: spot it by our last values changing.
     var g0 = gyros[0];
@@ -43480,7 +43428,9 @@ void Steer()
     Vector3D g = ctrl.GetNaturalGravity();
     double gl = g.LengthSquared();
     bool levelNow = level &amp;&amp; gl &gt; 1e-6;
-    if (!levelNow &amp;&amp; yaw == 0)
+    bool turnEnds = yaw == 0 &amp;&amp; lastYaw != 0; // one step held at zero stops the turn; free gyros would let it drift on
+    lastYaw = yaw;
+    if (!levelNow &amp;&amp; yaw == 0 &amp;&amp; !turnEnds)
     {
         if (gyrosOn) ReleaseGyros(); // nothing to do: gyros back to normal
         havePrev = false;
@@ -43534,7 +43484,7 @@ void PickController()
 {
     if (ctrl.IsUnderControl) return;
     foreach (var c in ctrls)
-        if (c.IsUnderControl &amp;&amp; c.CanControlShip) { ctrl = c; lastZ = 0; return; }
+        if (c.IsUnderControl &amp;&amp; c.CanControlShip) { ctrl = c; return; }
 }
 
 void Scan()
@@ -43548,24 +43498,6 @@ void Scan()
     }
     var grid = ctrl.CubeGrid;
 
-    // Propulsion: "...Propellers" groups first, else all thrusters on the helm's grid.
-    tmpThr.Clear();
-    GridTerminalSystem.GetBlockGroups(groups, gr =&gt; gr.Name.EndsWith(groupSuffix));
-    foreach (var gr in groups)
-    {
-        gr.GetBlocksOfType(grpThr, t =&gt; t.CubeGrid == grid);
-        foreach (var t in grpThr) if (!tmpThr.Contains(t)) tmpThr.Add(t);
-    }
-    if (tmpThr.Count == 0) GridTerminalSystem.GetBlocksOfType(tmpThr, t =&gt; t.CubeGrid == grid);
-    fwdThr.Clear(); revThr.Clear();
-    Vector3D f = ctrl.WorldMatrix.Forward;
-    foreach (var t in tmpThr)
-    {
-        if (t.CustomName.Contains(excludeTag)) continue;
-        double d = t.WorldMatrix.Forward.Dot(f); // a thruster's Forward is its exhaust direction
-        if (d &lt; -0.9) fwdThr.Add(t); else if (d &gt; 0.9) revThr.Add(t);
-    }
-
     oldGyros.Clear(); oldGyros.AddRange(gyros);
     GridTerminalSystem.GetBlocksOfType(gyros, gy =&gt; gy.CubeGrid == grid &amp;&amp; !gy.CustomName.Contains(excludeTag));
     // The Gyro Ship Rudders mod left idle rudders at 0.1% power, and a removed mod never sets it back.
@@ -43576,7 +43508,7 @@ void Scan()
     foreach (var gy in oldGyros) if (!gyros.Contains(gy)) { gy.Pitch = 0; gy.Yaw = 0; gy.Roll = 0; gy.GyroOverride = false; }
     GridTerminalSystem.GetBlocksOfType(lcds, p =&gt; p.CustomName.Contains(lcdTag));
     screens.Clear();
-    screens.Add(Me.GetSurface(0)); // the WW2-WitM Framework mod copies this screen to the pilot's HUD
+    screens.Add(Me.GetSurface(0));
     foreach (var p in lcds) screens.Add(p);
     if (helmScreen &gt;= 0)
         foreach (var c in ctrls)
@@ -43621,12 +43553,6 @@ void Display()
 {
     dirty = false;
     sb.Clear();
-    sb.Append("THROTTLE\n");
-    for (int i = 4; i &gt;= -1; i--)
-        sb.Append(i == state ? "&gt; " : "  ").Append(STEPS[i + 1].PadRight(12)).Append(i == state ? " &lt;\n" : "  \n");
-    if (braking) sb.Append("\nBraking");
-    else sb.Append("\nThrust ").Append(Math.Round((state &lt; 0 ? -rev : fwd) * 100)).Append('%');
-    if (dock) sb.Append("\nDOCKING: A/D strafe only");
     if (!level) sb.Append("\nLeveling off");
     else if (deadzoneDeg &gt; 0) sb.Append("\nLevel deadzone ").Append(deadzoneDeg).Append(" deg");
     if (showClash) sb.Append("\n! Another script or mod is\nusing the gyros: turn it off")
@@ -43635,8 +43561,13 @@ void Display()
     else if (gyrosOff) sb.Append("\n! Gyros off or unpowered:\nno steering or leveling");
     if (ruddersOff &gt; 0) sb.Append("\n! ").Append(ruddersOff).Append(ruddersOff == 1 ? " rudder" : " rudders")
         .Append(" off: placement?\nsee the rudder's terminal");
+    string notes = sb.ToString();
+    // Sent again after every scan: the mod may have met this ship anew.
+    if (modText != null) modText.SetValue(Me, "note:" + notes);
+    sb.Clear();
+    sb.Append(throttleText ?? MARKER + "\n! No throttle here:\nneeds the WW2-WitM\nFramework mod").Append(notes);
     foreach (var t in screens) t.WriteText(sb);
-    sb.Append("\nThrusters ").Append(fwdThr.Count).Append(" ahead / ").Append(revThr.Count).Append(" astern, gyros ").Append(gyros.Count)
+    sb.Append("\nGyros ").Append(gyros.Count)
         .Append(", rudders ").Append(rudders.Count);
     sb.Append("\nShip Control ").Append(VERSION);
     status = sb.ToString();
@@ -43645,20 +43576,21 @@ void Display()
 void ReadConfig()
 {
     ini.TryParse(Me.CustomData);
-    groupSuffix = Get("Thruster group suffix", groupSuffix);
+    // The mod reads these; listed here so they are in Custom Data to change.
+    Get("Thruster group suffix", "Propellers");
+    Get("Throttle ramp per second", 0.3);
+    Get("Reverse thrust", 1.0);
+    Get("Dampeners on at Stop", true);
+    Get("Brake at Stop", true);
     excludeTag = Get("Exclude name tag", excludeTag);
     lcdTag = Get("Status LCD name tag", lcdTag);
     helmScreen = (int)Get("Helm screen index (-1 off)", (double)helmScreen);
-    rampPerSecond = Get("Throttle ramp per second", rampPerSecond);
-    reverseThrust = MathHelper.Clamp(Get("Reverse thrust", reverseThrust), 0, 1);
     yawRate = Get("Yaw rate", yawRate);
     yawRampPerSecond = Get("Yaw ramp per second", yawRampPerSecond);
     kP = Get("Level gain P", kP);
     kD = Get("Level gain D", kD);
     ini.Delete(INI_SECTION, "Level deadband degrees"); // pre-1.8 name
     deadzoneDeg = MathHelper.Clamp(Get(DEADZONE_KEY, deadzoneDeg), 0, 45);
-    dampenersAtStop = Get("Dampeners on at Stop", dampenersAtStop);
-    brakeAtStop = Get("Brake at Stop", brakeAtStop);
     string s = ini.ToString();
     if (s != Me.CustomData) Me.CustomData = s;
 }
@@ -43667,7 +43599,6 @@ string Get(string k, string d) { if (!ini.ContainsKey(INI_SECTION, k)) ini.Set(I
 double Get(string k, double d) { if (!ini.ContainsKey(INI_SECTION, k)) ini.Set(INI_SECTION, k, d); return ini.Get(INI_SECTION, k).ToDouble(d); }
 bool Get(string k, bool d) { if (!ini.ContainsKey(INI_SECTION, k)) ini.Set(INI_SECTION, k, d); return ini.Get(INI_SECTION, k).ToBoolean(d); }
 
-static float Approach(float v, float t, float step) { return v &lt; t ? Math.Min(v + step, t) : Math.Max(v - step, t); }
 static double Approach(double v, double t, double step) { return v &lt; t ? Math.Min(v + step, t) : Math.Max(v - step, t); }
 </Program>
               <Storage />
@@ -57634,9 +57565,9 @@ public sealed class VariableReference
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>5</Amount>
+                          <Amount>7</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>YtD_light_basic_ammo</SubtypeName>
+                            <SubtypeName>WitM_Ammo_MG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -59329,7 +59260,7 @@ public sealed class VariableReference
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_LargeGatlingTurret">
-              <SubtypeName>YtD_6mm_Lmg_2_mounted</SubtypeName>
+              <SubtypeName>WitM_PintleGun_LMG_High</SubtypeName>
               <EntityId>76736063752866918</EntityId>
               <Min x="0" y="10" z="-7" />
               <ColorMaskHSV x="0.5638889" y="-0.68" z="-0.2" />
@@ -59343,16 +59274,16 @@ public sealed class VariableReference
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>10</Amount>
+                          <Amount>2</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>YtD_light_basic_ammo</SubtypeName>
+                            <SubtypeName>WitM_Ammo_MG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
                         </MyObjectBuilder_InventoryItem>
                       </Items>
                       <nextItemId>1</nextItemId>
-                      <Volume>0.18</Volume>
+                      <Volume>0.0161</Volume>
                       <Mass>9223372036854.775807</Mass>
                       <MaxItemCount>2147483647</MaxItemCount>
                       <Size xsi:nil="true" />
@@ -59366,7 +59297,7 @@ public sealed class VariableReference
                       <Repeat>true</Repeat>
                       <TimeToEvent>0</TimeToEvent>
                       <SetTimeMinutes>0</SetTimeMinutes>
-                      <TimerEnabled>false</TimerEnabled>
+                      <TimerEnabled>true</TimerEnabled>
                       <RemoveEntityOnTimer>false</RemoveEntityOnTimer>
                       <TimerType>Frame10</TimerType>
                       <FramesFromLastTrigger>0</FramesFromLastTrigger>
@@ -59375,13 +59306,13 @@ public sealed class VariableReference
                     </Component>
                   </ComponentData>
                   <ComponentData>
-                    <TypeId>MyModStorageComponent</TypeId>
+                    <TypeId>MyModStorageComponentBase</TypeId>
                     <Component xsi:type="MyObjectBuilder_ModStorageComponent">
                       <Storage>
                         <dictionary>
                           <item>
                             <Key>75bbb4f5-4fb9-4230-beef-bb79c9811501</Key>
-                            <Value>+nzaAQoJCAAQGR0AAAAAEswBCAASQS0AAEhDMjoIABAAGAAgACgAMABIAHgAgAEAkAEAoAEAsAEAwAEA0AEA2AEA6AEA8AEA+AEBsAIA0AIA4AIA6AIAGkQSCQ0AAAAAEAAgChgAIJeAgICAgICAAjAAOABAAEgAUiMaGwkAAAAAAAAAACEAAAAAAAAAADkAAAAAAAAAACAAKAAwACItCAAQACAAKgYgqv///wcyGwkAAAAAAAAAACEAAAAAAAAAADkAAAAAAAAAADgAKhAIACABKAAwADgKQAFIAFAACCI=</Value>
+                            <Value>+nzcAQoJCAAQZB0AAAAAEs4BCAASQy0AAMhDMjwIABAAGAAgACgAMABIAFgAeACAAQCQAQCgAQCwAQDAAQDQAQDYAQDoAQDwAQD4AQGwAgDQAgDgAgDoAgAaRBIJDQAAAAAQACBWGAAgl4CAgICAgIACMAA4AEAASABSIxobCQAAAAAAAAAAIQAAAAAAAAAAOQAAAAAAAAAAIAAoADAAIi0IABAAIAAqBiDM/P//BzIbCQAAAAAAAAAAIQAAAAAAAAAAOQAAAAAAAAAAOAAqEAgAIAEoADAAOABAAUgBUAEIIg==</Value>
                           </item>
                         </dictionary>
                       </Storage>
@@ -59389,12 +59320,11 @@ public sealed class VariableReference
                   </ComponentData>
                 </Components>
               </ComponentContainer>
-              <CustomName>Light Machine Gun - Tail</CustomName>
               <ShowOnHUD>false</ShowOnHUD>
               <ShowInTerminal>true</ShowInTerminal>
               <ShowInToolbarConfig>true</ShowInToolbarConfig>
               <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>2</NumberInGrid>
+              <NumberInGrid>1</NumberInGrid>
               <Enabled>true</Enabled>
               <IsShooting>false</IsShooting>
               <IsShootingFromTerminal>false</IsShootingFromTerminal>
@@ -59404,17 +59334,16 @@ public sealed class VariableReference
               <Range>0.1</Range>
               <RemainingAmmo>1</RemainingAmmo>
               <Target>0</Target>
-              <IsPotentialTarget>false</IsPotentialTarget>
+              <IsPotentialTarget>true</IsPotentialTarget>
               <PreviousControlledEntityId xsi:nil="true" />
               <Rotation>0</Rotation>
               <Elevation>0</Elevation>
               <GunBase>
                 <RemainingAmmo>1</RemainingAmmo>
-                <CurrentAmmoMagazineName>YtD_mid_medium_ammo</CurrentAmmoMagazineName>
+                <CurrentAmmoMagazineName>Energy</CurrentAmmoMagazineName>
                 <RemainingAmmosList />
                 <LastShootTime>0</LastShootTime>
               </GunBase>
-              <PreviousIdleRotationState>true</PreviousIdleRotationState>
               <TargetCharacters>true</TargetCharacters>
               <TargetingGroup />
               <Flags>

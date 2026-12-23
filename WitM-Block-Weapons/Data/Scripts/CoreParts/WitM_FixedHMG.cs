@@ -1,6 +1,6 @@
 // Fixed 12.7 mm heavy machine gun (Breda-SAFAT): WitM_FixedHMG and WitM_FixedHMG_Offset, 1x1x2 ConveyorSorter.
-// Fixed gun (no turret parts), 720 rpm burst (360 DPS / 450 vs Heavy), heat-limited to 150 sustained DPS
-// (HeatPerShot 3, HeatSinkRate 15, MaxHeat 200), interim CAP_50CalMag via WitM_HMG127_Ammo, MaxTrackingTime 300.
+// Fixed gun (no turret parts), 600 rpm (200 DPS / 250 vs Heavy), overheats after about 10 s
+// of fire, WitM_Ammo_HMG via WitM_HMG127_Ammo, MaxTrackingTime 300.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -72,7 +72,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Fixed HMG [12.7 mm]",
-                DeviateShotAngle = 0.18f,
+                DeviateShotAngle = 0.20f,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Advanced,
                 DelayCeaseFire = 0,
@@ -107,7 +107,7 @@ namespace Scripts
                     MaxElevation = 0,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.015f,
+                    InventorySize = 0.016f, // 2 Heavy MG Belts; 300 rounds with the loaded one
                     IdlePower = 0.005f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
@@ -125,18 +125,19 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 720,
+                    RateOfFire = 600,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 1,
                     MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 3,
-                    MaxHeat = 200,
-                    Cooldown = 0.95f,
-                    HeatSinkRate = 15,
-                    DegradeRof = true,
+                    HeatPerShot = 52, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
+                    DegradeRof = false,
                     ShotsInBurst = 0,
                     DelayAfterBurst = 0,
                     FireFull = false,
@@ -180,7 +181,7 @@ namespace Scripts
             },
             Ammos = new[]
             {
-                WitM_HMG127_Ammo,
+                WitM_HMG127_Ammo, WitM_HMG127_Plain,
             },
         };
     }

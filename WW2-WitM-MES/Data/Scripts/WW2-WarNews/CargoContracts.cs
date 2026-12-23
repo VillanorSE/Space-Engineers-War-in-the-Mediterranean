@@ -71,7 +71,10 @@ namespace WW2WitM.Supply
                 chatHooked = true;
             }
             if (isServer)
+            {
                 LoadBounties();
+                LoadRecon();
+            }
         }
 
         public override void BeforeStart()
@@ -110,8 +113,12 @@ namespace WW2WitM.Supply
                 MyAPIGateway.ContractSystem.CustomActivateContract -= OnAccepted;
             }
             if (isServer)
+            {
                 UnloadBounties();
-                UnloadRaid();
+                UnloadRecon();
+                PaidSpains.Clear();
+            }
+            UnloadRaid();
             State = new CargoState();
         }
 
@@ -150,6 +157,8 @@ namespace WW2WitM.Supply
                 SyncCopies();
                 CheckDanger();
                 BountyPass();
+                ReconPass();
+                SpainPass();
                 if (!dirty)
                     return;
                 dirty = false;
@@ -292,7 +301,7 @@ namespace WW2WitM.Supply
             foreach (var s in RefreshSites.All)
             {
                 Vector3D p;
-                if (s.Kind != SiteKind.Port || s.Group == site.Group || !SupplySites.Position(s, out p))
+                if (s.Kind != SiteKind.Port || s.Group == site.Group || s.Group == CartagenaGroup || !SupplySites.Position(s, out p))
                     continue;
                 double d = Vector3D.Distance(p, position) / 1000;
                 if (d < first) { second = first; first = d; }
@@ -369,6 +378,12 @@ namespace WW2WitM.Supply
                 var b = BountyByGameId(contractId);
                 if (b != null)
                     return b.Player == 0 && BountyRefusal(b, identity) == null ? MyActivationCustomResults.Success : MyActivationCustomResults.Fail_General;
+                var r = ReconByGameId(contractId);
+                if (r != null)
+                    return r.Player == 0 && ReconRefusal(r, identity) == null ? MyActivationCustomResults.Success : MyActivationCustomResults.Fail_General;
+                var sp = SpainByGameId(contractId);
+                if (sp != null)
+                    return sp.Player == 0 && SpainRefusal(sp, identity) == null ? MyActivationCustomResults.Success : MyActivationCustomResults.Fail_General;
                 return otherCanActivate != null ? otherCanActivate(contractId, identity) : MyActivationCustomResults.Success;
             }
             return c.Player == 0 && Refusal(c, identity) == null ? MyActivationCustomResults.Success : MyActivationCustomResults.Fail_General;
@@ -395,6 +410,12 @@ namespace WW2WitM.Supply
                 var b = BountyByGameId(contractId);
                 if (b != null && b.Player == 0)
                     BountyAccepted(b, contractId, identity);
+                var r = ReconByGameId(contractId);
+                if (r != null && r.Player == 0)
+                    ReconAccepted(r, contractId, identity);
+                var sp = SpainByGameId(contractId);
+                if (sp != null && sp.Player == 0)
+                    SpainAccepted(sp, contractId, identity);
                 return;
             }
             c.Player = identity;
@@ -441,6 +462,12 @@ namespace WW2WitM.Supply
             var bounty = c == null ? State.Bounties.Find(x => x.Number == n && x.Player == 0 && x.Copies.Count > 0) : null;
             if (bounty != null)
                 return TakeBounty(bounty, identity);
+            var recon = c == null ? State.Recons.Find(x => x.Number == n && x.Player == 0 && x.Copies.Count > 0) : null;
+            if (recon != null)
+                return TakeRecon(recon, identity);
+            var spain = c == null ? State.Spains.Find(x => x.Number == n && x.Player == 0 && x.Copies.Count > 0) : null;
+            if (spain != null)
+                return TakeSpain(spain, identity);
             if (c == null)
                 return "There is no open contract with that number. Type /contracts for the list.";
             var no = Refusal(c, identity);
@@ -457,34 +484,114 @@ namespace WW2WitM.Supply
             return CargoGoods.Describe(c) + " to " + CargoGoods.SiteName(c.Site) + ", " + Money(c.Pay);
         }
 
-        private string List(long identity, Vector3D from)
+        // One row of the /contracts table (owner 2026-12-19: type first, grouped by type, in columns).
+        private class ContractRow
         {
-            var side = Scoreboard.SideOf(identity);
-            if (side.Length == 0)
-                return "Pick a side with /alliance GRAY or /alliance GREEN to get contracts.";
-            var mine = new StringBuilder();
-            var rows = new List<KeyValuePair<double, string>>();
+            public int Order;      // 0 cargo, 1 recon, 2 bounty
+            public string Type;
+            public int Number;
+            public int Pay;
+            public double Distance;
+            public string Time = "";
+            public string Job;
+        }
+
+        // Distance: metres from the player to the drop-off; -1 when the place is not known before the contract is taken.
+        private static string Goods(CargoContract c)
+        {
+            return CargoGoods.Describe(c) + " to " + CargoGoods.SiteName(c.Site);
+        }
+
+        private const string NoSide = "War contracts need a side. Make or join a faction (press K, Factions tab). "
+            + "Its founder or leader then types /alliance GRAY for Italy or /alliance GREEN for France. Spanish contracts are open to everyone.";
+
+        // The player's own and the open contracts of their side, sorted: type, then nearest first.
+        private void Collect(long identity, string side, Vector3D from, List<ContractRow> mine, List<ContractRow> rows)
+        {
             foreach (var c in State.Contracts)
             {
                 if (c.Player == identity)
-                    mine.Append(c.Number).Append(". ").Append(Line(c)).Append('\n');
+                    mine.Add(new ContractRow { Order = 0, Type = "Cargo", Number = c.Number, Pay = c.Pay, Job = Goods(c) });
                 var block = Block(c.Site);
                 if (c.Player != 0 || c.Side != side || block == null)
                     continue;
-                double d = Vector3D.Distance(from, block.GetPosition());
-                rows.Add(new KeyValuePair<double, string>(d, c.Number + ". " + Line(c) + " (" + (d / 1000).ToString("0") + " km away)"));
+                rows.Add(new ContractRow { Order = 0, Type = "Cargo", Number = c.Number, Pay = c.Pay,
+                    Distance = Vector3D.Distance(from, block.GetPosition()), Job = Goods(c) });
             }
             ListBounties(identity, side, from, mine, rows);
-            rows.Sort((a, b) => a.Key.CompareTo(b.Key));
+            ListRecons(identity, side, from, mine, rows);
+            ListSpains(identity, from, mine, rows);
+            rows.Sort((a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Distance.CompareTo(b.Distance));
+            mine.Sort((a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Number.CompareTo(b.Number));
+        }
+
+        private string List(long identity, Vector3D from)
+        {
+            // Spanish contracts are open to everyone; without a side the war contracts are simply left out.
+            var side = Scoreboard.SideOf(identity);
+            var mine = new List<ContractRow>();
+            var rows = new List<ContractRow>();
+            Collect(identity, side, from, mine, rows);
             var sb = new StringBuilder();
-            if (mine.Length > 0)
-                sb.Append("YOUR CONTRACTS\n").Append(mine).Append("Cargo: park at the site and type /deliver. Bounties pay when the target is disabled.\n\n");
+            if (mine.Count > 0)
+            {
+                sb.Append("YOUR CONTRACTS\n");
+                Table(sb, mine, false);
+                sb.Append("Cargo: park at the site and type /deliver. Bounty: disable the target. Recon: photograph the target. "
+                    + "Spain: bring the document to the Contract block or type /deliver there.\n\n");
+            }
             sb.Append("OPEN CONTRACTS\n");
-            foreach (var r in rows)
-                sb.Append(r.Value).Append('\n');
             if (rows.Count == 0)
                 sb.Append("None right now.\n");
+            else
+                Table(sb, rows, true);
+            if (side.Length == 0)
+                sb.Append("\n").Append(NoSide);
             return sb.Append("\nTo accept one, type /contracts take and its number.").ToString();
+        }
+
+        // The mission screen has no tabs or fixed-width font, so columns are padded with spaces to the game font's
+        // letter widths (Content/Fonts/white/FontDataPA.xml, characters 32-126). A blank line separates the types.
+        private static readonly byte[] Widths = { 8, 8, 10, 19, 20, 24, 20, 6, 9, 9, 11, 18, 9, 10, 9, 14, 19, 9, 19, 17, 19, 19, 19, 16, 19, 19,
+            9, 9, 18, 18, 18, 16, 25, 21, 21, 19, 21, 18, 17, 20, 20, 8, 16, 17, 15, 26, 21, 21, 20, 21, 21, 21, 17, 20, 20, 31, 19, 20, 19, 9, 12,
+            9, 18, 15, 8, 17, 17, 16, 17, 17, 9, 17, 17, 8, 8, 17, 8, 27, 17, 17, 17, 17, 10, 17, 9, 17, 15, 27, 15, 17, 16, 9, 6, 9, 18 };
+
+        private static int TextWidth(string s)
+        {
+            int w = 0;
+            foreach (var ch in s)
+                w += ch >= 32 && ch <= 126 ? Widths[ch - 32] : 19;
+            return w;
+        }
+
+        private static void Table(StringBuilder sb, List<ContractRow> rows, bool open)
+        {
+            var cells = new List<string[]>();
+            cells.Add(new[] { "Type", "No.", "Pay", open ? "Dist." : "Left", "Job" });
+            foreach (var r in rows)
+                cells.Add(new[] { r.Type, r.Number.ToString(), Money(r.Pay), open ? (r.Distance < 0 ? "-" : (r.Distance / 1000).ToString("0") + " km") : r.Time, r.Job });
+            var stops = new int[4];
+            for (int col = 0, at = 0; col < 4; col++)
+            {
+                int widest = 0;
+                foreach (var c in cells)
+                    widest = Math.Max(widest, TextWidth(c[col]));
+                at += widest + 32;
+                stops[col] = at;
+            }
+            for (int i = 0; i < cells.Count; i++)
+            {
+                if (i > 1 && rows[i - 1].Order != rows[i - 2].Order)
+                    sb.Append('\n');
+                var line = new StringBuilder();
+                for (int col = 0; col < 5; col++)
+                {
+                    line.Append(cells[i][col]);
+                    if (col < 4)
+                        do line.Append(' '); while (TextWidth(line.ToString()) < stops[col]);
+                }
+                sb.Append(line.ToString().TrimEnd()).Append('\n');
+            }
         }
 
         // ---------------- delivering ----------------
@@ -495,8 +602,22 @@ namespace WW2WitM.Supply
             var c = ByGameId(contractId);
             if (c == null || c.Player == 0)
             {
-                if (PaidBounties.Contains(contractId))
+                if (PaidBounties.Contains(contractId) || PaidRecons.Contains(contractId) || PaidSpains.Contains(contractId))
                     return true;
+                var sp = SpainByGameId(contractId);
+                if (sp != null && sp.Player != 0)
+                {
+                    string spainReply;
+                    bool paid = HandOverSpain(sp, out spainReply);
+                    Reply(MyAPIGateway.Players.TryGetSteamId(sp.Player), spainReply);
+                    return paid;
+                }
+                var r = ReconByGameId(contractId);
+                if (r != null)
+                {
+                    Tell(r.Player, "Recon contract " + r.Number + " finishes with a recon photo of the target; there is nothing to hand in.");
+                    return false;
+                }
                 var b = BountyByGameId(contractId);
                 if (b != null)
                 {
@@ -515,6 +636,15 @@ namespace WW2WitM.Supply
         {
             string problem = null;
             bool any = false;
+            if (State.Spains.Exists(x => x.Player == identity))
+            {
+                var spain = DeliverSpain(identity);
+                if (spain != null && (spain.StartsWith("The Spanish Authorities thank you", StringComparison.Ordinal)
+                    || !State.Contracts.Exists(x => x.Player == identity)))
+                    return spain;
+                problem = spain;
+                any = true;
+            }
             foreach (var c in State.Contracts.ToArray())
             {
                 if (c.Player != identity)
@@ -536,7 +666,7 @@ namespace WW2WitM.Supply
                 if (problem == null || AtSite(c))
                     problem = reply;
             }
-            return any ? problem ?? "That contract is no longer active." : "You have no cargo contract. Type /contracts for the list.";
+            return any ? problem ?? "That contract is no longer active." : "You have no cargo or Spanish contract. Type /contracts for the list.";
         }
 
         private bool AtSite(CargoContract c)
@@ -573,6 +703,8 @@ namespace WW2WitM.Supply
             { "NPC-WW2-Port_Tripoli", new SiteArea(-56, 2, -9, 287) },
             { "NPC-WW2-Port_Valencia", new SiteArea(-43, 4, -18, 221) },
             { "NPC-WW2-Port_Civitavecchia", new SiteArea(15, 2, -6.5, 152) },
+            // Spanish HQ: 200 m from the office reaches the inlet and the water south of it, so a boat can hand in.
+            { "NPC-WW2-Spain-Cartagena", new SiteArea(0, 0, 0, 200) },
             { "NPC-WW2-Depot", new SiteArea(10, 1, 12.5, 69) },
         };
 
@@ -705,6 +837,8 @@ namespace WW2WitM.Supply
                 Array.Copy(data, 1, body, 0, body.Length);
                 if (data[0] == 'T')
                     Show(Encoding.UTF8.GetString(body));
+                else if (data[0] == 'W')
+                    ShowWindow(MyAPIGateway.Utilities.SerializeFromBinary<ContractWindowData>(body));
                 else
                     State = MyAPIGateway.Utilities.SerializeFromBinary<CargoState>(body) ?? new CargoState();
             }
@@ -740,8 +874,16 @@ namespace WW2WitM.Supply
                     Reply(steamId, Deliver(player.IdentityId));
                 else if (text.StartsWith("/contracts take", StringComparison.Ordinal))
                     Reply(steamId, Take(player.IdentityId, text.Substring(15).Trim()));
-                else
+                else if (text.StartsWith("/contracts accept", StringComparison.Ordinal))
+                {
+                    // The window's Accept button: the same checks as /contracts take, then a fresh window.
+                    Reply(steamId, Take(player.IdentityId, text.Substring(17).Trim()));
+                    SendWindow(steamId, player);
+                }
+                else if (text == "/contracts text")
                     Reply(steamId, List(player.IdentityId, player.GetPosition()));
+                else
+                    SendWindow(steamId, player);
             }
             catch (Exception e)
             {
@@ -761,6 +903,7 @@ namespace WW2WitM.Supply
 
         private static void Show(string text)
         {
+            ContractsPanel.Shared.Notice(text);
             if (text.Contains("\n"))
                 MyAPIGateway.Utilities.ShowMissionScreen("Contracts", "", "", text, null, "Close");
             else

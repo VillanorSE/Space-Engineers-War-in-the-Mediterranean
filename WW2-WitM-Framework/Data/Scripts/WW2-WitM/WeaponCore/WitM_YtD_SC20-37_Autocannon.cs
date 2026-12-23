@@ -98,7 +98,7 @@ namespace Scripts {
 
                     IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
 
-                    InventorySize = 0.1f,
+                    InventorySize = 0.0051f, // 1 20 mm Belt; 100 rounds with the loaded one
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {
@@ -109,25 +109,26 @@ namespace Scripts {
                     Debug = false,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 210,
+                    RateOfFire = 270,
                     BarrelSpinRate = 0, // visual only, 0 disables and uses RateOfFire
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
                     SkipBarrels = 0,
 
-                    MagsToLoad = 1, // Number of physical magazines to consume on reload.
+                    MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     SpinFree = false, // Spin barrel while not firing
                     StayCharged = false, // Will start recharging whenever power cap is not full
 
-                    ReloadTime = 320, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    ReloadTime = 256,
                     DelayUntilFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    HeatPerShot = 10, //heat generated per shot
-                    MaxHeat = 5000, //max heat before weapon enters cooldown (70% of max heat)
-                    Cooldown = .95f, //percent of max heat to be under to start firing again after overheat accepts .2-.95
-                    HeatSinkRate = 400, //amount of heat lost per second
-                    DegradeRof = false, // progressively lower rate of fire after 80% heat threshold (80% of max heat)
-                    ShotsInBurst = 10,
-                    DelayAfterBurst = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    HeatPerShot = 108, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
+                    DegradeRof = false,
+                    ShotsInBurst = 0,
+                    DelayAfterBurst = 0,
                     FireFull = false,
                 },
                 Audio = new HardPointAudioDef {

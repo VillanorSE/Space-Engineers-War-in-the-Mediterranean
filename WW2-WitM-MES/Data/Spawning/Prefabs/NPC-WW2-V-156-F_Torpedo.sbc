@@ -488,9 +488,9 @@
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>16</Amount>
+                          <Amount>15</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>CAP_50CalMag</SubtypeName>
+                            <SubtypeName>WitM_Ammo_HMG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -2474,9 +2474,9 @@
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorSorter">
-              <SubtypeName>TTPYLONMK13</SubtypeName>
+              <SubtypeName>WitM_TorpedoRack</SubtypeName>
               <EntityId>72156270886625403</EntityId>
-              <Min x="0" y="5" z="2" />
+              <Min x="0" y="5" z="-6" />
               <BlockOrientation Forward="Backward" Up="Up" />
               <ColorMaskHSV x="0.558333337" y="-0.58" z="-0.2" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
@@ -2487,18 +2487,9 @@
                     <TypeId>MyInventoryBase</TypeId>
                     <Component xsi:type="MyObjectBuilder_Inventory">
                       <CanPutItems>true</CanPutItems>
-                      <Items>
-                        <MyObjectBuilder_InventoryItem>
-                          <Amount>1</Amount>
-                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>TTMK13Torpedo</SubtypeName>
-                            <ProjectilesCount>0</ProjectilesCount>
-                          </PhysicalContent>
-                          <ItemId>1</ItemId>
-                        </MyObjectBuilder_InventoryItem>
-                      </Items>
-                      <nextItemId>2</nextItemId>
-                      <Volume>0.75</Volume>
+                      <Items />
+                      <nextItemId>0</nextItemId>
+                      <Volume>1</Volume>
                       <Mass>9223372036854.775807</Mass>
                       <MaxItemCount>2147483647</MaxItemCount>
                       <Size xsi:nil="true" />
@@ -2513,7 +2504,7 @@
                         <dictionary>
                           <item>
                             <Key>75bbb4f5-4fb9-4230-beef-bb79c9811501</Key>
-                            <Value>+nzeAQoJCAAQAR0AAAAAEtABCAASRS0AQBxFMj4IABAAGAAgACgAMABIAFAAWAB4AIABAJABAKABALABAMABANABeNgBAOABAegBAPABAPgBAbACANACAOACABpEEgkNAAAAABAAICUYACCXgICAgICAgAIwADgAQABIAFIjGhsJAAAAAAAAAAAhAAAAAAAAAAA5AAAAAAAAAAAgACgAMAAiLQgAEAAgACoGIMH+//8HMhsJAAAAAAAAAAAhAAAAAAAAAAA5AAAAAAAAAAA4ACoQCAAgASgAMAA4AUABSABQAAgi</Value>
+                            <Value>+nzfAQoJCAAQAR0AAAAAEtEBCAASRi0AAIC/Mj8IABAAGAAgACgAMABIAFgAeACAAQCQAQCgAQCwAQDAAQDQAQDYAQDgAQHoAQDwAQD4AQGwAgDQAgDgAgDoAgAaRBIJDQAAAAAQACAlGAAgl4CAgICAgIACMAA4AEAASABSIxobCQAAAAAAAAAAIQAAAAAAAAAAOQAAAAAAAAAAIAAoADAAIi0IABAAIAAqBiDB/v//BzIbCQAAAAAAAAAAIQAAAAAAAAAAOQAAAAAAAAAAOAAqEAgAIAEoADAAOABAAUgAUAAIIg==</Value>
                           </item>
                         </dictionary>
                       </Storage>
@@ -2521,6 +2512,7 @@
                   </ComponentData>
                 </Components>
               </ComponentContainer>
+              <CustomName>Torpedo Rack</CustomName>
               <ShowOnHUD>false</ShowOnHUD>
               <ShowInTerminal>true</ShowInTerminal>
               <ShowInToolbarConfig>true</ShowInToolbarConfig>
@@ -2925,9 +2917,9 @@
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>2</Amount>
+                          <Amount>1</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>CAP_50CalMag</SubtypeName>
+                            <SubtypeName>WitM_Ammo_HMG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -3036,8 +3028,8 @@
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_LargeGatlingTurret">
-              <SubtypeName>WitM_PintleGun_HMG_Low</SubtypeName>
-              <EntityId>473440990467218466</EntityId>
+              <SubtypeName>WitM_PintleGun_LMG_Low</SubtypeName>
+              <EntityId>104242431094714810</EntityId>
               <Min x="0" y="9" z="-3" />
               <ColorMaskHSV x="0.558333337" y="-0.58" z="-0.2" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
@@ -3050,16 +3042,16 @@
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>4</Amount>
+                          <Amount>2</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>CAP_50CalMag</SubtypeName>
+                            <SubtypeName>WitM_Ammo_MG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
                         </MyObjectBuilder_InventoryItem>
                       </Items>
                       <nextItemId>1</nextItemId>
-                      <Volume>0.03</Volume>
+                      <Volume>0.016</Volume>
                       <Mass>9223372036854.775807</Mass>
                       <MaxItemCount>2147483647</MaxItemCount>
                       <Size xsi:nil="true" />
@@ -3073,7 +3065,7 @@
                       <Repeat>true</Repeat>
                       <TimeToEvent>0</TimeToEvent>
                       <SetTimeMinutes>0</SetTimeMinutes>
-                      <TimerEnabled>true</TimerEnabled>
+                      <TimerEnabled>false</TimerEnabled>
                       <RemoveEntityOnTimer>false</RemoveEntityOnTimer>
                       <TimerType>Frame10</TimerType>
                       <FramesFromLastTrigger>0</FramesFromLastTrigger>
@@ -3082,13 +3074,13 @@
                     </Component>
                   </ComponentData>
                   <ComponentData>
-                    <TypeId>MyModStorageComponentBase</TypeId>
+                    <TypeId>MyModStorageComponent</TypeId>
                     <Component xsi:type="MyObjectBuilder_ModStorageComponent">
                       <Storage>
                         <dictionary>
                           <item>
                             <Key>75bbb4f5-4fb9-4230-beef-bb79c9811501</Key>
-                            <Value>+nzdAQoKCAAQyAEdAAAAABLOAQgAEkMtAADIQzI8CAAQABgAIAAoADAASABYAHgAgAEAkAEAoAEAsAEAwAEA0AEA2AEA6AEA8AEA+AEBsAIA0AIA4AIA6AIAGkQSCQ0AAAAAEAAgXBgAIJeAgICAgICAAjAAOABAAEgAUiMaGwkAAAAAAAAAACEAAAAAAAAAADkAAAAAAAAAACAAKAAwACItCAAQACAAKgYgqfz//wcyGwkAAAAAAAAAACEAAAAAAAAAADkAAAAAAAAAADgAKhAIACABKAAwADgAQAFIAVABCCI=</Value>
+                            <Value>+nzcAQoJCAAQZB0AAAAAEs4BCAASQy0AAMhDMjwIABAAGAAgACgAMABIAFgAeACAAQCQAQCgAQCwAQDAAQDQAQDYAQDoAQDwAQD4AQGwAgDQAgDgAgDoAgAaRBIJDQAAAAAQACA1GAAgl4CAgICAgIACMAA4AEAASABSIxobCQAAAAAAAAAAIQAAAAAAAAAAOQAAAAAAAAAAIAAoADAAIi0IABAAIAAqBiDx/f//BzIbCQAAAAAAAAAAIQAAAAAAAAAAOQAAAAAAAAAAOAAqEAgAIAEoADAAOAJAAUgAUAAIIg==</Value>
                           </item>
                         </dictionary>
                       </Storage>
@@ -3096,12 +3088,11 @@
                   </ComponentData>
                 </Components>
               </ComponentContainer>
-              <CustomName>Pintle HMG [12.7 mm, Low] - Tail</CustomName>
               <ShowOnHUD>false</ShowOnHUD>
               <ShowInTerminal>true</ShowInTerminal>
               <ShowInToolbarConfig>true</ShowInToolbarConfig>
               <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>2</NumberInGrid>
+              <NumberInGrid>1</NumberInGrid>
               <Enabled>true</Enabled>
               <IsShooting>false</IsShooting>
               <IsShootingFromTerminal>false</IsShootingFromTerminal>
@@ -3111,7 +3102,7 @@
               <Range>0.1</Range>
               <RemainingAmmo>1</RemainingAmmo>
               <Target>0</Target>
-              <IsPotentialTarget>true</IsPotentialTarget>
+              <IsPotentialTarget>false</IsPotentialTarget>
               <PreviousControlledEntityId xsi:nil="true" />
               <Rotation>0</Rotation>
               <Elevation>0</Elevation>

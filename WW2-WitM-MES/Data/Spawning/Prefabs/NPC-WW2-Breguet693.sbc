@@ -641,9 +641,9 @@
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>10</Amount>
+                          <Amount>9</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>CAP_50CalMag</SubtypeName>
+                            <SubtypeName>WitM_Ammo_MG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -733,9 +733,9 @@
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>6</Amount>
+                          <Amount>12</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>20mmHEMag</SubtypeName>
+                            <SubtypeName>WitM_Ammo_20mm</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -2078,9 +2078,9 @@
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>6</Amount>
+                          <Amount>12</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>20mmHEMag</SubtypeName>
+                            <SubtypeName>WitM_Ammo_20mm</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -2333,7 +2333,7 @@ Draw title screen=true
 ; gear_set_down: run with the gear down if up/down are backwards.
 [WitM Landing Gear]
 Gear group name=Landing Gear
-Gear speed if a motor is set to 0 (RPM)=18
+Gear speed if a motor is set to 0 (RPM)=6
 Turn off suspension AirShock=true
 Pull subgrid wheels in when stowed=true
 </Value>
@@ -2366,15 +2366,19 @@ Landing gear:
     (e.g. "Re2000 - Landing Gear")
     (change the name in Custom Data, [WitM Landing Gear] section).
 2.) Set each hinge/rotor's limits to the deployed and stowed angles. The script never changes
-    the limits: the gear is driven toward the limit you set and locked when it gets there.
+    the limits: the gear is driven toward the limit you set, slows down for the last degrees and
+    is locked just before it touches the limit. A gear that stops on the way up (wheel against
+    the airframe) is locked where it stopped instead of being pushed.
     Stowed wheels are pulled up their suspension so they don't rub on the airframe.
 3.) Hotbar arguments:
       gear              deploy or stow (toggle)
       gear_down         deploy
       gear_up           stow
       gear_set_down     run once with the gear DOWN if the script has the directions backwards
-The gear is unlocked to move; when it arrives (or after 20 seconds) it is locked and its motor
-speed set to 0. Suspension AirShock is turned off on every setup scan.
+Gear speed: "Gear speed (RPM)" in Custom Data, default 6 (the hinge's own Velocity is not used).
+The gear is unlocked to move; when it arrives, stops, or after 20 seconds it is locked and its motor
+speed set to 0. While it moves its braking torque is 0 (put back when it locks). On load the gear
+is driven to its last state and locked again. Suspension AirShock is turned off on every setup scan.
 
 Flight assist is not in this script any more: the WW2-WitM Framework mod flies every plane with
 an air Ship Core (Fighter, Attacker, Bomber, Utility Air) through its gyro. Chat: /assist on, off
@@ -2386,8 +2390,8 @@ These notes also appear at the top of each section in the block's Custom Data.
 */
 
 
-const string VERSION = "1.9";
-const string DATE = "2026/12/13";
+const string VERSION = "2.0";
+const string DATE = "2026/12/22";
 
 const string INI_SECTION_SWCS = "Plane Wheels";
 const string INI_KEY_IGNORE_TAG = "Wheel ignore name tag";
@@ -2431,6 +2435,8 @@ void ParseIni()
         detectBlocksOverConnectors = _ini.Get(INI_SECTION_SWCS, INI_KEY_SCAN_CONNECTORS).ToBoolean(detectBlocksOverConnectors);
         drawTitleScreen = _ini.Get(INI_SECTION_SWCS, INI_KEY_TITLE_SCREEN).ToBoolean(drawTitleScreen);
         gearGroupName = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_GROUP).ToString(gearGroupName);
+        // Up to 1.10 the speed was "Gear speed if a motor is set to 0 (RPM)": a value saved there is kept.
+        gearDefaultRpm = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_RPM_OLD).ToSingle(gearDefaultRpm);
         gearDefaultRpm = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_RPM).ToSingle(gearDefaultRpm);
         gearDisableAirShock = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_AIRSHOCK).ToBoolean(gearDisableAirShock);
         gearTuckWheels = _ini.Get(INI_SECTION_GEAR, INI_KEY_GEAR_TUCK).ToBoolean(gearTuckWheels);
@@ -2447,6 +2453,7 @@ void ParseIni()
     _ini.Set(INI_SECTION_SWCS, INI_KEY_TITLE_SCREEN, drawTitleScreen);
     _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_GROUP, gearGroupName);
     _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_RPM, gearDefaultRpm);
+    _ini.Delete(INI_SECTION_GEAR, INI_KEY_GEAR_RPM_OLD);
     _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_AIRSHOCK, gearDisableAirShock);
     _ini.Set(INI_SECTION_GEAR, INI_KEY_GEAR_TUCK, gearTuckWheels);
 
@@ -2458,6 +2465,7 @@ void ParseIni()
         " Wheels on subgrids steer and drive with WASD.");
     _ini.SetSectionComment(INI_SECTION_GEAR,
         " Hinges/rotors in the gear group are driven to the limit you set and locked there; limits are never changed.\n" +
+        " Gear speed (RPM): how fast the gear swings (default 6); it slows down by itself for the last degrees.\n" +
         " gear_set_down: run with the gear down if up/down are backwards.");
     string output = _ini.ToString();
     if (!string.Equals(output, customData))
@@ -2770,7 +2778,8 @@ void GetBlocks()
 #region WitM landing gear
 const string INI_SECTION_GEAR = "WitM Landing Gear";
 const string INI_KEY_GEAR_GROUP = "Gear group name";
-const string INI_KEY_GEAR_RPM = "Gear speed if a motor is set to 0 (RPM)";
+const string INI_KEY_GEAR_RPM = "Gear speed (RPM)";
+const string INI_KEY_GEAR_RPM_OLD = "Gear speed if a motor is set to 0 (RPM)";
 const string INI_KEY_GEAR_AIRSHOCK = "Turn off suspension AirShock";
 const string INI_KEY_GEAR_TUCK = "Pull subgrid wheels in when stowed";
 
@@ -2778,10 +2787,26 @@ const string STORAGE_SECTION_GEAR = "Gear";
 const double GearUpdateHz = 6;
 const double GearDoneToleranceRad = 0.0175; // about 1 degree from the target limit counts as arrived
 const double GearTimeoutSeconds = 20.0;
+// The game takes any overshoot past a limit (up to 5 degrees) into the motor's zero, so a gear that hits
+// its limit fast moves its own end stops (measured: up to 6 degrees per hit at 18 RPM). The last degrees
+// are driven slowly so it never hits: RPM = degrees left x GearApproachRpmPerDeg, at least GearMinRpm.
+const double GearApproachRpmPerDeg = 0.25;
+const float GearMinRpm = 1f;
+// Some gear hinges (AWG on light gear legs) fall far behind a low speed or do not start at all. When the
+// gear covers less than GearSlowShare of the speed asked, the motor is asked for more (x1.5 a step, up to
+// GearMaxBoost times), and for less again once it keeps up, so the gear itself moves at the speed asked.
+const double GearSlowShare = 0.4;
+const float GearMaxBoost = 4f;
+const float GearMaxBoostRpm = 12f;     // boost never asks the motor for more than this (or the set speed if higher)
+const double GearBoostGraceSeconds = 0.5; // the motor's own start-up is not counted as falling behind
+// Stowing, less than this many degrees of progress in GearStallSeconds means the gear is stopped (wheel
+// against the airframe): it is locked there.
+const double GearStallDeg = 0.3;
+const double GearStallSeconds = 1.0;
 
 string gearGroupName = "Landing Gear";
 readonly List&lt;IMyBlockGroup&gt; gearGroups = new List&lt;IMyBlockGroup&gt;();
-float gearDefaultRpm = 18f;
+float gearDefaultRpm = 6f;
 bool gearDisableAirShock = true;
 bool gearTuckWheels = true;
 
@@ -2791,6 +2816,14 @@ class GearMotor
     public int DownSide;   // +1: the upper limit is the deployed position; -1: the lower limit; 0: unusable
     public int TargetSide;
     public bool Done;
+    public bool StoppedShort;
+    public float Rpm;          // cruise speed for this move
+    public double CheckAngle;  // angle at the start of the current stall window
+    public double CheckTime;
+    public double LastAngle;
+    public float AskedRpm;     // speed the gear should move at (before boost)
+    public float Boost;
+    public double MoveTime;
 }
 
 readonly List&lt;GearMotor&gt; gearMotors = new List&lt;GearMotor&gt;();
@@ -2799,6 +2832,7 @@ readonly Dictionary&lt;long, GearMotor&gt; gearMotorCache = new Dictionary&lt;lo
 Func&lt;IMyMotorStator, bool&gt; gearSameConstruct;
 readonly Dictionary&lt;long, int&gt; gearDownSides = new Dictionary&lt;long, int&gt;();
 readonly Dictionary&lt;long, float&gt; gearWheelHeights = new Dictionary&lt;long, float&gt;();        // suspension height before tucking
+readonly Dictionary&lt;long, float&gt; gearSavedBrakes = new Dictionary&lt;long, float&gt;();         // braking torque while a motor moves
 ITerminalProperty&lt;float&gt; suspensionHeightProp;
 readonly MyIni gearStorageIni = new MyIni();
 bool gearDown = true;
@@ -2829,6 +2863,10 @@ void LoadGearState()
         {
             gearWheelHeights[id] = gearStorageIni.Get(key).ToSingle(0f);
         }
+        else if (parts[1] == "Brake")
+        {
+            gearSavedBrakes[id] = gearStorageIni.Get(key).ToSingle(0f);
+        }
     }
 }
 
@@ -2840,6 +2878,8 @@ void SaveGearState()
         gearStorageIni.Set(STORAGE_SECTION_GEAR, pair.Key + ".Side", pair.Value);
     foreach (var pair in gearWheelHeights)
         gearStorageIni.Set(STORAGE_SECTION_GEAR, pair.Key + ".Height", pair.Value);
+    foreach (var pair in gearSavedBrakes)
+        gearStorageIni.Set(STORAGE_SECTION_GEAR, pair.Key + ".Brake", pair.Value);
     Storage = gearStorageIni.ToString();
 }
 
@@ -2928,17 +2968,29 @@ void MoveGear(bool down)
         TuckWheels();
     foreach (var gm in gearMotors)
     {
+        gm.StoppedShort = false;
         if (gm.DownSide == 0 || gm.Block.Closed)
         {
             gm.Done = true;
             continue;
         }
         gm.TargetSide = down ? gm.DownSide : -gm.DownSide;
-        float rpm = Math.Abs(gm.Block.TargetVelocityRPM);
-        if (rpm &lt; 0.1f)
-            rpm = gearDefaultRpm;
+        // Always driven, even when it already shows locked at the limit: right after a spawn or world load
+        // the engine's lock is not holding yet, and an undriven gear folds under the plane's weight.
+        gm.Rpm = Math.Max(gearDefaultRpm, GearMinRpm);
+        // Braking torque works against the motor the whole way (at 6 RPM, braking = torque left the gear
+        // crawling at about 1 degree a second): 0 while moving, put back when it locks.
+        if (!gearSavedBrakes.ContainsKey(gm.Block.EntityId))
+            gearSavedBrakes[gm.Block.EntityId] = gm.Block.BrakingTorque;
+        gm.Block.BrakingTorque = 0f;
         gm.Block.RotorLock = false;
-        gm.Block.TargetVelocityRPM = gm.TargetSide * rpm;
+        gm.Boost = 1f;
+        gm.MoveTime = 0;
+        gm.AskedRpm = ApproachRpm(gm, Remaining(gm));
+        gm.Block.TargetVelocityRPM = gm.TargetSide * gm.AskedRpm;
+        gm.LastAngle = gm.Block.Angle;
+        gm.CheckAngle = gm.Block.Angle;
+        gm.CheckTime = 0;
         gm.Done = false;
     }
     gearElapsed = 0;
@@ -2947,11 +2999,45 @@ void MoveGear(bool down)
     SaveGearState();
 }
 
+// Radians still to go to the target limit; &gt; 0 short of it, &lt; 0 past it.
+static double Remaining(GearMotor gm)
+{
+    var block = gm.Block;
+    double limit = gm.TargetSide &gt; 0 ? block.UpperLimitRad : block.LowerLimitRad;
+    return Wrap(limit - block.Angle) * gm.TargetSide;
+}
+
+static float ApproachRpm(GearMotor gm, double remainingRad)
+{
+    double rpm = MathHelper.ToDegrees(Math.Max(remainingRad, 0)) * GearApproachRpmPerDeg;
+    return (float)Math.Min(gm.Rpm, Math.Max(GearMinRpm, rpm));
+}
+
+void LockGearMotor(GearMotor gm)
+{
+    var block = gm.Block;
+    block.TargetVelocityRPM = 0f;
+    block.RotorLock = true;
+    RestoreBrake(block);
+    gm.Done = true;
+}
+
+void RestoreBrake(IMyMotorStator block)
+{
+    float brake;
+    if (gearSavedBrakes.TryGetValue(block.EntityId, out brake))
+    {
+        block.BrakingTorque = brake;
+        gearSavedBrakes.Remove(block.EntityId);
+    }
+}
+
 void UpdateGear()
 {
     if (!gearMoving)
         return;
-    gearElapsed += 1.0 / GearUpdateHz;
+    double dt = 1.0 / GearUpdateHz;
+    gearElapsed += dt;
 
     int done = 0;
     foreach (var gm in gearMotors)
@@ -2960,30 +3046,62 @@ void UpdateGear()
         var block = gm.Block;
         if (block.Closed || !block.IsAttached) { gm.Done = true; done++; continue; }
 
-        float angle = block.Angle;
-        double limit = gm.TargetSide &gt; 0 ? block.UpperLimitRad : block.LowerLimitRad;
-        double remaining = Wrap(limit - angle) * gm.TargetSide; // &gt; 0: still short of the target limit
+        double remaining = Remaining(gm);
         if (remaining &lt;= GearDoneToleranceRad)
         {
-            block.TargetVelocityRPM = 0f;
-            block.RotorLock = true;
-            gm.Done = true;
+            LockGearMotor(gm);
             done++;
+            continue;
+        }
+        // Degrees moved toward the target since the last update, against what the asked speed should give.
+        double moved = MathHelper.ToDegrees(Wrap(block.Angle - gm.LastAngle)) * gm.TargetSide;
+        gm.LastAngle = block.Angle;
+        double expected = gm.AskedRpm * 6.0 * dt;
+        gm.MoveTime += dt;
+        if (gm.MoveTime &gt;= GearBoostGraceSeconds)
+        {
+            if (moved &lt; expected * GearSlowShare)
+                gm.Boost = Math.Min(gm.Boost * 1.5f, GearMaxBoost);
+            else if (moved &gt;= expected)
+                gm.Boost = Math.Max(1f, gm.Boost * 0.7f);
+        }
+        gm.AskedRpm = ApproachRpm(gm, remaining);
+        block.TargetVelocityRPM = gm.TargetSide * Math.Min(gm.AskedRpm * gm.Boost, Math.Max(gm.AskedRpm, GearMaxBoostRpm));
+
+        gm.CheckTime += dt;
+        if (gm.CheckTime &gt;= GearStallSeconds)
+        {
+            if (gm.TargetSide != gm.DownSide &amp;&amp; gm.MoveTime &gt; GearStallSeconds * 1.5
+                &amp;&amp; MathHelper.ToDegrees(Wrap(block.Angle - gm.CheckAngle)) * gm.TargetSide &lt; GearStallDeg)
+            {
+                // Stopped on the way up: lock it where it is rather than push the wheel into the airframe.
+                // Going down it keeps pushing until the timeout: a half-deployed gear is worse.
+                gm.StoppedShort = true;
+                LockGearMotor(gm);
+                done++;
+                continue;
+            }
+            gm.CheckAngle = block.Angle;
+            gm.CheckTime = 0;
         }
     }
 
     if (done &lt; gearMotors.Count &amp;&amp; gearElapsed &lt; GearTimeoutSeconds)
         return;
 
+    int shortCount = 0;
     foreach (var gm in gearMotors)
     {
-        if (gm.Block.Closed || gm.DownSide == 0)
+        if (gm.StoppedShort)
+            shortCount++;
+        if (gm.Block.Closed || gm.DownSide == 0 || gm.Done)
             continue;
-        gm.Block.TargetVelocityRPM = 0f;
-        gm.Block.RotorLock = true;
+        LockGearMotor(gm);
     }
     gearMoving = false;
-    gearStatus = (gearDown ? "down" : "up") + (gearElapsed &gt;= GearTimeoutSeconds ? " (timed out, locked where it stopped)" : "");
+    gearStatus = (gearDown ? "down" : "up")
+        + (gearElapsed &gt;= GearTimeoutSeconds ? " (timed out, locked where it stopped)" : "")
+        + (shortCount &gt; 0 ? $" ({shortCount} motor(s) stopped short of the limit and locked there)" : "");
     SaveGearState();
 }
 
@@ -5235,9 +5353,9 @@ Down=false
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>10</Amount>
+                          <Amount>15</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>YtD_light_basic_ammo</SubtypeName>
+                            <SubtypeName>WitM_Ammo_MG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -5772,9 +5890,9 @@ Down=false
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>6</Amount>
+                          <Amount>3</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>KGS_TYPE_0_CONVENTIONAL_MAG</SubtypeName>
+                            <SubtypeName>WitM_Ammo_MG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -5817,7 +5935,7 @@ Down=false
               <DrainAll>false</DrainAll>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorSorter">
-              <SubtypeName>CAP_250BombMount</SubtypeName>
+              <SubtypeName>WitM_BombRack_250</SubtypeName>
               <EntityId>627676206817761427</EntityId>
               <Min x="0" y="3" z="14" />
               <BlockOrientation Forward="Backward" Up="Up" />
@@ -5834,14 +5952,14 @@ Down=false
                         <MyObjectBuilder_InventoryItem>
                           <Amount>2</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>CAP_Bomb250Mag</SubtypeName>
+                            <SubtypeName>WitM_Ammo_Bomb</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
                         </MyObjectBuilder_InventoryItem>
                       </Items>
                       <nextItemId>1</nextItemId>
-                      <Volume>0.0492</Volume>
+                      <Volume>0.075</Volume>
                       <Mass>9223372036854.775807</Mass>
                       <MaxItemCount>2147483647</MaxItemCount>
                       <Size xsi:nil="true" />
@@ -5892,9 +6010,9 @@ Down=false
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>8</Amount>
+                          <Amount>1</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>YtD_light_basic_ammo</SubtypeName>
+                            <SubtypeName>WitM_Ammo_20mm</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>1</ItemId>
@@ -5957,9 +6075,9 @@ Down=false
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>6</Amount>
+                          <Amount>2</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>KGS_TYPE_0_CONVENTIONAL_MAG</SubtypeName>
+                            <SubtypeName>WitM_Ammo_MG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>
@@ -6074,9 +6192,9 @@ Down=false
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>6</Amount>
+                          <Amount>3</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>KGS_TYPE_0_CONVENTIONAL_MAG</SubtypeName>
+                            <SubtypeName>WitM_Ammo_MG</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
                           </PhysicalContent>
                           <ItemId>0</ItemId>

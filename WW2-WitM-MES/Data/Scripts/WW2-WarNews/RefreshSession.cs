@@ -48,6 +48,7 @@ namespace WW2WitM.Refresh
         private const double OwnerCommandRadius = 3000;
         private const double NewGridRadius = 3000;
         private const double StartCoordsTolerance = 2000;
+        private const double LostLabelTolerance = 50;
         private const int StepTicks = 10;
         private const int StepTimeout = 1800;
         private const int RecoveryDelayTicks = 3600;
@@ -351,7 +352,7 @@ namespace WW2WitM.Refresh
                 }
                 if (words.Length >= 2 && Is(words[1], "recon"))
                 {
-                    Reply(steamId, Recon.Command(words));
+                    Reply(steamId, ReconLink.Command(words));
                     return;
                 }
                 if (words.Length < 2 || !Is(words[1], "refresh"))
@@ -1333,6 +1334,11 @@ namespace WW2WitM.Refresh
                 verdict = "FAILED: no planet found, so the site's position is unknown; nothing was checked or changed";
                 return false;
             }
+            if (!knownGroups.Contains(scan.Site.Group))
+            {
+                verdict = "FAILED: spawn group " + scan.Site.Group + " is not loaded (mod loading error? see the game log), so the site could not respawn; nothing was changed";
+                return false;
+            }
             if (scan.PlayerPiece != null)
             {
                 verdict = "SKIPPED: " + scan.PlayerPiece;
@@ -1389,6 +1395,7 @@ namespace WW2WitM.Refresh
             scanRadiusSq = radius > 0 ? radius * radius : 0;
             scanCentre = centre;
             MyAPIGateway.Entities.GetEntities(null, CollectEntity);
+            RestoreLostLabels();
             if (keyedGrids == 0 && scanRadiusSq == 0)
             {
                 foreach (var g in allGrids)
@@ -1443,6 +1450,50 @@ namespace WW2WitM.Refresh
                 }
             }
             return false;
+        }
+
+        // MES blanks the label of every NPC grid, for good, when a world loads and is saved while this mod's spawn groups failed to load
+        // (GridEntity.CheckForNpcData, NewGrid; happened 2026-12-22). A site without a labelled grid is then the grid with a blank label
+        // that carries the site's name and stands where MES places it. Only this scan's data is filled in, the grid is not changed, and
+        // ScanSite still checks it and everything attached to it for player property.
+        private void RestoreLostLabels()
+        {
+            foreach (var site in RefreshSites.All)
+            {
+                if (liveGroups.Contains(site.Group) || !knownGroups.Contains(site.Group))
+                    continue;
+                IMyCubeGrid best = null;
+                double bestDist = LostLabelTolerance;
+                foreach (var g in allGrids)
+                {
+                    if (g.CustomName == null || g.CustomName.IndexOf(site.Name, StringComparison.OrdinalIgnoreCase) < 0 || !HasBlankLabel(g))
+                        continue;
+                    var dist = SiteOffset(site, g.GetPosition());
+                    if (dist < bestDist)
+                    {
+                        best = g;
+                        bestDist = dist;
+                    }
+                }
+                if (best == null)
+                    continue;
+                npcData[best.EntityId] = new NpcDataLite { SpawnGroupName = site.Group, StartCoords = best.GetPosition() };
+                liveGroups.Add(site.Group);
+                keyedGrids++;
+            }
+        }
+
+        // Metres sideways from the line planet centre (world origin) to site. Height is left out: MES uses the water surface, ComputeAnchor the seabed.
+        private static double SiteOffset(RefreshSite site, Vector3D pos)
+        {
+            var up = Vector3D.Normalize(site.Dir);
+            var along = Vector3D.Dot(pos, up);
+            return along > 0 ? (pos - up * along).Length() : double.MaxValue;
+        }
+
+        private bool HasBlankLabel(IMyCubeGrid grid)
+        {
+            return grid.Storage != null && grid.Storage.ContainsKey(NpcDataKey) && IsBlankLabel(ReadNpcData(grid));
         }
 
         private void LoadKnownGroups()
@@ -1569,14 +1620,20 @@ namespace WW2WitM.Refresh
                 scan.Footprint = scan.Footprint.Inflate(FootprintMargin);
 
             // A depot's bay vehicle is its own spawn (WW2-DepotGarageBay-*, D-064) parked inside the depot: it goes with the depot.
+            // So does one that lost its label (RestoreLostLabels), if all of it is NPC property.
             if (site.Depot && (scan.HasFootprint || haveAnchor))
                 foreach (var g in allGrids)
                 {
                     NpcDataLite data;
-                    if (siteIds.Contains(g.EntityId) || !npcData.TryGetValue(g.EntityId, out data) || !IsBayGroup(data.SpawnGroupName))
+                    if (siteIds.Contains(g.EntityId))
+                        continue;
+                    bool labelled = npcData.TryGetValue(g.EntityId, out data);
+                    if (labelled && !IsBayGroup(data.SpawnGroupName))
                         continue;
                     var box = g.PositionComp.WorldAABB;
                     if (!(scan.HasFootprint ? scan.Footprint.Intersects(box) : Vector3D.Distance(box.Center, scan.Anchor) < AnchorClearance))
+                        continue;
+                    if (!labelled && !(HasBlankLabel(g) && IsNpcDebris(g)))
                         continue;
                     groupBuffer.Clear();
                     MyAPIGateway.GridGroups.GetGroup(g, GridLinkTypeEnum.Mechanical, groupBuffer);

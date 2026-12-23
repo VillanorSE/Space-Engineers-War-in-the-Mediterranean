@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<!-- Cartagena, HQ of the Spanish Authorities (ESP), Spain phase 2. Static encounter like Valencia: neutral, no combat, no
+     reputation-damage or scramble triggers. The prefab is a stand-in until the owner's harbour office replaces
+     Spawning/Prefabs/NPC-WW2-Spain-Cartagena.sbc (same SubtypeId). Placed by planet direction + altitude, so MES puts it on the
+     real ground; the point is the head of a small inlet on the coast, 1-2 m above the sea (planet-pipeline strip, checked on
+     the War Map, se-mod-production design/spain-contracts). Keep the direction in step with RefreshSites.cs. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <SpawnGroups>
+    <SpawnGroup>
+      <Id>
+        <TypeId>SpawnGroupDefinition</TypeId>
+        <SubtypeId>WW2-Spain-Cartagena</SubtypeId>
+      </Id>
+      <Description>
+      [Modular Encounters SpawnGroup]
+      [SpawnConditionsProfiles:WW2-SpawnConditions-Spain-Cartagena]
+      [ManipulationProfiles:MES-Manipulation-RivalAi]
+      [ManipulationProfiles:WW2-Manipulation-GridName-Spain-Cartagena]
+      [GridsAreEditable:false]
+      [GridsAreDestructable:false]
+      [IgnoreCleanupRules:true]
+      [FactionOverride:ESP]
+      </Description>
+      <Frequency>1.0</Frequency>
+      <IsPirate>false</IsPirate>
+      <Prefabs>
+        <Prefab SubtypeId="NPC-WW2-Spain-Cartagena">
+          <Position>
+            <X>0</X>
+            <Y>0</Y>
+            <Z>0</Z>
+          </Position>
+          <Behaviour>WW2-Behavior-Spain-Cartagena</Behaviour>
+          <Speed>0.0</Speed>
+        </Prefab>
+      </Prefabs>
+    </SpawnGroup>
+  </SpawnGroups>
+  <EntityComponents>
+    <EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+      <Id>
+        <TypeId>Inventory</TypeId>
+        <SubtypeId>WW2-SpawnConditions-Spain-Cartagena</SubtypeId>
+      </Id>
+      <Description>
+      [MES Spawn Conditions]
+      [StaticEncounter:true]
+      [StaticEncounterUsePlanetDirectionAndAltitude:true]
+      [StaticEncounterCoords:{X:19972.05 Y:-551.67 Z:-22519.32}]
+      [TriggerCoords:{X:19972.05 Y:-551.67 Z:-22519.32}]
+      [StaticEncounterPlanet:WW2WitM_Mediterranean]
+      [StaticEncounterPlanetDirection:{X:0.663415 Y:-0.018325 Z:-0.748028}]
+      [StaticEncounterPlanetAltitude:-0.75]
+      [StaticEncounterForward:{X:0.012159 Y:0.999832 Z:-0.01371}]
+      [StaticEncounterUp:{X:0.663415 Y:-0.018325 Z:-0.748028}]
+      [ForceExactPositionAndOrientation:true]
+      [PlanetWhitelist:WW2WitM_Mediterranean]
+      [FactionOwner:ESP]
+      [TriggerRadius:65000]
+      [IgnoreCombatPhase:true]
+      </Description>
+    </EntityComponent>
+    <EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+      <Id>
+        <TypeId>Inventory</TypeId>
+        <SubtypeId>WW2-Manipulation-GridName-Spain-Cartagena</SubtypeId>
+      </Id>
+      <Description>
+      [MES Manipulation]
+      [ManipulationChance:100]
+      [GridsAreDestructable:false]
+      [GridsAreEditable:false]
+      [UseRandomNameGenerator:true]
+      [RandomGridNamePattern:Cartagena - Spanish Authorities]
+      [RenameGrid:true]
+      </Description>
+    </EntityComponent>
+    <EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+      <Id>
+        <TypeId>Inventory</TypeId>
+        <SubtypeId>WW2-Behavior-Spain-Cartagena</SubtypeId>
+      </Id>
+      <Description>
+      [RivalAI Behavior]
+      [BehaviorName:Passive]
+      </Description>
+    </EntityComponent>
+  </EntityComponents>
+</Definitions>

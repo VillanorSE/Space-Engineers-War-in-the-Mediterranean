@@ -35,7 +35,7 @@ namespace Scripts
     {
         private AmmoDef WitM_130mm_AA => new AmmoDef // Your ID, for slotting into the Weapon CS
         {
-            AmmoMagazine = "WitM_130mmShell", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
+            AmmoMagazine = "WitM_Ammo_Heavy", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
             AmmoRound = "130 mm AA HE", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0.1f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
@@ -189,7 +189,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 1f,
-                    CustomParticle = "ExplosionSmall",
+                    CustomParticle = WitM_130BurstAA,
                     CustomSound = "ArcWepSmallMissileExpl",
                 }, 
             },
@@ -298,88 +298,8 @@ namespace Scripts
                 ModelName = "",
                 VisualProbability = 1f,
                 ShieldHitDraw = true,
-                Particles = new AmmoParticleDef
-                {
-                    Ammo = new ParticleDef
-                    {
-                        Name = "", //ShipWelderArc
-                        Color = Color(red: 50, green: 6, blue: 1, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: 0),
-                        Extras = new ParticleOptionDef
-                        {
-                            Loop = false,
-                            Restart = false,
-                            MaxDistance = 5000,
-                            MaxDuration = 1,
-                            Scale = 0.1f,
-                        },
-                    },
-                    Hit = new ParticleDef
-                    {
-                        Name = "",
-                        ApplyToShield = true,
-                        
-                        Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: 0),
-                        Extras = new ParticleOptionDef
-                        {
-                            Loop = false,
-                            Restart = false,
-                            MaxDistance = 5000,
-                            MaxDuration = 1,
-                            Scale = 1f,
-                            HitPlayChance = 1f,
-                        },
-                    },
-                    Eject = new ParticleDef
-                    {
-                        Name = "",
-                        ApplyToShield = true,
-                         
-                        Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: 0),
-                        Extras = new ParticleOptionDef
-                        {
-                            Loop = false,
-                            Restart = false,
-                            MaxDistance = 5000,
-                            MaxDuration = 300,
-                            Scale = 1,
-                            HitPlayChance = 1f,
-                        },
-                    },
-
-                },
-                Lines = new LineDef
-                {
-                    TracerMaterial = "WeaponLaser", // WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-                    ColorVariance = Random(start: 0.5f, end: 0.8f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: 0f, end: 0.1f), // adds random value to default width (negatives shrinks width)
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 5f,
-                        Width = 0.1f,
-                        Color = Color(red: 40.80f, green: 8.20f, blue: 1.6f, alpha: 0.1f),
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Material = "WeaponLaser",
-                        DecayTime = 15,
-                        Color = Color(red: 2.585f, green: 2.062f, blue: 2.01f, alpha: 0.1f),
-                        Back = false,
-                        CustomWidth = 0.1f,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
-                    OffsetEffect = new OffsetEffectDef
-                    {
-                        MaxOffset = 0,// 0 offset value disables this effect
-                        MinLength = 0.2f,
-                        MaxLength = 3,
-                    },
-                },
+                Particles = WitM_TracerParticles("WitM_TracerSparks130mm", "", 1f, 1f, 3000, false),
+                Lines = WitM_TracerLines(21f, 0.5f, 0.04f, Color(red: 36f, green: 12f, blue: 3f, alpha: 1f), WaveHeavy, WispTicksShell),
             },
             AmmoAudio = new AmmoAudioDef
             {

@@ -10,7 +10,7 @@
         <SubtypeId>WitM_Breda2065_Fixed</SubtypeId>
       </Id>
       <DisplayName>Breda 20/65 Cannon</DisplayName>
-      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses YM Small Caliber Magazine [M]. Made by Villanor at 150% scale.</Description>
+      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses 20 mm Belt. Made by Villanor at 150% scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_Fixed.png</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -60,7 +60,7 @@
         <SubtypeId>WitM_Breda2065_Fixed_Offset</SubtypeId>
       </Id>
       <DisplayName>Breda 20/65 Cannon [Offset]</DisplayName>
-      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses YM Small Caliber Magazine [M]. Offset to the rear. Made by Villanor at 150% scale.</Description>
+      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses 20 mm Belt. Offset to the rear. Made by Villanor at 150% scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_Fixed_Offset.png</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -110,7 +110,7 @@
         <SubtypeId>WitM_Breda2065_Fixed_Vehicle</SubtypeId>
       </Id>
       <DisplayName>Breda 20/65 Cannon [Vehicle]</DisplayName>
-      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses YM Small Caliber Magazine [M]. With the L6/40 mantlet. Made by Villanor at 150% scale.</Description>
+      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses 20 mm Belt. With the L6/40 mantlet. Made by Villanor at 150% scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_Fixed_Vehicle.png</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -160,7 +160,7 @@
         <SubtypeId>WitM_Breda2065_Fixed_100</SubtypeId>
       </Id>
       <DisplayName>Breda 20/65 Cannon [100%]</DisplayName>
-      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses YM Small Caliber Magazine [M]. Made by Villanor at 100% (real) scale.</Description>
+      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses 20 mm Belt. Made by Villanor at 100% (real) scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_Fixed.png</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -210,7 +210,7 @@
         <SubtypeId>WitM_Breda2065_Fixed_100_Offset</SubtypeId>
       </Id>
       <DisplayName>Breda 20/65 Cannon [Offset] [100%]</DisplayName>
-      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses YM Small Caliber Magazine [M]. Offset to the rear. Made by Villanor at 100% (real) scale.</Description>
+      <Description>20 mm Breda 20/65 mod. 35. A 20 mm cannon with a slower rate of fire. Uses 20 mm Belt. Offset to the rear. Made by Villanor at 100% (real) scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_Fixed_Offset.png</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -261,7 +261,7 @@
       </Id>
       <DisplayName>Breda 20/65 AA Mount</DisplayName>
       <Icon>Textures\GUI\Icons\WitM\WitM_Breda2065_AA.png</Icon>
-      <Description>20 mm Breda 20/65 mod. 35 on its pedestal mount. A 20 mm anti-aircraft cannon with a slower rate of fire. Uses YM Small Caliber Magazine [M]. Made by Villanor at 150% scale.</Description>
+      <Description>20 mm Breda 20/65 mod. 35 on its pedestal mount. A 20 mm anti-aircraft cannon with a slower rate of fire. Uses 20 mm Belt. Made by Villanor at 150% scale.</Description>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
       <Size x="3" y="1" z="3" />
@@ -284,6 +284,8 @@
         <Model BuildPercentUpperBound="0.50" File="Models\WitM\Breda2065\WitM_Breda2065_AA_BS1.mwm" />
         <Model BuildPercentUpperBound="0.80" File="Models\WitM\Breda2065\WitM_Breda2065_AA_BS2.mwm" />
       </BuildProgressModels>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
       <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
       <WeaponDefinitionId Subtype="SmallGatlingTurret" />
       <AiEnabled>false</AiEnabled>

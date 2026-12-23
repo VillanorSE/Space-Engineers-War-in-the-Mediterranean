@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<!-- Physical aerial bomb ammo items for WitM_BombRack_250, WitM_BombRack_500, and WitM_BombRack_1000.
+     Sized at 0.2 x 0.2 x 0.24 m so every bomb passes small conveyors. Vanilla ingot recipes only.
+     500 lb and 1000 lb bomb items feed switchable HE and AP Anti-Ship rounds in WeaponCore. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <AmmoMagazines>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Bomb</SubtypeId>
+      </Id>
+      <DisplayName>250 lb Bomb</DisplayName>
+      <Description>250 lb aerial HE bomb for the 250 lb Dual Bomb Rack.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Bomb.png</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>110</Mass>
+      <Volume>100</Volume>
+      <Model>Models\WitM\Bombs\WitM_Bomb_250.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Bomb500</SubtypeId>
+      </Id>
+      <DisplayName>500 lb Bomb</DisplayName>
+      <Description>500 lb aerial bomb for the 500 lb Bomb Rack. Switchable between HE and AP Anti-Ship rounds.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Bomb500.png</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>225</Mass>
+      <Volume>200</Volume>
+      <Model>Models\WitM\Bombs\WitM_Bomb_500.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Bomb1000</SubtypeId>
+      </Id>
+      <DisplayName>1000 lb Bomb</DisplayName>
+      <Description>1000 lb aerial bomb for the 1000 lb Bomb Rack. Switchable between HE and AP Anti-Ship rounds.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Bomb1000.png</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>450</Mass>
+      <Volume>350</Volume>
+      <Model>Models\WitM\Bombs\WitM_Bomb_1000.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Bomb</SubtypeId>
+      </Id>
+      <DisplayName>250 lb Bomb</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Bomb.png</Icon>
+      <Prerequisites>
+        <Item Amount="10" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="1.25" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="7.5" TypeId="Ingot" SubtypeId="Magnesium" />
+        <Item Amount="0.125" TypeId="Ingot" SubtypeId="Silicon" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Bomb" />
+      <BaseProductionTimeInSeconds>12</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Bomb500</SubtypeId>
+      </Id>
+      <DisplayName>500 lb Bomb</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Bomb500.png</Icon>
+      <Prerequisites>
+        <Item Amount="20" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="2.5" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="15" TypeId="Ingot" SubtypeId="Magnesium" />
+        <Item Amount="0.25" TypeId="Ingot" SubtypeId="Silicon" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Bomb500" />
+      <BaseProductionTimeInSeconds>18</BaseProductionTimeInSeconds>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Bomb1000</SubtypeId>
+      </Id>
+      <DisplayName>1000 lb Bomb</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Bomb1000.png</Icon>
+      <Prerequisites>
+        <Item Amount="40" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="5" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="30" TypeId="Ingot" SubtypeId="Magnesium" />
+        <Item Amount="0.5" TypeId="Ingot" SubtypeId="Silicon" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Bomb1000" />
+      <BaseProductionTimeInSeconds>25</BaseProductionTimeInSeconds>
+    </Blueprint>
+  </Blueprints>
+  <BlueprintClassEntries>
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Bomb" />
+    <Entry Class="Ammo" BlueprintSubtypeId="WitM_Ammo_Bomb" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Bomb500" />
+    <Entry Class="Ammo" BlueprintSubtypeId="WitM_Ammo_Bomb500" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Bomb1000" />
+    <Entry Class="Ammo" BlueprintSubtypeId="WitM_Ammo_Bomb1000" />
+  </BlueprintClassEntries>
+</Definitions>

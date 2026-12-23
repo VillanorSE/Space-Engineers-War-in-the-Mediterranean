@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Fixed (non-turret) 7.7 mm MAC 1934 MG (1x1x1, rear-mounted) and 12.7 mm Breda-SAFAT HMG (1x1x2, matching CAP_50Cal) in Regular and Offset (-0.125 m Y) models.
+<!-- Fixed (non-turret) 7.7 mm MAC 1934 MG (1x1x1, rear-mounted) and 12.7 mm Breda-SAFAT HMG (1x1x2, matching the Consty .50 cal) in Regular and Offset (-0.125 m Y) models.
      1:1 small-grid scale with 6-side mountpoints and 3 small conveyor ports (single cell for 7.7 mm MG, rear cell for 12.7 mm HMG).
      WeaponCore parts WitM_FixedMG and WitM_FixedHMG (Scripts/CoreParts). -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
@@ -10,7 +10,7 @@
         <SubtypeId>WitM_FixedMG</SubtypeId>
       </Id>
       <DisplayName>Fixed MG [7.7 mm]</DisplayName>
-      <Description>Compact 1x1x1 fixed 7.7 mm aircraft machine gun (MAC 1934), mounted at the rear of the block. Uses KGS Type-0 Conventional Magazine. Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
+      <Description>Compact 1x1x1 fixed 7.7 mm aircraft machine gun (MAC 1934), mounted at the rear of the block. Uses MG Belt. Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_FixedMG.dds</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -62,7 +62,7 @@
         <SubtypeId>WitM_FixedMG_Offset</SubtypeId>
       </Id>
       <DisplayName>Fixed MG [7.7 mm, Offset]</DisplayName>
-      <Description>Compact 1x1x1 fixed 7.7 mm aircraft machine gun (MAC 1934), mounted at the rear of the block and offset down 0.125 m to match slim offset wings. Uses KGS Type-0 Conventional Magazine. Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
+      <Description>Compact 1x1x1 fixed 7.7 mm aircraft machine gun (MAC 1934), offset down 0.125m. Uses MG Belt. Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_FixedMG_Offset.dds</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -114,7 +114,7 @@
         <SubtypeId>WitM_FixedHMG</SubtypeId>
       </Id>
       <DisplayName>Fixed HMG [12.7 mm]</DisplayName>
-      <Description>Fixed 12.7 mm aircraft heavy machine gun (Breda-SAFAT). Uses 50 Cal Ammo Box (CAP). Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
+      <Description>Fixed 12.7 mm aircraft heavy machine gun (Breda-SAFAT). Uses Heavy MG Belt. Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_FixedHMG.dds</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -149,7 +149,7 @@
       <BuildTimeSeconds>8</BuildTimeSeconds>
       <EdgeType>Light</EdgeType>
       <ResourceSinkGroup>Defense</ResourceSinkGroup>
-      <InventoryMaxVolume>0.015</InventoryMaxVolume>
+      <InventoryMaxVolume>0.016</InventoryMaxVolume>
       <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
@@ -167,7 +167,7 @@
         <SubtypeId>WitM_FixedHMG_Offset</SubtypeId>
       </Id>
       <DisplayName>Fixed HMG [12.7 mm, Offset]</DisplayName>
-      <Description>Fixed 12.7 mm aircraft heavy machine gun (Breda-SAFAT), offset down 0.125 m to match slim offset wings. Uses 50 Cal Ammo Box (CAP). Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
+      <Description>Fixed 12.7 mm aircraft heavy machine gun (Breda-SAFAT), offset down 0.125m. Uses Heavy MG Belt. Rear, left, and right small conveyor ports. Made by Villanor at 1:1 scale.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_FixedHMG_Offset.dds</Icon>
       <CubeSize>Small</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -202,7 +202,7 @@
       <BuildTimeSeconds>8</BuildTimeSeconds>
       <EdgeType>Light</EdgeType>
       <ResourceSinkGroup>Defense</ResourceSinkGroup>
-      <InventoryMaxVolume>0.015</InventoryMaxVolume>
+      <InventoryMaxVolume>0.016</InventoryMaxVolume>
       <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>

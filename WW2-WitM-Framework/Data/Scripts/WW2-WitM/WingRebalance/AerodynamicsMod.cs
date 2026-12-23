@@ -27,7 +27,8 @@ using VRageMath;
 // unchanged from all three original mods - Turbonerd didn't touch either of those either.
 namespace WW2WitM.Aerodynamics
 {
-    [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
+    // 801: straight after the game's own per-block updates (MySector, 800), where the wings used to run.
+    [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation, 801)]
     public class AerodynamicsMod : MySessionComponentBase
     {
         private const long WORKSHOP_ID_CONSTY = 2758773086;
@@ -70,6 +71,7 @@ namespace WW2WitM.Aerodynamics
         protected override void UnloadData()
         {
             instance = null;
+            Wing.Clear();
 
             try
             {
@@ -119,6 +121,8 @@ namespace WW2WitM.Aerodynamics
             {
                 Log.Error(e);
             }
+
+            Wing.LiftAll();
         }
 
         private bool IterateEntity(IMyEntity e)

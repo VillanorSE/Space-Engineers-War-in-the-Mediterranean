@@ -52,6 +52,8 @@ namespace Scripts
                     Thrust, Utility, Offense, Power, Production, Any,
                 },
                 ClosestFirst = true,
+                TopTargets = 4, // as the Fixed MG
+                TopBlocks = 8,
                 MaxTrackingTime = 300, // WitM 2026-11-07 (#62), 5 s since 2026-12-02 (owner): drop the target every 5 s and re-acquire. A CTC-aimed fixed gun gets WC's terrain re-check only on (re)acquisition, so without this it fires through hills.
             },
             HardPoint = new HardPointDef
@@ -60,7 +62,7 @@ namespace Scripts
                 DefinitionPriority = 10, // KGS sets none (0)
                 DeviateShotAngle = 0.24f, // MG6-35 (KGS 0.2)
                 AimingTolerance = 1f,
-                AimLeadingPrediction = Basic,
+                AimLeadingPrediction = Advanced, // as the Fixed MG
                 DelayCeaseFire = 0,
                 AddToleranceToTracking = false,
                 CanShootSubmerged = false,
@@ -79,20 +81,23 @@ namespace Scripts
                     LockOnFocus = false,
                 },
                 HardWare = new HardwareDef {
-                    InventorySize = 0.15f,
+                    InventorySize = 0.024f, // 3 MG Belts; 400 rounds with the loaded one (as the Fixed MG)
+                    IdlePower = 0.005f,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 450, // MG6-35 (KGS 600)
+                    RateOfFire = 900, // same as the Fixed MG
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
-                    ReloadTime = 280, // MG6-35 (KGS 120)
+                    ReloadTime = 240,
+                    MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     DelayUntilFire = 0,
-                    HeatPerShot = 0,
-                    MaxHeat = 70000,
-                    Cooldown = .95f,
-                    HeatSinkRate = 9000,
+                    HeatPerShot = 31, // as the Fixed MG
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
                 },
                 Audio = new HardPointAudioDef {
                     FiringSound = "KGS_762_Shot",
@@ -111,7 +116,7 @@ namespace Scripts
                 },
             },
             Ammos = new[] {
-                WitM_KGS_762_MG,
+                WitM_KGS_762_MG, WitM_KGS_762_MG_Plain,
             },
         };
     }

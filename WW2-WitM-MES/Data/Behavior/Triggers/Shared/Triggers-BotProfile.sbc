@@ -2,7 +2,7 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
     <EntityComponents>
 
-		<!-- ToolSubtypeId: SETB SMLE Mk III (owner 2026-11-08). Without it AiEnabled gives soldiers vanilla's
+		<!-- ToolSubtypeId: WitM Lee-Enfield (owner 2026-11-08). Without it AiEnabled gives soldiers vanilla's
 		     RapidFireAutomaticRifleItem, which WitM restricts for players (handweapons.xml), and they drop it. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
@@ -19,7 +19,7 @@
 			[BotType:Target_Dummy]
 			[BotBehavior:SOLDIER]
 			[UseAiEnabled:true]
-			[ToolSubtypeId:BoltAction]
+			[ToolSubtypeId:WitM_LeeEnfieldSMLE]
 			
 			[CanUseLadders:true]
 			[CanUseSeats:true]
@@ -29,7 +29,7 @@
 			</Description>
         </EntityComponent>
 
-		<!-- Vanilla combat NPC trial (#72), Manufactory only: spawns at console modules and freight crates (each squad action narrows this with BotSpawnBlockOverrides). -->
+		<!-- Keen bot trial (#72), Manufactory only. Now the Italian rifleman with the Carcano (step 1 of plan-keen-bots; a French profile follows in step 2). Spawns at console modules and freight crates (each squad action narrows this with BotSpawnBlockOverrides). -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
@@ -39,15 +39,122 @@
 
 			[MES Bot Spawn]
 
-			[BotDisplayName:Soldier]
-			[Color:{X:100 Y:100 Z:100}]
+			[BotDisplayName:Italian Soldier]
 
 			[UseAiEnabled:false]
-			[BotType:MyObjectBuilder_HumanoidBot/CombatAstronaut]
+			[BotType:MyObjectBuilder_HumanoidBot/WW2_ItalianSoldier]
 			[BotFactionTag:{Faction}]
-			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-SMLE]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Carcano]
 			[SpawnSeated:false]
 			[SpawnBlocks:MyObjectBuilder_CubeBlock/LargeBlockConsoleModule,MyObjectBuilder_CubeBlock/Freight1,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3]
+
+			</Description>
+        </EntityComponent>
+
+		<!-- Keen bot trial, French rifleman with the Lee-Enfield (step 2 of plan-keen-bots). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-BotSpawnProfile-FrenchSoldier</SubtypeId>
+            </Id>
+            <Description>
+
+			[MES Bot Spawn]
+
+			[BotDisplayName:French Soldier]
+
+			[UseAiEnabled:false]
+			[BotType:MyObjectBuilder_HumanoidBot/WW2_FrenchSoldier]
+			[BotFactionTag:{Faction}]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-LeeEnfield]
+			[SpawnSeated:false]
+			[SpawnBlocks:MyObjectBuilder_CubeBlock/LargeBlockConsoleModule,MyObjectBuilder_CubeBlock/Freight1,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3]
+
+			</Description>
+        </EntityComponent>
+
+		<!-- Keen bots step 4: crews for bases without console modules (factories, hangars, garages, ammo depots). Bots appear at the first of these blocks the base has. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-BotSpawnProfile-Italian-Base</SubtypeId>
+            </Id>
+            <Description>
+
+			[MES Bot Spawn]
+
+			[BotDisplayName:Italian Soldier]
+
+			[UseAiEnabled:false]
+			[BotType:MyObjectBuilder_HumanoidBot/WW2_ItalianSoldier]
+			[BotFactionTag:{Faction}]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Carcano]
+			[SpawnSeated:false]
+			[SpawnBlocks:MyObjectBuilder_StoreBlock/StoreBlock,MyObjectBuilder_StoreBlock/AtmBlock,MyObjectBuilder_FunctionalBlock/ServicesTerminal,MyObjectBuilder_VendingMachine/FoodDispenser,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3,MyObjectBuilder_CargoContainer/LargeBlockSmallContainer,MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-BotSpawnProfile-French-Base</SubtypeId>
+            </Id>
+            <Description>
+
+			[MES Bot Spawn]
+
+			[BotDisplayName:French Soldier]
+
+			[UseAiEnabled:false]
+			[BotType:MyObjectBuilder_HumanoidBot/WW2_FrenchSoldier]
+			[BotFactionTag:{Faction}]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-LeeEnfield]
+			[SpawnSeated:false]
+			[SpawnBlocks:MyObjectBuilder_StoreBlock/StoreBlock,MyObjectBuilder_StoreBlock/AtmBlock,MyObjectBuilder_FunctionalBlock/ServicesTerminal,MyObjectBuilder_VendingMachine/FoodDispenser,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3,MyObjectBuilder_CargoContainer/LargeBlockSmallContainer,MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+
+			</Description>
+        </EntityComponent>
+
+		<!-- Keen bots step 4b: ship crews appear in the ship's beds and seats, then a timer stands them up (EjectBotsFromSeats). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-BotSpawnProfile-Italian-Ship</SubtypeId>
+            </Id>
+            <Description>
+
+			[MES Bot Spawn]
+
+			[BotDisplayName:Italian Sailor]
+
+			[UseAiEnabled:false]
+			[BotType:MyObjectBuilder_HumanoidBot/WW2_ItalianSoldier]
+			[BotFactionTag:{Faction}]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Carcano]
+			[SpawnSeated:true]
+			[SpawnBlocks:MyObjectBuilder_CryoChamber/LargeBlockBed,MyObjectBuilder_CryoChamber/LargeBlockHalfBed,MyObjectBuilder_CryoChamber/LargeBlockHalfBedOffset,MyObjectBuilder_CryoChamber/LargeBlockInsetBed,MyObjectBuilder_Cockpit/LargeBlockStandingCockpit,MyObjectBuilder_Cockpit/LargeBlockCouch,MyObjectBuilder_Cockpit/LargeBlockCouchCorner,MyObjectBuilder_Cockpit/LargeBlockDesk,MyObjectBuilder_Cockpit/TankSeat,MyObjectBuilder_Cockpit/TankSeat2,MyObjectBuilder_Cockpit/TankStool,MyObjectBuilder_Cockpit/TankStoolHigher,MyObjectBuilder_Cockpit/TankStoolLower,MyObjectBuilder_Cockpit/LargeBlockInsetPlantCouch]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-BotSpawnProfile-French-Ship</SubtypeId>
+            </Id>
+            <Description>
+
+			[MES Bot Spawn]
+
+			[BotDisplayName:French Sailor]
+
+			[UseAiEnabled:false]
+			[BotType:MyObjectBuilder_HumanoidBot/WW2_FrenchSoldier]
+			[BotFactionTag:{Faction}]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-LeeEnfield]
+			[SpawnSeated:true]
+			[SpawnBlocks:MyObjectBuilder_CryoChamber/LargeBlockBed,MyObjectBuilder_CryoChamber/LargeBlockHalfBed,MyObjectBuilder_CryoChamber/LargeBlockHalfBedOffset,MyObjectBuilder_CryoChamber/LargeBlockInsetBed,MyObjectBuilder_Cockpit/LargeBlockStandingCockpit,MyObjectBuilder_Cockpit/LargeBlockCouch,MyObjectBuilder_Cockpit/LargeBlockCouchCorner,MyObjectBuilder_Cockpit/LargeBlockDesk,MyObjectBuilder_Cockpit/TankSeat,MyObjectBuilder_Cockpit/TankSeat2,MyObjectBuilder_Cockpit/TankStool,MyObjectBuilder_Cockpit/TankStoolHigher,MyObjectBuilder_Cockpit/TankStoolLower,MyObjectBuilder_Cockpit/LargeBlockInsetPlantCouch]
 
 			</Description>
         </EntityComponent>

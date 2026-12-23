@@ -2,138 +2,59 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
     <EntityComponents>
 
-<!-- Crash Actions -->
-	<!-- Compromised Crash Actions, trigger when remote disabled -->
+<!-- Plane down (owner 2026-12-19). The PlaneCrash script (WW2-WarNews) decides when an NPC plane is down, sends it
+     WW2_Plane_Down once, then cuts its propellers, engines and guns and spins it into the ground or sea.
+     Here the plane only stops its MES behavior and drops the Compromised kill triggers, so the kill counts once:
+     the WW2-*-Trigger-Down-* triggers in its points group score it from the same command. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Trigger-Compromised-Air</SubtypeId>
+                <SubtypeId>WW2-Command-PlaneDown</SubtypeId>
             </Id>
             <Description>
-			
+			[RivalAI Command]
+			[CommandCode:WW2_Plane_Down]
+			[MatchSenderReceiverOwners:true]
+			[IgnoreAntennaRequirement:true]
+			[IgnoreReceiverAntennaRequirement:true]
+			[Radius:3]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-PlaneDown-Air</SubtypeId>
+            </Id>
+            <Description>
 			[RivalAI Trigger]
-			
 			[UseTrigger:true]
-			[Type:Compromised]
-			
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_Plane_Down]
 			[StartsReady:true]
 			[MaxActions:1]
-			[Actions:WW2-Action-Crash-Air]
-			
-			</Description>
-        </EntityComponent>
-	
-	<!-- Damage Crash Actions, trigger when grid health below a threshold -->
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Trigger-Crash-Air</SubtypeId>
-            </Id>
-            <Description>
-			
-			[RivalAI Trigger]
-			
-			[UseTrigger:true]
-			[Type:HealthPercentage]
-			
-			[MinCooldownMs:250]
-			[MaxCooldownMs:500]
-			
-			[PercentageOfHealthRemaining:80]
-			[UseFailCondition:true]
-			
-			[StartsReady:true]
-			[MaxActions:1]
-			[Actions:WW2-Action-Crash-Air]
-			
+			[Actions:WW2-Action-PlaneDown-Air]
 			</Description>
         </EntityComponent>
 
-	<!-- Turns off thrust and sets plane to spin from gyro -->	
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Action-Crash-Air</SubtypeId>
+                <SubtypeId>WW2-Action-PlaneDown-Air</SubtypeId>
             </Id>
             <Description>
-			
 			[RivalAI Action]
-			
-			[Chance:100]
-			
-			[ChangeBehaviorSubclass:true]
-			[NewBehaviorSubclass:Passive]
-			
-			[RandomGyroRotation:true]
-			[StopAllThrust:true]
-
-			[EnableTriggers:true]
-			[EnableTriggerNames:WW2-Trigger-StopCrash-Air]
-			
-			
+			[DisableTriggers:true]
+			[DisableTriggerNames:WW2-Territory-Trigger-Kill-Gray-Fighter]
+			[DisableTriggerNames:WW2-Territory-Trigger-Kill-Green-Fighter]
+			[DisableTriggerNames:WW2-Territory-Trigger-Kill-Gray-UtilityAir]
+			[DisableTriggerNames:WW2-Territory-Trigger-Kill-Green-UtilityAir]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Kill-Fighter]
+			[DisableTriggerNames:WW2-WarLevel-Trigger-Kill-UtilityAir]
+			[DisableTriggerNames:WW2-Trigger-WingmanDown-Killed]
+			[TerminateBehavior:true]
 			</Description>
         </EntityComponent>
-
-<!-- End Crash Actions -->
-
-<!-- Stop Crash, triggers when grid below 100m altitude after Crash trigger passed -->
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Trigger-StopCrash-Air</SubtypeId>
-            </Id>
-            <Description>
-			
-			[RivalAI Trigger]
-			
-			[UseTrigger:false]
-			[Type:Timer]
-			
-			[MinCooldownMs:3000]
-			[MaxCooldownMs:3001]
-			[StartsReady:false]
-			
-			[MaxActions:1]
-			
-			[Conditions:WW2-Condition-StopCrash-Air]
-			[ConditionCheckResetsTimer:true]
-            [Actions:WW2-Action-StopCrash-Air]
-
-			</Description>
-        </EntityComponent>
-
-	<!-- True when altitude below 100m -->
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Condition-StopCrash-Air</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Condition]
-			
-			[AltitudeCheck:true]
-			[MaxAltitude:100]
-			
-			</Description>
-        </EntityComponent>
-
-	<!-- Terminates behaviour and turns off gyro override -->
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Action-StopCrash-Air</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Action]
-			
-			[StopAllRotation:true]
-			[TerminateBehavior:True]
-			
-			</Description>
-        </EntityComponent>
-<!-- End Stop Crash -->
 
 	</EntityComponents>
 </Definitions>

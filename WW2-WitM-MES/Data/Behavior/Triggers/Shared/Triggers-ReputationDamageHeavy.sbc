@@ -9,18 +9,8 @@
        - Military tier (-250 primary / +125 opposite): Destroyer/Corvette/Cruiser/Carrier/
          TorpedoBoat.
 
-     Two detection mechanisms, NOT one:
-       - Planes use a dedicated [Type:HealthPercentage] check at the same 94% threshold as
-         Triggers-Crash-Air.sbc's own crash trigger, instead of hooking into Crash-Air's
-         action chain directly. Per direct instruction: [Type:Compromised] (remote control
-         disabled) is unreliable for planes specifically, since Crash-Air itself deliberately
-         flips the plane to Passive and kills its thrust/rotation - by the time the plane is
-         actually "compromised," RivalAI may have already stopped tracking it. Watching the
-         same health threshold independently sidesteps that without needing to modify the
-         already-tested crash mechanic itself.
-       - Ships (civilian and military) don't have this problem - nothing intentionally shuts
-         them down early - so they use [Type:Compromised] directly, same as the existing
-         Crash-Air pattern for air.
+     Planes are not here: Scoreboard.cs pays kill reputation when a plane is downed (PlaneCrash, Triggers-Crash-Air.sbc).
+     Ships use [Type:Compromised] (remote control disabled).
 
      MaxActions:1 on every trigger below - each grid can only pay out its Heavy reputation hit
      once, matching "destroying a plane/ground vehicle/cargo ship/military ship" reading as a
@@ -105,58 +95,6 @@
 			</Description>
         </EntityComponent>
 <!-- End Heavy Reputation Actions - Military tier -->
-
-<!-- Plane detection - health-threshold based, same 94% used by Crash-Air, independent trigger -->
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Trigger-ReputationDamageHeavy-Plane-Gray</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Trigger]
-
-			[UseTrigger:true]
-			[Type:HealthPercentage]
-
-			[MinCooldownMs:250]
-			[MaxCooldownMs:500]
-
-			[PercentageOfHealthRemaining:80]
-			[UseFailCondition:true]
-
-			[StartsReady:true]
-			[MaxActions:1]
-			[Actions:WW2-Action-ReputationDamageHeavy-Civilian-Gray]
-
-			</Description>
-        </EntityComponent>
-
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-Trigger-ReputationDamageHeavy-Plane-Green</SubtypeId>
-            </Id>
-            <Description>
-
-			[RivalAI Trigger]
-
-			[UseTrigger:true]
-			[Type:HealthPercentage]
-
-			[MinCooldownMs:250]
-			[MaxCooldownMs:500]
-
-			[PercentageOfHealthRemaining:80]
-			[UseFailCondition:true]
-
-			[StartsReady:true]
-			[MaxActions:1]
-			[Actions:WW2-Action-ReputationDamageHeavy-Civilian-Green]
-
-			</Description>
-        </EntityComponent>
-<!-- End Plane detection -->
 
 <!-- Civilian ship detection - Compromised, for the port-route cargo ships (Paths-Nautical.sbc) -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">

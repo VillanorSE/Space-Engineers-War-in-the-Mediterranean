@@ -336,6 +336,25 @@
 
 			</Description>
 		</EntityComponent>
+		<!-- Same, when the PlaneCrash script downs the plane (WW2_Plane_Down, Triggers-Crash-Air.sbc). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Trigger-Down-Gray-UtilityAir</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_Plane_Down]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Territory-Action-Loss-Gray-UtilityAir]
+			[Conditions:WW2-Points-Condition-NotRetired]
+
+			</Description>
+		</EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -443,6 +462,25 @@
 			[RivalAI Trigger]
 			[UseTrigger:true]
 			[Type:Compromised]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Territory-Action-Loss-Gray-Fighter]
+			[Conditions:WW2-Points-Condition-NotRetired]
+
+			</Description>
+		</EntityComponent>
+		<!-- Same, when the PlaneCrash script downs the plane (WW2_Plane_Down, Triggers-Crash-Air.sbc). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Trigger-Down-Gray-Fighter</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_Plane_Down]
 			[StartsReady:true]
 			[MaxActions:1]
 			[Actions:WW2-Territory-Action-Loss-Gray-Fighter]
@@ -870,6 +908,25 @@
 
 			</Description>
 		</EntityComponent>
+		<!-- Same, when the PlaneCrash script downs the plane (WW2_Plane_Down, Triggers-Crash-Air.sbc). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Trigger-Down-Green-UtilityAir</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_Plane_Down]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Territory-Action-Loss-Green-UtilityAir]
+			[Conditions:WW2-Points-Condition-NotRetired]
+
+			</Description>
+		</EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -977,6 +1034,25 @@
 			[RivalAI Trigger]
 			[UseTrigger:true]
 			[Type:Compromised]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Territory-Action-Loss-Green-Fighter]
+			[Conditions:WW2-Points-Condition-NotRetired]
+
+			</Description>
+		</EntityComponent>
+		<!-- Same, when the PlaneCrash script downs the plane (WW2_Plane_Down, Triggers-Crash-Air.sbc). -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Territory-Trigger-Down-Green-Fighter</SubtypeId>
+			</Id>
+			<Description>
+
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_Plane_Down]
 			[StartsReady:true]
 			[MaxActions:1]
 			[Actions:WW2-Territory-Action-Loss-Green-Fighter]
@@ -1094,12 +1170,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:300000]
-			[MaxCooldownMs:300001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Unloaded]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-Delivery-Gray-LaSpezia-Tripoli]
 
 			</Description>
@@ -1129,12 +1207,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:300000]
-			[MaxCooldownMs:300001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Unloaded]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-Delivery-Gray-Tripoli-LaSpezia]
 
 			</Description>
@@ -1164,12 +1244,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:300000]
-			[MaxCooldownMs:300001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Unloaded]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-Delivery-Gray-LaSpezia-Civitavecchia]
 
 			</Description>
@@ -1199,12 +1281,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:300000]
-			[MaxCooldownMs:300001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Unloaded]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-Delivery-Gray-Civitavecchia-LaSpezia]
 
 			</Description>
@@ -1234,12 +1318,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:300000]
-			[MaxCooldownMs:300001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Unloaded]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-Delivery-Green-Oran-Toulon]
 
 			</Description>
@@ -1269,12 +1355,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:300000]
-			[MaxCooldownMs:300001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Unloaded]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-Delivery-Green-Toulon-Oran]
 
 			</Description>
@@ -1304,12 +1392,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:300000]
-			[MaxCooldownMs:300001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Unloaded]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-Delivery-Green-Toulon-Alexandria]
 
 			</Description>
@@ -1339,12 +1429,14 @@
 			<Description>
 
 			[RivalAI Trigger]
-			[UseTrigger:false]
+			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:300000]
-			[MaxCooldownMs:300001]
+			[MinCooldownMs:10000]
+			[MaxCooldownMs:10001]
 			[StartsReady:false]
 			[MaxActions:1]
+			[Conditions:WW2-Territory-Condition-CargoShip-Unloaded]
+			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Territory-Action-Delivery-Green-Alexandria-Toulon]
 
 			</Description>

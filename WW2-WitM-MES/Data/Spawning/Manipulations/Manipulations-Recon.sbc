@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Downed pilot (Scripts/WW2-WarNews/ReconContracts.cs): the normal NPC plane or armoured car, propellers, engine, guns and gear
+     wrecked, a third of the rest damaged. Abandoned asset: the same for enemy vehicles. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Dereliction-Recon-Wreck-Parts</SubtypeId>
+            </Id>
+            <Description>
+			[MES Dereliction]
+			[Blocks:MyObjectBuilder_Thrust/Any]
+			[Blocks:MyObjectBuilder_HydrogenEngine/Any]
+			[Blocks:MyObjectBuilder_ConveyorSorter/Any]
+			[Blocks:MyObjectBuilder_LandingGear/Any]
+			[Blocks:MyObjectBuilder_MotorSuspension/Any]
+			[MatchOnlyTypeId:true]
+			[Chance:100]
+			[UseSeparatePercentages:false]
+			[MinPercentage:10]
+			[MaxPercentage:25]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Dereliction-Recon-Wreck-Hull</SubtypeId>
+            </Id>
+            <Description>
+			[MES Dereliction]
+			[Blocks:MyObjectBuilder_CubeBlock/Any]
+			[MatchOnlyTypeId:true]
+			[Chance:33]
+			[UseSeparatePercentages:false]
+			[MinPercentage:40]
+			[MaxPercentage:75]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Manipulation-Recon-Wreck</SubtypeId>
+            </Id>
+            <Description>
+			[MES Manipulation]
+			[ManipulationChance:100]
+			[ClearGridInventories:true]
+			[UseGridDereliction:true]
+			[DerelictionProfiles:WW2-Dereliction-Recon-Wreck-Parts]
+			[DerelictionProfiles:WW2-Dereliction-Recon-Wreck-Hull]
+			[GridsAreEditable:true]
+			[GridsAreDestructable:true]
+			</Description>
+        </EntityComponent>
+
+	</EntityComponents>
+</Definitions>

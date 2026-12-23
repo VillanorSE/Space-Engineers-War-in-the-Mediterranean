@@ -97,7 +97,7 @@ namespace Scripts
                     FixedOffset = false,
                     Type = BlockWeapon,
                     IdlePower = 0f,
-                    InventorySize = 0.18f,
+                    InventorySize = 0.016f, // 2 MG Belts; 300 rounds with the loaded one
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {
@@ -108,23 +108,24 @@ namespace Scripts
                     Debug = false,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 700, // 2 x 350 rpm, one barrel per shot, alternating
+                    RateOfFire = 800, // 2 x 400 rpm, one barrel per shot, alternating
                     BarrelSpinRate = 0,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     MagsToLoad = 1,
+                    InventoryFillAmount = 1f, // pull until the inventory is full
                     SpinFree = false,
                     StayCharged = false,
-                    ReloadTime = 280, // MG6-35
+                    ReloadTime = 240,
                     DelayUntilFire = 15,
-                    HeatPerShot = 10,
-                    MaxHeat = 70000,
-                    Cooldown = .95f,
-                    HeatSinkRate = 9000,
+                    HeatPerShot = 32, // heat style: full rate, then cool (owner to adjust)
+                    MaxHeat = 3000,
+                    Cooldown = 0.4f, // fires again about 8 s after overheating
+                    HeatSinkRate = 225,
                     DegradeRof = false,
-                    ShotsInBurst = 0,
-                    DelayAfterBurst = 0,
+                    ShotsInBurst = 50, // 25 per gun, then the same pause as a reload
+                    DelayAfterBurst = 240,
                     FireFull = false,
                 },
                 Audio = new HardPointAudioDef {
@@ -150,7 +151,7 @@ namespace Scripts
                 },
             },
             Ammos = new[] {
-                WitM_Breda38_Ammo,
+                WitM_Breda38_Ammo, WitM_Breda38_Plain,
             },
         };
     }

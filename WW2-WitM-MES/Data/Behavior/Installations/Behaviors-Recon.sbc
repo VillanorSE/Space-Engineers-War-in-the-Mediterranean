@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <EntityComponents>
+
+<!-- Recon contract targets (Scripts/WW2-WarNews/ReconContracts.cs). Passive, beacon off so they must be found. Parked vehicles
+     and planes settle on their wheels, then turn static after 20 s; anchored ships stay afloat. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Recon-Parked</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Behavior]
+			[BehaviorName:Passive]
+			[Triggers:WW2-Trigger-FactoryPlane-BeaconOff]
+			[Triggers:WW2-Trigger-Recon-Settle]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Recon-Anchored</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Behavior]
+			[BehaviorName:Passive]
+			[Triggers:WW2-Trigger-FactoryPlane-BeaconOff]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-Recon-Settle</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:20000]
+			[MaxCooldownMs:20001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Actions:WW2-Action-Recon-Static]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-Recon-Static</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Action]
+			[SetGridToStatic:true]
+			</Description>
+        </EntityComponent>
+
+<!-- Downed pilot: the side's own wreck. Keen bot in the side's uniform (Gray Italian, Green French), unarmed, beacon left on (DownedBeacon.cs sets it to 500 m). Keen deletes bots
+     far from players, so the pilot appears only when a player is within 350 m, at most 3 times, 5 minutes apart. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Recon-Downed-Gray</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Behavior]
+			[BehaviorName:Passive]
+			[Triggers:WW2-Trigger-Recon-Pilot-Gray]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-Recon-Pilot-Gray</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:350]
+			[MinCooldownMs:300000]
+			[MaxCooldownMs:300001]
+			[StartsReady:true]
+			[MaxActions:3]
+			[Actions:WW2-Action-Recon-Pilot-Gray]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-Recon-Pilot-Gray</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Action]
+			[AddBotsToGrid:true]
+			[BotCount:1]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Pilot-Italian]
+			[BotSpawnPointOverrides:{X:10 Y:2 Z:0}]
+			[BotSpawnPointOverrides:{X:-10 Y:2 Z:0}]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-BotSpawnProfile-Pilot-Italian</SubtypeId>
+            </Id>
+            <Description>
+			[MES Bot Spawn]
+			[BotDisplayName:Italian Pilot]
+			[UseAiEnabled:false]
+			[BotType:MyObjectBuilder_HumanoidBot/WW2_ItalianSoldier]
+			[BotFactionTag:{Faction}]
+			[SpawnSeated:false]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Recon-Downed-Green</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Behavior]
+			[BehaviorName:Passive]
+			[Triggers:WW2-Trigger-Recon-Pilot-Green]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-Recon-Pilot-Green</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:PlayerNear]
+			[TargetDistance:350]
+			[MinCooldownMs:300000]
+			[MaxCooldownMs:300001]
+			[StartsReady:true]
+			[MaxActions:3]
+			[Actions:WW2-Action-Recon-Pilot-Green]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-Recon-Pilot-Green</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Action]
+			[AddBotsToGrid:true]
+			[BotCount:1]
+			[BotSpawnProfileNames:WW2-BotSpawnProfile-Pilot-French]
+			[BotSpawnPointOverrides:{X:10 Y:2 Z:0}]
+			[BotSpawnPointOverrides:{X:-10 Y:2 Z:0}]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-BotSpawnProfile-Pilot-French</SubtypeId>
+            </Id>
+            <Description>
+			[MES Bot Spawn]
+			[BotDisplayName:French Pilot]
+			[UseAiEnabled:false]
+			[BotType:MyObjectBuilder_HumanoidBot/WW2_FrenchSoldier]
+			[BotFactionTag:{Faction}]
+			[SpawnSeated:false]
+			</Description>
+        </EntityComponent>
+
+	</EntityComponents>
+</Definitions>

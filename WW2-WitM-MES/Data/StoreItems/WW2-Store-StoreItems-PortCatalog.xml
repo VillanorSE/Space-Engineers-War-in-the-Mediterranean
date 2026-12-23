@@ -371,26 +371,13 @@
 		<StoreItem>
 			<StoreItemId>WW2-Goods-Rifle-SMLE</StoreItemId>
 			<ItemType>Tool</ItemType>
-			<ItemSubtypeId>BoltAction</ItemSubtypeId>
+			<ItemSubtypeId>WitM_LeeEnfieldSMLE</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>100</CustomPrice>
 				<MinPriceMultiplier>115</MinPriceMultiplier>
 				<MaxPriceMultiplier>135</MaxPriceMultiplier>
 				<MinAmount>30</MinAmount>
 				<MaxAmount>60</MaxAmount>
-				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
-			</Offer>
-		</StoreItem>
-		<StoreItem>
-			<StoreItemId>WW2-Goods-Ammo-SMLE</StoreItemId>
-			<ItemType>Ammo</ItemType>
-			<ItemSubtypeId>BoltActionMag</ItemSubtypeId>
-			<Offer>
-				<CustomPrice>5</CustomPrice>
-				<MinPriceMultiplier>115</MinPriceMultiplier>
-				<MaxPriceMultiplier>135</MaxPriceMultiplier>
-				<MinAmount>600</MinAmount>
-				<MaxAmount>1200</MaxAmount>
 				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
 			</Offer>
 		</StoreItem>
@@ -417,8 +404,35 @@
 				<CustomPrice>5</CustomPrice>
 				<MinPriceMultiplier>115</MinPriceMultiplier>
 				<MaxPriceMultiplier>135</MaxPriceMultiplier>
-				<MinAmount>600</MinAmount>
-				<MaxAmount>1200</MaxAmount>
+				<MinAmount>1200</MinAmount>
+				<MaxAmount>2400</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<!-- WitM-Hand-Weapons Boys AT Rifle Mk I and shared AT Rifle Ammo -->
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Rifle-BoysAT</StoreItemId>
+			<ItemType>Tool</ItemType>
+			<ItemSubtypeId>WitM_BoysAT</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>400</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>10</MinAmount>
+				<MaxAmount>20</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+		<StoreItem>
+			<StoreItemId>WW2-Goods-Ammo-ATRifle</StoreItemId>
+			<ItemType>Ammo</ItemType>
+			<ItemSubtypeId>WitM_ATRifleAmmo</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>15</CustomPrice>
+				<MinPriceMultiplier>115</MinPriceMultiplier>
+				<MaxPriceMultiplier>135</MaxPriceMultiplier>
+				<MinAmount>200</MinAmount>
+				<MaxAmount>400</MaxAmount>
 				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
 			</Offer>
 		</StoreItem>
@@ -795,6 +809,36 @@
 			</Offer>
 		</StoreItem>
 
+		<!-- Recon seaplane deeds (War Level 2), sold at ports and airfields; launched at ports like ship deeds.
+		     D-012 price (raw 765,276cr). Add the Loire 130 the same way for Green. -->
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-Ro43</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Ro43</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>925000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>2</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-Loire130</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Loire130</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>925000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>2</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+
 		<!-- Battleship tier (War Level 5), Green Vehicle stores only. D-012 price. -->
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-Strasbourg</StoreItemId>
@@ -802,6 +846,21 @@
 			<ItemSubtypeId>WitM_Deed_Strasbourg</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>198575000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>1</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+
+		<!-- Carrier tier (War Level 5), Green Vehicle stores only. D-012 price. -->
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-Bearn</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Bearn</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>114575000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -832,6 +891,21 @@
 			<ItemSubtypeId>WitM_Deed_Littorio</ItemSubtypeId>
 			<Offer>
 				<CustomPrice>335675000</CustomPrice>
+				<MinPriceMultiplier>100</MinPriceMultiplier>
+				<MaxPriceMultiplier>100</MaxPriceMultiplier>
+				<MinAmount>1</MinAmount>
+				<MaxAmount>1</MaxAmount>
+				<SandboxCounterMultiplier>WitM-StoreOfferPct</SandboxCounterMultiplier>
+			</Offer>
+		</StoreItem>
+
+		<!-- Carrier tier (War Level 5), Gray Vehicle stores only. D-012 price. -->
+		<StoreItem>
+			<StoreItemId>WW2-Vehicle-Aquila</StoreItemId>
+			<ItemType>Component</ItemType>
+			<ItemSubtypeId>WitM_Deed_Aquila</ItemSubtypeId>
+			<Offer>
+				<CustomPrice>106475000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>

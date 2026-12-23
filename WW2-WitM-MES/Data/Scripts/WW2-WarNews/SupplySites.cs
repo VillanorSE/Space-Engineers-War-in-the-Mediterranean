@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sandbox.Definitions;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using VRage.Game.ModAPI;
@@ -110,6 +111,7 @@ namespace WW2WitM.Supply
         {
             positions.Clear();
             gridSites.Clear();
+            sitePrefabs.Clear();
             planet = null;
         }
 
@@ -247,10 +249,22 @@ namespace WW2WitM.Supply
             radius = ZoneRadius(anchor);
         }
 
+        // Whether a territory zone of that side ("Gray" / "Green") covers the position (recon design 3.5).
+        public static bool InSideZone(Vector3D position, string side)
+        {
+            foreach (var a in Anchors.Keys)
+                if (AnchorSides[a] == side && InZone(a, position))
+                    return true;
+            return false;
+        }
+
         public static bool InZone(string anchor, Vector3D position)
         {
             Vector3D centre;
             if (!Anchors.TryGetValue(anchor, out centre))
+                return false;
+            // Neutral Spain is nobody's territory, however far a zone has grown.
+            if (WW2WitM.WarNewsSystem.SpainBorder.Contains(position))
                 return false;
             var r = ZoneRadius(anchor);
             return Vector3D.DistanceSquared(position, centre) < r * r;
@@ -325,10 +339,59 @@ namespace WW2WitM.Supply
         }
 
         // The MES spawn group stored on the grid (NpcData, see RefreshSites.cs NpcDataLite), or null.
+        // MES blanks that record for good when a world loads while the site's spawn conditions are missing (Dec 22 2026: 20 of 21 sites,
+        // no war contracts), so a site without one is known by its grid name and place.
         public static string SpawnGroupOf(IMyCubeGrid grid)
         {
             var data = NpcDataOf(grid);
-            return data != null ? data.SpawnGroupName : null;
+            if (data != null && !string.IsNullOrEmpty(data.SpawnGroupName))
+                return data.SpawnGroupName;
+            var site = SiteByPlace(grid);
+            return site != null ? site.Group : data != null ? data.SpawnGroupName : null;
+        }
+
+        private const double SiteMatchRange = 500;
+        private static readonly Dictionary<string, string> sitePrefabs = new Dictionary<string, string>();
+
+        // The grid names the site prefabs carry. Public for tests.
+        public static string GridNameOf(RefreshSite site)
+        {
+            if (site.Group == "WW2-Spain-Cartagena")
+                return "Cartagena - Spanish Authorities";
+            return (site.Depot ? "Vehicle Depot - " : site.Airfield ? "Airfield - " : "Port - ") + site.Name;
+        }
+
+        // The site a static, not player-owned grid is by its exact name within 500 m of the site's place, or null.
+        private static RefreshSite SiteByPlace(IMyCubeGrid grid)
+        {
+            if (grid == null || !grid.IsStatic || string.IsNullOrEmpty(grid.CustomName))
+                return null;
+            foreach (var site in RefreshSites.All)
+            {
+                if (grid.CustomName != GridNameOf(site))
+                    continue;
+                Vector3D p;
+                if (!Position(site, out p) || Vector3D.DistanceSquared(p, grid.GetPosition()) > SiteMatchRange * SiteMatchRange)
+                    continue;
+                foreach (var owner in grid.BigOwners)
+                    if (owner != 0 && MyAPIGateway.Players.TryGetSteamId(owner) != 0)
+                        return null;
+                return site;
+            }
+            return null;
+        }
+
+        // The prefab a site's spawn group places, or null.
+        private static string SitePrefab(string group)
+        {
+            string prefab;
+            if (sitePrefabs.TryGetValue(group, out prefab))
+                return prefab;
+            foreach (var def in MyDefinitionManager.Static.GetSpawnGroupDefinitions())
+                if (def.Id.SubtypeName == group && def.Prefabs != null && def.Prefabs.Count > 0)
+                    prefab = def.Prefabs[0].SubtypeId;
+            sitePrefabs[group] = prefab;
+            return prefab;
         }
 
         // Set by the port defense spawners ([CustomCountersVariables:WitMPortDefense,1], Triggers-DefensiveSpawn-Port.sbc); MES copies
@@ -346,7 +409,10 @@ namespace WW2WitM.Supply
         public static string PrefabOf(IMyCubeGrid grid)
         {
             var data = NpcDataOf(grid);
-            return data != null ? data.OriginalPrefabId : null;
+            if (data != null && !string.IsNullOrEmpty(data.OriginalPrefabId))
+                return data.OriginalPrefabId;
+            var site = data == null || string.IsNullOrEmpty(data.SpawnGroupName) ? SiteByPlace(grid) : null;
+            return site != null ? SitePrefab(site.Group) : data != null ? data.OriginalPrefabId : null;
         }
 
         private static NpcDataLite NpcDataOf(IMyCubeGrid grid)

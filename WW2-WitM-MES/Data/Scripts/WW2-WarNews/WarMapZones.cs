@@ -99,11 +99,28 @@ namespace WW2WitM.WarNewsSystem
 
         // segment: longest band piece; spacing: distance between hatch lines; fillStep: height of the tint rows (0 = no fill),
         // which tile the map exactly so neighbouring rows neither overlap nor leave gaps. All in map heights.
-        public static void Build(List<ZoneShape> zones, double segment, double spacing, double fillStep, List<ZoneStrip> bands, List<ZoneStrip> hatch, List<ZoneStrip> fill)
+        // Neutral Spain wins over the territories: nothing of a side's tint, hatching or edge band is drawn inside it (Spain draws
+        // its own look, WarMapSpain.cs). Set while Build runs.
+        private static SpainMask cut;
+
+        public static void Build(List<ZoneShape> zones, double segment, double spacing, double fillStep, List<ZoneStrip> bands, List<ZoneStrip> hatch, List<ZoneStrip> fill, SpainMask spain = null)
         {
             bands.Clear();
             hatch.Clear();
             fill.Clear();
+            cut = spain != null && spain.HasInclude ? spain : null;
+            try
+            {
+                Build(zones, segment, spacing, fillStep, bands, hatch, fill);
+            }
+            finally
+            {
+                cut = null;
+            }
+        }
+
+        private static void Build(List<ZoneShape> zones, double segment, double spacing, double fillStep, List<ZoneStrip> bands, List<ZoneStrip> hatch, List<ZoneStrip> fill)
+        {
             if (fillStep > 0)
             {
                 Fill(zones, true, fillStep, fill);
@@ -119,7 +136,7 @@ namespace WW2WitM.WarNewsSystem
         {
             double dx, dy, dz;
             OnEdge(zones[i], theta, out dx, out dy, out dz);
-            return InsideOther(zones, i, dx, dy, dz);
+            return InsideOther(zones, i, dx, dy, dz) || (cut != null && cut.Covered(dx, dy, dz));
         }
 
         private static void Band(List<ZoneShape> zones, int i, double segment, List<ZoneStrip> output)
@@ -306,16 +323,38 @@ namespace WW2WitM.WarNewsSystem
                     else if (x + w > 1) { spans.Add(x); spans.Add(1); spans.Add(0); spans.Add(x + w - 1); }
                     else { spans.Add(x); spans.Add(x + w); }
                 }
-                Merge(spans, green, y, output);
+                Merge(spans, green, y, lat, output);
             }
         }
 
         // Spans as start/end pairs -> merged rows.
-        private static void Merge(List<double> spans, bool green, double y, List<ZoneStrip> output)
+        private static void Merge(List<double> spans, bool green, double y, double lat, List<ZoneStrip> output)
         {
             int n = spans.Count / 2;
             if (n == 0)
                 return;
+            // Spain's stretches of this row are cut out of the merged spans.
+            var cuts = cut != null ? cut.RowSpans(lat) : null;
+            if (cuts != null && cuts.Count > 0)
+            {
+                var starts2 = new double[n];
+                var ends2 = new double[n];
+                for (int i = 0; i < n; i++) { starts2[i] = spans[2 * i]; ends2[i] = spans[2 * i + 1]; }
+                Array.Sort(starts2, ends2);
+                var merged = new List<double[]>();
+                double ma = starts2[0], mb = ends2[0];
+                for (int i = 1; i < n; i++)
+                {
+                    if (starts2[i] <= mb) { mb = Math.Max(mb, ends2[i]); continue; }
+                    merged.Add(new[] { ma, mb });
+                    ma = starts2[i];
+                    mb = ends2[i];
+                }
+                merged.Add(new[] { ma, mb });
+                foreach (var piece in WarMapSpain.Subtract(merged, cuts))
+                    output.Add(new ZoneStrip { X0 = (float)piece[0], Y0 = (float)y, X1 = (float)piece[1], Y1 = (float)y, Green = green });
+                return;
+            }
             var starts = new double[n];
             var ends = new double[n];
             for (int i = 0; i < n; i++) { starts[i] = spans[2 * i]; ends[i] = spans[2 * i + 1]; }
@@ -335,6 +374,8 @@ namespace WW2WitM.WarNewsSystem
         {
             double dx, dy, dz;
             FromMap(x, y, out dx, out dy, out dz);
+            if (cut != null && cut.Covered(dx, dy, dz))
+                return false;
             foreach (var zone in zones)
                 if (Inside(zone, dx, dy, dz))
                     return true;
