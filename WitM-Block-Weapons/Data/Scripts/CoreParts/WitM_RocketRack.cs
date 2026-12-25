@@ -1,6 +1,6 @@
 // The 127 mm rocket racks: WitM_RocketRack_A (3x1x4), WitM_RocketRack_B (2x1x4, two ports) and the Fletcher Armaments rack
 // (Workshop 2844434226, 127HvarMain), which keeps its original PartName and wins over Fletcher's part by priority.
-// All three: 4 rockets, one per click or a 0.4 s ripple when held, 45 s reload. One builder, so they cannot drift apart.
+// All three: 4 rockets, one per click or a 0.4 s ripple when held, 90 s reload. One builder, so they cannot drift apart.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -129,7 +129,7 @@ namespace Scripts
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
-                    ReloadTime = 2700,
+                    ReloadTime = 5400,
                     MagsToLoad = 4,
                     InventoryFillAmount = 1f,
                     DelayUntilFire = 0,

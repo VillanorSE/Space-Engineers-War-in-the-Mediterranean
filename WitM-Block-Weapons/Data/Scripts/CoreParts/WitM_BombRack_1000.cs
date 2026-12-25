@@ -119,7 +119,7 @@ namespace Scripts
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
-                    ReloadTime = 3600,
+                    ReloadTime = 6000,
                     MagsToLoad = 1,
                     InventoryFillAmount = 0.75f,
                     DelayUntilFire = 0,

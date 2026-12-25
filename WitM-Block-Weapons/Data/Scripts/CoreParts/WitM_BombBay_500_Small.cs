@@ -122,7 +122,7 @@ namespace Scripts
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
-                    ReloadTime = 5400,
+                    ReloadTime = 7200,
                     MagsToLoad = 3,
                     InventoryFillAmount = 1f,        // pull up to the last bomb
                     DelayUntilFire = 0,

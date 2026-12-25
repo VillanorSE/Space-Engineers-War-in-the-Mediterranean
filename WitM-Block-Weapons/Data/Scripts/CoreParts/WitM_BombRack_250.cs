@@ -120,7 +120,7 @@ namespace Scripts
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
-                    ReloadTime = 1800,
+                    ReloadTime = 3600,
                     MagsToLoad = 2,
                     InventoryFillAmount = 1f, // conveyors bring both bombs
                     DelayUntilFire = 0,

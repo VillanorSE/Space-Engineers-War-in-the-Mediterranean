@@ -1,4 +1,4 @@
-// Each rocket leaves the rack when fired and comes back just before the 2700-tick reload ends.
+// Each rocket leaves the rack when fired and comes back just before the 5400-tick reload ends.
 using System.Collections.Generic;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AnimationDef;
@@ -47,10 +47,10 @@ namespace Scripts
         {
             AnimationSets = new[]
             {
-                RocketHideShowSet("Rocket_1", "muzzle_missile_1", 2695),
-                RocketHideShowSet("Rocket_2", "muzzle_missile_2", 2695),
-                RocketHideShowSet("Rocket_3", "muzzle_missile_3", 2695),
-                RocketHideShowSet("Rocket_4", "muzzle_missile_4", 2695),
+                RocketHideShowSet("Rocket_1", "muzzle_missile_1", 5395),
+                RocketHideShowSet("Rocket_2", "muzzle_missile_2", 5395),
+                RocketHideShowSet("Rocket_3", "muzzle_missile_3", 5395),
+                RocketHideShowSet("Rocket_4", "muzzle_missile_4", 5395),
             },
         };
     }
