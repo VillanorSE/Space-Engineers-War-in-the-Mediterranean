@@ -1,6 +1,6 @@
 // Bomb Bay - 250lbs: WitM_BombBay_250 (3x3x3 ConveyorSorter, ShipCore SpecialWeapons weight 6).
 // Holds 18x WitM_Ammo_Bomb (HE only), 90 s reload (5400 ticks), 0.5 s between drops so a quick click drops one bomb.
-// Doors follow the block's On/Off switch (BombBayDoors.cs); switched off, WeaponCore neither fires nor reloads.
+// The doors have their own switch; bombs drop only while they are fully open (BombBayDoors.cs, BayBomb). Loading does not need open doors.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -189,7 +189,7 @@ namespace Scripts
             },
             Ammos = new[]
             {
-                WitM_Bomb_250_HE,
+                BayBomb(WitM_Bomb_250_HE),
                 WitM_Bomb_250_Frag,
             },
             Animations = WitM_BombBay_250_Anim,
