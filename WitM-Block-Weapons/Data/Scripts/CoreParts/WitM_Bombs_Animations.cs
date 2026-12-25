@@ -1,6 +1,6 @@
-// Hide/show subpart animations for WitM_BombRack_250, WitM_BombRack_500, and WitM_BombRack_1000.
+// Hide/show subpart animations for the bomb racks (WitM_BombRack_*) and bomb bays (WitM_BombBay_*).
 // Hides each hanging bomb immediately on Firing, NoMagsToLoad, and EmptyOnGameLoad, then reveals
-// it just before the rack's reload timer finishes (1795 / 2695 / 3595 ticks).
+// it 5 ticks before the reload timer finishes. The bay doors are not here: see BombBayDoors.cs.
 using System.Collections.Generic;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AnimationDef;
@@ -69,5 +69,20 @@ namespace Scripts
                 BombHideShowSet("Bomb_1", "muzzle_bomb_1", 3595),
             },
         };
+
+        private AnimationDef BombBayAnim(int bombs, uint reloadTicks)
+        {
+            var sets = new PartAnimationSetDef[bombs];
+            for (int i = 0; i < bombs; i++)
+                sets[i] = BombHideShowSet("Bomb_" + (i + 1), "muzzle_bomb_" + (i + 1), reloadTicks - 5);
+            return new AnimationDef { AnimationSets = sets };
+        }
+
+        private AnimationDef WitM_BombBay_250_Small_Anim => BombBayAnim(6, 3600);
+        private AnimationDef WitM_BombBay_250_Anim => BombBayAnim(18, 5400);
+        private AnimationDef WitM_BombBay_500_Small_Anim => BombBayAnim(3, 5400);
+        private AnimationDef WitM_BombBay_500_Anim => BombBayAnim(9, 7200);
+        private AnimationDef WitM_BombBay_1000_Small_Anim => BombBayAnim(3, 7200);
+        private AnimationDef WitM_BombBay_1000_Anim => BombBayAnim(9, 9000);
     }
 }
