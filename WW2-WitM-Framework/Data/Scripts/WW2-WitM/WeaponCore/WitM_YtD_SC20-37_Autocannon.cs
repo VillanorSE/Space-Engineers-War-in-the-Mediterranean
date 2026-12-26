@@ -98,7 +98,7 @@ namespace Scripts {
 
                     IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
 
-                    InventorySize = 0.0051f, // 1 20 mm Belt; 100 rounds with the loaded one
+                    InventorySize = 0.0101f, // 1 20 mm Belt; 100 rounds with the loaded one
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {
@@ -133,7 +133,7 @@ namespace Scripts {
                 },
                 Audio = new HardPointAudioDef {
                     PreFiringSound = "",
-                    FiringSound = "WepRifleShot", //"YtD20mmShot",
+                    FiringSound = "ArcWepShipAutocannonShot", // vanilla stand-in, ours: WitM_Breda2065_Shot
                     FiringSoundPerShot = true,
                     ReloadSound = "",//"LoadSound",
                     NoAmmoSound = "ArcWepShipGatlingNoAmmo",

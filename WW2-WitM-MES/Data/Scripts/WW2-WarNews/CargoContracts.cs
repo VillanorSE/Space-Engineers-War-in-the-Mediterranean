@@ -903,7 +903,7 @@ namespace WW2WitM.Supply
 
         private static void Show(string text)
         {
-            ContractsPanel.Shared.Notice(text);
+            MenuLink.Send("notice", text);
             if (text.Contains("\n"))
                 MyAPIGateway.Utilities.ShowMissionScreen("Contracts", "", "", text, null, "Close");
             else

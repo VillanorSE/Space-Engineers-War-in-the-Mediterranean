@@ -1,6 +1,6 @@
 // Hide/show subpart animations for WitM_BombRack_250, WitM_BombRack_500, and WitM_BombRack_1000.
 // Hides each hanging bomb immediately on Firing, NoMagsToLoad, and EmptyOnGameLoad, then reveals
-// it just before the rack's reload timer finishes (595 / 715 / 895 ticks).
+// it just before the rack's reload timer finishes (1795 / 2695 / 3595 ticks).
 using System.Collections.Generic;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AnimationDef;
@@ -49,8 +49,8 @@ namespace Scripts
         {
             AnimationSets = new[]
             {
-                BombHideShowSet("Bomb_1", "muzzle_bomb_1", 595),
-                BombHideShowSet("Bomb_2", "muzzle_bomb_2", 595),
+                BombHideShowSet("Bomb_1", "muzzle_bomb_1", 1795),
+                BombHideShowSet("Bomb_2", "muzzle_bomb_2", 1795),
             },
         };
 
@@ -58,7 +58,7 @@ namespace Scripts
         {
             AnimationSets = new[]
             {
-                BombHideShowSet("Bomb_1", "muzzle_bomb_1", 715),
+                BombHideShowSet("Bomb_1", "muzzle_bomb_1", 2695),
             },
         };
 
@@ -66,7 +66,7 @@ namespace Scripts
         {
             AnimationSets = new[]
             {
-                BombHideShowSet("Bomb_1", "muzzle_bomb_1", 895),
+                BombHideShowSet("Bomb_1", "muzzle_bomb_1", 3595),
             },
         };
     }

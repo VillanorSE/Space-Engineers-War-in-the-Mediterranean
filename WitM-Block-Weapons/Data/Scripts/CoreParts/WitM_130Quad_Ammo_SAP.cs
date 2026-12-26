@@ -237,7 +237,7 @@ namespace Scripts
                 RotateRealBeam = false, // The real beam is rotated between all visual beams, instead of centered between them.
                 OneParticle = false, // Only spawn one particle hit per beam weapon.
             },
-            Trajectory = new TrajectoryDef
+            Trajectory = NavalShells.Arc130(new TrajectoryDef // sets the speed and the gravity for the arc
             {
                 Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
                 TargetLossDegree = 80f, // Degrees, Is pointed forward
@@ -275,14 +275,13 @@ namespace Scripts
                     Cloak = false,
                     Persist = false,
                 },
-            },
+            }),
             AmmoGraphics = new GraphicDef
             {
                 ModelName = "",
                 VisualProbability = 1f,
                 ShieldHitDraw = true,
-                Particles = WitM_TracerParticles("WitM_TracerSparks130mm", "", 1f, 1f, 3000, false),
-                Lines = WitM_TracerLines(20f, 0.5f, 0.04f, Color(red: 36f, green: 12f, blue: 3f, alpha: 1f), WaveHeavy, WispTicksShell),
+                Lines = NavalShells.Lines(NavalShells.Dual, true),
             },
             AmmoAudio = new AmmoAudioDef
             {

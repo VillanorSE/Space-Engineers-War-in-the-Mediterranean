@@ -1,5 +1,5 @@
 // 1000 lb Bomb Rack: WitM_BombRack_1000 (1x1x6 top-mounted ConveyorSorter, ShipCore SpecialWeapons weight 2).
-// Holds 1x WitM_Ammo_Bomb1000 (switchable HE / AP Anti-Ship, HE default), 15 s reload (900 ticks).
+// Holds 1x WitM_Ammo_Bomb1000 (switchable HE / AP Anti-Ship, HE default), 60 s reload (3600 ticks).
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -98,7 +98,7 @@ namespace Scripts
                     HomeElevation = 0,
                     InventorySize = 0.35f,
                     FixedInventorySize = true,
-                    IdlePower = 0.002f,
+                    IdlePower = 0.001f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
@@ -119,7 +119,7 @@ namespace Scripts
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
-                    ReloadTime = 900,
+                    ReloadTime = 3600,
                     MagsToLoad = 1,
                     InventoryFillAmount = 0.75f,
                     DelayUntilFire = 0,
@@ -173,6 +173,7 @@ namespace Scripts
             {
                 WitM_Bomb_1000_HE,
                 WitM_Bomb_1000_AP,
+                WitM_Bomb_1000_HE_Core,
                 WitM_Bomb_1000_HE_Frag,
                 WitM_Bomb_1000_AP_Frag,
             },

@@ -17,14 +17,19 @@ namespace WW2WitM.FlightAssist
         public static int Percent = -1;
     }
 
-    // The pilot's side of mouse aim (as War Thunder): the mouse moves an aim point fixed in the world, and its angle off
-    // the nose goes to the server as the stick, so the plane turns until the nose reaches the point, then steadies.
+    // The pilot's side of mouse aim (as War Thunder): the mouse moves an aim point fixed in the world, and its direction
+    // goes to the server, which turns the plane until the nose reaches the point, then steadies (AimLink.cs).
     // Runs only while the server says mouse aim is in use. Reads the cockpit's own rotation input, so Alt look-around
     // (which zeroes it) and camera plugins that rework it move the aim the same way they would move the plane.
     public class MouseAimClient
     {
         const double MarkerDistance = 300.0;
-        const int HeartbeatTicks = 30;
+        // Aim packet: [PacketAim][number][flags: 1 aim on the nose in pitch, 2 in yaw][direction, 3 floats][roll, signed byte %].
+        public const byte PacketAim = 8;
+        public const int PacketLength = 16;
+        // Aim changes under 0.02 degrees are not worth a packet.
+        const double SentAimSq = 0.00035 * 0.00035;
+        const double NoseFilterSec = 0.08;
 
         public bool Active;
         // W/S/A/D fly the plane (from the server): a keyed axis keeps the aim point on the nose.
@@ -32,14 +37,15 @@ namespace WW2WitM.FlightAssist
 
         Vector3D aim;
         bool hasAim;
-        Vector2 offset;
-        Vector2 lastOffset, offsetRate;
-        bool hasLastOffset;
-        Vector2 sent, sentDamped;
-        // Filter on the offset's rate of change for the damping (mouse steps and network jitter).
-        const double DampFilterSec = 0.05;
-        float sentRoll, sentOffDeg;
-        int tick, sendTick;
+        double offDeg;
+        Vector3D lastNose;
+        bool hasNose;
+        double noseDown, noseRight;
+        readonly AimRide ridePitch = new AimRide(), rideYaw = new AimRide();
+        readonly SendPacer pacer = new SendPacer();
+        Vector3D sent;
+        byte sentFlags, number;
+        float sentRoll;
         AssistSettings settings = AssistSettings.Default;
         long settingsId;
         string settingsText;
@@ -62,10 +68,13 @@ namespace WW2WitM.FlightAssist
             if (on != Active)
             {
                 hasAim = false;
-                offset = Vector2.Zero;
-                offsetRate = Vector2.Zero;
-                hasLastOffset = false;
-                sent = new Vector2(9f, 9f);
+                offDeg = 0;
+                hasNose = false;
+                noseDown = noseRight = 0;
+                ridePitch.Reset();
+                rideYaw.Reset();
+                pacer.Reset();
+                sent = Vector3D.Zero;
             }
             Active = on;
         }
@@ -75,8 +84,8 @@ namespace WW2WitM.FlightAssist
             get { return MyAPIGateway.Session != null ? MyAPIGateway.Session.ControlledObject as IMyShipController : null; }
         }
 
-        // Returns a stick packet to send, or null.
-        public byte[] Update()
+        // Returns an aim packet to send, or null. local: this PC is also the server, so every tick counts and nothing is sent.
+        public byte[] Update(bool local)
         {
             if (!Active)
                 return null;
@@ -88,7 +97,6 @@ namespace WW2WitM.FlightAssist
             }
             ReadSettings(c);
             var s = settings;
-            tick++;
             MatrixD m = c.WorldMatrix;
             if (!hasAim)
             {
@@ -98,6 +106,7 @@ namespace WW2WitM.FlightAssist
 
             var input = MyAPIGateway.Input;
             float roll = 0f;
+            Vector2 mouse = Vector2.Zero;
             if (InputFree())
             {
                 // Keys or gamepad only (MyInputExtensions.GetRoll, + = right), not the cockpit's roll input, which camera
@@ -106,32 +115,44 @@ namespace WW2WitM.FlightAssist
                 // Only real mouse movement moves the aim: a rotation input left over from an open screen never piles up.
                 if (input.GetMouseXForGamePlay() != 0 || input.GetMouseYForGamePlay() != 0)
                 {
-                    Vector2 r = c.RotationIndicator;
+                    mouse = c.RotationIndicator;
                     double step = MathHelper.ToRadians(s.AimDegPerMouse * PilotPrefsClient.Current.Sensitivity);
                     // Rotation input X + is nose down (a negative turn about Right), Y + is nose right (negative about Up).
-                    aim = Vector3D.TransformNormal(aim, MatrixD.CreateFromAxisAngle(m.Right, -r.X * step));
-                    aim = Vector3D.TransformNormal(aim, MatrixD.CreateFromAxisAngle(m.Up, -r.Y * step));
+                    aim = Vector3D.TransformNormal(aim, MatrixD.CreateFromAxisAngle(m.Right, -mouse.X * step));
+                    aim = Vector3D.TransformNormal(aim, MatrixD.CreateFromAxisAngle(m.Up, -mouse.Y * step));
                     aim = Vector3D.Normalize(aim);
                 }
                 if (input.IsNewKeyPressed(recenterKey))
-                    aim = m.Forward;
+                {
+                    ridePitch.Start();
+                    rideYaw.Start();
+                    mouse = Vector2.Zero;
+                }
             }
 
-            // A held pitch or yaw key (the pilot's choice: W/S pitch; A/D yaw, or Q/E when A/D roll) flies that axis on the
-            // server: the aim keeps to the nose in that axis meanwhile.
-            if (Keys)
+            // How fast the nose the pilot sees turns, down and right.
+            if (hasNose)
             {
-                Vector3 move = c.MoveIndicator;
-                var prefs = PilotPrefsClient.Current;
-                bool pitchKey = prefs.Ws == PilotPrefs.WsPitch && Math.Abs(move.Z) > 0.1f;
-                bool yawKey = prefs.Ad == PilotPrefs.AdYaw ? Math.Abs(move.X) > 0.1f : Math.Abs(roll) > 0.1f;
-                if (pitchKey || yawKey)
-                {
-                    double f = Math.Max(Vector3D.Dot(aim, m.Forward), 1e-3);
-                    double down = pitchKey ? 0.0 : Vector3D.Dot(aim, m.Down) / f;
-                    double right = yawKey ? 0.0 : Vector3D.Dot(aim, m.Right) / f;
-                    aim = Vector3D.Normalize(m.Forward + m.Down * down + m.Right * right);
-                }
+                Vector3D change = (m.Forward - lastNose) * (1.0 / Plane.Dt);
+                double share = 1.0 - Math.Exp(-Plane.Dt / NoseFilterSec);
+                noseDown += (MathHelper.ToDegrees(Vector3D.Dot(change, m.Down)) - noseDown) * share;
+                noseRight += (MathHelper.ToDegrees(Vector3D.Dot(change, m.Right)) - noseRight) * share;
+            }
+            lastNose = m.Forward;
+            hasNose = true;
+
+            // A held pitch or yaw key (the pilot's choice: W/S pitch; A/D yaw, or Q/E when A/D roll) flies that axis on the
+            // server: the aim keeps to the nose in that axis meanwhile, and until the nose has stopped (AimRide).
+            Vector3 move = c.MoveIndicator;
+            var prefs = PilotPrefsClient.Current;
+            ridePitch.Step(Keys && prefs.Ws == PilotPrefs.WsPitch && Math.Abs(move.Z) > 0.1f, noseDown, mouse.X != 0);
+            rideYaw.Step(Keys && (prefs.Ad == PilotPrefs.AdYaw ? Math.Abs(move.X) > 0.1f : Math.Abs(roll) > 0.1f), noseRight, mouse.Y != 0);
+            if (ridePitch.On || rideYaw.On)
+            {
+                double f = Math.Max(Vector3D.Dot(aim, m.Forward), 1e-3);
+                double down = ridePitch.On ? 0.0 : Vector3D.Dot(aim, m.Down) / f;
+                double right = rideYaw.On ? 0.0 : Vector3D.Dot(aim, m.Right) / f;
+                aim = Vector3D.Normalize(m.Forward + m.Down * down + m.Right * right);
             }
 
             // Keep the aim within the max angle of the nose: it rides along at the edge when the nose lags behind.
@@ -144,57 +165,25 @@ namespace WW2WitM.FlightAssist
                 aim = m.Forward * Math.Cos(maxRad) + side * Math.Sin(maxRad);
             }
 
-            // The aim's angle off the nose: down and right, in degrees, over the full-rate angle.
-            double fwd = Vector3D.Dot(aim, m.Forward);
-            double downDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Down), fwd));
-            double rightDeg = MathHelper.ToDegrees(Math.Atan2(Vector3D.Dot(aim, m.Right), fwd));
-            offset = new Vector2((float)(downDeg / s.AimFullRateDeg), (float)(rightDeg / s.AimFullRateDeg));
-            // The whole angle off the nose (the stick stops growing at the full-rate angle): the bank fades with it.
-            float offDeg = (float)MathHelper.ToDegrees(Math.Acos(MathHelper.Clamp(fwd, -1.0, 1.0)));
+            offDeg = MathHelper.ToDegrees(Math.Acos(MathHelper.Clamp(Vector3D.Dot(aim, m.Forward), -1.0, 1.0)));
 
-            // Damping (owner 2026-12-19, small corrections firm without overshoot): the offset as it will be a moment ahead,
-            // from how fast it is closing (filtered), so the turn eases off before the nose reaches the aim. Its own change,
-            // not the nose's swing, so a moving target is followed with no extra lag.
-            if (hasLastOffset)
-            {
-                Vector2 rate = (offset - lastOffset) / (float)Plane.Dt;
-                offsetRate += (rate - offsetRate) * (float)(1.0 - Math.Exp(-Plane.Dt / DampFilterSec));
-            }
-            lastOffset = offset;
-            hasLastOffset = true;
-
-            Vector2 output = Output(offset, s);
-            Vector2 damped = Output(offset + offsetRate * s.AimDampingSec, s);
-            if (Vector2.DistanceSquared(output, sent) < 1e-5f && Vector2.DistanceSquared(damped, sentDamped) < 1e-5f
-                && Math.Abs(roll - sentRoll) < 0.003f && Math.Abs(offDeg - sentOffDeg) < 0.1f && tick - sendTick < HeartbeatTicks)
+            // The aim point's direction in the world; the server steers its own nose to it (AimStick).
+            byte flags = (byte)((ridePitch.On ? 1 : 0) | (rideYaw.On ? 2 : 0));
+            bool changed = Vector3D.DistanceSquared(aim, sent) > SentAimSq || flags != sentFlags || Math.Abs(roll - sentRoll) > 0.01f;
+            if (!pacer.Due(changed) && !local)
                 return null;
-            sent = output;
-            sentDamped = damped;
+            sent = aim;
+            sentFlags = flags;
             sentRoll = roll;
-            sentOffDeg = offDeg;
-            sendTick = tick;
-            var packet = new byte[25];
-            packet[0] = 3;
-            Array.Copy(BitConverter.GetBytes(output.X), 0, packet, 1, 4);
-            Array.Copy(BitConverter.GetBytes(output.Y), 0, packet, 5, 4);
-            Array.Copy(BitConverter.GetBytes(roll), 0, packet, 9, 4);
-            Array.Copy(BitConverter.GetBytes(offDeg), 0, packet, 13, 4);
-            Array.Copy(BitConverter.GetBytes(damped.X), 0, packet, 17, 4);
-            Array.Copy(BitConverter.GetBytes(damped.Y), 0, packet, 21, 4);
+            var packet = new byte[PacketLength];
+            packet[0] = PacketAim;
+            packet[1] = ++number;
+            packet[2] = flags;
+            Array.Copy(BitConverter.GetBytes((float)aim.X), 0, packet, 3, 4);
+            Array.Copy(BitConverter.GetBytes((float)aim.Y), 0, packet, 7, 4);
+            Array.Copy(BitConverter.GetBytes((float)aim.Z), 0, packet, 11, 4);
+            packet[15] = (byte)(sbyte)Math.Round(roll * 100f);
             return packet;
-        }
-
-        // The offset itself, at most 1 long, softened only inside a small round zone around the nose (it fades to zero there,
-        // so the nose settles without twitching). Owner 2026-12-19, small corrections sluggish: the zone used to be taken
-        // off every offset, so a 1 deg aim turned at a quarter of the rate and the nose stopped 0.75 deg short.
-        static Vector2 Output(Vector2 offset, AssistSettings s)
-        {
-            double len = offset.Length();
-            if (len < 1e-9)
-                return Vector2.Zero;
-            double dz = s.StickDeadZone;
-            double scaled = len >= dz ? Math.Min(len, 1.0) : len * len / dz;
-            return new Vector2((float)(offset.X / len * scaled), (float)(offset.Y / len * scaled));
         }
 
         // Scroll wheel notches for the throttle (+ = wheel up), while flying a cockpit and not zooming: Alt (look around)
@@ -318,7 +307,7 @@ namespace WW2WitM.FlightAssist
             Vector3D marker = origin + aim * MarkerDistance;
             float scale = (float)Vector3D.Distance(camera.WorldMatrix.Translation, marker);
 
-            Vector4 color = offset.Length() <= settings.StickDeadZone ? HudDim : HudColor;
+            Vector4 color = offDeg <= settings.StickDeadZone * settings.AimFullRateDeg ? HudDim : HudColor;
             MyTransparentGeometry.AddPointBillboard(Dot, color, marker, scale * 0.005f, 0f, blendType: BlendTypeEnum.PostPP);
 
             Vector3D span = marker - nose;

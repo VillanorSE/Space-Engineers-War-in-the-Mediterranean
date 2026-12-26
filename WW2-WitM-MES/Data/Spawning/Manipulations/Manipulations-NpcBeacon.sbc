@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <EntityComponents>
+
+        <!-- Every NPC-WW2 prefab MES spawns gets our NPC beacon instead of the normal one (CubeBlocks_NpcBeacon.sbc). Name, range
+             and on/off stay. Add each new NPC-WW2 prefab to the list below. Player-WW2 prefabs stay off it: they keep the normal beacon. -->
+        <EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Manipulation-NpcBeacon</SubtypeId>
+            </Id>
+            <Description>
+
+            [MES Manipulation]
+
+            [ManipulationChance:100]
+
+            [UseBlockReplacer:true]
+            [ReplaceBlockOld:MyObjectBuilder_Beacon/LargeBlockBeacon]
+            [ReplaceBlockNew:MyObjectBuilder_Beacon/WitM_NpcBeaconLarge]
+            [ReplaceBlockOld:MyObjectBuilder_Beacon/SmallBlockBeacon]
+            [ReplaceBlockNew:MyObjectBuilder_Beacon/WitM_NpcBeaconSmall]
+
+            </Description>
+        </EntityComponent>
+
+        <EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-PrefabData-NpcBeacon</SubtypeId>
+            </Id>
+            <Description>
+
+            [MES Prefab Data]
+
+            [ManipulationProfiles:WW2-Manipulation-NpcBeacon]
+
+            [Prefabs:NPC-WW2-AB41]
+            [Prefabs:NPC-WW2-AB43]
+            [Prefabs:NPC-WW2-Airport-Benghazi]
+            [Prefabs:NPC-WW2-Airport-Casablanca]
+            [Prefabs:NPC-WW2-Airport-Generic]
+            [Prefabs:NPC-WW2-Airport-Gibraltar]
+            [Prefabs:NPC-WW2-Algerie]
+            [Prefabs:NPC-WW2-Ammo-Depot]
+            [Prefabs:NPC-WW2-Aquila]
+            [Prefabs:NPC-WW2-Ba65]
+            [Prefabs:NPC-WW2-Ba88]
+            [Prefabs:NPC-WW2-Bearn]
+            [Prefabs:NPC-WW2-Bougainville]
+            [Prefabs:NPC-WW2-Breguet693]
+            [Prefabs:NPC-WW2-Ca310]
+            [Prefabs:NPC-WW2-Char_B1]
+            [Prefabs:NPC-WW2-Comandante_Margottini]
+            [Prefabs:NPC-WW2-D520]
+            [Prefabs:NPC-WW2-Depot]
+            [Prefabs:NPC-WW2-Emile_Bertin]
+            [Prefabs:NPC-WW2-F222]
+            [Prefabs:NPC-WW2-FC20]
+            [Prefabs:NPC-WW2-Factory-Ground]
+            [Prefabs:NPC-WW2-Factory-Ground-Green]
+            [Prefabs:NPC-WW2-Factory-Plane-Gray]
+            [Prefabs:NPC-WW2-Factory-Plane-Green]
+            [Prefabs:NPC-WW2-Fiat626-Convoy]
+            [Prefabs:NPC-WW2-Francesco_Crispi]
+            [Prefabs:NPC-WW2-Gabbiano]
+            [Prefabs:NPC-WW2-Garage1]
+            [Prefabs:NPC-WW2-Garage2]
+            [Prefabs:NPC-WW2-Golo_French]
+            [Prefabs:NPC-WW2-Golo_Italian]
+            [Prefabs:NPC-WW2-GunEmplacement-20mm]
+            [Prefabs:NPC-WW2-GunEmplacement-2cm]
+            [Prefabs:NPC-WW2-GunEmplacement-37mm]
+            [Prefabs:NPC-WW2-GunEmplacement-50cal]
+            [Prefabs:NPC-WW2-GunEmplacement-Bofors]
+            [Prefabs:NPC-WW2-Hangar]
+            [Prefabs:NPC-WW2-Hangar-Large]
+            [Prefabs:NPC-WW2-Hangar-Medium]
+            [Prefabs:NPC-WW2-Ju52]
+            [Prefabs:NPC-WW2-L6_40]
+            [Prefabs:NPC-WW2-La_Malouine]
+            [Prefabs:NPC-WW2-Le_Triomphant]
+            [Prefabs:NPC-WW2-Littorio]
+            [Prefabs:NPC-WW2-Loire130]
+            [Prefabs:NPC-WW2-M13_40]
+            [Prefabs:NPC-WW2-MB210]
+            [Prefabs:NPC-WW2-MS406]
+            [Prefabs:NPC-WW2-Manufactory]
+            [Prefabs:NPC-WW2-P26_40]
+            [Prefabs:NPC-WW2-Panhard178]
+            [Prefabs:NPC-WW2-Port_Alexandria]
+            [Prefabs:NPC-WW2-Port_Civitavecchia]
+            [Prefabs:NPC-WW2-Port_LaSpezia]
+            [Prefabs:NPC-WW2-Port_Oran]
+            [Prefabs:NPC-WW2-Port_Toulon]
+            [Prefabs:NPC-WW2-Port_Tripoli]
+            [Prefabs:NPC-WW2-Port_Valencia]
+            [Prefabs:NPC-WW2-Potez630]
+            [Prefabs:NPC-WW2-Potez6311]
+            [Prefabs:NPC-WW2-R35]
+            [Prefabs:NPC-WW2-Re2000]
+            [Prefabs:NPC-WW2-Re2001]
+            [Prefabs:NPC-WW2-RenaultAHN-Convoy]
+            [Prefabs:NPC-WW2-Ro43]
+            [Prefabs:NPC-WW2-SM79_Bomber]
+            [Prefabs:NPC-WW2-SM79_Torpedo]
+            [Prefabs:NPC-WW2-Somua_S35]
+            [Prefabs:NPC-WW2-Spain-Cartagena]
+            [Prefabs:NPC-WW2-Spica]
+            [Prefabs:NPC-WW2-Strasbourg]
+            [Prefabs:NPC-WW2-Trento]
+            [Prefabs:NPC-WW2-V-156-F_Bomber]
+            [Prefabs:NPC-WW2-V-156-F_Torpedo]
+            [Prefabs:NPC-WW2-Zara]
+
+            </Description>
+        </EntityComponent>
+
+    </EntityComponents>
+</Definitions>

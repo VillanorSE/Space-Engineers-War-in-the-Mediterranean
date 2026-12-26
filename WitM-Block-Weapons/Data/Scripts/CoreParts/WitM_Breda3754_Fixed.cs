@@ -97,7 +97,7 @@ namespace Scripts
                     HomeAzimuth = 0,
                     HomeElevation = 0,
                     InventorySize = 0.0241f, // 24 L = 3 Autocannon Clips (8 L each)
-                    IdlePower = 0.005f,
+                    IdlePower = 0.001f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
@@ -141,7 +141,7 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "ArcWepShipAutocannonShot",
+                    FiringSound = "WitM_Breda3754_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "ArcWepShipGatlingNoAmmo",

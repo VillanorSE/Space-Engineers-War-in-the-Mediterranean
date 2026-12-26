@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12-24 (owner): Fletcher Armaments 4-rocket rack: real name and description, and its own rocket out of the assembler
+     (the rack now fires WitM_Ammo_Rocket, see Data/Ammo_WitM_Rocket.sbc). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="127HvarMain" />
+      <DisplayName>127 mm Rocket Rack</DisplayName>
+      <Description>Fires four 127 mm Rockets, aimed with the nose of the aircraft. One click fires one rocket; hold to fire all four. Each rocket hits about half as hard as a 250 lb bomb. Reloads in 45 seconds.</Description>
+      <!-- Same parts as WitM_BombRack_250, so the same mass, 168 kg (was 706; owner, 2026-12-25). -->
+      <Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="Construction" Count="4" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+    </Definition>
+  </CubeBlocks>
+  <AmmoMagazines>
+    <AmmoMagazine xsi:type="AmmoMagazineDefinition">
+      <Id Type="MyObjectBuilder_AmmoMagazine" Subtype="HvarMagRocket" />
+      <DisplayName>Old 127 mm Rocket (unused)</DisplayName>
+      <Description>The 127 mm Rocket Rack takes the 127 mm Rocket.</Description>
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint xsi:type="BlueprintDefinition">
+      <Id Type="BlueprintDefinition" Subtype="127mmHVAR" />
+      <Public>false</Public>
+    </Blueprint>
+  </Blueprints>
+</Definitions>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <!-- Radial cowls for engine nacelles 2 blocks wide. Look only: no collision, each takes one cell.
+         The block sits on the nacelle and ModelOffset hangs the shell round the engine one block below it. Like CAP's Cowling 3x3,
+         both shells reach one block forward of their cell, with the front rims in the same place.
+         Model sources: se-mod-production design/small-cowls. -->
+    <CubeBlocks>
+        <Definition>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>WitM_RadialCowl_2x2x2</SubtypeId>
+            </Id>
+            <DisplayName>Radial Cowl 2x2x2</DisplayName>
+            <Icon>Textures\GUI\Icons\WitM\RadialCowl\WitM_RadialCowl_2x2x2.dds</Icon>
+            <Description>Round engine cowl, 2 blocks long, for nacelles 2 blocks wide. Place it on top of the engine, one block behind the front: the shell reaches one block forward and wraps around the nacelle. It takes one block and has no collision, so engine and nacelle blocks fit inside it.</Description>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="1" />
+            <ModelOffset x="0" y="0.5" z="-0.25" />
+            <Model>Models\WitM\RadialCowl\WitM_RadialCowl_2x2x2.mwm</Model>
+            <IsStandAlone>false</IsStandAlone>
+            <HasPhysics>false</HasPhysics>
+            <Components>
+                <Component Subtype="Construction" Count="1" />
+                <Component Subtype="SteelPlate" Count="1" />
+                <Component Subtype="InteriorPlate" Count="2" />
+            </Components>
+            <CriticalComponent Subtype="SteelPlate" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.50" File="Models\WitM\RadialCowl\WitM_RadialCowl_2x2x2_BS1.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\WitM\RadialCowl\WitM_RadialCowl_2x2x2_BS2.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>WitM_RadialCowl_2x2x2</BlockPairName>
+            <MirroringY>Z</MirroringY>
+            <MirroringZ>Y</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>3</BuildTimeSeconds>
+            <DestroyEffect>BlockDestroyed_Small</DestroyEffect>
+            <DestroySound>PoofExplosionCat1</DestroySound>
+            <PCU>1</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+        <Definition>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>WitM_RadialCowl_2x2x15</SubtypeId>
+            </Id>
+            <DisplayName>Radial Cowl 2x2x1.5</DisplayName>
+            <Icon>Textures\GUI\Icons\WitM\RadialCowl\WitM_RadialCowl_2x2x15.dds</Icon>
+            <Description>Round engine cowl, 1.5 blocks long, for nacelles 2 blocks wide. Place it on top of the engine, one block behind the front: the shell reaches one block forward and wraps around the nacelle. It takes one block and has no collision, so engine and nacelle blocks fit inside it.</Description>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="1" />
+            <ModelOffset x="0" y="0.5" z="-0.5" />
+            <Model>Models\WitM\RadialCowl\WitM_RadialCowl_2x2x15.mwm</Model>
+            <IsStandAlone>false</IsStandAlone>
+            <HasPhysics>false</HasPhysics>
+            <Components>
+                <Component Subtype="Construction" Count="1" />
+                <Component Subtype="SteelPlate" Count="1" />
+                <Component Subtype="InteriorPlate" Count="1" />
+            </Components>
+            <CriticalComponent Subtype="SteelPlate" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.50" File="Models\WitM\RadialCowl\WitM_RadialCowl_2x2x15_BS1.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\WitM\RadialCowl\WitM_RadialCowl_2x2x15_BS2.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>WitM_RadialCowl_2x2x15</BlockPairName>
+            <MirroringY>Z</MirroringY>
+            <MirroringZ>Y</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>3</BuildTimeSeconds>
+            <DestroyEffect>BlockDestroyed_Small</DestroyEffect>
+            <DestroySound>PoofExplosionCat1</DestroySound>
+            <PCU>1</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+    </CubeBlocks>
+    <BlockVariantGroups>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_RadialCowls" />
+            <Icon>Textures\GUI\Icons\WitM\RadialCowl\WitM_RadialCowl_2x2x2.dds</Icon>
+            <DisplayName>Radial Cowls (2 wide)</DisplayName>
+            <Description>Round engine cowls for nacelles 2 blocks wide: one 2 blocks long, one 1.5 blocks long. No collision.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_CubeBlock" Subtype="WitM_RadialCowl_2x2x2" />
+                <Block Type="MyObjectBuilder_CubeBlock" Subtype="WitM_RadialCowl_2x2x15" />
+            </Blocks>
+        </BlockVariantGroup>
+    </BlockVariantGroups>
+</Definitions>

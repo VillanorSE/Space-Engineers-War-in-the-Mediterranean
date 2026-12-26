@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Steel-plate costs for the two TTMK15 torpedo launchers. Source: workshop 3043566172, Data/Torpedos/TTMK15.sbc. Only the plates changed, from 1500 + 1500 to 100 + 150 (100 below the functional line, 150 above; owner, 2026-12-25). This file must load before Mass-Weapons.xml, because a parts list resets the mass. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+
+    <!-- Source: workshop 3043566172, Data/Torpedos/TTMK15.sbc -->
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="TTMK15Triple" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="100" />
+        <Component Subtype="Construction" Count="190" />
+        <Component Subtype="MetalGrid" Count="30" />
+        <Component Subtype="SmallTube" Count="25" />
+        <Component Subtype="LargeTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="Computer" Count="20" />
+        <Component Subtype="MetalGrid" Count="50" />
+        <Component Subtype="SteelPlate" Count="150" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+    </Definition>
+
+    <!-- Source: workshop 3043566172, Data/Torpedos/TTMK15.sbc -->
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="TTMK15" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="100" />
+        <Component Subtype="Construction" Count="190" />
+        <Component Subtype="MetalGrid" Count="30" />
+        <Component Subtype="SmallTube" Count="25" />
+        <Component Subtype="LargeTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="Computer" Count="20" />
+        <Component Subtype="MetalGrid" Count="50" />
+        <Component Subtype="SteelPlate" Count="150" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+    </Definition>
+
+  </CubeBlocks>
+</Definitions>

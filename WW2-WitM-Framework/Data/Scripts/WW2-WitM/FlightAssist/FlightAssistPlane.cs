@@ -53,9 +53,10 @@ namespace WW2WitM.FlightAssist
             var s = new AssistSettings();
             if (ini != null)
             {
-                s.PitchRateDeg = Clamp(ini.Get(Section, "Pitch rate at full mouse (deg per s)").ToSingle(s.PitchRateDeg), 0f, 360f);
-                s.YawRateDeg = Clamp(ini.Get(Section, "Yaw rate at full mouse (deg per s)").ToSingle(s.YawRateDeg), 0f, 360f);
-                s.RollRateDeg = Clamp(ini.Get(Section, "Roll rate at full roll (deg per s)").ToSingle(s.RollRateDeg), 0f, 360f);
+                // Slower turns only: a cockpit setting must not make a plane turn faster than the others.
+                s.PitchRateDeg = Clamp(ini.Get(Section, "Pitch rate at full mouse (deg per s)").ToSingle(s.PitchRateDeg), 0f, s.PitchRateDeg);
+                s.YawRateDeg = Clamp(ini.Get(Section, "Yaw rate at full mouse (deg per s)").ToSingle(s.YawRateDeg), 0f, s.YawRateDeg);
+                s.RollRateDeg = Clamp(ini.Get(Section, "Roll rate at full roll (deg per s)").ToSingle(s.RollRateDeg), 0f, s.RollRateDeg);
                 s.TurnRoll = Clamp(ini.Get(Section, "Roll into turns (0-1, negative reverses)").ToSingle(s.TurnRoll), -1f, 1f);
                 s.MouseAim = ini.Get(Section, "Mouse aim (true/false)").ToBoolean(s.MouseAim);
                 s.AimDegPerMouse = Clamp(ini.Get(Section, "Mouse aim: degrees per mouse step").ToSingle(s.AimDegPerMouse), 0.005f, 1f);
@@ -119,14 +120,21 @@ namespace WW2WitM.FlightAssist
         public readonly PlaneThrottle Throttle = new PlaneThrottle();
         public bool StickKeys;
 
-        // Mouse aim from the pilot's client: the aim point's angle off the nose as a stick (-1..1; pitch + = nose down, yaw + = right).
-        public const int StickStaleTicks = 180;
-        public double StickPitch, StickYaw, StickRoll, StickOffDeg;
-        // The same stick with the client's damping, for the turn rates (the raw stick sets the yaw, roll and pull mix).
-        public double StickRatePitch, StickRateYaw;
+        // Mouse aim from the pilot's client: the aim point's direction in the world. When packets stop, the plane flies on to
+        // the last one for AimHoldTicks, so a gap in the line does not show.
+        const int AimHoldTicks = 600;
+        public Vector3D Aim;
+        public bool RidePitch, RideYaw;
+        public int AimFrame = int.MinValue / 2;
+        readonly AimStick aimStick = new AimStick();
+        // Virtual stick (-1..1; pitch + = nose down, yaw + = right), and the roll keys in both modes. A held stick keeps
+        // turning, so after this long without a packet it counts as centred.
+        const int StickStaleTicks = 60;
+        public double StickPitch, StickYaw, StickRoll;
         public int StickFrame = int.MinValue / 2;
+        public readonly PacketOrder Order = new PacketOrder();
         public bool StickShown;
-        public bool ThrottleShown;
+        public bool ThrottleShown, GripShown;
 
         public readonly PitchStats Stats = new PitchStats();
 
@@ -143,8 +151,10 @@ namespace WW2WitM.FlightAssist
         readonly List<IMyCubeGrid> logGroup = new List<IMyCubeGrid>();
 
         // Returns false when the controller can no longer be flown (the plane is then dropped). throttle: the scroll wheel
-        // and throttle keys work (also with the pilot's assist off); playerWantsAssist: the gyros and the keys are flown.
-        public bool Tick(bool throttle, bool playerWantsAssist, bool log)
+        // and throttle keys work (also with the pilot's assist off); playerWantsAssist: the gyros and the keys are flown;
+        // limits: without the assist the mouse turns the plane directly, but no faster, no further off its path and with no
+        // more slide than with it, so turning the assist off is no gain in a fight.
+        public bool Tick(bool throttle, bool playerWantsAssist, bool limits, bool log)
         {
             var c = Controller;
             if (c == null || c.Closed || c.MarkedForClose || !c.IsUnderControl || !c.CanControlShip || Grid.Physics == null)
@@ -164,7 +174,7 @@ namespace WW2WitM.FlightAssist
             if (log && Eligible && speed >= LogMinSpeed && ++logTick % LogEveryTicks == 0)
                 WriteLog(c, speed);
             bool fast = speed >= s.MinSpeed || (Engaged && speed >= s.MinSpeed * ReleaseFraction);
-            if (!Eligible || !playerWantsAssist || !fast || Gyros.Count == 0)
+            if (!Eligible || !(playerWantsAssist || limits) || !fast || Gyros.Count == 0)
             {
                 if (Engaged)
                     Release();
@@ -173,19 +183,37 @@ namespace WW2WitM.FlightAssist
 
             double inPitch, inYaw, inRatePitch = 0, inRateYaw = 0, aimOffDeg = 0;
             double rollInput = c.RollIndicator;
+            MatrixD m = c.WorldMatrix;
             // The client's stick: mouse aim (stick) or the virtual stick (vstick), as the pilot chose; off in the cockpit's
             // Custom Data, the mouse turns the plane directly.
-            bool vstick = s.MouseAim && Prefs.Mouse == PilotPrefs.VirtualStickMode;
-            bool stick = s.MouseAim && !vstick;
+            bool vstick = playerWantsAssist && s.MouseAim && Prefs.Mouse == PilotPrefs.VirtualStickMode;
+            bool stick = playerWantsAssist && s.MouseAim && !vstick;
+            // An aim from before the pilot switched modes never comes back.
+            if (!stick)
+            {
+                AimFrame = int.MinValue / 2;
+                aimStick.Reset();
+            }
             if (stick || vstick)
             {
-                // The pilot's client sends the stick; a stale one (client gone quiet) counts as centred.
-                bool fresh = MyAPIGateway.Session.GameplayFrameCounter - StickFrame <= StickStaleTicks;
-                inPitch = fresh ? StickPitch : 0.0;
-                inYaw = fresh ? StickYaw : 0.0;
-                inRatePitch = fresh ? StickRatePitch : 0.0;
-                inRateYaw = fresh ? StickRateYaw : 0.0;
-                aimOffDeg = fresh ? StickOffDeg : 0.0;
+                int frame = MyAPIGateway.Session.GameplayFrameCounter;
+                bool fresh = frame - StickFrame <= StickStaleTicks;
+                if (stick)
+                {
+                    bool gone = frame - AimFrame > AimHoldTicks;
+                    aimStick.Step(Vector3D.Dot(Aim, m.Down), Vector3D.Dot(Aim, m.Right), Vector3D.Dot(Aim, m.Forward),
+                        RidePitch || gone, RideYaw || gone, s.AimMaxDeg, s.AimFullRateDeg, s.StickDeadZone, s.AimDampingSec, Dt);
+                    inPitch = aimStick.Pitch;
+                    inYaw = aimStick.Yaw;
+                    inRatePitch = aimStick.RatePitch;
+                    inRateYaw = aimStick.RateYaw;
+                    aimOffDeg = aimStick.OffDeg;
+                }
+                else
+                {
+                    inPitch = fresh ? StickPitch : 0.0;
+                    inYaw = fresh ? StickYaw : 0.0;
+                }
                 // The client's roll is the keys or gamepad only: Rover Camera adds roll to the cockpit's input on every
                 // mouse move (sized for vanilla gyros, far too strong here), and mouse aim moves the mouse all the time.
                 if (fresh)
@@ -204,7 +232,7 @@ namespace WW2WitM.FlightAssist
             bool keys = false;
             var ctl = Controls;
             var prefs = Prefs;
-            Vector3 move = c.MoveIndicator;
+            Vector3 move = playerWantsAssist ? c.MoveIndicator : Vector3.Zero;
             if (prefs.Ws == PilotPrefs.WsPitch && Math.Abs(move.Z) > 0.1f)
             {
                 double z = MathHelper.Clamp(move.Z, -1f, 1f);
@@ -212,7 +240,7 @@ namespace WW2WitM.FlightAssist
                 inPitch = (ctl.WNoseDown ? -z : z) * ctl.KeyStrength;
                 keys = true;
             }
-            if (prefs.Ad == PilotPrefs.AdRoll)
+            if (playerWantsAssist && prefs.Ad == PilotPrefs.AdRoll)
             {
                 // Q/E (the roll keys) yaw; A/D roll (move X + is D, roll + is right).
                 double qe = rollInput;
@@ -235,8 +263,7 @@ namespace WW2WitM.FlightAssist
             // What the turn rates are made from: the stick, or with mouse aim its damped copy (below).
             double ratePitch = smoothedPitch, rateYaw = smoothedYaw;
 
-            MatrixD m = c.WorldMatrix;
-            double turnRoll = s.TurnRoll * smoothedYaw;
+            double turnRoll = playerWantsAssist ? s.TurnRoll * smoothedYaw : 0.0;
             double yawScale = 1.0, pitchScale = 1.0;
             bool pilotRolling = Math.Abs(rollInput) > 0.01;
             double stickLen = Math.Sqrt(smoothedPitch * smoothedPitch + smoothedYaw * smoothedYaw);
@@ -289,7 +316,7 @@ namespace WW2WitM.FlightAssist
             }
             double roll = rollInput + turnRoll;
             // With keys held the wings are kept level (unless the pilot rolls), so a rudder turn stays flat.
-            if ((keys || (!stick && !pilotTurning)) && !pilotRolling && hasDown)
+            if (playerWantsAssist && (keys || (!stick && !pilotTurning)) && !pilotRolling && hasDown)
             {
                 double absBank = Math.Abs(bankDeg);
                 double fade = absBank <= 90.0 || s.LevelFadeEndDeg >= 180f ? 1.0
@@ -398,6 +425,9 @@ namespace WW2WitM.FlightAssist
             engagedTicks = 0;
             // The aim of an earlier flight never carries over into the next handoff.
             StickFrame = int.MinValue / 2;
+            AimFrame = int.MinValue / 2;
+            aimStick.Reset();
+            Order.Reset();
             hasLastAsked = false;
             smoothedPitch = 0;
             smoothedYaw = 0;

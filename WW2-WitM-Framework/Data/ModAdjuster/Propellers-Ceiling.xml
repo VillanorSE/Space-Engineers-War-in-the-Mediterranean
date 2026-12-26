@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How plane propellers fade with height (owner 2026-12-23: as good as at sea level to about 2,000 m, ceiling about 2,600 m).
+     Full push while the air is at 0.817 or more (2,000 m), 1% of it from air 0.787 (2,330 m) up, even fade between.
+     Never 0 at the low end: at exactly no push the game stops updating the engine and it can stay dead on the way down.
+     Air = 1 - height / 10,943 m (LimitAltitude in WW2-WitM-Planet's PlanetGeneratorDefinitions.sbc: change one, check the
+     other). The list is the "Propellers-Air" group of ShipCoreConfig_Groups.xml; a new plane propeller goes in both. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="3BladePlanePropeller" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="4BladePlanePropeller" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="6BladePlanePropeller" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="3BladePlanePropellerDouble" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="4BladePlanePropellerDouble" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="6BladePlanePropellerDouble" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="3BladePlanePropellerHalf" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="4BladePlanePropellerHalf" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="6BladePlanePropellerHalf" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_HeavyProp_3_Blade" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_HeavyProp_4_Blade" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_Propeller_2BladeHalf" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_Propeller_3BladeHalf" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_Propeller_4BladeHalf" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_Propeller_5BladeHalf" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_Propeller_2Blade" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_Propeller_3Blade" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_Propeller_4Blade" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+    <Definition xsi:type="ThrustDefinition">
+      <Id Type="MyObjectBuilder_Thrust" Subtype="CAP_Propeller_5Blade" />
+      <MinPlanetaryInfluence>0.787</MinPlanetaryInfluence>
+      <MaxPlanetaryInfluence>0.817</MaxPlanetaryInfluence>
+      <EffectivenessAtMinInfluence>0.01</EffectivenessAtMinInfluence>
+    </Definition>
+
+  </CubeBlocks>
+</Definitions>

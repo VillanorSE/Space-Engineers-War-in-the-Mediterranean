@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- The ship throttle lever, heard by the player at the helm only (Scripts/WW2-WitM/ShipControl/ShipControlSession.cs). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Sounds>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_ThrottleLever</SubtypeId>
+      </Id>
+      <Category>HUD</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Volume>0.35</Volume>
+      <PitchVariation>20</PitchVariation>
+      <CanBeSilencedByVoid>false</CanBeSilencedByVoid>
+      <Waves>
+        <Wave Type="D2">
+          <Start>Audio\WitM\WitM_ThrottleLever_1.wav</Start>
+        </Wave>
+        <Wave Type="D2">
+          <Start>Audio\WitM\WitM_ThrottleLever_2.wav</Start>
+        </Wave>
+        <Wave Type="D2">
+          <Start>Audio\WitM\WitM_ThrottleLever_3.wav</Start>
+        </Wave>
+        <Wave Type="D2">
+          <Start>Audio\WitM\WitM_ThrottleLever_4.wav</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+  </Sounds>
+</Definitions>

@@ -98,8 +98,8 @@ namespace Scripts {
                     MaxElevation = 50,
                     HomeAzimuth = 0, // Default resting rotation angle
                     HomeElevation = 15, // Default resting elevation
-                    InventorySize = 0.0051f, // 1 20 mm Belt; 100 rounds with the loaded one
-                    IdlePower = 0.02f, // Constant base power draw in MW.
+                    InventorySize = 0.0101f, // 1 20 mm Belt; 100 rounds with the loaded one
+                    IdlePower = 0.001f, // Constant base power draw in MW.
                     FixedOffset = false, // Deprecated.
                     Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
                     Type = BlockWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom 
@@ -152,7 +152,7 @@ namespace Scripts {
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "Wing20mmShot", // Audio for firing.
+                    FiringSound = "ArcWepShipAutocannonShot", // vanilla stand-in, ours: WitM_Breda2065_Shot // Audio for firing.
                     FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
                     ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
                     NoAmmoSound = "WepShipGatlingNoAmmo",
@@ -165,7 +165,7 @@ namespace Scripts {
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_RAC", // SubtypeId of muzzle particle effect.
+                        Name = "Muzzle_Flash_Autocannon", // SubtypeId of muzzle particle effect.
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1), // Deprecated, set color in particle sbc.
                         Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
                         Extras = new ParticleOptionDef

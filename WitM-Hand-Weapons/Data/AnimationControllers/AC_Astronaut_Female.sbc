@@ -206,6 +206,13 @@
         <InitialSMNode>Nothing</InitialSMNode>
         <BoneMask>SE_RigRForearm1 SE_RigRForearm2 SE_RigRForearm3 SE_RigRPalm SE_RigRUpperarm</BoneMask>
       </Layer>
+      <Layer>
+        <Name>WitM_MAS38_LeftFingers</Name>
+        <Mode>Replace</Mode>
+        <StateMachine>SMWitM_MAS38_LeftFingers</StateMachine>
+        <InitialSMNode>Nothing</InitialSMNode>
+        <BoneMask>SE_RigL_Index_1 SE_RigL_Index_2 SE_RigL_Index_3 SE_RigL_Little_1 SE_RigL_Little_2 SE_RigL_Little_3 SE_RigL_Middle_1 SE_RigL_Middle_2 SE_RigL_Middle_3 SE_RigL_Ring_1 SE_RigL_Ring_2 SE_RigL_Ring_3 SE_RigL_Thumb_1 SE_RigL_Thumb_2 SE_RigL_Thumb_3</BoneMask>
+      </Layer>
     </Layers>
     <StateMachines>
       <StateMachine>
@@ -15002,6 +15009,33 @@
             <Variables />
           </Node>
           <Node>
+            <Name>WitM_PIAT</Name>
+            <EdPos>
+              <X>-699</X>
+              <Y>18</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
+            <Name>WitM_BerettaMAB38A</Name>
+            <EdPos>
+              <X>-699</X>
+              <Y>-20</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
+            <Name>WitM_MAS38</Name>
+            <EdPos>
+              <X>-699</X>
+              <Y>30</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
             <Name>UltimateRifleGun</Name>
             <EdPos>
               <X>-701</X>
@@ -19177,6 +19211,15 @@
           <Transition From="WitM_BoysAT" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
             <Priority xsi:nil="true" />
           </Transition>
+          <Transition From="WitM_PIAT" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition From="WitM_BerettaMAB38A" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition From="WitM_MAS38" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
           <Transition From="RifleGunIdle" To="RifleGunRunForward" TimeInSec="0.5" Sync="Restart" Curve="Smooth">
             <Conditions>
               <Conjunction>
@@ -19201,6 +19244,15 @@
             <Priority xsi:nil="true" />
           </Transition>
           <Transition Name="WitM_BoysAT" From="Equip" To="WitM_BoysAT" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition Name="WitM_PIAT" From="Equip" To="WitM_PIAT" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition Name="WitM_BerettaMAB38A" From="Equip" To="WitM_BerettaMAB38A" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition Name="WitM_MAS38" From="Equip" To="WitM_MAS38" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
             <Priority xsi:nil="true" />
           </Transition>
           <Transition Name="RapidFireRifleGun" From="Equip" To="RapidFireRifleGun" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
@@ -20352,6 +20404,33 @@
             <Variables />
           </Node>
           <Node>
+            <Name>WitM_PIAT</Name>
+            <EdPos>
+              <X>1220</X>
+              <Y>24</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
+            <Name>WitM_BerettaMAB38A</Name>
+            <EdPos>
+              <X>1220</X>
+              <Y>-20</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
+            <Name>WitM_MAS38</Name>
+            <EdPos>
+              <X>1220</X>
+              <Y>30</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
             <Name>UltimateRifleGun</Name>
             <EdPos>
               <X>1208</X>
@@ -20940,6 +21019,15 @@
           <Transition Name="WitM_BoysAT" From="Equip" To="WitM_BoysAT" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
             <Priority xsi:nil="true" />
           </Transition>
+          <Transition Name="WitM_PIAT" From="Equip" To="WitM_PIAT" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition Name="WitM_BerettaMAB38A" From="Equip" To="WitM_BerettaMAB38A" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition Name="WitM_MAS38" From="Equip" To="WitM_MAS38" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
           <Transition Name="RapidFireRifleGun" From="Equip" To="RapidFireRifleGun" TimeInSec="0.2" Sync="Restart" Curve="Smooth">
             <Priority xsi:nil="true" />
           </Transition>
@@ -21044,6 +21132,15 @@
             <Priority xsi:nil="true" />
           </Transition>
           <Transition From="WitM_BoysAT" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition From="WitM_PIAT" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition From="WitM_BerettaMAB38A" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
+            <Priority xsi:nil="true" />
+          </Transition>
+          <Transition From="WitM_MAS38" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
             <Priority xsi:nil="true" />
           </Transition>
           <Transition From="UltimateRifleGun" To="HipRotation/DontRotateHip" TimeInSec="0" Sync="Restart" Curve="Smooth">
@@ -24625,6 +24722,145 @@
               </Conjunction>
             </Conditions>
             <Priority>1</Priority>
+          </Transition>
+        </Transitions>
+      </StateMachine>
+      <StateMachine>
+        <Name>SMWitM_MAS38_LeftFingers</Name>
+        <Nodes>
+          <Node>
+            <Name>Nothing</Name>
+            <EdPos>
+              <X>0</X>
+              <Y>0</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
+            <Name>WitM_MAS38</Name>
+            <AnimationTree>
+              <EdPos>
+                <X>0</X>
+                <Y>0</Y>
+              </EdPos>
+              <EventNames />
+              <EventTimes />
+              <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
+                <EdPos>
+                  <X>240</X>
+                  <Y>0</Y>
+                </EdPos>
+                <EventNames />
+                <EventTimes />
+                <Key />
+                <PathToModel>Models\Characters\Animations\witm_mas38_left_fingers.mwm</PathToModel>
+                <AnimationName>SE_main_root|WitM_MAS38_LeftFingers</AnimationName>
+                <Loop>true</Loop>
+                <Speed>1</Speed>
+                <Interpolate>true</Interpolate>
+              </Child>
+            </AnimationTree>
+            <EdPos>
+              <X>300</X>
+              <Y>0</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+          <Node>
+            <Name>MAS38Reload</Name>
+            <AnimationTree>
+              <EdPos>
+                <X>0</X>
+                <Y>0</Y>
+              </EdPos>
+              <EventNames />
+              <EventTimes />
+              <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
+                <EdPos>
+                  <X>240</X>
+                  <Y>0</Y>
+                </EdPos>
+                <EventNames />
+                <EventTimes />
+                <Key />
+                <PathToModel>Models\Characters\Animations\Female\rifle_fp_reload_forward.mwm</PathToModel>
+                <AnimationName>AnimStack::SE_astronaut_Rifle_fp_reload_female_jan.golmic_10</AnimationName>
+                <Loop>false</Loop>
+                <Speed>1</Speed>
+                <Interpolate>true</Interpolate>
+              </Child>
+            </AnimationTree>
+            <EdPos>
+              <X>600</X>
+              <Y>0</Y>
+            </EdPos>
+            <Type>Normal</Type>
+            <Variables />
+          </Node>
+        </Nodes>
+        <Transitions>
+          <Transition Name="WitM_MAS38" From="Nothing" To="WitM_MAS38" TimeInSec="0.1" Sync="Restart" Curve="Smooth">
+            <Conditions>
+              <Conjunction>
+                <Condition Lhs="sitting" Op="Equal" Rhs="0" />
+              </Conjunction>
+            </Conditions>
+            <Priority>1</Priority>
+          </Transition>
+          <Transition Name="unequip_left_tool" From="WitM_MAS38" To="Nothing" TimeInSec="0.1" Sync="Restart" Curve="Smooth">
+            <Priority>1</Priority>
+          </Transition>
+          <Transition Name="sit" From="WitM_MAS38" To="Nothing" TimeInSec="0.1" Sync="Restart" Curve="Smooth">
+            <Priority>1</Priority>
+          </Transition>
+          <Transition From="WitM_MAS38" To="Nothing" TimeInSec="0.1" Sync="Restart" Curve="Smooth">
+            <Conditions>
+              <Conjunction>
+                <Condition Lhs="witm_mas38" Op="Equal" Rhs="0" />
+              </Conjunction>
+              <Conjunction>
+                <Condition Lhs="sitting" Op="Equal" Rhs="1" />
+              </Conjunction>
+              <Conjunction>
+                <Condition Lhs="dead" Op="Equal" Rhs="1" />
+              </Conjunction>
+            </Conditions>
+            <Priority>1</Priority>
+          </Transition>
+          <Transition Name="reload_weapon" From="WitM_MAS38" To="MAS38Reload" TimeInSec="0.1" Sync="Restart" Curve="Smooth">
+            <Priority>2</Priority>
+          </Transition>
+          <Transition Name="unequip_left_tool" From="MAS38Reload" To="Nothing" TimeInSec="0.1" Sync="Restart" Curve="Smooth">
+            <Priority>1</Priority>
+          </Transition>
+          <Transition Name="sit" From="MAS38Reload" To="Nothing" TimeInSec="0.1" Sync="Restart" Curve="Smooth">
+            <Priority>1</Priority>
+          </Transition>
+          <Transition From="MAS38Reload" To="Nothing" TimeInSec="0.1" Sync="Restart" Curve="Smooth">
+            <Conditions>
+              <Conjunction>
+                <Condition Lhs="witm_mas38" Op="Equal" Rhs="0" />
+              </Conjunction>
+              <Conjunction>
+                <Condition Lhs="sitting" Op="Equal" Rhs="1" />
+              </Conjunction>
+              <Conjunction>
+                <Condition Lhs="dead" Op="Equal" Rhs="1" />
+              </Conjunction>
+            </Conditions>
+            <Priority>1</Priority>
+          </Transition>
+          <Transition From="MAS38Reload" To="WitM_MAS38" TimeInSec="0.15" Sync="Restart" Curve="Smooth">
+            <Conditions>
+              <Conjunction>
+                <Condition Lhs="@animationfinished" Op="GreaterOrEqual" Rhs="1" />
+                <Condition Lhs="witm_mas38" Op="Equal" Rhs="1" />
+                <Condition Lhs="sitting" Op="Equal" Rhs="0" />
+              </Conjunction>
+            </Conditions>
+            <Priority>2</Priority>
           </Transition>
         </Transitions>
       </StateMachine>

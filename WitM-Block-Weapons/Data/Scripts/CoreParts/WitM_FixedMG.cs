@@ -62,7 +62,7 @@ namespace Scripts
                 LockedSmartOnly = false,
                 MinimumDiameter = 0,
                 MaximumDiameter = 0,
-                MaxTargetDistance = 0,
+                MaxTargetDistance = 2000, // as before the rounds flew further
                 MinTargetDistance = 0,
                 TopTargets = 4,
                 TopBlocks = 8,
@@ -108,7 +108,7 @@ namespace Scripts
                     HomeAzimuth = 0,
                     HomeElevation = 0,
                     InventorySize = 0.024f, // 3 MG Belts; 400 rounds with the loaded one
-                    IdlePower = 0.005f,
+                    IdlePower = 0.001f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
@@ -152,7 +152,7 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "KGS_762_Shot",
+                    FiringSound = "WitM_MG77_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
@@ -181,7 +181,7 @@ namespace Scripts
             },
             Ammos = new[]
             {
-                WitM_FixedMG_Ammo, WitM_FixedMG_Plain,
+                WitM_FixedMG_Ammo, WitM_FixedMG_Ball, WitM_FixedMG_Tracers, WitM_FixedMG_Incendiary,
             },
         };
     }

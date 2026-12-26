@@ -332,6 +332,7 @@ namespace WW2WitM.Supply
             new CargoGoods("AmmoMagazine/WitM_Ammo_HMG", "heavy MG belts", 27, "AD"),
             new CargoGoods("AmmoMagazine/WitM_Ammo_20mm", "20 mm belts", 42, "AD"),
             new CargoGoods("AmmoMagazine/WitM_Ammo_Bomb", "250 lb bombs", 40, "A"),
+            new CargoGoods("AmmoMagazine/WitM_Ammo_Rocket", "127 mm rockets", 27, "A"),
             new CargoGoods("AmmoMagazine/WitM_Ammo_Bomb500", "500 lb bombs", 80, "A"),
             new CargoGoods("AmmoMagazine/WitM_Ammo_Bomb1000", "1,000 lb bombs", 160, "A"),
         };

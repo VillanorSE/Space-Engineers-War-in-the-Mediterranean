@@ -299,5 +299,133 @@
 			</Description>
 		</EntityComponent>
 
+<!-- Green recon patrol (Potez 63.11): behavior and cooldown; autopilots and flee triggers are shared. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-ReconPatrol-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Behavior]
+			[BehaviorName:CargoShip]
+			[TriggerGroups:WW2-Points-Group-Green-UtilityAir]
+
+			[AutopilotData:WW2-Autopilot-ReconPatrol-Cruise]
+			[SecondaryAutopilotData:WW2-Autopilot-ReconPatrol-Flee]
+
+			[RetreatDespawnDistance:4000]
+
+			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
+			[Triggers:WW2-Trigger-ReconPatrol-OnSpawn-Green]
+
+			[Triggers:WW2-Trigger-ReconPatrol-Arm]
+			[Triggers:WW2-Trigger-ReconPatrol-ShotAt]
+			[Triggers:WW2-Trigger-ReconPatrol-HostileNear]
+
+			[Triggers:WW2-Trigger-PlaneDown-Air]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-ReconPatrol-OnSpawn-Green</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Action-ReconPatrol-OnSpawn-Green]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-ReconPatrol-OnSpawn-Green</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Action]
+			[SetSandboxBooleansTrue:WW2-ReconPatrol-Cooldown-Green]
+			[ActivateEvent:true]
+			[ActivateEventTags:WW2-ReconPatrol-CooldownStart-Green]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Event-ReconPatrol-CooldownEnd-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Event]
+			[UseEvent:true]
+			[UniqueEvent:false]
+			[StartsReady:false]
+			[MinCooldownMs:1200000]
+			[MaxCooldownMs:1800000]
+			[OnFailResetCooldown:true]
+			[ConditionIds:WW2-EventCondition-ReconPatrol-Cooldown-Green]
+			[ActionIds:WW2-EventAction-ReconPatrol-CooldownEnd-Green]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-EventCondition-ReconPatrol-Cooldown-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Event Condition]
+			[CheckTrueBooleans:true]
+			[TrueBooleans:WW2-ReconPatrol-Cooldown-Green]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Event-ReconPatrol-CooldownStart-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Event]
+			[UseEvent:false]
+			[UniqueEvent:false]
+			[Tags:WW2-ReconPatrol-CooldownStart-Green]
+			[ActionIds:WW2-EventAction-ReconPatrol-CooldownStart-Green]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-EventAction-ReconPatrol-CooldownStart-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Event Action]
+			[ResetCooldownTimeOfEvents:true]
+			[ResetEventCooldownIds:WW2-Event-ReconPatrol-CooldownEnd-Green]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-EventAction-ReconPatrol-CooldownEnd-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Event Action]
+			[ChangeBooleans:true]
+			[SetBooleansFalse:WW2-ReconPatrol-Cooldown-Green]
+			</Description>
+		</EntityComponent>
+
 	</EntityComponents>
 </Definitions>

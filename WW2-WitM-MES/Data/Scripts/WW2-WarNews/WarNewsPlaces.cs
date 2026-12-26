@@ -84,6 +84,16 @@ namespace WW2WitM.WarNewsSystem
             return -1;
         }
 
+        public static bool IsPlace(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return false;
+            foreach (var s in Sites)
+                if (s.Name == name)
+                    return true;
+            return false;
+        }
+
         // Surface distance between two directions from a planet's centre.
         public static double ArcMetres(Vector3D fromDir, Vector3D siteDir, double radius)
         {

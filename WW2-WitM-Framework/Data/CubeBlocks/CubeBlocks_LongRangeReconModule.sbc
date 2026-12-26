@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CubeBlocks>
+        <!-- Long Range Recon. Empty upgrade list: only Ship Core Framework reads it (UpgradeModules/LongRangeReconModule.xml,
+             Recon core only). -->
+        <Definition xsi:type="MyObjectBuilder_UpgradeModuleDefinition">
+            <Id>
+                <TypeId>UpgradeModule</TypeId>
+                <SubtypeId>WW2-LongRangeReconModule</SubtypeId>
+            </Id>
+            <DisplayName>Long Range Recon Module</DisplayName>
+            <Icon>Textures\GUI\Icons\WitM\LongRangeReconModule\WitM_LongRangeReconModule.dds</Icon>
+            <Description>Signal booster for a Recon Core (one per plane, touching the core on any side). While built and switched on, it raises the plane's limits: 4 engines, 3 atmospheric thrusters, 3 turrets, 1 rack for 250 or 500 lb bombs (torpedoes and 1,000 lb bombs do not fit), 2 Recon Cameras, 3 batteries, 6 landing gear wheels, cargo room for 8 small containers (a medium one counts as 3, a large one as 6), 900 blocks, 20,000 kg. The plane flies about 10% slower. Lose the module and the normal Recon limits return.</Description>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="1" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\WitM\LongRangeReconModule\WitM_LongRangeReconModule.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="2" />
+                <Component Subtype="Construction" Count="2" />
+                <Component Subtype="Computer" Count="3" />
+                <Component Subtype="PrototechCircuitry" Count="1" />
+                <Component Subtype="SteelPlate" Count="1" />
+            </Components>
+            <CriticalComponent Subtype="Computer" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Right" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" Default="true" />
+                <MountPoint Side="Left" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" />
+                <MountPoint Side="Top" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" />
+                <MountPoint Side="Bottom" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" />
+                <MountPoint Side="Front" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" />
+                <MountPoint Side="Back" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.50" File="Models\WitM\LongRangeReconModule\WitM_LongRangeReconModule_BS1.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\WitM\LongRangeReconModule\WitM_LongRangeReconModule_BS2.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>WW2-LongRangeReconModule</BlockPairName>
+            <MirroringX>Z</MirroringX>
+            <MirroringZ>X</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>20</BuildTimeSeconds>
+            <Upgrades />
+            <DamageEffectName>Damage_Electrical_Damaged</DamageEffectName>
+            <DamagedSound>ParticleElectrical</DamagedSound>
+            <EmissiveColorPreset>Default</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyed_Small</DestroyEffect>
+            <DestroySound>PoofExplosionCat1</DestroySound>
+            <PCU>25</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+    </CubeBlocks>
+</Definitions>

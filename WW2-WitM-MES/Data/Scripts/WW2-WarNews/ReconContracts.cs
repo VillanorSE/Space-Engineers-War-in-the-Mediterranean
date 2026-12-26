@@ -1171,6 +1171,23 @@ namespace WW2WitM.Supply
                 + "\" marks the search area, within " + SearchRadius / 1000 + " km of the target. You have " + ReconMinutes + " minutes.";
         }
 
+        // Metres from the player to the place the contract names. Site reconnaissance and force buildup name no place (their
+        // text must not say "near"), so the target site's own name is used; never the hidden spot. Also for saved contracts.
+        private static readonly HashSet<int> loggedNoDistance = new HashSet<int>();
+
+        public static string DistancePlace(ReconContract r)
+        {
+            if (WarNewsPlaces.IsPlace(r.Place))
+                return r.Place;
+            var site = string.IsNullOrEmpty(r.TargetSite) ? null : RefreshSites.Find(r.TargetSite);
+            return site != null ? site.Name : "";
+        }
+
+        public static double ReconDistance(ReconContract r, Vector3D from)
+        {
+            return WarNewsPlaces.DistanceTo(DistancePlace(r), from);
+        }
+
         private void ListRecons(long identity, string side, Vector3D from, List<ContractRow> mine, List<ContractRow> rows)
         {
             double now = WarNewsSession.Now();
@@ -1182,8 +1199,11 @@ namespace WW2WitM.Supply
                 var block = Block(r.Site);
                 if (r.Player != 0 || r.Side != side || block == null)
                     continue;
+                double away = ReconDistance(r, from);
+                if (away < 0 && loggedNoDistance.Add(r.Number))
+                    Log("recon " + r.Number + " (" + r.Type + ") has no distance: place '" + r.Place + "', target site '" + r.TargetSite + "'");
                 rows.Add(new ContractRow { Order = 1, Type = "Recon", Number = r.Number, Pay = r.Pay,
-                    Distance = WarNewsPlaces.DistanceTo(r.Place, from),
+                    Distance = away,
                     Job = DescribeRecon(r) + ", issued by " + CargoGoods.SiteName(r.Site) + ", " + ReconMinutes + " min" });
             }
         }

@@ -5,13 +5,13 @@
   <ForceBroadCast>true</ForceBroadCast>
   <ForceBroadCastRange>1500</ForceBroadCastRange>
   <MobilityType>Mobile</MobilityType>
-  <MaxBlocks>600</MaxBlocks>
+  <MaxBlocks>750</MaxBlocks>
   <MinBlocks>-1</MinBlocks>
   <MaxMass>12800</MaxMass>
   <MaxPCU>4500</MaxPCU>
   <MaxBackupCores>1</MaxBackupCores>
-  <MaxPerPlayer>6</MaxPerPlayer>
-  <MaxPerFaction>20</MaxPerFaction>
+  <MaxPerPlayer>4</MaxPerPlayer>
+  <MaxPerFaction>12</MaxPerFaction>
   <FactionPlayersNeededPerCore>-1</FactionPlayersNeededPerCore>
   <MinPlayers>-1</MinPlayers>
   <MaxPlayers>-1</MaxPlayers>
@@ -96,6 +96,16 @@
     <AllowedDirections>Any</AllowedDirections>
   </BlockLimits>
   <BlockLimits>
+    <Name>H2 Generators</Name>
+    <BlockGroups>H2 Generators</BlockGroups>
+    <MaxCount>1</MaxCount>
+    <CrossConnectorPunishment>false</CrossConnectorPunishment>
+    <PunishByNoFlyZone>true</PunishByNoFlyZone>
+    <IsCriticalLimit>false</IsCriticalLimit>
+    <PunishmentType>ShutOff</PunishmentType>
+    <AllowedDirections>Any</AllowedDirections>
+  </BlockLimits>
+  <BlockLimits>
     <Name>Batteries</Name>
     <BlockGroups>Batteries</BlockGroups>
     <MaxCount>3</MaxCount>
@@ -170,7 +180,7 @@
   <BlockLimits>
     <Name>SpecialWeapons</Name>
     <BlockGroups>SpecialWeapons</BlockGroups>
-    <MaxCount>4</MaxCount>
+    <MaxCount>2</MaxCount>
     <CrossConnectorPunishment>false</CrossConnectorPunishment>
     <PunishByNoFlyZone>true</PunishByNoFlyZone>
     <IsCriticalLimit>false</IsCriticalLimit>
@@ -251,7 +261,7 @@
   <BlockLimits>
     <Name>LandingGear</Name>
     <BlockGroups>Wheels - Plane</BlockGroups>
-    <MaxCount>3</MaxCount>
+    <MaxCount>4</MaxCount>
     <CrossConnectorPunishment>false</CrossConnectorPunishment>
     <PunishByNoFlyZone>true</PunishByNoFlyZone>
     <IsCriticalLimit>false</IsCriticalLimit>
@@ -302,8 +312,30 @@
     <AllowedDirections>Any</AllowedDirections>
   </BlockLimits>
   <BlockLimits>
+    <Name>ServicesTerminal</Name>
+    <BlockGroups>ServicesTerminal</BlockGroups>
+    <MaxCount>0</MaxCount>
+    <LimitVisibility>Hidden</LimitVisibility>
+    <CrossConnectorPunishment>false</CrossConnectorPunishment>
+    <PunishByNoFlyZone>true</PunishByNoFlyZone>
+    <IsCriticalLimit>false</IsCriticalLimit>
+    <PunishmentType>ShutOff</PunishmentType>
+    <AllowedDirections>Any</AllowedDirections>
+  </BlockLimits>
+  <BlockLimits>
     <Name>ReconCamera</Name>
     <BlockGroups>ReconCamera</BlockGroups>
+    <MaxCount>0</MaxCount>
+    <LimitVisibility>Hidden</LimitVisibility>
+    <CrossConnectorPunishment>false</CrossConnectorPunishment>
+    <PunishByNoFlyZone>true</PunishByNoFlyZone>
+    <IsCriticalLimit>false</IsCriticalLimit>
+    <PunishmentType>ShutOff</PunishmentType>
+    <AllowedDirections>Any</AllowedDirections>
+  </BlockLimits>
+  <BlockLimits>
+    <Name>MnM Projector</Name>
+    <BlockGroups>MnMProjector</BlockGroups>
     <MaxCount>0</MaxCount>
     <LimitVisibility>Hidden</LimitVisibility>
     <CrossConnectorPunishment>false</CrossConnectorPunishment>

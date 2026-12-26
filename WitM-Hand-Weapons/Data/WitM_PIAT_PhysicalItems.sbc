@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <PhysicalItems>
+    <PhysicalItem xsi:type="MyObjectBuilder_WeaponItemDefinition">
+      <Id>
+        <TypeId>PhysicalGunObject</TypeId>
+        <SubtypeId>WitM_PIAT</SubtypeId>
+      </Id>
+      <DisplayName>PIAT Mk I</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_PIAT.dds</Icon>
+      <Size>
+        <X>0.15</X>
+        <Y>0.33</Y>
+        <Z>0.99</Z>
+      </Size>
+      <Mass>14.5</Mass>
+      <Volume>28</Volume>
+      <Description>British Mk I Projector, Infantry, Anti-Tank (1942). Short-range spring-driven spigot mortar firing lobbed 89 mm shaped-charge bombs.</Description>
+      <Model>Models\Weapons\WitM_PIAT.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <WeaponDefinitionId Subtype="WitM_PIAT_Weapon" />
+      <ShowAmmoCount>true</ShowAmmoCount>
+    </PhysicalItem>
+  </PhysicalItems>
+</Definitions>

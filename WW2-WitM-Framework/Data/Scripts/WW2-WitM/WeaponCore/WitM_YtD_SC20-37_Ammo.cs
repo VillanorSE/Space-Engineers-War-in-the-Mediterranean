@@ -615,7 +615,7 @@ namespace Scripts
 			{
 				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
 				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
-				ShotSound = "WepRifleShot",
+				ShotSound = "",
 				ShieldHitSound = "ArcImpMetalMetalCat0",
 				PlayerHitSound = "ArcImpMetalMetalCat0",
 				VoxelHitSound = "ArcImpMetalMetalCat0",
@@ -942,7 +942,7 @@ namespace Scripts
 			{
 				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
 				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
-				ShotSound = "WepRifleShot",
+				ShotSound = "",
 				ShieldHitSound = "ArcImpMetalMetalCat0",
 				PlayerHitSound = "ArcImpMetalMetalCat0",
 				VoxelHitSound = "ArcImpMetalMetalCat0",

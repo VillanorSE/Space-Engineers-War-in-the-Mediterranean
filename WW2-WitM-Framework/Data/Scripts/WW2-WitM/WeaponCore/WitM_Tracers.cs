@@ -1,5 +1,6 @@
 // Shared looks for the WitM rounds. Tracer textures and effects by Mike Dude (GV-Server-Mods), with permission.
-// A belt mixes tracer and plain rounds; both are copies of one ammo, so damage, speed and range are always the same.
+// MG and HMG belts: tracer, ball, incendiary, or all tracers. Ball and incendiary are copies of the tracer; what they add is below.
+// 20 mm belts: tracer and plain rounds in turn, equal but for the look.
 // This file is the same in WitM-Block-Weapons and WW2-WitM-Framework (coax MG): change both.
 using VRageMath;
 using static Scripts.Structure.WeaponDefinition;
@@ -14,16 +15,31 @@ namespace Scripts
     partial class Parts
     {
         // ===== PLAIN ROUNDS: TUNE HERE =====
-        private const float WispGray = 0.35f;      // 0 = black, 1 = white; higher shows more at night
-        private const float WispOpacity = 0.5f;    // 0 = nothing, 1 = solid; higher shows more by day
+        private const float WispGray = 0.48f;      // 0 = black, 1 = white; higher shows more at night
+        private const float WispOpacity = 0.6f;    // 0 = nothing, 1 = solid; higher shows more by day
+        private const float WispGrayShell = 0.35f; // the smoke behind 37 mm and 130 mm tracers
+        private const float WispOpacityShell = 0.5f;
         private const float WispWidth = 0.02f;     // only counts close up, the game widens distant lines
         private const float WispWidthShell = 0.05f;
         private const int WispTicksGun = 1;        // wisp length in 1/60 s of flight; 1 is the shortest (MG 12 m, HMG 13 m)
         private const int WispTicks20mm = 2;       // 28 m
         private const int WispTicksShell = 4;      // 37 mm and 130 mm, 28 to 56 m
-        private const float DashGray = 0.2f;       // the round itself, at the front of the wisp
+        private const float DashGray = 0.3f;       // the round itself, at the front of the wisp
         private const float DashOpacity = 0.8f;
         // ===================================
+
+        // ===== MG AND HMG ROUNDS: TUNE HERE =====
+        // The tracer's own damage is BaseDamage in each gun's ammo file. All three do the same damage to a player.
+        private const float BallDamage = 1.2f;       // a hit of the ball round, 1 = the tracer's
+        private const float IncendiaryBurst = 0.5f;  // the incendiary hits like the tracer, plus this much of it again as a burst
+        private const float IncendiaryRadius = 0.4f; // meters; under 0.5 the burst stays in the block it hits
+        // ========================================
+
+        // ===== HOW FAR ROUNDS FLY, IN METERS: TUNE HERE =====
+        private const float MgReach = 3000f;
+        private const float HmgReach = 3000f;
+        private const float Gun20Reach = 5000f; // the FC.20's gun; the Breda 20/65 has its 5000 in its own ammo file
+        // ====================================================
 
         // Wave of the tracer: which pictures it picks from. The side swing is about 1 to 3 cm on every gun.
         private static readonly string[] WaveAll = { "WitM_Tracer_0", "WitM_Tracer_1", "WitM_Tracer_2", "WitM_Tracer_3", "WitM_Tracer_4", "WitM_Tracer_5", "WitM_Tracer_6", "WitM_Tracer_7", "WitM_Tracer_8", "WitM_Tracer_9", "WitM_Tracer_10", "WitM_Tracer_11", "WitM_Tracer_12", "WitM_Tracer_13", "WitM_Tracer_14", "WitM_Tracer_15" };
@@ -32,16 +48,18 @@ namespace Scripts
         private static readonly string[] WaveHeavy = { "WitM_TracerHeavy_0", "WitM_TracerHeavy_1", "WitM_TracerHeavy_2", "WitM_TracerHeavy_3", "WitM_TracerHeavy_4", "WitM_TracerHeavy_5", "WitM_TracerHeavy_6", "WitM_TracerHeavy_7" };
 
         private const string PlainSuffix = " Plain";
+        private const string BallSuffix = " Ball";
+        private const string IncendiarySuffix = " Incendiary";
+        private const string AllTracerSuffix = " Tracers"; // at the end: WeaponCore mixes up two rounds when one name ends with the other
 
-        // Every 4th round: 8 steps with tracers at 1 and 6, so two alternating barrels get one tracer in four each.
+        // every = 2: tracer, plain. every = 3: tracer, ball, incendiary.
         private static PatternDef WitM_Belt(string tracer, int every)
         {
-            var plain = tracer + PlainSuffix;
             return new PatternDef
             {
                 Patterns = every == 2
-                    ? new[] { plain }
-                    : new[] { plain, plain, plain, plain, tracer, plain, plain },
+                    ? new[] { tracer + PlainSuffix }
+                    : new[] { tracer + BallSuffix, tracer + IncendiarySuffix },
                 Mode = PatternDef.PatternModes.Weapon,
                 TriggerChance = 1f,
                 Random = false,
@@ -69,7 +87,7 @@ namespace Scripts
                     Textures = wave,
                     TextureMode = Chaos,
                 },
-                Trail = wispTicks > 0 ? WitM_Wisp(wispTicks, WispWidthShell, true) : new TrailDef(),
+                Trail = wispTicks > 0 ? WitM_Wisp(wispTicks, WispWidthShell, WispGrayShell, WispOpacityShell, true) : new TrailDef(),
             };
         }
 
@@ -89,11 +107,11 @@ namespace Scripts
                     Textures = new[] { "ProjectileTrailLine" },
                     TextureMode = Normal,
                 },
-                Trail = WitM_Wisp(wispTicks, WispWidth),
+                Trail = WitM_Wisp(wispTicks, WispWidth, WispGray, WispOpacity),
             };
         }
 
-        private TrailDef WitM_Wisp(int ticks, float width, bool behindTracer = false)
+        private TrailDef WitM_Wisp(int ticks, float width, float gray, float opacity, bool behindTracer = false)
         {
             return new TrailDef
             {
@@ -101,7 +119,7 @@ namespace Scripts
                 Textures = new[] { "WeaponLaser" },
                 TextureMode = Normal,
                 DecayTime = ticks,
-                Color = Color(red: WispGray, green: WispGray, blue: WispGray, alpha: WispOpacity),
+                Color = Color(red: gray, green: gray, blue: gray, alpha: opacity),
                 FactionColor = DontUse,
                 Back = behindTracer,
                 CustomWidth = width,
@@ -129,14 +147,59 @@ namespace Scripts
             };
         }
 
-        private AmmoDef WitM_Plain(AmmoDef ammo, float length, float width, int wispTicks)
+        private AmmoDef WitM_Plain(AmmoDef ammo, float length, float width, int wispTicks, string suffix = PlainSuffix)
         {
-            ammo.AmmoRound += PlainSuffix;
+            ammo.AmmoRound += suffix;
             ammo.TerminalName = ammo.AmmoRound;
             ammo.HardPointUsable = false; // keeps it out of the terminal's ammo list
             ammo.Pattern = new PatternDef();
             ammo.AmmoGraphics.Lines = WitM_PlainLines(length, width, wispTicks);
             ammo.AmmoGraphics.Particles.Ammo = new ParticleDef();
+            return ammo;
+        }
+
+        private AmmoDef WitM_Ball(AmmoDef ammo, float length, float width, int wispTicks)
+        {
+            ammo = WitM_Plain(ammo, length, width, wispTicks, BallSuffix);
+            ammo.BaseDamage *= BallDamage;
+            ammo.DamageScales.Characters /= BallDamage;
+            return ammo;
+        }
+
+        private AmmoDef WitM_Incendiary(AmmoDef ammo, float length, float width, int wispTicks)
+        {
+            ammo = WitM_Plain(ammo, length, width, wispTicks, IncendiarySuffix);
+            ammo.AreaOfDamage.ByBlockHit = new AreaOfDamageDef.ByBlockHitDef
+            {
+                Enable = true,
+                Radius = IncendiaryRadius,
+                Depth = IncendiaryRadius,
+                Damage = ammo.BaseDamage * IncendiaryBurst,
+                Falloff = AreaOfDamageDef.Falloff.NoFalloff,
+                Shape = AreaOfDamageDef.AoeShape.Diamond,
+            };
+            ammo.DamageScales.Characters -= IncendiaryBurst * IncendiaryRadius * 0.5f; // WeaponCore gives a player burst x radius / 2
+            ammo.AmmoGraphics.Particles.Hit.Name = "MaterialHit_Metal_GatlingGun"; // the game's own small flash
+            ammo.AmmoGraphics.Particles.Hit.Extras = new ParticleOptionDef { Scale = 1f, HitPlayChance = 1f, MaxDistance = 1500, };
+            return ammo;
+        }
+
+        // How far a round flies is set by its flight time. MaxTrajectory cannot do it: WeaponCore also takes the slope of the
+        // damage over distance and the targeting distance from it. RangeVariance lifts that limit for the flight alone.
+        private TrajectoryDef WitM_Reach(float meters, TrajectoryDef path)
+        {
+            path.MaxLifeTime = (int)(meters / path.DesiredSpeed * 60f);
+            path.RangeVariance = Random(start: 1f, end: -1e8f);
+            return path;
+        }
+
+        // Every round a tracer: a second choice in the terminal, from the same magazine.
+        // Keep it THIRD in a gun's Ammos: guns save their choice as a position, and position 0 (the mixed belt) is the default.
+        private AmmoDef WitM_AllTracer(AmmoDef ammo)
+        {
+            ammo.TerminalName = "All-Tracer " + ammo.AmmoRound;
+            ammo.AmmoRound += AllTracerSuffix;
+            ammo.Pattern = new PatternDef();
             return ammo;
         }
     }

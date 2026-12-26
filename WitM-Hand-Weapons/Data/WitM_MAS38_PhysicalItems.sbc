@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <PhysicalItems>
+    <PhysicalItem xsi:type="MyObjectBuilder_WeaponItemDefinition">
+      <Id>
+        <TypeId>PhysicalGunObject</TypeId>
+        <SubtypeId>WitM_MAS38</SubtypeId>
+      </Id>
+      <DisplayName>MAS-38 SMG</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_MAS38.dds</Icon>
+      <Size>
+        <X>0.05</X>
+        <Y>0.23</Y>
+        <Z>0.63</Z>
+      </Size>
+      <Mass>2.9</Mass>
+      <Volume>8</Volume>
+      <Description>1938 French MAS-38 submachine gun. Compact, fast-firing automatic for close quarters, chambered in 30-round SMG Ammo.</Description>
+      <Model>Models\Weapons\WitM_MAS38.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <WeaponDefinitionId Subtype="WitM_MAS38_Weapon" />
+      <ShowAmmoCount>true</ShowAmmoCount>
+    </PhysicalItem>
+  </PhysicalItems>
+</Definitions>

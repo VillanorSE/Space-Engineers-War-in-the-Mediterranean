@@ -106,7 +106,7 @@ namespace Scripts
 					GroupDelay = 120, // Delay between each group.
 				},
 			},
-			Pattern = WitM_Belt("Standard Magazine", 4),
+			Pattern = WitM_Belt("Standard Magazine", 3),
 			DamageScales = new DamageScaleDef
 			 {
 				 MaxIntegrity = 600f, // Blocks with integrity higher than this value will be immune to damage from this projectile; 0 = disabled.
@@ -118,8 +118,8 @@ namespace Scripts
 				 // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
 				 FallOff = new FallOffDef
 				 {
-					 Distance = 0f, // Distance at which damage begins falling off.
-					 MinMultipler = 0.5f, // Value from 0.0001f to 1f where 0.1f would be a min damage of 10% of base damage.
+					 Distance = 400f, // Distance at which damage begins falling off.
+					 MinMultipler = 0.8f, // Value from 0.0001f to 1f where 0.1f would be a min damage of 10% of base damage.
 				 },
 				 Grids = new GridSizeDef
 				 {
@@ -242,7 +242,7 @@ namespace Scripts
 				OneParticle = false, // Only spawn one particle hit per beam weapon.
 				FakeVoxelHitTicks = 0, // If this beam hits/misses a voxel it assumes it will continue to do so for this many ticks at the same hit length and not extend further within this window.  This can save up to n times worth of cpu.
 			},
-			Trajectory = new TrajectoryDef
+			Trajectory = WitM_Reach(MgReach, new TrajectoryDef
 			{
 				Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
 				TargetLossDegree = 80f, // Degrees, Is pointed forward
@@ -250,14 +250,14 @@ namespace Scripts
 				MaxLifeTime = 1800, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
 				AccelPerSec = 0f, // Acceleration in Meters Per Second. Projectile starts on tick 0 at its parents (weapon/other projectiles) travel velocity.
 				DesiredSpeed = 730, // voxel phasing if you go above 5100
-				MaxTrajectory = 12000, // Max Distance the projectile or beam can Travel.
+				MaxTrajectory = 2400f, // not the range: with FallOff it makes the damage fall from 100% at 400 m to 80% at 800 m
 				DeaccelTime = 0, // 0 is disabled, a value causes the projectile to come to rest overtime, (Measured in game ticks, 60 = 1 second)
 				GravityMultiplier = 1.25f, // Gravity multiplier, influences the trajectory of the projectile, value greater than 0 to enable. Natural Gravity Only.
 				SpeedVariance = Random(start: 0, end: 0), // subtracts value from DesiredSpeed. Be warned, you can make your projectile go backwards.
 				RangeVariance = Random(start: 0, end: 0), // subtracts value from MaxTrajectory
 				MaxTrajectoryTime = 0, // How long the weapon must fire before it reaches MaxTrajectory.
 				TotalAcceleration = 0, // 0 means no limit, something to do due with a thing called delta and something called v.
-			},
+			}),
 			AmmoGraphics = new GraphicDef
 			{
 				ModelName = "",

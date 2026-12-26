@@ -44,7 +44,7 @@ namespace Scripts
             {
                 Threats = new[]
                 {
-                    Grids, Characters,
+                    Grids, Projectiles, Characters,
                 },
                 SubSystems = new[]
                 {
@@ -65,7 +65,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Pintle MG [7.5-7.92 mm]",
-                DeviateShotAngle = 0.24f,
+                DeviateShotAngle = TurretSpreadMG,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Advanced,
                 DelayCeaseFire = 0,
@@ -97,11 +97,11 @@ namespace Scripts
                     MinAzimuth = -180,
                     MaxAzimuth = 180,
                     MinElevation = -15,
-                    MaxElevation = 90,
+                    MaxElevation = 60,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
                     InventorySize = 0.016f, // 2 MG Belts; 300 rounds with the loaded one
-                    IdlePower = 0.005f,
+                    IdlePower = 0.001f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: -0.0220, z: 0),
                     Type = BlockWeapon,
@@ -145,7 +145,7 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "KGS_762_Shot",
+                    FiringSound = "WitM_MG77_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
@@ -174,7 +174,7 @@ namespace Scripts
             },
             Ammos = new[]
             {
-                WitM_GlazedTurret_LMG_Ammo, WitM_GlazedTurret_LMG_Plain,
+                WitM_GlazedTurret_LMG_Ammo, WitM_GlazedTurret_LMG_Ball, WitM_GlazedTurret_LMG_Tracers, WitM_GlazedTurret_LMG_Incendiary,
             },
         };
 
@@ -205,7 +205,7 @@ namespace Scripts
             {
                 Threats = new[]
                 {
-                    Grids, Characters,
+                    Grids, Projectiles, Characters,
                 },
                 SubSystems = new[]
                 {
@@ -226,7 +226,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Pintle MG [7.5-7.92 mm]",
-                DeviateShotAngle = 0.24f,
+                DeviateShotAngle = TurretSpreadMG,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Advanced,
                 DelayCeaseFire = 0,
@@ -262,7 +262,7 @@ namespace Scripts
                     HomeAzimuth = 0,
                     HomeElevation = 0,
                     InventorySize = 0.016f, // 2 MG Belts; 300 rounds with the loaded one
-                    IdlePower = 0.005f,
+                    IdlePower = 0.001f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0.0495, z: 0),
                     Type = BlockWeapon,
@@ -306,7 +306,7 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "KGS_762_Shot",
+                    FiringSound = "WitM_MG77_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
@@ -335,7 +335,7 @@ namespace Scripts
             },
             Ammos = new[]
             {
-                WitM_GlazedTurret_LMG_Ammo, WitM_GlazedTurret_LMG_Plain,
+                WitM_GlazedTurret_LMG_Ammo, WitM_GlazedTurret_LMG_Ball, WitM_GlazedTurret_LMG_Tracers, WitM_GlazedTurret_LMG_Incendiary,
             },
         };
     }

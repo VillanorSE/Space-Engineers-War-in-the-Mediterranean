@@ -1,5 +1,5 @@
 // Torpedo Rack: WitM_TorpedoRack (1x1x11 top-mounted ConveyorSorter, ShipCore SpecialWeapons weight 2).
-// Holds 1x WitM_Ammo_Torpedo, 20 s reload (1200 ticks). Ammo stages: WitM_Torpedo_Ammo.cs.
+// Holds 1x WitM_Ammo_Torpedo, 60 s reload (3600 ticks). Ammo stages: WitM_Torpedo_Ammo.cs.
 // NPC planes need the rack in Mouse Control shoot mode or MES cannot fire it.
 // The rack holds a target in any direction (the HUD-selected ship first, else an armed enemy) and the torpedo
 // inherits it; Player racks are saved with Focus Targets on, so they take only the selected ship. Drops with no target.
@@ -106,7 +106,7 @@ namespace Scripts
                     HomeElevation = 0,
                     InventorySize = 1.0f,       // one 950 L torpedo
                     FixedInventorySize = true,
-                    IdlePower = 0.002f,
+                    IdlePower = 0.001f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
@@ -128,7 +128,7 @@ namespace Scripts
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
-                    ReloadTime = 1200,
+                    ReloadTime = 3600,
                     MagsToLoad = 1,
                     InventoryFillAmount = 0.75f,
                     DelayUntilFire = 0,
@@ -198,7 +198,7 @@ namespace Scripts
             RotAroundCenter = Transformation(0, 0, 0),
         };
 
-        // the hanging torpedo hides on release and shows again just before the 1200-tick reload ends
+        // the hanging torpedo hides on release and shows again just before the 3600-tick reload ends
         private AnimationDef WitM_TorpedoRack_Anim => new AnimationDef
         {
             AnimationSets = new[]
@@ -219,7 +219,7 @@ namespace Scripts
                         [Reloading] = new[]
                         {
                             TorpInstant(Hide),
-                            TorpInstant(Delay, 1195),
+                            TorpInstant(Delay, 3595),
                             TorpInstant(Show),
                         },
                     },

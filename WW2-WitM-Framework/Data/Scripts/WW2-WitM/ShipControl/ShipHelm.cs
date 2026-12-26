@@ -51,6 +51,9 @@ namespace WW2WitM.ShipControl
         const double BrakeFullMps = 5;    // full braking thrust at or above this speed, less below
         const double BrakeDoneMps = 0.2;  // below this the dampeners finish the stop
         const double BrakeRamp = 1;       // thrust change per second at Stop
+        const double MouseFull = 10;      // mouse movement per tick that asks for the full turn rate
+        const double MouseSmooth = 0.15;  // share of the newest movement per tick: a mouse moves in jerks
+        const int MouseSteps = 20;        // steps from zero to the full rate: each new gyro value restarts the game's ramp
         static readonly string[] Steps = { "FULL REVERSE", "STOP", "1/4", "1/2", "3/4", "FULL" };
 
         public readonly IMyCubeGrid Grid;
@@ -65,7 +68,8 @@ namespace WW2WitM.ShipControl
         public int State;                 // -1 reverse, 0 stop, 1..4 quarters
         public bool Dock;
         public double Yaw;
-        double heldYaw;
+        double heldYaw, mouse;
+        public int Stepped;               // throttle changes the pilot has yet to hear
         public bool HudDue = true;
 
         IMyProgrammableBlock script;
@@ -121,7 +125,8 @@ namespace WW2WitM.ShipControl
             if (!Active || Helm == null) return true;
 
             // Turning, every tick; the script samples it.
-            double turn = Pilot != 0 && !Dock && adOn ? Helm.MoveIndicator.X * settings.YawRate : 0;
+            double turn = Pilot == 0 || Dock ? 0 : adOn ? Helm.MoveIndicator.X * settings.YawRate : MouseTurn() * settings.YawRate;
+            if (adOn || Pilot == 0) mouse = 0;
             Yaw = Approach(Yaw, turn, settings.YawRamp / 60.0);
 
             if ((tick + phase) % StepTicks != 0) return true;
@@ -131,6 +136,17 @@ namespace WW2WitM.ShipControl
             GyrosWithoutScript(tick);
             if (dirty) Compose();
             return true;
+        }
+
+        // With A/D turning off the mouse turns the ship, at most as fast as A/D do. The leveling holds every gyro, so the
+        // game's own mouse turning gets none; where the script lets go of them (leveling off, no gravity, script off) the
+        // game's works and this stays out of its way.
+        double MouseTurn()
+        {
+            bool held = !lost && !Notes.Contains("Leveling off") && Helm.GetNaturalGravity().LengthSquared() > 1e-6;
+            double now = held ? MathHelper.Clamp(Helm.RotationIndicator.Y / MouseFull, -1.0, 1.0) : 0;
+            mouse += (now - mouse) * MouseSmooth;
+            return Math.Round(mouse * MouseSteps) / MouseSteps;
         }
 
         public void Command(string a)
@@ -161,6 +177,7 @@ namespace WW2WitM.ShipControl
             if (n == State) return;
             bool wasStop = State == 0;
             State = n;
+            Stepped++;
             dirty = true;
             if (settings.DampenersAtStop && Helm != null && wasStop != (State == 0)) Helm.DampenersOverride = State == 0;
         }

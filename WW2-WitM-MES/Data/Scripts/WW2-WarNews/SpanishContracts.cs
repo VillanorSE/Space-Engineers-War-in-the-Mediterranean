@@ -18,7 +18,7 @@ namespace WW2WitM.Supply
     // Offered on the Cartagena Contract block and in /contracts to everyone, with or without a side. No combat. They pay only SC and
     // Spanish (ESP) reputation: never war score, supply, Gray/Green reputation or the intel desk. Pay is 50% of the comparable war
     // contract, rising to 75% at the highest Spanish reputation, fixed for the taker when they accept.
-    //   Flight log: a crashed plane somewhere in Spain, on its back; take the log out of its cargo through the belly hatch.
+    //   Flight log: a crashed plane somewhere in Spain; cut a way in and take the log out of its cargo.
     //   Ship's papers: a ship aground on the Spanish coast; take the papers out of its cargo container. Both go to Cartagena.
     //   Mail run: collect the Diplomatic Pouch at Cartagena (or Valencia) and deliver it to the other.
     public partial class CargoContracts
@@ -33,10 +33,8 @@ namespace WW2WitM.Supply
         private const double SpainSpawnRange = 6000, SpainSearch = 1000, MarkRange = 250;
         private const double SpainSpotMin = 4000, SpainSpotMax = 30000, ShallowMin = 2, ShallowMax = 9;
         private static readonly string[] SpainKinds = { "FlightLog", "Papers", "MailOut", "MailIn" };
-        // Key, side: the crashed planes (SpawnGroups-Spain.sbc WW2-Spain-Downed-<key>). Not the Re.2001: it has no cargo hatch, and its
-        // containers cannot be opened from outside.
-        private const string NoHatchGroup = "WW2-Spain-Downed-Re2001";
-        private static readonly string[][] SpainPlanes = { new[] { "Re2000", "Gray", "Re.2000" },
+        // Key, side: the crashed planes (SpawnGroups-Spain.sbc WW2-Spain-Downed-<key>).
+        private static readonly string[][] SpainPlanes = { new[] { "Re2000", "Gray", "Re.2000" }, new[] { "Re2001", "Gray", "Re.2001" },
             new[] { "Ba65", "Gray", "Ba.65" }, new[] { "Ba88", "Gray", "Ba.88" }, new[] { "MS406", "Green", "MS.406" }, new[] { "D520", "Green", "D.520" },
             new[] { "Potez630", "Green", "Potez 630" }, new[] { "Breguet693", "Green", "Breguet 693" } };
         private static readonly string[][] SpainShips = { new[] { "Gabbiano", "Italian corvette" }, new[] { "La_Malouine", "French corvette" } };
@@ -54,7 +52,7 @@ namespace WW2WitM.Supply
                 bool keep;
                 if (c.Player == 0)
                 {
-                    keep = now - c.OfferedSeconds < SpainOfferMinutes * 60 && c.Group != NoHatchGroup;
+                    keep = now - c.OfferedSeconds < SpainOfferMinutes * 60;
                     if (!keep)
                         WithdrawCopies(c.Copies, 0);
                 }
@@ -141,7 +139,10 @@ namespace WW2WitM.Supply
                 return true;
             }
             if (c.HasDocument)
+            {
+                WatchDocument(c, player);
                 return true;
+            }
             var spot = SpainSpot(c);
             if (!c.Spawned)
             {
@@ -158,11 +159,6 @@ namespace WW2WitM.Supply
                 if (c.SpawnTries < SpawnTries)
                     return true;
                 CancelSpain(c, "The wreck could not be found. Spanish contract " + c.Number + " is cancelled; nothing is lost.");
-                return false;
-            }
-            if (!AnyAlive(c.Grids))
-            {
-                CancelSpain(c, "The wreck is gone. Spanish contract " + c.Number + " is cancelled; nothing is lost.");
                 return false;
             }
             return TrackDocument(c, player);
@@ -304,8 +300,9 @@ namespace WW2WitM.Supply
         private static void ClaimSpain(SpainContract c, IMyCubeGrid grid)
         {
             if (c.Kind == "FlightLog")
-                TurnHatchUp(grid, SpainSpot(c));
+                StandUpright(grid, SpainSpot(c));
             SeatOnGround(grid, SpainSpot(c));
+            StopDoorsClosing(grid);
             c.Grids.Add(grid.EntityId);
             if (instance != null)
                 instance.dirty = true;
@@ -557,15 +554,17 @@ namespace WW2WitM.Supply
                 case "FlightLog":
                     job = "Bring us the flight log of " + WithArticle(BareWhat(c)) + ".\n"
                         + "1. Go to the search area, " + where + ". A GPS marks it when you accept.\n"
-                        + "2. Look for the wreck on land, within " + SpainSearch / 1000 + " km of the GPS. It lies on its back.\n"
-                        + "3. When you are close, a second GPS marks the cargo hatch in its belly. Open the hatch and take the Flight Log.\n"
+                        + "2. Look for the wreck on land, within " + SpainSearch / 1000 + " km of the GPS. Bring a grinder.\n"
+                        + "3. When you are close, a second GPS marks its cargo container, inside the fuselage. Cut or grind your way in, open the "
+                        + "container and take the Flight Log. If you grind the container down, the log drops in a cargo bag and still counts.\n"
                         + "4. Bring the Flight Log to Cartagena.";
                     break;
                 case "Papers":
                     job = "Bring us the papers of " + WithArticle(BareWhat(c)) + ".\n"
                         + "1. Go to the search area, " + where + ". A GPS marks it when you accept.\n"
-                        + "2. Look for the ship in shallow water off the coast, within " + SpainSearch / 1000 + " km of the GPS.\n"
-                        + "3. When you are close, a second GPS marks a cargo container aboard. Go aboard, open it and take the Ship's Papers.\n"
+                        + "2. Look for the ship in shallow water off the coast, within " + SpainSearch / 1000 + " km of the GPS. Bring a grinder.\n"
+                        + "3. When you are close, a second GPS marks a cargo container aboard. If you can't walk to it, cut or grind your way in. Open "
+                        + "it and take the Ship's Papers. If you grind the container down, they drop in a cargo bag and still count.\n"
                         + "4. Bring the Ship's Papers to Cartagena.";
                     break;
                 default:
@@ -632,7 +631,7 @@ namespace WW2WitM.Supply
 
         private static string SpainHatchName(SpainContract c)
         {
-            return (c.Kind == "Papers" ? "Ship's papers" : "Flight log") + ": open here (Spain " + c.Number + ")";
+            return (c.Kind == "Papers" ? "Ship's papers" : "Flight log") + ": cut in here (Spain " + c.Number + ")";
         }
 
         private static void RemoveSpainGps(SpainContract c)
@@ -642,7 +641,7 @@ namespace WW2WitM.Supply
             var list = new List<IMyGps>();
             MyAPIGateway.Session.GPS.GetGpsList(c.Player, list);
             foreach (var g in list)
-                if (g.Name == SpainGpsName(c) || g.Name == SpainHatchName(c) || g.Name == SpainDropName(c))
+                if (g.Name.EndsWith(" (Spain " + c.Number + ")", StringComparison.Ordinal))
                     MyAPIGateway.Session.GPS.RemoveGps(c.Player, g.Hash);
         }
 
@@ -714,7 +713,7 @@ namespace WW2WitM.Supply
                     Tell(identity, "The wreck has been sighted elsewhere: " + c.Place + ".");
                 }
                 mark = SpainSighting(SpainSpot(c));
-                note = "Spanish contract " + c.Number + ": find the " + BareWhat(c) + " within " + SpainSearch / 1000 + " km of here and take the "
+                note = "Spanish contract " + c.Number + ": find the " + BareWhat(c) + " within " + SpainSearch / 1000 + " km of here, cut or grind your way in and take the "
                     + ItemName(c.Kind) + " from its cargo.";
             }
             c.SightX = mark.X;
@@ -769,8 +768,8 @@ namespace WW2WitM.Supply
                 return "The Spanish contract could not be accepted (" + result + ").";
             return "Spanish contract taken: " + DescribeSpain(c) + ", " + Money(c.Pay) + ". "
                 + (IsMail(c.Kind) ? "Collect the pouch at " + CargoGoods.SiteName(MailFrom(c.Kind)) + " (GPS \"" + SpainGpsName(c) + "\")."
-                    : "The GPS \"" + SpainGpsName(c) + "\" marks the search area. Find the wreck, take the " + ItemName(c.Kind)
-                        + " from its cargo and bring it to Cartagena.")
+                    : "The GPS \"" + SpainGpsName(c) + "\" marks the search area. Find the wreck, cut or grind your way in, take the "
+                        + ItemName(c.Kind) + " from its cargo and bring " + ItWord(c.Kind) + " to Cartagena.")
                 + " You have " + SpainMinutes(c.Kind) + " minutes.";
         }
 
@@ -790,7 +789,7 @@ namespace WW2WitM.Supply
                 var pickup = IsMail(c.Kind) ? Block(MailFrom(c.Kind)) : null;
                 rows.Add(new ContractRow { Order = 3, Type = "Spain", Number = c.Number, Pay = SpainPay(c.BasePay, rep),
                     Distance = !IsMail(c.Kind) ? Vector3D.Distance(from, SpainSpot(c)) : pickup != null ? Vector3D.Distance(from, pickup.GetPosition()) : -1,
-                    Job = DescribeSpain(c) + (IsMail(c.Kind) ? "" : ". Take the " + ItemName(c.Kind) + " from its cargo to Cartagena")
+                    Job = DescribeSpain(c) + (IsMail(c.Kind) ? "" : ". Cut your way in and take the " + ItemName(c.Kind) + " from its cargo to Cartagena")
                         + ". " + SpainMinutes(c.Kind) + " min, open to all" });
             }
         }
@@ -812,7 +811,7 @@ namespace WW2WitM.Supply
             if (!c.HasDocument)
             {
                 reply = IsMail(c.Kind) ? "Collect the Diplomatic Pouch at " + CargoGoods.SiteName(MailFrom(c.Kind)) + " first."
-                    : "The " + ItemName(c.Kind) + " is still in the wreck. Take it from the wreck's cargo and bring it here.";
+                    : "The " + ItemName(c.Kind) + (c.Kind == "Papers" ? " are" : " is") + " still in the wreck. Cut or grind your way in, take " + ItWord(c.Kind) + " from its cargo and bring " + ItWord(c.Kind) + " here.";
                 return false;
             }
             if (player == null || Area(block).Contains(player.GetPosition()) == ContainmentType.Disjoint)

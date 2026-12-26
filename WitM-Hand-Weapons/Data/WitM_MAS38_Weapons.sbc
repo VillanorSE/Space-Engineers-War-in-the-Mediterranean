@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Weapons>
+    <Weapon>
+      <Id>
+        <TypeId>WeaponDefinition</TypeId>
+        <SubtypeId>WitM_MAS38_Weapon</SubtypeId>
+      </Id>
+      <ProjectileAmmoData RateOfFire="680" ShootSoundName="WepPlayPistolShot" />
+      <NoAmmoSoundName>WepPlayRifleNoAmmo</NoAmmoSoundName>
+      <ReloadSoundName>WepRifleReloadShort</ReloadSoundName>
+      <DeviateShotAngle>1.8</DeviateShotAngle>
+      <DeviateShotAngleAiming>0.70</DeviateShotAngleAiming>
+      <ReleaseTimeAfterFire>75</ReleaseTimeAfterFire>
+      <MuzzleFlashLifeSpan>40</MuzzleFlashLifeSpan>
+      <UseDefaultMuzzleFlash>false</UseDefaultMuzzleFlash>
+      <DamageMultiplier>1.0</DamageMultiplier>
+      <RangeMultiplier>0.75</RangeMultiplier>
+      <UseRandomizedRange>false</UseRandomizedRange>
+      <Effects>
+        <Effect Action="Shoot" Dummy="muzzle_projectile" ParticleForIronsights="Muzzle_Flash_Ironsights" Particle="Muzzle_Flash" Loop="true" InstantStop="true" ParentToWeapon="true" />
+        <Effect Action="Shoot" Dummy="Shell_Casings" Particle="Shell_Casings" InstantStop="false" />
+      </Effects>
+      <AmmoMagazines>
+        <AmmoMagazine Subtype="WitM_SMGAmmo" />
+      </AmmoMagazines>
+      <ReloadTime>2100</ReloadTime>
+      <RecoilJetpackVertical>16</RecoilJetpackVertical>
+      <RecoilJetpackHorizontal>8</RecoilJetpackHorizontal>
+      <RecoilGroundVertical>1.9</RecoilGroundVertical>
+      <RecoilGroundHorizontal>1.2</RecoilGroundHorizontal>
+      <RecoilMultiplierDataNames>
+        <string>Standing</string>
+        <string>Walking</string>
+        <string>Running</string>
+        <string>Crouching</string>
+        <string>Aiming</string>
+      </RecoilMultiplierDataNames>
+      <RecoilMultiplierDataVerticals>
+        <float>0.85</float>
+        <float>0.95</float>
+        <float>1.05</float>
+        <float>0.75</float>
+        <float>0.60</float>
+      </RecoilMultiplierDataVerticals>
+      <RecoilMultiplierDataHorizontals>
+        <float>0.85</float>
+        <float>0.95</float>
+        <float>1.05</float>
+        <float>0.75</float>
+        <float>0.55</float>
+      </RecoilMultiplierDataHorizontals>
+      <RecoilResetTimeMilliseconds>90</RecoilResetTimeMilliseconds>
+      <ShootDirectionUpdateTime>60</ShootDirectionUpdateTime>
+      <EquipDuration>0.7</EquipDuration>
+    </Weapon>
+  </Weapons>
+</Definitions>

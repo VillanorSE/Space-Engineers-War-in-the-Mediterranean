@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Owner 2026-11-08: player safe zones don't use Zone Chips to build. Vanilla <Components> lists reproduced in full
      (verified against Content/Data/CubeBlocks/CubeBlocks_Economy.sbc and CubeBlocks_Economy2Pack.sbc, identical) minus
-     the 5 ZoneChip. CriticalComponent unchanged. SafeZoneUpkeep 0 (vanilla 1 chip per 60 min; Mod Adjuster applies any
+     the 5 ZoneChip and the 10 GravityGenerator (owner, 2026-12-26). CriticalComponent unchanged. SafeZoneUpkeep 0 (vanilla 1 chip per 60 min; Mod Adjuster applies any
      value present, 0 included). If SiegeableSafeZones (3605260551) is loaded it overwrites SafeZoneUpkeep at load from
      the world's Storage SiegableSafeZoneConfig.xml, so set SafeZoneUpKeepAmt 0 there too (default 1).
      Radius fixed at 200 m (owner 2026-11-08, was 250) and power near zero (1 W; vanilla 5-128 MW), owner 2026-11-08. Min radius is 199, not 200:
@@ -18,7 +18,6 @@
       <Components>
         <Component Subtype="SteelPlate" Count="750" />
         <Component Subtype="Construction" Count="180" />
-        <Component Subtype="GravityGenerator" Count="10" />
         <Component Subtype="MetalGrid" Count="80" />
         <Component Subtype="Computer" Count="120" />
         <Component Subtype="SteelPlate" Count="50" />
@@ -37,7 +36,6 @@
       <Components>
         <Component Subtype="SteelPlate" Count="750" />
         <Component Subtype="Construction" Count="180" />
-        <Component Subtype="GravityGenerator" Count="10" />
         <Component Subtype="MetalGrid" Count="80" />
         <Component Subtype="Computer" Count="120" />
         <Component Subtype="SteelPlate" Count="50" />

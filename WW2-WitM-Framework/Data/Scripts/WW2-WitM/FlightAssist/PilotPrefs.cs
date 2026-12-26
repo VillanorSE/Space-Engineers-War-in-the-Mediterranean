@@ -6,7 +6,7 @@ using VRage.Utils;
 
 namespace WW2WitM.FlightAssist
 {
-    // Each pilot's own plane settings (owner 2026-12-20): the Settings tab of the War Map (MES mod) edits them through mod
+    // Each pilot's own plane settings (owner 2026-12-20): the Settings tab of the menu (WarMenu) edits them through mod
     // messages; saved on the player's PC (this mod's local storage), so they follow the player across worlds. The server
     // gets them in a small packet; it keeps them in memory only.
     public class PilotPrefs

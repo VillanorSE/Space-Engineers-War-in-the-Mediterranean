@@ -36,5 +36,39 @@
 	</Prefabs>
 </SpawnGroup>
 
+<!-- Green Potez 63.11 recon patrol -->
+<SpawnGroup>
+	<Id>
+		<TypeId>SpawnGroupDefinition</TypeId>
+		<SubtypeId>NPC-WW2-ReconPatrol-Green-Potez6311</SubtypeId>
+	</Id>
+	<Description>
+
+	[Modular Encounters SpawnGroup]
+
+	[SpawnConditionsProfiles:WW2-SpawnConditions-ReconPatrol-Green]
+	[PersistentConditions:WW2-SpawnConditions-Territory-Green]
+	[ReplenishSystems:true]
+	[ManipulationProfiles:MES-Manipulation-RivalAi]
+	[ManipulationProfiles:WW2-Manipulation-Loot-Medium]
+	[ManipulationProfiles:WW2-Manipulation-CombatPlanes]
+	[FactionOverride:GREEN]
+
+	</Description>
+	<Frequency>0.5</Frequency>
+	<IsPirate>true</IsPirate>
+	<Prefabs>
+		<Prefab SubtypeId="NPC-WW2-Potez6311">
+			<Position>
+				<X>0.0</X>
+				<Y>0.0</Y>
+				<Z>0.0</Z>
+			</Position>
+			<Behaviour>WW2-Behavior-ReconPatrol-Green</Behaviour>
+			<Speed>60.0</Speed>
+		</Prefab>
+	</Prefabs>
+</SpawnGroup>
+
 </SpawnGroups>
 </Definitions>

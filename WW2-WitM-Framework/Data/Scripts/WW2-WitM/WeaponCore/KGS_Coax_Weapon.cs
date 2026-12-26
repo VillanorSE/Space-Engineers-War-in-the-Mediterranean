@@ -52,6 +52,7 @@ namespace Scripts
                     Thrust, Utility, Offense, Power, Production, Any,
                 },
                 ClosestFirst = true,
+                MaxTargetDistance = 2000, // as before the rounds flew further
                 TopTargets = 4, // as the Fixed MG
                 TopBlocks = 8,
                 MaxTrackingTime = 300, // WitM 2026-11-07 (#62), 5 s since 2026-12-02 (owner): drop the target every 5 s and re-acquire. A CTC-aimed fixed gun gets WC's terrain re-check only on (re)acquisition, so without this it fires through hills.
@@ -82,7 +83,7 @@ namespace Scripts
                 },
                 HardWare = new HardwareDef {
                     InventorySize = 0.024f, // 3 MG Belts; 400 rounds with the loaded one (as the Fixed MG)
-                    IdlePower = 0.005f,
+                    IdlePower = 0.001f,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
                 },
@@ -100,7 +101,7 @@ namespace Scripts
                     HeatSinkRate = 225,
                 },
                 Audio = new HardPointAudioDef {
-                    FiringSound = "KGS_762_Shot",
+                    FiringSound = "WitM_MG77_Shot",
                     FiringSoundPerShot = true,
                 },
                 Graphics = new HardPointParticleDef {
@@ -116,7 +117,7 @@ namespace Scripts
                 },
             },
             Ammos = new[] {
-                WitM_KGS_762_MG, WitM_KGS_762_MG_Plain,
+                WitM_KGS_762_MG, WitM_KGS_762_MG_Ball, WitM_KGS_762_MG_Tracers, WitM_KGS_762_MG_Incendiary,
             },
         };
     }

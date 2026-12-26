@@ -19,7 +19,9 @@ namespace WW2WitM.FlightAssist
         const ushort NetChannel = 47263;
         const byte PacketCommand = 1;
         const byte PacketReply = 2;
-        const byte PacketStick = 3, PacketStickState = 4;
+        // The assist's turn and slide limits also hold for a pilot who turned it off; false = then the plane flies like any ship.
+        const bool LimitsWithAssistOff = true;
+        const byte PacketStickState = 4;   // 3 is the virtual stick, 8 the mouse aim point
         const byte PacketThrottle = 5;   // 6 was the throttle notification, now the HUD readout
         // The pilot's own settings (PilotPrefs), client to server, on load, on change and every PrefsResendTicks.
         const byte PacketPrefs = 7;
@@ -45,7 +47,7 @@ namespace WW2WitM.FlightAssist
         MouseAimClient stickClient;
         VirtualStickClient vstickClient;
         // Client: what the server last said (stick in use, keys fly the plane, this plane takes the throttle keys).
-        bool stickOn, stickKeys, planeThrottle;
+        bool stickOn, stickKeys, planeThrottle, gripOn;
         int readoutTick;
         // Client: ticks since the server said the assist engaged (the side grip fades in as on the server).
         int gripTicks;
@@ -115,7 +117,7 @@ namespace WW2WitM.FlightAssist
                 try
                 {
                     SendPrefs();
-                    var packet = PilotPrefsClient.Current.Mouse == PilotPrefs.VirtualStickMode ? vstickClient.Update() : stickClient.Update();
+                    var packet = PilotPrefsClient.Current.Mouse == PilotPrefs.VirtualStickMode ? vstickClient.Update(isServer) : stickClient.Update(isServer);
                     if (packet != null)
                     {
                         if (isServer)
@@ -179,10 +181,10 @@ namespace WW2WitM.FlightAssist
                     var p = planes[i];
                     p.Prefs = PrefsFor(p.PilotSteamId);
                     bool allowed = !serverOff && !OffFor(p.PilotSteamId);
-                    if (!p.Tick(allowed, allowed && p.Prefs.AssistOn, logOn.Contains(p.PilotSteamId)))
+                    if (!p.Tick(allowed, allowed && p.Prefs.AssistOn, allowed && LimitsWithAssistOff, logOn.Contains(p.PilotSteamId)))
                         DropAt(i);
                     else
-                        SyncStickShown(p, p.Engaged && p.Settings.MouseAim, true, p.Eligible && allowed && p.Controls.ScrollThrottle);
+                        SyncStickShown(p, p.Engaged && p.Settings.MouseAim && p.Prefs.AssistOn, true, p.Eligible && allowed && p.Controls.ScrollThrottle, p.Engaged);
                 }
             }
             catch (Exception e)
@@ -201,7 +203,7 @@ namespace WW2WitM.FlightAssist
         // The pilot's client, for planes it simulates itself: the same side grip as the server gives (Plane.SideGrip).
         void ClientSideGrip()
         {
-            var c = stickOn ? MyAPIGateway.Session.ControlledObject as IMyShipController : null;
+            var c = gripOn ? MyAPIGateway.Session.ControlledObject as IMyShipController : null;
             if (c == null || c.CubeGrid == null || c.CubeGrid.Physics == null || c.CubeGrid.Physics.IsStatic)
             {
                 gripTicks = 0;
@@ -217,7 +219,7 @@ namespace WW2WitM.FlightAssist
         {
             var p = planes[i];
             p.ReleaseAll();
-            SyncStickShown(p, false, false, false);
+            SyncStickShown(p, false, false, false, false);
             planeByGrid.Remove(p.Grid.EntityId);
             if (p.Controller != null)
             {
@@ -269,7 +271,7 @@ namespace WW2WitM.FlightAssist
                 else if (plane.Controller != controller || plane.PilotSteamId != player.SteamUserId)
                 {
                     plane.ReleaseAll();
-                    SyncStickShown(plane, false, false, false);
+                    SyncStickShown(plane, false, false, false, false);
                     plane.Controller = controller;
                     plane.PilotSteamId = player.SteamUserId;
                     Check(plane);
@@ -393,8 +395,9 @@ namespace WW2WitM.FlightAssist
         }
 
         // Client: the server's stick state to whichever stick the pilot chose (again when the choice changes).
-        void SetStickState(bool shown, bool keys, bool throttle)
+        void SetStickState(bool shown, bool keys, bool throttle, bool grip)
         {
+            gripOn = grip;
             stickOn = shown;
             stickKeys = keys;
             planeThrottle = throttle;
@@ -410,31 +413,37 @@ namespace WW2WitM.FlightAssist
             vstickClient.SetActive(stickOn && v, stickKeys);
         }
 
-        // Stick packet: [PacketStick][pitch float][yaw float][roll float][aim angle off the nose float, degrees], from the
-        // pilot's client, then [damped pitch float][damped yaw float] (the turn rates; owner 2026-12-19). Shorter packets are
-        // still read: no angle (13 bytes) is estimated from the stick, no damped stick (13 or 17) is the stick itself.
+        // Aim packet (MouseAimClient) or virtual stick packet (VirtualStickClient) from the pilot's client.
         void SetStick(ulong steamId, byte[] data)
         {
-            if (steamId == 0 || (data.Length != 13 && data.Length != 17 && data.Length != 25))
+            bool aim = data[0] == MouseAimClient.PacketAim;
+            if (steamId == 0 || data.Length != (aim ? MouseAimClient.PacketLength : VirtualStickClient.PacketLength))
                 return;
-            float pitch = BitConverter.ToSingle(data, 1), yaw = BitConverter.ToSingle(data, 5), roll = BitConverter.ToSingle(data, 9);
-            float off = data.Length >= 17 ? BitConverter.ToSingle(data, 13) : -1f;
-            float ratePitch = data.Length >= 25 ? BitConverter.ToSingle(data, 17) : pitch;
-            float rateYaw = data.Length >= 25 ? BitConverter.ToSingle(data, 21) : yaw;
-            if (float.IsNaN(pitch) || float.IsNaN(yaw) || float.IsNaN(roll) || float.IsNaN(off) || float.IsNaN(ratePitch) || float.IsNaN(rateYaw))
+            int at = aim ? 3 : 2;
+            float x = BitConverter.ToSingle(data, at), y = BitConverter.ToSingle(data, at + 4), z = BitConverter.ToSingle(data, at + 8);
+            float len = x * x + y * y + z * z;
+            if (float.IsNaN(len) || float.IsInfinity(len) || (aim && len < 0.5f))
                 return;
+            int frame = MyAPIGateway.Session.GameplayFrameCounter;
             foreach (var p in planes)
             {
-                if (p.PilotSteamId != steamId)
+                if (p.PilotSteamId != steamId || !p.Order.Take(data[1], frame))
                     continue;
-                p.StickPitch = Math.Max(-1f, Math.Min(1f, pitch));
-                p.StickYaw = Math.Max(-1f, Math.Min(1f, yaw));
-                p.StickRoll = Math.Max(-1f, Math.Min(1f, roll));
-                p.StickRatePitch = Math.Max(-1f, Math.Min(1f, ratePitch));
-                p.StickRateYaw = Math.Max(-1f, Math.Min(1f, rateYaw));
-                p.StickOffDeg = off >= 0f ? Math.Min(off, 180f)
-                    : Math.Sqrt(p.StickPitch * p.StickPitch + p.StickYaw * p.StickYaw) * p.Settings.AimFullRateDeg;
-                p.StickFrame = MyAPIGateway.Session.GameplayFrameCounter;
+                if (aim)
+                {
+                    p.Aim = Vector3D.Normalize(new Vector3D(x, y, z));
+                    p.RidePitch = (data[2] & 1) != 0;
+                    p.RideYaw = (data[2] & 2) != 0;
+                    p.AimFrame = frame;
+                    p.StickRoll = Math.Max(-1.0, Math.Min(1.0, (sbyte)data[15] / 100.0));
+                }
+                else
+                {
+                    p.StickPitch = Math.Max(-1f, Math.Min(1f, x));
+                    p.StickYaw = Math.Max(-1f, Math.Min(1f, y));
+                    p.StickRoll = Math.Max(-1f, Math.Min(1f, z));
+                }
+                p.StickFrame = frame;
             }
         }
 
@@ -458,24 +467,25 @@ namespace WW2WitM.FlightAssist
 
         // Tells the pilot's client when the stick is in use, so it reads the mouse and draws the marker only then, whether
         // the keys fly the plane (the client then keeps the aim point on the nose in a keyed axis), and whether this plane
-        // takes the throttle keys (Shift/Ctrl, W/S throttle).
-        void SyncStickShown(Plane p, bool shown, bool keys, bool throttle)
+        // takes the throttle keys (Shift/Ctrl, W/S throttle); grip: the server gives it side grip (ClientSideGrip).
+        void SyncStickShown(Plane p, bool shown, bool keys, bool throttle, bool grip)
         {
             keys = shown && keys;
-            if (p.StickShown == shown && p.StickKeys == keys && p.ThrottleShown == throttle)
+            if (p.StickShown == shown && p.StickKeys == keys && p.ThrottleShown == throttle && p.GripShown == grip)
                 return;
             p.StickShown = shown;
             p.StickKeys = keys;
             p.ThrottleShown = throttle;
+            p.GripShown = grip;
             var local = MyAPIGateway.Session.Player;
             if (local != null && local.SteamUserId == p.PilotSteamId)
             {
                 if (stickClient != null)
-                    SetStickState(shown, keys, throttle);
+                    SetStickState(shown, keys, throttle, grip);
                 return;
             }
             if (p.PilotSteamId != 0)
-                MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, new byte[] { PacketStickState, (byte)((shown ? 1 : 0) | (keys ? 2 : 0) | (throttle ? 4 : 0)) }, p.PilotSteamId);
+                MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, new byte[] { PacketStickState, (byte)((shown ? 1 : 0) | (keys ? 2 : 0) | (throttle ? 4 : 0) | (grip ? 8 : 0)) }, p.PilotSteamId);
         }
 
         bool ReadSettings(Plane plane)
@@ -668,13 +678,13 @@ namespace WW2WitM.FlightAssist
                 {
                     Show(Encoding.UTF8.GetString(data, 1, data.Length - 1));
                 }
-                else if (data[0] == PacketStick && isServer && !fromServer)
+                else if ((data[0] == MouseAimClient.PacketAim || data[0] == VirtualStickClient.PacketStick) && isServer && !fromServer)
                 {
                     SetStick(sender, data);
                 }
                 else if (data[0] == PacketStickState && fromServer && !isServer && data.Length == 2 && stickClient != null)
                 {
-                    SetStickState((data[1] & 1) != 0, (data[1] & 2) != 0, (data[1] & 4) != 0);
+                    SetStickState((data[1] & 1) != 0, (data[1] & 2) != 0, (data[1] & 4) != 0, (data[1] & 8) != 0);
                 }
                 else if (data[0] == PacketPrefs && isServer && !fromServer)
                 {
@@ -757,7 +767,15 @@ namespace WW2WitM.FlightAssist
                         .Append(" (War Map, Settings tab).");
                 }
                 if (cmd == CmdStatus)
+                {
                     sb.Append(p.Stats.Report());
+                    var o = p.Order;
+                    if (o.Got > 0)
+                        sb.Append(" Your line: ").Append((100.0 * o.Lost / (o.Got + o.Lost)).ToString("0.0")).Append("% of ")
+                            .Append(o.Got + o.Lost).Append(" stick packets lost, longest gap ")
+                            .Append((o.LongestGapTicks * Plane.Dt).ToString("0.0")).Append(" s.");
+                    o.ClearCounts();
+                }
                 break;
             }
             return sb.ToString();

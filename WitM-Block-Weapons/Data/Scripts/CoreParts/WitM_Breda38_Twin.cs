@@ -48,7 +48,7 @@ namespace Scripts
             Targeting = new TargetingDef
             {
                 Threats = new[] {
-                    Grids, Characters,
+                    Grids, Projectiles, Characters,
                 },
                 SubSystems = new[] {
                     Thrust, Utility, Offense, Power, Production, Any,
@@ -96,7 +96,7 @@ namespace Scripts
                     MaxElevation = 20,
                     FixedOffset = false,
                     Type = BlockWeapon,
-                    IdlePower = 0f,
+                    IdlePower = 0.001f,
                     InventorySize = 0.016f, // 2 MG Belts; 300 rounds with the loaded one
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
@@ -130,7 +130,7 @@ namespace Scripts
                 },
                 Audio = new HardPointAudioDef {
                     PreFiringSound = "",
-                    FiringSound = "AWGMGShot", // YtD
+                    FiringSound = "WitM_Breda38_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "ArcWepShipGatlingNoAmmo",
@@ -151,7 +151,7 @@ namespace Scripts
                 },
             },
             Ammos = new[] {
-                WitM_Breda38_Ammo, WitM_Breda38_Plain,
+                WitM_Breda38_Ammo, WitM_Breda38_Ball, WitM_Breda38_Tracers, WitM_Breda38_Incendiary,
             },
         };
     }

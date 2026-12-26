@@ -189,7 +189,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 0.5f,
-                    CustomParticle = "CAP_20mm_HE", // Particle SubtypeID, from your Particle SBC
+                    CustomParticle = "Explosion_AmmunitionTiny", // Particle SubtypeID, from your Particle SBC
                     CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
@@ -255,7 +255,7 @@ namespace Scripts
                 RotateRealBeam = false, // The real beam is rotated between all visual beams, instead of centered between them.
                 OneParticle = false, // Only spawn one particle hit per beam weapon.
             },
-            Trajectory = new TrajectoryDef
+            Trajectory = WitM_Reach(Gun20Reach, new TrajectoryDef
             {
                 Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
                 TargetLossDegree = 80f, // Degrees, Is pointed forward
@@ -263,7 +263,7 @@ namespace Scripts
                 MaxLifeTime = 900, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
                 AccelPerSec = 0f, // Meters Per Second. This is the spawning Speed of the Projectile, and used by turning.
                 DesiredSpeed = 650, // voxel phasing if you go above 5100
-                MaxTrajectory = 2500f, // Max Distance the projectile or beam can Travel.
+                MaxTrajectory = 2500f, // not the range: the farthest the gun looks for a target
                 DeaccelTime = 0, // 0 is disabled, a value causes the projectile to come to rest overtime, (Measured in game ticks, 60 = 1 second)
                 GravityMultiplier = 1f, // Gravity multiplier, influences the trajectory of the projectile, value greater than 0 to enable. Natural Gravity Only.
                 SpeedVariance = Random(start: 0, end: 0), // subtracts value from DesiredSpeed. Be warned, you can make your projectile go backwards.
@@ -293,7 +293,7 @@ namespace Scripts
                     Cloak = false,
                     Persist = false,
                 },
-            },
+            }),
             AmmoGraphics = new GraphicDef
             {
                 ModelName = "\\Models\\Cubes\\small\\20mmRotary\\20mmProjectile.mwm", // Model Path goes here.  "\\Models\\Ammo\\Starcore_Arrow_Missile_Large"
@@ -329,7 +329,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "CAP_20mm_HE",
+                        Name = "Explosion_AmmunitionTiny",
                         ApplyToShield = true,
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -408,12 +408,12 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-                HitSound = "CAP_20mm_HE_Hit",
+                HitSound = "ImpMetalMetalCat3",
                 ShotSound = "",
-                ShieldHitSound = "CAP_20mm_HE_Hit",
-                PlayerHitSound = "CAP_20mm_HE_Hit",
-                VoxelHitSound = "CAP_20mm_HE_Hit",
-                FloatingHitSound = "CAP_20mm_HE_Hit",
+                ShieldHitSound = "ImpMetalMetalCat3",
+                PlayerHitSound = "ImpMetalMetalCat3",
+                VoxelHitSound = "ImpMetalMetalCat3",
+                FloatingHitSound = "ImpMetalMetalCat3",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
             },
@@ -424,7 +424,7 @@ namespace Scripts
                 SpawnChance = 0.5f, // chance of triggering effect (0 - 1)
                 CompDef = new ComponentDef
                 {
-                    ItemName = "CAP_Shell_Casings", //InventoryComponent name
+                    ItemName = "Shell_Casings", //InventoryComponent name
                     ItemLifeTime = 0, // how long item should exist in world
                     Delay = 0, // delay in ticks after shot before ejected
                 }

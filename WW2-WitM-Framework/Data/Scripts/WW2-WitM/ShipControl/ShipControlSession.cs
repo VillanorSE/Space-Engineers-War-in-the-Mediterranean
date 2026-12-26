@@ -4,6 +4,7 @@ using System.Text;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using VRage.Game.Components;
+using VRage.Game.Entity;
 using VRage.Game.ModAPI;
 using VRage.Utils;
 using WW2WitM.FlightAssist;
@@ -22,7 +23,7 @@ namespace WW2WitM.ShipControl
     public class ShipControlSession : MySessionComponentBase
     {
         const ushort NetChannel = 47281;
-        const byte PacketTap = 1, PacketPrefs = 2, PacketHud = 3;
+        const byte PacketTap = 1, PacketPrefs = 2, PacketHud = 3, PacketStep = 4;
         const int PrefsResendTicks = 600, MaxErrors = 5;
 
         static ShipControlSession instance;
@@ -37,6 +38,13 @@ namespace WW2WitM.ShipControl
         // Client: the ship the server last sent text for ("" = that ship is not under Framework control).
         long hudGrid;
         string hudText = "";
+        // The throttle lever's sound: click, then bell. Quick steps wait their turn, so each one's bell is heard; a new one
+        // fades the bell before it.
+        const int LeverGapTicks = 13, LeverMaxWaiting = 4;
+        const float LeverFade = 0.85f;    // per tick
+        readonly MyEntity3DSoundEmitter[] levers = new MyEntity3DSoundEmitter[3];
+        MySoundPair leverSound;
+        int leverNow, leverWaiting, leverTick = -LeverGapTicks;
 
         public override void LoadData()
         {
@@ -50,12 +58,15 @@ namespace WW2WitM.ShipControl
         {
             MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
             ships.Clear();
+            foreach (var e in levers)
+                if (e != null) e.StopSound(true);
             instance = null;
         }
 
         public override void UpdateBeforeSimulation()
         {
             tick++;
+            if (hasPlayer) UpdateLever();
             if (!isServer)
             {
                 SendPrefs();
@@ -71,6 +82,11 @@ namespace WW2WitM.ShipControl
                 try
                 {
                     if (!ship.Tick(tick, this)) { ships.Remove(ship.Grid.EntityId); continue; }
+                    if (ship.Stepped > 0)
+                    {
+                        if (ship.Pilot != 0) SendSteps(ship);
+                        ship.Stepped = 0;
+                    }
                     if (ship.HudDue && ship.Pilot != 0 && tick % 10 == 0)
                     {
                         ship.HudDue = false;
@@ -240,6 +256,39 @@ namespace WW2WitM.ShipControl
             MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, packet, ship.Pilot, true);
         }
 
+        // ---- The throttle lever's sound, for the player at the helm only. ----
+
+        void SendSteps(ShipHelm ship)
+        {
+            var local = hasPlayer ? MyAPIGateway.Session.Player : null;
+            if (local != null && local.SteamUserId == ship.Pilot) HearSteps(ship.Stepped);
+            else MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, new[] { PacketStep, (byte)Math.Min(ship.Stepped, 255) }, ship.Pilot, true);
+        }
+
+        // The first step sounds at once, up to LeverMaxWaiting more after it.
+        void HearSteps(int steps)
+        {
+            leverWaiting = Math.Min(leverWaiting + steps, tick - leverTick >= LeverGapTicks ? LeverMaxWaiting + 1 : LeverMaxWaiting);
+        }
+
+        // 2D and on this PC only.
+        void UpdateLever()
+        {
+            for (int i = 0; i < levers.Length; i++)
+                if (i != leverNow && levers[i] != null && levers[i].IsPlaying) levers[i].VolumeMultiplier *= LeverFade;
+            if (leverWaiting == 0) return;
+            var seat = MyAPIGateway.Session.ControlledObject as IMyShipController;
+            if (seat == null) { leverWaiting = 0; return; }
+            if (tick - leverTick < LeverGapTicks) return;
+            leverWaiting--;
+            leverTick = tick;
+            leverNow = (leverNow + 1) % levers.Length;
+            if (leverSound == null) leverSound = new MySoundPair("WitM_ThrottleLever");
+            var e = levers[leverNow];
+            if (e == null || e.Entity != seat) levers[leverNow] = e = new MyEntity3DSoundEmitter((MyEntity)seat);
+            e.VolumeMultiplier = 1;
+            e.PlaySound(leverSound, true, false, true);
+        }
         void OnMessage(ushort channel, byte[] data, ulong sender, bool fromServer)
         {
             try
@@ -251,6 +300,7 @@ namespace WW2WitM.ShipControl
                     if (data[0] == PacketTap) TapFrom(sender, data[1] != 0 ? 1 : -1);
                     else if (data[0] == PacketPrefs) prefs[sender] = data[1];
                 }
+                else if (fromServer && data[0] == PacketStep) HearSteps(data[1]);
                 else if (fromServer && data[0] == PacketHud && data.Length >= 9)
                 {
                     hudGrid = BitConverter.ToInt64(data, 1);

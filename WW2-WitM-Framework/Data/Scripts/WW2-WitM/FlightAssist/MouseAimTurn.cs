@@ -26,13 +26,22 @@ namespace WW2WitM.FlightAssist
         public const double ReversalRollBoost = 1.7;
         // How fast the roll command may change (per second): no jerks, still quick enough for a reversal.
         public const double RollSlewPerSec = 3.0;
+        // Quicker roll into a turn (owner 2026-12-24, "a tad too slow to start rolling"): while the aim still pulls away from
+        // the nose, the bank fades in this much sooner and the roll command grows this much faster. 1 = as before. The
+        // roll-out, held turns, reversals (until past level) and the top roll rate stay as they were.
+        public const double EarlyRoll = 1.5;
+        // The start of a turn: the aim is ahead of where it was about this long ago, fully so from this many degrees, and the
+        // plane has not banked this far yet.
+        const double EarlySec = 0.4, EarlyDeg = 5.0, EarlyBankDeg = 30.0;
 
         // Results of the last Step.
         public double Roll, YawScale, PitchScale, BankShare;
+        double slowOffDeg;
 
         public void Reset()
         {
             Roll = 0;
+            slowOffDeg = 0;
         }
 
         // pitch/yaw: the smoothed stick (+ = nose down / right); offDeg: the aim's angle off the nose; bankDeg: + = right wing
@@ -41,11 +50,6 @@ namespace WW2WitM.FlightAssist
         public void Step(double pitch, double yaw, double offDeg, double noseRateDeg, bool hasDown, double bankDeg, double weight,
             bool pilotRolling, double turnRoll, double level, double levelDeadZoneDeg, double levelFadeEndDeg, double dt)
         {
-            double t = Clamp((offDeg - BankStartDeg) / (BankFullDeg - BankStartDeg), 0.0, 1.0);
-            double lead = Clamp(offDeg / Math.Max(noseRateDeg, 1.0) / BankLeadSec, 0.0, 1.0);
-            double f = Smooth(Math.Min(t, lead));
-            BankShare = f;
-
             // Roll that brings the aim above the canopy (no bank cap: the pull then turns to it).
             double errAim = 0, wrongSide = 0, sideways = 0;
             double len = Math.Sqrt(pitch * pitch + yaw * yaw);
@@ -72,6 +76,17 @@ namespace WW2WitM.FlightAssist
                     wrongSide = Math.Max(wrongSide, sideways * Clamp(Math.Abs(bankDeg) / 15.0, 0.0, 1.0));
             }
 
+            // How much the bank counts, by the aim's distance and the time until the nose gets there; sooner at the start.
+            slowOffDeg += (offDeg - slowOffDeg) * Math.Min(dt / EarlySec, 1.0);
+            double start = Clamp((offDeg - slowOffDeg) / EarlyDeg, 0.0, 1.0) * (1.0 - wrongSide);
+            if (hasDown)
+                start *= Clamp(1.0 - Math.Abs(bankDeg) / EarlyBankDeg, 0.0, 1.0);
+            double sooner = 1.0 + (EarlyRoll - 1.0) * start;
+            double t = Clamp((offDeg - BankStartDeg) * sooner / (BankFullDeg - BankStartDeg), 0.0, 1.0);
+            double lead = Clamp(offDeg * sooner / Math.Max(noseRateDeg, 1.0) / BankLeadSec, 0.0, 1.0);
+            double f = Smooth(Math.Min(t, lead));
+            BankShare = f;
+
             // Blend: roll to the aim while it is far, back to level as the nose closes on it.
             double err = f * errAim;
             if (hasDown && !pilotRolling)
@@ -89,7 +104,7 @@ namespace WW2WitM.FlightAssist
                 boost += (ReversalRollBoost - 1.0) * Clamp(Math.Abs(bankDeg) / 15.0, 0.0, 1.0);
 
             double target = Clamp(boost * err / RollFullErrDeg, -1.0, 1.0);
-            double maxStep = RollSlewPerSec * dt;
+            double maxStep = RollSlewPerSec * sooner * dt;
             Roll += Clamp(target - Roll, -maxStep, maxStep);
 
             YawScale = YawAtSmall + (YawAtFull - YawAtSmall) * f;

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weapon masses in kg. Keep this file last in ModAdjusterFiles.txt: a parts list loaded later sets the mass back to the sum of its parts. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+    <!-- Torpedo launchers, empty: 2 t per tube + 2 t -->
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="TTMK15Square" />
+      <Mass>4000</Mass>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="TTMK15Sloped" />
+      <Mass>4000</Mass>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="TTMK15Sloped1x2" />
+      <Mass>4000</Mass>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="TTMK15Triple" />
+      <Mass>8000</Mass>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="TTMK15" />
+      <Mass>12000</Mass>
+    </Definition>
+  </CubeBlocks>
+</Definitions>

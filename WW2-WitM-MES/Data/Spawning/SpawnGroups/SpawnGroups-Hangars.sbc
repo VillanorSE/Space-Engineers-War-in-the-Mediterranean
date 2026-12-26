@@ -828,10 +828,59 @@
 			<Prefab SubtypeId="Player-WW2-Ca310">
 				<Position>
 					<X>-8.4</X>
-					<Y>8.7</Y>
+					<Y>5.2</Y>
 					<Z>4.3</Z>
 				</Position>
 				<Behaviour>WW2-Behavior-HangarPlane-Ca310</Behaviour>
+				<Speed>0.0</Speed>
+			</Prefab>
+		</Prefabs>
+	</SpawnGroup>
+
+<!-- Green Potez 63.11 Hangar -->
+	<SpawnGroup>
+		<Id>
+			<TypeId>SpawnGroupDefinition</TypeId>
+			<SubtypeId>WW2-Hangar-Green-Potez6311</SubtypeId>
+		</Id>
+		<Description>
+
+		[Modular Encounters SpawnGroup]
+
+		[SpawnConditionsProfiles:WW2-SpawnConditions-Installations-WL2]
+		[PersistentConditions:WW2-SpawnConditions-Territory-Green]
+		[ManipulationProfiles:MES-Manipulation-RivalAi]
+
+		[FactionOverride:GREEN]
+		[SpawnRandomCargo:true]
+
+		[UseContainerTypeAssignment:true]
+		[ContainerTypeAssignBlockName:Small Cargo Container]
+		[ContainerTypeAssignSubtypeId:WW2-SmallCargo]
+
+		[ContainerTypeAssignBlockName:Medium Cargo Container]
+		[ContainerTypeAssignSubtypeId:WW2-MediumCargo]
+
+		</Description>
+		<Frequency>1.0</Frequency>
+		<IsPirate>true</IsPirate>
+		<Prefabs>
+			<Prefab SubtypeId="NPC-WW2-Hangar-Medium">
+				<Position>
+					<X>0.0</X>
+					<Y>-8.5</Y>
+					<Z>7.5</Z>
+				</Position>
+				<Behaviour>WW2-Behavior-HangarGarage-Green</Behaviour>
+				<Speed>0.0</Speed>
+			</Prefab>
+			<Prefab SubtypeId="Player-WW2-Potez6311">
+				<Position>
+					<X>-1.5</X>
+					<Y>3.2</Y>
+					<Z>3.0</Z>
+				</Position>
+				<Behaviour>WW2-Behavior-HangarPlane-Potez6311</Behaviour>
 				<Speed>0.0</Speed>
 			</Prefab>
 		</Prefabs>

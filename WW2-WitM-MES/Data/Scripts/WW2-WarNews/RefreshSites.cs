@@ -94,7 +94,7 @@ namespace WW2WitM.Refresh
             new RefreshSite("WW2-Port-Alexandria", "Alexandria", false, -0.192091142579102, 0.859672486172863, -0.473354211410465, -1.13989923804911),
             new RefreshSite("WW2-Port-Valencia", "Valencia", false, 0.707906168868626, -0.307714528162304, -0.635752015518312, -2.60071226354557),
             // Spanish Authorities HQ (Spain phase 2), neutral like Valencia; spawn conditions in Encounters/Spain/Spain-Cartagena.sbc.
-            new RefreshSite("WW2-Spain-Cartagena", "Cartagena", false, 0.663415, -0.018325, -0.748028, -0.75),
+            new RefreshSite("WW2-Spain-Cartagena", "Cartagena", false, 0.683267633, -0.010292478, -0.730095478, 2.52),
             new RefreshSite("WW2-Port-Civitavecchia", "Civitavecchia", false, 0.020879445182773, -0.715677101440813, 0.698119141151520, 0.174443636846263),
             new RefreshSite("WW2-Airfield-Gibraltar", "Gibraltar", true, 0.405268480561213, 0.29884657438491, -0.863972328053399, 2.38300709220857),
             new RefreshSite("WW2-Airfield-Bizerte", "Bizerte", true, 0.463732953259739, 0.0435520585467395, 0.884903930524293, 2.92544832559361),

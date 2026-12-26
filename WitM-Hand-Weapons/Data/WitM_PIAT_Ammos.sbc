@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Ammos>
+    <Ammo xsi:type="MyObjectBuilder_MissileAmmoDefinition">
+      <Id>
+        <TypeId>AmmoDefinition</TypeId>
+        <SubtypeId>WitM_PIATBomb_Ammo</SubtypeId>
+      </Id>
+      <BasicProperties>
+        <DesiredSpeed>140</DesiredSpeed>
+        <SpeedVariance>0</SpeedVariance>
+        <MaxTrajectory>160</MaxTrajectory>
+        <IsExplosive>true</IsExplosive>
+        <BackkickForce>18</BackkickForce>
+        <PhysicalMaterial>Missile</PhysicalMaterial>
+        <ExplosiveDamageMultiplier>0.35</ExplosiveDamageMultiplier>
+        <EndOfLifeSound>WepSmallWarheadExpl</EndOfLifeSound>
+        <EndOfLifeEffect>Explosion_Warhead_02</EndOfLifeEffect>
+        <DeathMessage>CauseOfDeath_HeavyWeapons</DeathMessage>
+      </BasicProperties>
+      <MissileProperties>
+        <MissileMass>1.35</MissileMass>
+        <MissileExplosionRadius>1.2</MissileExplosionRadius>
+        <MissileModelName>Models\Weapons\WitM_PIAT_Bomb.mwm</MissileModelName>
+        <MissileAcceleration>0</MissileAcceleration>
+        <MissileInitialSpeed>76</MissileInitialSpeed>
+        <MissileSkipAcceleration>false</MissileSkipAcceleration>
+        <MissileExplosionDamage>3200</MissileExplosionDamage>
+        <MissileTrailEffect>Smoke_Missile</MissileTrailEffect>
+        <MissileGravityEnabled>true</MissileGravityEnabled>
+        <MissilePreserveLaunchMomentum>false</MissilePreserveLaunchMomentum>
+        <CanBeTargeted>false</CanBeTargeted>
+        <Lifetime>4</Lifetime>
+      </MissileProperties>
+    </Ammo>
+  </Ammos>
+</Definitions>

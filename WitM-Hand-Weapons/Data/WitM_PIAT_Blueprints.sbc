@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_PIAT_BP</SubtypeId>
+      </Id>
+      <DisplayName>PIAT Mk I</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_PIAT.dds</Icon>
+      <Prerequisites>
+        <Item Amount="28" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="12" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="6" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="6" TypeId="Ingot" SubtypeId="Cobalt" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="PhysicalGunObject" SubtypeId="WitM_PIAT" />
+      <BaseProductionTimeInSeconds>12</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_PIATBomb_BP</SubtypeId>
+      </Id>
+      <DisplayName>PIAT Bomb</DisplayName>
+      <Icon>Textures\GUI\Icons\Weapons\WitM_PIATBomb.dds</Icon>
+      <Prerequisites>
+        <Item Amount="2.50" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.50" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="1.20" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_PIATBomb" />
+      <BaseProductionTimeInSeconds>12</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+  </Blueprints>
+</Definitions>

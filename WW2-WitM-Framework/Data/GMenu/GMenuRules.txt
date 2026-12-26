@@ -66,7 +66,7 @@ define UTIL    Assembler,Refinery,SurvivalKit,MedicalRoom,CryoChamber,OxygenGene
 
 # --- 1. Ship cores ---
 rule Cores * FunctionalBlock WW2-Core-*
-rule Cores * UpgradeModule WW2-HeavyBomberModule
+rule Cores * UpgradeModule WW2-HeavyBomberModule,WW2-LongRangeReconModule
 
 # --- 2. Exceptions that the type rules below would put in the wrong tab ---
 rule Decor       2289675817 * *
@@ -81,6 +81,7 @@ rule Armor      @NAVAL Conveyor *Barbette*
 # Flatbed parts (VAP lists them in A51Decorative) go with the vehicle parts (owner 2026-10-28)
 rule Ground      * * *Flatbed*
 rule Ground      3793621303,WW2-WitM-Framework CubeBlock WitM_LeafSuspensionParts*
+rule Aircraft    3793621303,WW2-WitM-Framework CubeBlock WitM_RadialCowl_*
 
 # --- 3. Weapons ---
 rule WpnAir      @ORDNANCE * *

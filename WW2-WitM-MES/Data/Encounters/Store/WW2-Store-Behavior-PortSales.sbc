@@ -16,6 +16,7 @@
      Bougainville) is level 2 and everything else there is level 1. The -Base pair runs every 2-3 hours
      and the tiers re-check their own Condition each cycle (see below), same self-correcting pattern as
      WW2-Store-Behavior-AirfieldSales.sbc. Valencia is untouched - every item it sells is level 1.
+     Green has a -Tier4 pair (Emile Bertin and Algerie), gated by WW2-WarLevel-Condition-AtLeast4.
      Green also has a -Tier5 pair (Strasbourg), gated by WW2-WarLevel-Condition-AtLeast5; Gray has
      -Tier4 (Zara, AtLeast4) and -Tier5 (Littorio, AtLeast5) pairs.
      2026-12-02 (owner test): the tier triggers are [Type:Manual] now, fired by the clearing action itself
@@ -146,6 +147,7 @@
 			[StoreProfiles:WW2-Store-Profile-Vehicles-Green-Base]
 			[ManuallyActivateTrigger:true]
 			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-Vehicles-Green-Tier2]
+			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-Vehicles-Green-Tier4]
 			[ManuallyActivatedTriggerNames:WW2-Store-Trigger-UpdateSales-Vehicles-Green-Tier5]
 			</Description>
 		</EntityComponent>
@@ -176,6 +178,35 @@
 			[ClearStoreContentsFirst:false]
 			[StoreBlocks:Store-Port-Vehicles]
 			[StoreProfiles:WW2-Store-Profile-Vehicles-Green-Tier2]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Trigger-UpdateSales-Vehicles-Green-Tier4</SubtypeId>
+			</Id>
+			<Description>
+			[MES AI Trigger]
+			[UseTrigger:true]
+			[Type:Manual]
+			[StartsReady:true]
+			[MaxActions:-1]
+			[Conditions:WW2-WarLevel-Condition-AtLeast4]
+			[Actions:WW2-Store-Action-UpdateSales-Vehicles-Green-Tier4]
+			</Description>
+		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Store-Action-UpdateSales-Vehicles-Green-Tier4</SubtypeId>
+			</Id>
+			<Description>
+			[MES AI Action]
+			[ApplyStoreProfiles:true]
+			[ClearStoreContentsFirst:false]
+			[StoreBlocks:Store-Port-Vehicles]
+			[StoreProfiles:WW2-Store-Profile-Vehicles-Green-Tier4]
 			</Description>
 		</EntityComponent>
 

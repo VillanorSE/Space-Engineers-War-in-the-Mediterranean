@@ -848,6 +848,13 @@
       <DefaultSurfaceMaterial Material="Stone" MaxDepth="10.0" />
       <DefaultSubSurfaceMaterial Material="Stone" />
 
+      <!-- Gravity above the highest hill = (hill radius / distance) ^ this.
+           0.25 keeps 97% at 4,500 m (the game's default 7: 43%). Only read
+           when a planet is created: a saved world keeps its own number
+           (GravityFalloff in SANDBOX_0_0_0_.sbs; se-mod-production
+           tools/world/planet_gravity.py sets it). Never 0 or less. -->
+      <GravityFalloffPower>0.25</GravityFalloffPower>
+
       <!-- LimitAltitude relates to real altitude via the game's own formula
            (MyPlanet.cs): AtmosphereAltitude = MaxHillHeight *
            Atmosphere.LimitAltitude. MaxHillHeight for this planet (current
@@ -857,7 +864,8 @@
            hold the same real-altitude target (divide the desired altitude
            by the new MaxHillHeight). Density and MaxWindSpeed match vanilla
            EarthLike's own values as reasonable defaults, not independently
-           tuned. -->
+           tuned. The height planes stop at also hangs on this: see
+           Data/ModAdjuster/Propellers-Ceiling.xml in WW2-WitM-Framework. -->
       <HasAtmosphere>true</HasAtmosphere>
       <MaximumOxygen>1</MaximumOxygen>
       <Atmosphere>

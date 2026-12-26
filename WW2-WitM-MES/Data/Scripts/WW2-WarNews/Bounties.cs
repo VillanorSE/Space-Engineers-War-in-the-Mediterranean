@@ -429,7 +429,7 @@ namespace WW2WitM.Supply
                     continue;
                 var result = system.AddContract(new MyContractCustom(
                     MyDefinitionId.Parse("MyObjectBuilder_ContractTypeDefinition/" + BountyType), end.EntityId, 0, 0, BountyMinutes + 5,
-                    "Bounty: " + Describe(b) + ", " + Money(b.Pay), Brief(b), Reputation, 0, end.EntityId));
+                    "Bounty: " + Order(b) + ", " + Money(b.Pay), Brief(b), Reputation, 0, end.EntityId));
                 if (result.Success)
                     b.Copies.Add(new CargoCopy { Block = end.EntityId, GameId = result.ContractId });
                 else
@@ -452,6 +452,12 @@ namespace WW2WitM.Supply
             if (t == null)
                 return "an enemy unit";
             return "the " + WarNewsText.Adj(t.Side) + " " + t.Kind + " " + t.Name + (string.IsNullOrEmpty(b.Place) ? "" : " near " + b.Place);
+        }
+
+        // The job as the contract lists show it: "Destroy the Italian corvette Gabbiano near Cap Bon"
+        private static string Order(BountyContract b)
+        {
+            return "Destroy " + Describe(b);
         }
 
         private static string Brief(BountyContract b)
@@ -693,14 +699,14 @@ namespace WW2WitM.Supply
             foreach (var b in State.Bounties)
             {
                 if (b.Player == identity)
-                    mine.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay, Job = Describe(b),
+                    mine.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay, Job = Order(b),
                         Time = Math.Max(0, (int)((b.AcceptedSeconds + BountyMinutes * 60 - now) / 60)) + " min" });
                 var block = Block(b.Site);
                 if (b.Player != 0 || b.Side != side || block == null)
                     continue;
                 rows.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay,
                     Distance = WarNewsPlaces.DistanceTo(b.Place, from),
-                    Job = Describe(b) + ", issued by " + CargoGoods.SiteName(b.Site) + ", " + BountyMinutes + " min" });
+                    Job = Order(b) + ", issued by " + CargoGoods.SiteName(b.Site) + ", " + BountyMinutes + " min" });
             }
         }
 

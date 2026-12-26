@@ -298,8 +298,7 @@ namespace Scripts
                 ModelName = "",
                 VisualProbability = 1f,
                 ShieldHitDraw = true,
-                Particles = WitM_TracerParticles("WitM_TracerSparks130mm", "", 1f, 1f, 3000, false),
-                Lines = WitM_TracerLines(21f, 0.5f, 0.04f, Color(red: 36f, green: 12f, blue: 3f, alpha: 1f), WaveHeavy, WispTicksShell),
+                Lines = NavalShells.Lines(NavalShells.Dual, true),
             },
             AmmoAudio = new AmmoAudioDef
             {

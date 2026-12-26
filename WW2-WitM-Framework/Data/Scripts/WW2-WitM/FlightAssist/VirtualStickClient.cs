@@ -15,7 +15,8 @@ namespace WW2WitM.FlightAssist
     public class VirtualStickClient
     {
         const double MarkerDistance = 300.0;
-        const int HeartbeatTicks = 30;
+        public const byte PacketStick = 3;
+        public const int PacketLength = 14;
         // Mouse travel to a full turn at 100% sensitivity (half as sensitive as first made, owner 2026-12-11).
         public const float StickTravel = 600f;
         public const float DeadZone = 0.05f;
@@ -27,7 +28,8 @@ namespace WW2WitM.FlightAssist
         Vector2D offset;
         Vector2 sent;
         float sentRoll;
-        int tick, sendTick;
+        byte number;
+        readonly SendPacer pacer = new SendPacer();
         long settingsId;
         string settingsText;
         MyKeys recenterKey = MyKeys.X;
@@ -45,6 +47,7 @@ namespace WW2WitM.FlightAssist
             {
                 offset = Vector2D.Zero;
                 sent = new Vector2(9f, 9f);
+                pacer.Reset();
             }
             Active = on;
         }
@@ -54,8 +57,8 @@ namespace WW2WitM.FlightAssist
             get { return MyAPIGateway.Session != null ? MyAPIGateway.Session.ControlledObject as IMyShipController : null; }
         }
 
-        // Returns a stick packet to send, or null.
-        public byte[] Update()
+        // Returns a stick packet to send, or null; local as in MouseAimClient.
+        public byte[] Update(bool local)
         {
             if (!Active)
                 return null;
@@ -66,7 +69,6 @@ namespace WW2WitM.FlightAssist
                 return null;
             }
             ReadSettings(c);
-            tick++;
 
             var input = MyAPIGateway.Input;
             var prefs = PilotPrefsClient.Current;
@@ -97,20 +99,17 @@ namespace WW2WitM.FlightAssist
                 offset /= len;
 
             Vector2 output = Output();
-            if (Vector2.DistanceSquared(output, sent) < 1e-5f && Math.Abs(roll - sentRoll) < 0.003f && tick - sendTick < HeartbeatTicks)
+            if (!pacer.Due(Vector2.DistanceSquared(output, sent) > 1e-5f || Math.Abs(roll - sentRoll) > 0.003f) && !local)
                 return null;
             sent = output;
             sentRoll = roll;
-            sendTick = tick;
-            // The mouse aim packet's layout; the server reads only the stick and roll in this mode.
-            var packet = new byte[25];
-            packet[0] = 3;
-            Array.Copy(BitConverter.GetBytes(output.X), 0, packet, 1, 4);
-            Array.Copy(BitConverter.GetBytes(output.Y), 0, packet, 5, 4);
-            Array.Copy(BitConverter.GetBytes(roll), 0, packet, 9, 4);
-            Array.Copy(BitConverter.GetBytes(0f), 0, packet, 13, 4);
-            Array.Copy(BitConverter.GetBytes(output.X), 0, packet, 17, 4);
-            Array.Copy(BitConverter.GetBytes(output.Y), 0, packet, 21, 4);
+            // [PacketStick][number][pitch float][yaw float][roll float]
+            var packet = new byte[PacketLength];
+            packet[0] = PacketStick;
+            packet[1] = ++number;
+            Array.Copy(BitConverter.GetBytes(output.X), 0, packet, 2, 4);
+            Array.Copy(BitConverter.GetBytes(output.Y), 0, packet, 6, 4);
+            Array.Copy(BitConverter.GetBytes(roll), 0, packet, 10, 4);
             return packet;
         }
 

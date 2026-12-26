@@ -61,7 +61,7 @@ namespace Scripts
                     Enable = false,
                 },
             },
-            Pattern = WitM_Belt("7.7 mm Belt", 4),
+            Pattern = WitM_Belt("7.7 mm Belt", 3),
             DamageScales = new DamageScaleDef
             {
                 MaxIntegrity = 600f,
@@ -72,8 +72,8 @@ namespace Scripts
                 Characters = 10f,
                 FallOff = new FallOffDef
                 {
-                    Distance = 0f,
-                    MinMultipler = 0.5f,
+                    Distance = 400f,
+                    MinMultipler = 0.8f,
                 },
                 Grids = new GridSizeDef
                 {
@@ -106,15 +106,15 @@ namespace Scripts
                     DeformDelay = 30,
                 },
             },
-            Trajectory = new TrajectoryDef
+            Trajectory = WitM_Reach(MgReach, new TrajectoryDef
             {
                 Guidance = None,
                 MaxLifeTime = 900,
                 AccelPerSec = 0f,
                 DesiredSpeed = 730f,
-                MaxTrajectory = 2000f,
+                MaxTrajectory = 2400f, // not the range: with FallOff it makes the damage fall from 100% at 400 m to 80% at 800 m
                 GravityMultiplier = 1.25f,
-            },
+            }),
             AmmoGraphics = new GraphicDef
             {
                 ModelName = "",

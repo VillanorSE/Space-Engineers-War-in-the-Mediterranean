@@ -1,9 +1,8 @@
 <?xml version="1.0"?>
-<!-- Cartagena, HQ of the Spanish Authorities (ESP), Spain phase 2. Static encounter like Valencia: neutral, no combat, no
-     reputation-damage or scramble triggers. The prefab is a stand-in until the owner's harbour office replaces
-     Spawning/Prefabs/NPC-WW2-Spain-Cartagena.sbc (same SubtypeId). Placed by planet direction + altitude, so MES puts it on the
-     real ground; the point is the head of a small inlet on the coast, 1-2 m above the sea (planet-pipeline strip, checked on
-     the War Map, se-mod-production design/spain-contracts). Keep the direction in step with RefreshSites.cs. -->
+<!-- Port of Cartagena, HQ of the Spanish Authorities (ESP), Spain phase 2. Static encounter like Valencia: neutral, no combat, no
+     reputation-damage or scramble triggers. The prefab is the owner's port (2026-12-24). Placed by exact coordinates so the yard is
+     4.8 m over calm water; its Forward points down the pier, out of the cove (se-mod-production design/cartagena-port). Keep the
+     direction and altitude in step with RefreshSites.cs. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <SpawnGroups>
     <SpawnGroup>
@@ -45,14 +44,14 @@
       <Description>
       [MES Spawn Conditions]
       [StaticEncounter:true]
-      [StaticEncounterUsePlanetDirectionAndAltitude:true]
-      [StaticEncounterCoords:{X:19972.05 Y:-551.67 Z:-22519.32}]
-      [TriggerCoords:{X:19972.05 Y:-551.67 Z:-22519.32}]
+      [StaticEncounterUsePlanetDirectionAndAltitude:false]
+      [StaticEncounterCoords:{X:20568.581 Y:-310.345 Z:-21979.285}]
+      [TriggerCoords:{X:20568.581 Y:-310.345 Z:-21979.285}]
       [StaticEncounterPlanet:WW2WitM_Mediterranean]
-      [StaticEncounterPlanetDirection:{X:0.663415 Y:-0.018325 Z:-0.748028}]
-      [StaticEncounterPlanetAltitude:-0.75]
-      [StaticEncounterForward:{X:0.012159 Y:0.999832 Z:-0.01371}]
-      [StaticEncounterUp:{X:0.663415 Y:-0.018325 Z:-0.748028}]
+      [StaticEncounterPlanetDirection:{X:0.683267633 Y:-0.010292478 Z:-0.730095478}]
+      [StaticEncounterPlanetAltitude:2.52]
+      [StaticEncounterForward:{X:0.563592322 Y:0.643155460 Z:0.518377034}]
+      [StaticEncounterUp:{X:0.683267633 Y:-0.010292478 Z:-0.730095478}]
       [ForceExactPositionAndOrientation:true]
       [PlanetWhitelist:WW2WitM_Mediterranean]
       [FactionOwner:ESP]

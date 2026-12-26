@@ -25,5 +25,28 @@
 			</Description>
 		</EntityComponent>
 
+<!-- Green recon patrol: same limits as Gray, its own cooldown. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-ReconPatrol-Green</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+
+			[PlanetaryCargoShip:true]
+			[SkipAirDensityCheck:true]
+			[PlanetRequiresAtmo:true]
+			[IgnoreCombatPhase:true]
+			[SandboxVariables:WW2-StoryLive]
+			[FalseSandboxVariables:WW2-ReconPatrol-Cooldown-Green]
+
+			[CheckCustomSandboxCounters:true]
+			[CustomSandboxCounters:WarLevel]
+			[CustomSandboxCountersTargets:2]
+			[SandboxCounterCompareTypes:GreaterOrEqual]
+			</Description>
+		</EntityComponent>
+
 	</EntityComponents>
 </Definitions>

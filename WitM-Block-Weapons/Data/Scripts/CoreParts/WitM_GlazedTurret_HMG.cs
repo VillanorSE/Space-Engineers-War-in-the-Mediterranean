@@ -71,7 +71,7 @@ namespace Scripts
             {
                 Threats = new[]
                 {
-                    Grids, Characters,
+                    Grids, Projectiles, Characters,
                 },
                 SubSystems = new[]
                 {
@@ -92,7 +92,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Glazed Turret HMG [12.7 mm]",
-                DeviateShotAngle = 0.20f,
+                DeviateShotAngle = TurretSpreadHMG,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Advanced,
                 DelayCeaseFire = 0,
@@ -128,7 +128,7 @@ namespace Scripts
                     HomeAzimuth = 0,
                     HomeElevation = 0,
                     InventorySize = 0.008f, // 8 L = 1 Heavy MG Belt
-                    IdlePower = 0.005f,
+                    IdlePower = 0.001f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: -0.0310, z: 0),
                     Type = BlockWeapon,
@@ -172,7 +172,7 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "CAP_50CalShot",
+                    FiringSound = "WitM_HMG_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
@@ -185,7 +185,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "CAP_Muzzle_Flash_50Cal",
+                        Name = "Muzzle_Flash_Ironsights",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -201,7 +201,7 @@ namespace Scripts
             },
             Ammos = new[]
             {
-                WitM_HMG127_Ammo, WitM_HMG127_Plain,
+                WitM_HMG127_Ammo, WitM_HMG127_Ball, WitM_HMG127_Tracers, WitM_HMG127_Incendiary,
             },
         };
     }

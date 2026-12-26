@@ -1,5 +1,5 @@
 // 12.7 mm Breda-SAFAT ammo definition for Glazed Turret HMG (D-103): uses WitM_Ammo_HMG (100 rounds, 2 L)
-// with new WitM balance numbers (20 dmg, Heavy x1.25, Characters x2, 760 m/s, 2000 m max trajectory).
+// with new WitM balance numbers (20 dmg, Heavy x1.25, 100 to a player, 760 m/s, 3000 m reach).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef;
@@ -59,7 +59,7 @@ namespace Scripts
                     Enable = false,
                 },
             },
-            Pattern = WitM_Belt("12.7 mm Belt", 4),
+            Pattern = WitM_Belt("12.7 mm Belt", 3),
             DamageScales = new DamageScaleDef
             {
                 MaxIntegrity = 0f,
@@ -67,7 +67,7 @@ namespace Scripts
                 SelfDamage = false,
                 HealthHitModifier = 0.5,
                 VoxelHitModifier = 1f,
-                Characters = 2f,
+                Characters = 5f,
                 FallOff = new FallOffDef
                 {
                     Distance = 800f,
@@ -104,15 +104,15 @@ namespace Scripts
                     DeformDelay = 30,
                 },
             },
-            Trajectory = new TrajectoryDef
+            Trajectory = WitM_Reach(HmgReach, new TrajectoryDef
             {
                 Guidance = None,
                 MaxLifeTime = 900,
                 AccelPerSec = 0f,
                 DesiredSpeed = 760f,
-                MaxTrajectory = 2000f,
+                MaxTrajectory = 2000f, // not the range: with FallOff it makes the damage fall from 100% at 800 m to 70% at 1160 m
                 GravityMultiplier = 1f,
-            },
+            }),
             AmmoGraphics = new GraphicDef
             {
                 ModelName = "",

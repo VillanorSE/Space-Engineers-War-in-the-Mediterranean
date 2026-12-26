@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <EntityComponents>
+    <!-- remembers which torpedo launchers were already switched to Manual (WitM_ShipTorpedo.cs) -->
+    <EntityComponent xsi:type="MyObjectBuilder_ModStorageComponentDefinition">
+      <Id>
+        <TypeId>ModStorageComponent</TypeId>
+        <SubtypeId>WitM_ShipTorpedo</SubtypeId>
+      </Id>
+      <RegisteredStorageGuids>
+        <guid>6b0f4a52-9d3e-4f0b-8a57-2c1e9b7d4e31</guid>
+      </RegisteredStorageGuids>
+    </EntityComponent>
+  </EntityComponents>
+</Definitions>

@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
+using Sandbox.ModAPI.Interfaces;
 using VRage.Game;
+using VRage.Game.Entity;
 using VRage.Game.ModAPI;
 using VRage.ObjectBuilders;
 using VRage.Utils;
@@ -11,73 +13,175 @@ using VRageMath;
 namespace WW2WitM.Supply
 {
     // The wrecks of the Spanish contracts (SpanishContracts.cs): how they lie, and the document in their cargo.
-    // The planes' containers sit inside the fuselage; the way in is the connector in the belly, so a crashed plane lies on its back.
+    // The planes stand upright (owner, 2026-12-23): their containers sit inside the fuselage and the player cuts a way in. A container that
+    // is ground down or shot drops its contents in a cargo bag, so the document counts wherever it ends up near the wreck.
     public partial class CargoContracts
     {
         // ---------------- the document ----------------
 
-        // Each pass once the wreck stands: puts the document aboard, marks the hatch when the taker is near, and notices when it is taken.
+        private const double DocumentRange = 250, LostRange = 100;
+        // Contract numbers whose document was not found on the last pass: a cargo bag appears a moment after its container goes.
+        private static readonly HashSet<int> missing = new HashSet<int>();
+
+        // Each pass once the wreck stands: puts the document aboard, marks its container when the taker is near, and notices when it is out.
         // False when the contract is over.
         private bool TrackDocument(SpainContract c, IMyPlayer player)
         {
-            var box = c.Container != 0 ? MyAPIGateway.Entities.GetEntityById(c.Container) as IMyTerminalBlock : null;
-            if (box != null && (box.MarkedForClose || !box.HasInventory))
-                box = null;
             var id = ItemId(SpainItem(c.Kind));
-            if (c.Container == 0 || box == null)
+            if (c.Container == 0)
+                return AnyAlive(c.Grids) ? StowDocument(c) : WreckGone(c);
+            var box = MyAPIGateway.Entities.GetEntityById(c.Container) as IMyTerminalBlock;
+            if (box == null || box.MarkedForClose || !box.HasInventory || box.GetInventory().GetItemAmount(id) <= 0)
             {
-                // The container was destroyed or ground down: the document may be with the taker, else it lies in another container.
-                if (c.Container != 0 && Carries(player, id))
+                bool gone = box == null || box.MarkedForClose;
+                if (Carries(player, id) || DocumentNear(SpainSpot(c), id))
                 {
-                    DocumentTaken(c);
+                    DocumentTaken(c, player, id);
                     return true;
                 }
-                if (PlaceDocument(c))
+                if (missing.Add(c.Number))
                     return true;
-                CancelSpain(c, "The wreck's cargo is destroyed. Spanish contract " + c.Number + " is cancelled; nothing is lost.");
-                return false;
+                missing.Remove(c.Number);
+                if (!gone)
+                {
+                    // Taken out and already far away.
+                    DocumentTaken(c, player, id);
+                    return true;
+                }
+                return AnyAlive(c.Grids) ? StowDocument(c) : WreckGone(c);
             }
-            if (box.GetInventory().GetItemAmount(id) <= 0)
-            {
-                DocumentTaken(c);
-                return true;
-            }
-            var hatch = MyAPIGateway.Entities.GetEntityById(c.Hatch) as IMyTerminalBlock ?? box;
-            if (player == null || Vector3D.DistanceSquared(player.GetPosition(), hatch.GetPosition()) > MarkRange * MarkRange)
+            missing.Remove(c.Number);
+            if (player == null || Vector3D.DistanceSquared(player.GetPosition(), box.GetPosition()) > MarkRange * MarkRange)
                 return true;
             ShareWithAll(box);
-            ShareWithAll(hatch);
-            // Conveyors need power: with the wreck's battery flat the hatch no longer reaches the container, so the document moves to it.
-            if (hatch != box && !hatch.GetInventory().IsConnectedTo(box.GetInventory()) && hatch.GetInventory().CanItemsBeAdded(1, id))
-            {
-                box.GetInventory().RemoveItemsOfType(1, id);
-                hatch.GetInventory().AddItems(1, (MyObjectBuilder_PhysicalObject)MyObjectBuilderSerializer.CreateNewObject(id));
-                c.Container = c.Hatch;
-                dirty = true;
-            }
             if (c.Marked)
                 return true;
             c.Marked = true;
             dirty = true;
-            RemoveGpsNamed(c.Player, SpainGpsName(c));
-            var gps = MyAPIGateway.Session.GPS.Create(SpainHatchName(c), "Spanish contract " + c.Number + ": open this and take the "
-                + ItemName(c.Kind) + ".", hatch.GetPosition(), true, false);
-            gps.GPSColor = new Color(214, 190, 120);
-            MyAPIGateway.Session.GPS.AddGps(c.Player, gps);
-            Tell(c.Player, c.Kind == "Papers" ? "You found the ship. The ship's papers are in the marked cargo container: go aboard, open it and take them."
-                : "You found the wreck. The flight log is in its cargo: open the marked hatch and take it.");
+            MarkDocument(c, box.GetPosition());
+            Tell(c.Player, FoundText(c.Kind));
             return true;
         }
 
-        private void DocumentTaken(SpainContract c)
+        private bool WreckGone(SpainContract c)
         {
+            CancelSpain(c, "The wreck is gone. Spanish contract " + c.Number + " is cancelled; nothing is lost.");
+            return false;
+        }
+
+        // In a container of the wreck, or on the ground beside it when none is left.
+        private bool StowDocument(SpainContract c)
+        {
+            if (PlaceDocument(c))
+                return true;
+            DropDocument(c);
             c.HasDocument = true;
             dirty = true;
+            MarkDocument(c, SpainSpot(c));
+            Tell(c.Player, "The wreck's cargo is destroyed, but the " + ItemName(c.Kind) + " survived. Pick " + ItWord(c.Kind)
+                + " up beside the wreck, at the GPS mark, and bring " + ItWord(c.Kind) + " to Cartagena.");
+            return true;
+        }
+
+        // Each pass after the document came out: a taker who comes back to the wreck without it (they died, or its cargo bag vanished)
+        // finds another one, so the contract can always be finished.
+        private void WatchDocument(SpainContract c, IMyPlayer player)
+        {
+            if (player == null || player.Character == null)
+                return;
+            var id = ItemId(SpainItem(c.Kind));
+            var spot = SpainSpot(c);
+            if (Vector3D.DistanceSquared(player.GetPosition(), spot) > LostRange * LostRange || Carries(player, id) || DocumentNear(spot, id))
+            {
+                missing.Remove(c.Number);
+                return;
+            }
+            if (missing.Add(c.Number))
+                return;
+            missing.Remove(c.Number);
+            Vector3D at = spot;
+            if (AnyAlive(c.Grids) && PlaceDocument(c))
+                at = MyAPIGateway.Entities.GetEntityById(c.Container).GetPosition();
+            else
+                DropDocument(c);
+            dirty = true;
+            MarkDocument(c, at);
+            Tell(c.Player, "You don't have the " + ItemName(c.Kind) + " with you. If you lost " + ItWord(c.Kind) + ", there is another copy at the GPS mark.");
+            Log("spain " + c.Number + ": document replaced");
+        }
+
+        private static string ItWord(string kind)
+        {
+            return kind == "Papers" ? "them" : "it";
+        }
+
+        // Public for tests.
+        public static string FoundText(string kind)
+        {
+            return kind == "Papers"
+                ? "You found the ship. The ship's papers are in the cargo container at the GPS mark. If you can't walk to it, cut or grind your way in. "
+                    + "Open the container and take the papers. If you grind the container down, they drop in a cargo bag and still count."
+                : "You found the wreck. The flight log is in a cargo container inside it, at the GPS mark. Cut or grind your way in, open the container "
+                    + "and take the log. If you grind the container down, the log drops in a cargo bag and still counts.";
+        }
+
+        private static void MarkDocument(SpainContract c, Vector3D at)
+        {
             RemoveGpsNamed(c.Player, SpainGpsName(c));
             RemoveGpsNamed(c.Player, SpainHatchName(c));
-            Tell(c.Player, "The " + ItemName(c.Kind) + (c.Kind == "Papers" ? " are" : " is") + " out of the wreck. Bring "
-                + (c.Kind == "Papers" ? "them" : "it") + " to Cartagena and hand in at the Contract block, or type /deliver there.");
-            Log("spain " + c.Number + ": document taken from the wreck");
+            var gps = MyAPIGateway.Session.GPS.Create(SpainHatchName(c), "Spanish contract " + c.Number + ": cut or grind your way in and take the "
+                + ItemName(c.Kind) + " from the cargo.", at, true, false);
+            gps.GPSColor = new Color(214, 190, 120);
+            MyAPIGateway.Session.GPS.AddGps(c.Player, gps);
+        }
+
+        private void DocumentTaken(SpainContract c, IMyPlayer player, MyDefinitionId id)
+        {
+            missing.Remove(c.Number);
+            c.HasDocument = true;
+            dirty = true;
+            bool carried = Carries(player, id);
+            RemoveGpsNamed(c.Player, SpainGpsName(c));
+            if (carried)
+                RemoveGpsNamed(c.Player, SpainHatchName(c));
+            Tell(c.Player, "The " + ItemName(c.Kind) + (c.Kind == "Papers" ? " are" : " is") + " out of the wreck. "
+                + (carried ? "" : "If you don't have " + ItWord(c.Kind) + " yet, look for a cargo bag at the wreck. ")
+                + "Bring " + ItWord(c.Kind) + " to Cartagena and hand in at the Contract block, or type /deliver there.");
+            Log("spain " + c.Number + ": document out of the wreck");
+        }
+
+        // On the ground, in a cargo bag, on a player or in any grid's cargo near the wreck. Public for tests.
+        public static bool DocumentNear(Vector3D spot, MyDefinitionId id)
+        {
+            var sphere = new BoundingSphereD(spot, DocumentRange);
+            var found = new List<IMyInventory>();
+            foreach (var e in MyAPIGateway.Entities.GetTopMostEntitiesInSphere(ref sphere))
+            {
+                if (e.MarkedForClose)
+                    continue;
+                var loose = e as MyFloatingObject;
+                if (loose != null && loose.Item.Content != null && loose.Item.Content.GetId() == id)
+                    return true;
+                var grid = e as IMyCubeGrid;
+                if (grid != null)
+                    AddInventories(grid, found);
+                else
+                    for (int i = 0; i < e.InventoryCount; i++)
+                        found.Add((IMyInventory)e.GetInventory(i));
+            }
+            foreach (var inv in found)
+                if (inv != null && inv.GetItemAmount(id) > 0)
+                    return true;
+            return false;
+        }
+
+        private static void DropDocument(SpainContract c)
+        {
+            var spot = SpainSpot(c);
+            var planet = MyGamePruningStructure.GetClosestPlanet(spot);
+            var up = planet != null ? Vector3D.Normalize(spot - planet.PositionComp.WorldAABB.Center) : Vector3D.Up;
+            var item = (MyObjectBuilder_PhysicalObject)MyObjectBuilderSerializer.CreateNewObject(ItemId(SpainItem(c.Kind)));
+            MyFloatingObjects.Spawn(new MyPhysicalInventoryItem(1, item), spot + up * 1.5, Vector3D.CalculatePerpendicularVector(up), up);
         }
 
         private static bool Carries(IMyPlayer player, MyDefinitionId id)
@@ -93,7 +197,7 @@ namespace WW2WitM.Supply
                 box.GetInventory().RemoveItemsOfType(1, ItemId(SpainItem(c.Kind)));
         }
 
-        // Puts the document in a cargo container the player can get at, and opens that container to everyone.
+        // Puts the document in the cargo container that is easiest to get at, and opens that container to everyone.
         private bool PlaceDocument(SpainContract c)
         {
             var id = ItemId(SpainItem(c.Kind));
@@ -102,93 +206,72 @@ namespace WW2WitM.Supply
                 var grid = MyAPIGateway.Entities.GetEntityById(gridId) as IMyCubeGrid;
                 if (grid == null || grid.MarkedForClose)
                     continue;
-                IMyTerminalBlock box, hatch;
-                if (!FindCargo(grid, id, out box, out hatch))
+                int cover;
+                var box = FindCargo(grid, id, UpAt(SpainSpot(c)), out cover);
+                if (box == null)
                     continue;
                 box.GetInventory().AddItems(1, (MyObjectBuilder_PhysicalObject)MyObjectBuilderSerializer.CreateNewObject(id));
                 if (box.GetInventory().GetItemAmount(id) <= 0)
                     continue;
                 box.CustomName = c.Kind == "Papers" ? "Cargo (ship's papers)" : "Cargo (flight log)";
                 ShareWithAll(box);
-                if (hatch != box)
-                {
-                    hatch.CustomName = "Cargo hatch";
-                    ShareWithAll(hatch);
-                }
                 OpenDoors(grid);
-                c.Container = box.EntityId;
-                c.Hatch = hatch.EntityId;
+                c.Container = c.Hatch = box.EntityId;
                 c.Marked = false;
                 dirty = true;
-                Log("spain " + c.Number + ": document in " + box.BlockDefinition.SubtypeId + ", opened at " + hatch.BlockDefinition.SubtypeId);
+                Log("spain " + c.Number + ": document in " + box.BlockDefinition.SubtypeId + " under " + cover + " blocks");
                 return true;
             }
             return false;
         }
 
-        // The container for the document and the block to open for it. With a belly hatch: a container it is joined to by conveyor, else
-        // the hatch itself. Without one (ships): the container beside a door or passage. Public for tests.
-        public static bool FindCargo(IMyCubeGrid grid, MyDefinitionId item, out IMyTerminalBlock box, out IMyTerminalBlock hatch)
+        private static Vector3D UpAt(Vector3D spot)
         {
-            box = null;
-            hatch = Hatch(grid);
-            var blocks = new List<IMySlimBlock>();
-            grid.GetBlocks(blocks, s => s.FatBlock is IMyCargoContainer && s.FatBlock.HasInventory && s.FatBlock.GetInventory().CanItemsBeAdded(1, item));
-            if (hatch != null)
-            {
-                foreach (var s in blocks)
-                    if (hatch.GetInventory().IsConnectedTo(s.FatBlock.GetInventory()))
-                    {
-                        box = (IMyTerminalBlock)s.FatBlock;
-                        return true;
-                    }
-                if (hatch.GetInventory().CanItemsBeAdded(1, item))
-                {
-                    box = hatch;
-                    return true;
-                }
-            }
-            int best = -1;
-            foreach (var s in blocks)
-            {
-                int score = 0;
-                foreach (var d in Base6Directions.IntDirections)
-                {
-                    var cell = s.Position;
-                    while (grid.GetCubeBlock(cell) == s)
-                        cell += d;
-                    var next = grid.GetCubeBlock(cell);
-                    score = Math.Max(score, next == null ? 1 : next.FatBlock is IMyDoor ? 3
-                        : next.BlockDefinition.Id.SubtypeName.StartsWith("Corridor", StringComparison.Ordinal) ? 2 : 0);
-                }
-                if (score <= best)
-                    continue;
-                best = score;
-                box = hatch = (IMyTerminalBlock)s.FatBlock;
-            }
-            return box != null;
+            var planet = MyGamePruningStructure.GetClosestPlanet(spot);
+            return planet != null ? Vector3D.Normalize(spot - planet.PositionComp.WorldAABB.Center) : Vector3D.Up;
         }
 
-        // A connector with nothing in front of it, or null.
-        private static IMyTerminalBlock Hatch(IMyCubeGrid grid)
+        // The cargo container with the fewest blocks between it and the open, not counting the way down into the ground; a door or
+        // passage counts as open. Null when there is none. Public for tests.
+        public static IMyTerminalBlock FindCargo(IMyCubeGrid grid, MyDefinitionId item, Vector3D up, out int cover)
         {
+            IMyTerminalBlock best = null;
+            cover = int.MaxValue;
             var blocks = new List<IMySlimBlock>();
-            grid.GetBlocks(blocks, s => s.FatBlock is IMyShipConnector && s.FatBlock.HasInventory);
+            grid.GetBlocks(blocks, s => s.FatBlock is IMyCargoContainer && s.FatBlock.HasInventory && s.FatBlock.GetInventory().CanItemsBeAdded(1, item));
+            // This much free space is room for a player.
+            int room = grid.GridSize > 1 ? 1 : 4;
             foreach (var s in blocks)
-            {
-                var d = Base6Directions.GetIntVector(s.Orientation.Forward);
-                var cell = s.Position + d;
-                bool clear = true;
-                while (clear && Vector3I.Min(cell, grid.Min) == grid.Min && Vector3I.Max(cell, grid.Max) == grid.Max)
+                foreach (var d in Base6Directions.IntDirections)
                 {
-                    var other = grid.GetCubeBlock(cell);
-                    clear = other == null || other == s;
-                    cell += d;
+                    if (Vector3D.Dot(Vector3D.TransformNormal((Vector3D)d, grid.WorldMatrix), up) < -0.5)
+                        continue;
+                    var cell = s.Position;
+                    int count = 0, free = 0;
+                    IMySlimBlock last = s;
+                    while (free < room && Vector3I.Min(cell, grid.Min) == grid.Min && Vector3I.Max(cell, grid.Max) == grid.Max)
+                    {
+                        var b = grid.GetCubeBlock(cell);
+                        cell += d;
+                        if (b == null)
+                        {
+                            free++;
+                            continue;
+                        }
+                        free = 0;
+                        if (b == last || b == s)
+                            continue;
+                        if (b.FatBlock is IMyDoor || b.BlockDefinition.Id.SubtypeName.StartsWith("Corridor", StringComparison.Ordinal))
+                            break;
+                        last = b;
+                        count++;
+                    }
+                    if (count >= cover)
+                        continue;
+                    cover = count;
+                    best = (IMyTerminalBlock)s.FatBlock;
                 }
-                if (clear)
-                    return (IMyTerminalBlock)s.FatBlock;
-            }
-            return null;
+            return best;
         }
 
         // Same owner, shared with everyone: a neutral player can open it.
@@ -199,8 +282,30 @@ namespace WW2WitM.Supply
                 b.ChangeBlockOwnerRequest(b.OwnerId, MyOwnershipShareModeEnum.All);
         }
 
+        // The corvettes' doors are saved with 3 s in the AutoCloseDoors mod (Workshop 1843256487), which would shut them behind the player.
+        // Clear it before a door opens: a door that is already counting shuts when the delay becomes 0. Through the mod's own slider, because
+        // Custom Data written on the server reaches the mod there only after a reload.
+        private static void StopDoorsClosing(IMyCubeGrid grid)
+        {
+            var blocks = new List<IMySlimBlock>();
+            grid.GetBlocks(blocks, s => s.FatBlock is IMyDoor);
+            foreach (var s in blocks)
+            {
+                var door = (IMyTerminalBlock)s.FatBlock;
+                var delay = door.GetProperty("delay_slider");
+                if (delay != null && delay.Is<float>())
+                    delay.AsFloat().SetValue(door, 0);
+                if (door.CustomData.Contains("AutoCloseDelay:") && door.CustomData != NoAutoClose)
+                    door.CustomData = NoAutoClose;
+            }
+        }
+
+        // The mod's own text for a door it leaves alone.
+        private const string NoAutoClose = "dont_change_this_please  : |AutoCloseDelay:0|";
+
         private static void OpenDoors(IMyCubeGrid grid)
         {
+            StopDoorsClosing(grid);
             var blocks = new List<IMySlimBlock>();
             grid.GetBlocks(blocks, s => s.FatBlock is IMyDoor);
             foreach (var s in blocks)
@@ -212,31 +317,53 @@ namespace WW2WitM.Supply
 
         // ---------------- how the wreck lies ----------------
 
-        // Rolls a crashed plane so its cargo hatch faces the sky, 8-15 degrees off the ground's normal. Public for tests.
-        public static void TurnHatchUp(IMyCubeGrid grid, Vector3D spot)
+        // Sets a crashed plane upright on the ground's slope, nose 2-4 degrees down and 3-6 degrees over on one wing, whatever way it was
+        // spawned. Up is what most of its seats call up. Public for tests.
+        public static void StandUpright(IMyCubeGrid grid, Vector3D spot)
         {
-            var hatch = Hatch(grid);
             var planet = MyGamePruningStructure.GetClosestPlanet(spot);
-            if (hatch == null || planet == null)
+            var seat = MainSeat(grid);
+            if (seat == null || planet == null)
                 return;
             var n = GroundNormal(planet, planet.PositionComp.WorldAABB.Center, spot);
+            var up = seat.WorldMatrix.Up;
+            var nose = seat.WorldMatrix.Forward;
+            var level = nose - n * Vector3D.Dot(nose, n);
+            level = level.Length() < 0.1 ? Vector3D.CalculatePerpendicularVector(n) : Vector3D.Normalize(level);
+            double pitch = MathHelper.ToRadians(MyUtils.GetRandomDouble(2, 4));
+            double roll = MathHelper.ToRadians(MyUtils.GetRandomDouble(3, 6)) * (MyUtils.GetRandomInt(0, 2) == 0 ? -1 : 1);
+            var fwd2 = Vector3D.Normalize(level * Math.Cos(pitch) - n * Math.Sin(pitch));
+            var up2 = Vector3D.Normalize(n * Math.Cos(pitch) + level * Math.Sin(pitch));
+            var up3 = Vector3D.Normalize(up2 * Math.Cos(roll) + Vector3D.Cross(fwd2, up2) * Math.Sin(roll));
             var m = grid.WorldMatrix;
-            var face = hatch.WorldMatrix.Forward;
-            var axis = hatch.WorldMatrix.Up;
-            var side = Vector3D.CalculatePerpendicularVector(n);
-            double turn = MyUtils.GetRandomDouble(0, Math.PI * 2), tilt = MathHelper.ToRadians(MyUtils.GetRandomDouble(8, 15));
-            var lean = side * Math.Cos(turn) + Vector3D.Cross(n, side) * Math.Sin(turn);
-            var target = Vector3D.Normalize(n * Math.Cos(tilt) + lean * Math.Sin(tilt));
-            var axis2 = axis - target * Vector3D.Dot(axis, target);
-            axis2 = axis2.Length() < 0.1 ? Vector3D.CalculatePerpendicularVector(target) : Vector3D.Normalize(axis2);
-            var from = MatrixD.CreateWorld(Vector3D.Zero, face, axis);
-            var to = MatrixD.CreateWorld(Vector3D.Zero, target, axis2);
-            var turned = m;
-            turned.Translation = Vector3D.Zero;
-            turned = turned * MatrixD.Transpose(from) * to;
+            m.Translation = Vector3D.Zero;
+            m = m * MatrixD.Transpose(MatrixD.CreateWorld(Vector3D.Zero, nose, up)) * MatrixD.CreateWorld(Vector3D.Zero, fwd2, up3);
             // The middle of the plane stays over the spot.
-            turned.Translation = spot + n * 3 - Vector3D.TransformNormal((Vector3D)grid.PositionComp.LocalAABB.Center, turned);
-            grid.WorldMatrix = turned;
+            m.Translation = spot + n * 3 - Vector3D.TransformNormal((Vector3D)grid.PositionComp.LocalAABB.Center, m);
+            grid.WorldMatrix = m;
+        }
+
+        // A seat whose up most seats share (a gunner may face backwards; the flight seat is preferred). Public for tests.
+        public static IMyShipController MainSeat(IMyCubeGrid grid)
+        {
+            var blocks = new List<IMySlimBlock>();
+            grid.GetBlocks(blocks, s => s.FatBlock is IMyCockpit);
+            if (blocks.Count == 0)
+                grid.GetBlocks(blocks, s => s.FatBlock is IMyShipController);
+            IMyShipController best = null;
+            int votes = 0;
+            foreach (var a in blocks)
+            {
+                int same = ((IMyShipController)a.FatBlock).CanControlShip ? 1 : 0;
+                foreach (var b in blocks)
+                    if (b.Orientation.Up == a.Orientation.Up)
+                        same += 2;
+                if (same <= votes)
+                    continue;
+                votes = same;
+                best = (IMyShipController)a.FatBlock;
+            }
+            return best;
         }
 
         // Lowers (or lifts) a wreck until its real blocks rest on the ground or seabed below them, slightly sunk in. Public for tests.

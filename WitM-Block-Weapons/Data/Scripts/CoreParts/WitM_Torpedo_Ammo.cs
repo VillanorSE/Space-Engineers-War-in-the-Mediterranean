@@ -1,8 +1,9 @@
 // WitM aerial torpedo (Fiume W 450 x 5.46), one WitM_Ammo_Torpedo per rack. Four stages chained by fragments:
 //  Air:    falls like a bomb for at most 5.5 s; a water hit spawns Settle 3 m ahead, anything else is a dud.
 //  Settle: 1.5 s, dives to 3 m and levels out, straight ahead; unarmed.
-//  Aim:    15 s, turns at most 2 deg/s toward the target the rack held at release (30 deg cone, one target); arms 150 m
-//          after water entry; blows up on a hit.
+//  Aim:    10 s, turns at most 1.5 deg/s onto a collision course with the target the rack held at release (30 deg cone,
+//          one target); makes up about 5 deg of aim error, so the pilot must lead the ship.
+//          Arms 150 m after water entry; blows up on a hit.
 //  Run:    straight on at 2 m depth to 4 km total; blows up on a hit, sinks at the end.
 // 52 m/s = 40 kn x 2.54, WitM's ship speed factor (D-055). Stage design and drop limits: se-mod-production
 // tools/assets/block-weapons/torpedo/sim_wc_torpedo.py. Needs Water Mod for the water particles.
@@ -138,13 +139,22 @@ namespace Scripts
             Shape = Round,
         };
 
-        private GraphicDef TorpGraphics(string model, string waterHit) => new GraphicDef
+        // wakeLift: metres above the nose (model up) where the wake is drawn, about the water surface; 0 = no wake
+        private GraphicDef TorpGraphics(string model, string waterHit, double wakeLift) => new GraphicDef
         {
             ModelName = model,
             VisualProbability = 1f,
             ShieldHitDraw = false,
             Particles = new AmmoParticleDef
             {
+                Ammo = new ParticleDef
+                {
+                    Name = wakeLift > 0 ? "WitM_TorpedoWake" : "",
+                    Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 1),
+                    Offset = Vector(x: 0, y: wakeLift, z: 3),   // z 3 = from the tail
+                    DisableCameraCulling = true,                 // keeps emitting while only the trail is on screen
+                    Extras = new ParticleOptionDef { Loop = true, Restart = false, MaxDistance = 4000, MaxDuration = 0, Scale = 1f },
+                },
                 Hit = new ParticleDef { Name = "" },
                 WaterHit = new ParticleDef
                 {
@@ -179,7 +189,7 @@ namespace Scripts
         {
             AmmoMagazine = "WitM_Ammo_Torpedo",
             AmmoRound = "WitM_Torpedo_Air",
-            TerminalName = "Torpedo",
+            TerminalName = "Torpedo: drop flying level, 10-100 m above water",
             HybridRound = false,
             EnergyCost = 0.00001f,
             BaseDamage = 500f,
@@ -247,7 +257,7 @@ namespace Scripts
                 SpeedVariance = Random(start: 0, end: 0),
                 RangeVariance = Random(start: 0, end: 0),
             },
-            AmmoGraphics = TorpGraphics(TorpModelAir, "WaterSplashSmall"),
+            AmmoGraphics = TorpGraphics(TorpModelAir, "WaterSplashSmall", 0),   // no wake in the air
             AmmoAudio = TorpAudio,
         };
 
@@ -322,7 +332,7 @@ namespace Scripts
                     TorpDepth(3, 40, ForwardOriginDirection, false, Lifetime, 1e9, Wait),
                 },
             },
-            AmmoGraphics = TorpGraphics(TorpModelRun, ""),
+            AmmoGraphics = TorpGraphics(TorpModelRun, "", 2.5),   // settle dives ~0.5 to 3.4 m
             AmmoAudio = TorpAudio,
         };
 
@@ -364,7 +374,7 @@ namespace Scripts
                 {
                     Enable = true,
                     Interval = 0,
-                    StartTime = 900,
+                    StartTime = 600,
                     MaxSpawns = 1,
                     Proximity = 0,
                     ParentDies = true,
@@ -384,22 +394,23 @@ namespace Scripts
                 Guidance = Smart,
                 TargetLossDegree = 30f,
                 TargetLossTime = 0,
-                MaxLifeTime = 960,
+                MaxLifeTime = 660,
                 AccelPerSec = 300f,
                 DesiredSpeed = TorpSpeed,
                 MaxTrajectory = 900f,
                 GravityMultiplier = 0f,
                 SpeedVariance = Random(start: 0, end: 0),
                 RangeVariance = Random(start: 0, end: 0),
-                Smarts = TorpSmarts(4, 2f, true),
+                Smarts = TorpSmarts(40, 1.5f, true),   // strong ProNav on the 10 m carrot: settles on the collision course
                 Approaches = new[]
                 {
-                    TorpDepth(3, 8, ForwardOriginDirection, false, ReaquiredTarget, 0, MoveToNext),   // straight until a target
-                    TorpDepth(3, 8, ForwardTargetDirection, true, EnemyTargetLoss, 1, MoveToNext),    // 2 deg/s toward it
-                    TorpDepth(3, 8, ForwardOriginDirection, false, Lifetime, 1e9, Wait),              // lost: back to the entry heading
+                    // carrot 10 m: steadier depth than 8 m, and breaches less than 12-16 m when chasing a fast ship
+                    TorpDepth(3, 10, ForwardOriginDirection, false, ReaquiredTarget, 0, MoveToNext),   // straight until a target
+                    TorpDepth(3, 10, ForwardTargetDirection, true, EnemyTargetLoss, 1, MoveToNext),    // 1.5 deg/s onto the collision course
+                    TorpDepth(3, 10, ForwardOriginDirection, false, Lifetime, 1e9, Wait),              // lost: back to the entry heading
                 },
             },
-            AmmoGraphics = TorpGraphics(TorpModelRun, ""),
+            AmmoGraphics = TorpGraphics(TorpModelRun, "", 3.3),
             AmmoAudio = TorpAudio,
         };
 
@@ -437,10 +448,10 @@ namespace Scripts
                 Guidance = Smart,
                 TargetLossDegree = 0f,
                 TargetLossTime = 0,
-                MaxLifeTime = 3800,
+                MaxLifeTime = 4100,
                 AccelPerSec = 60f,
                 DesiredSpeed = TorpSpeed,
-                MaxTrajectory = 3170f,          // 4000 m - 57 m settle - 776 m aim window
+                MaxTrajectory = 3426f,          // 4000 m - 57 m settle - 517 m aim window
                 GravityMultiplier = 0f,
                 SpeedVariance = Random(start: 0, end: 0),
                 RangeVariance = Random(start: 0, end: 0),
@@ -450,7 +461,7 @@ namespace Scripts
                     TorpDepth(2, 40, ForwardOriginDirection, false, Lifetime, 1e9, Wait),
                 },
             },
-            AmmoGraphics = TorpGraphics(TorpModelRun, ""),
+            AmmoGraphics = TorpGraphics(TorpModelRun, "", 2.3),
             AmmoAudio = TorpAudio,
         };
     }
