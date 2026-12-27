@@ -13,7 +13,7 @@ namespace WitM_CarrierElevator
     {
         const double HearingRange = 2000; // MaxDistance of the sounds
         const int RunUpTicks = 185; // until here only the recorded run-up plays (the first two take-off stages)
-        const float FadeInTicks = 78; // as long as the fade-out in WitM_CarrierElevator_EngineRunUp.wav
+        const float FadeInTicks = 78; // as long as the fade-out in WitM_CarrierElevator_EngineRunUp.xwm
         const int HandOverTicks = 3; // a round that ended may be followed by the next this much later
         const int StopTicks = 370; // room for the engine stop sound
         const double SpeedOfSound = 343;
