@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using static Scripts.Structure.WeaponDefinition;
+using static Scripts.Structure.WeaponDefinition.AnimationDef;
+using static Scripts.Structure.WeaponDefinition.AnimationDef.PartAnimationSetDef.EventTriggers;
+using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove.MoveType;
+using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
+using static Scripts.Structure.WeaponDefinition.AnimationDef.PartAnimationSetDef.ResetConditions;
+
+namespace Scripts
+{
+    partial class Parts
+    {
+        // The lift rests at the deck. A reload takes it down, puts a plane on it at the bottom and brings it back up.
+        // Every set ends where it began, so a cycle a client misses leaves nothing out of place.
+        // Pictures only: the block's collision has a fixed floor at each level.
+        const double LiftDrop = 10.0; // metres, four blocks
+        const int LiftStartDelay = 30;
+        const int LiftDownTicks = 480;
+        const int LiftWaitTicks = 120;
+        const int LiftUpTicks = 540;
+        const int LiftReloadTicks = LiftStartDelay + LiftDownTicks + LiftWaitTicks + LiftUpTicks + 30;
+        const int StarterTicks = 45; // the starter turns the engine, then it catches
+        const int LiftStep = 10; // ticks per straight piece of the eased travel
+
+        private AnimationDef WitM_CarrierElevatorAnimations
+        {
+            get
+            {
+                return new AnimationDef
+                {
+                    AnimationSets = new[]
+                    {
+                        LiftSet("Platform", LiftCycle(0, -LiftDrop, 0)),
+                        LiftSet("Counterweights", LiftCycle(0, LiftDrop / 2, 0)),
+                        LiftSet("Rams", LiftCycle(0, 0, LiftDrop / 4)),
+                        PlaneSet(),
+                        PropellerSet(),
+                    },
+                    EventParticles = new Dictionary<PartAnimationSetDef.EventTriggers, EventParticle[]> { [PreFire] = new[] { StartUpSmoke() } },
+                };
+            }
+        }
+
+        // Exhaust from both sides of the engine as it catches. The smoke is cut off when the plane rolls, so it has to be gone by then.
+        // The effect itself waits for the engine to catch: WeaponCore throws away an effect with a StartDelay before it plays.
+        private EventParticle StartUpSmoke()
+        {
+            return new EventParticle
+            {
+                EmptyNames = new[] { "subpart_PlaneProp" }, // the exhausts are 1.9 m behind the propeller, at its height
+                MuzzleNames = new[] { "Any" },
+                Particle = new ParticleDef
+                {
+                    Name = "WitM_CarrierElevator_EngineStartSmoke",
+                    Offset = Vector(0, 0, 1.9),
+                    Extras = new ParticleOptionDef { Scale = 1, MaxDistance = 1500, MaxDuration = EngineStartTicks, Restart = true },
+                },
+            };
+        }
+
+        private PartAnimationSetDef PlaneSet()
+        {
+            var reload = new List<RelMove>
+            {
+                LiftWait(Hide, 1),
+                LiftWait(Delay, LiftDownTicks + LiftWaitTicks / 2 - 2),
+                LiftMove(0, -LiftDrop, 0, 1),
+                LiftFadeIn(),
+                LiftWait(Delay, LiftWaitTicks / 2 - 1),
+            };
+            reload.AddRange(LiftTravel(0, LiftDrop, 0, LiftUpTicks));
+
+            var set = LiftSet("Plane", reload.ToArray());
+            set.EventMoveSets[Firing] = new[] { LiftWait(Hide, 1) };
+            set.EventMoveSets[EmptyOnGameLoad] = new[] { LiftWait(Hide, 1) };
+            return set;
+        }
+
+        // The parked plane's propeller. It is a part of the plane, so it rides along, but it has to be hidden and shown on its own.
+        // In flight the plane is a round, whose parts cannot move: its models carry a blurred disc.
+        private PartAnimationSetDef PropellerSet()
+        {
+            var set = LiftSet("PlaneProp", new[]
+            {
+                LiftWait(Hide, 1),
+                LiftWait(Delay, LiftDownTicks + LiftWaitTicks / 2 - 1),
+                LiftFadeIn(),
+            });
+            set.EventMoveSets[PreFire] = SpinUp();
+            set.EventMoveSets[Firing] = new[] { LiftWait(Hide, 1) };
+            set.EventMoveSets[EmptyOnGameLoad] = new[] { LiftWait(Hide, 1) };
+            return set;
+        }
+
+        // The starter turns it slowly, then the engine catches. Clockwise, seen from the cockpit.
+        // 36 degrees a tick is the most: three blades faster than that seem to turn backwards at a low frame rate.
+        private RelMove[] SpinUp()
+        {
+            const int catches = 90;
+            var moves = new List<RelMove> { LiftWait(Delay, 1) };
+            for (var tick = 1; tick < EngineStartTicks - 2; tick++)
+            {
+                var speed = tick < StarterTicks ? 4 : Math.Min(36, 4 + 32.0 * (tick - StarterTicks) / catches);
+                var turn = LiftRelMove(Linear, 1, new XYZ[0]);
+                turn.Rotation = Transformation(0, 0, -speed);
+                moves.Add(turn);
+            }
+            return moves.ToArray();
+        }
+
+        private PartAnimationSetDef LiftSet(string part, RelMove[] reload)
+        {
+            return new PartAnimationSetDef
+            {
+                SubpartId = new[] { part },
+                BarrelId = "Any",
+                AnimationDelays = Delays(ReloadingDelay: LiftStartDelay),
+                Reverse = Events(),
+                Loop = Events(),
+                TriggerOnce = Events(),
+                EventMoveSets = new Dictionary<PartAnimationSetDef.EventTriggers, RelMove[]> { [Reloading] = reload },
+            };
+        }
+
+        private RelMove[] LiftCycle(double x, double y, double z)
+        {
+            var moves = LiftTravel(x, y, z, LiftDownTicks);
+            moves.Add(LiftWait(Delay, LiftWaitTicks));
+            moves.AddRange(LiftTravel(-x, -y, -z, LiftUpTicks));
+            return moves.ToArray();
+        }
+
+        private List<RelMove> LiftTravel(double x, double y, double z, int ticks)
+        {
+            var moves = new List<RelMove>();
+            for (var t = 0; t < ticks; t += LiftStep)
+            {
+                var part = LiftEase(t + LiftStep, ticks) - LiftEase(t, ticks);
+                moves.Add(LiftMove(x * part, y * part, z * part, LiftStep));
+            }
+            return moves;
+        }
+
+        private static double LiftEase(int tick, int ticks)
+        {
+            var t = tick / (double)ticks;
+            return t * t * (3 - 2 * t);
+        }
+
+        private RelMove LiftMove(double x, double y, double z, int ticks)
+        {
+            return LiftRelMove(Linear, ticks, new[] { Transformation(x, y, z) });
+        }
+
+        private RelMove LiftWait(MoveType type, int ticks)
+        {
+            return LiftRelMove(type, ticks, new XYZ[0]);
+        }
+
+        // The game fades it in over 0.4 s (Environment.sbc). One tick only: every tick of a Show starts it again.
+        private RelMove LiftFadeIn()
+        {
+            var move = LiftWait(Show, 1);
+            move.Fade = true;
+            return move;
+        }
+
+        private RelMove LiftRelMove(MoveType type, int ticks, XYZ[] path)
+        {
+            return new RelMove
+            {
+                CenterEmpty = "",
+                TicksToMove = (uint)ticks,
+                MovementType = type,
+                LinearPoints = path,
+                Rotation = Transformation(0, 0, 0),
+                RotAroundCenter = Transformation(0, 0, 0),
+            };
+        }
+    }
+}

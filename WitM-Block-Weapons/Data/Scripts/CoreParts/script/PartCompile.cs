@@ -19,6 +19,16 @@ namespace Scripts
             Container.WeaponDefs = defs;
         }
 
+        internal void ProjectileTags(params ProjectileTagDefinition[] defs)
+        {
+            Container.ProjectileTags = defs;
+        }
+
+        internal void ProjectileTagAssignments(params ProjectileTagAssignment[] defs)
+        {
+            Container.TagAssigmnents = defs;
+        }
+
         internal static void GetBaseDefinitions(out ContainerDefinition baseDefs)
         {
             baseDefs = new Parts().Container;

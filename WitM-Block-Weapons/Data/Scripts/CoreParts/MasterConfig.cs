@@ -4,6 +4,8 @@ namespace Scripts
     {
         internal Parts()
         {
+            ProjectileTags(PlaneTags);
+            ProjectileTagAssignments(PlaneTagAssignments);
             PartDefinitions(
                 WitM_Breda38_Twin,
                 WitM_Breda2065_Fixed,
@@ -28,7 +30,8 @@ namespace Scripts
                 WitM_BombRack_250,
                 WitM_BombRack_500,
                 WitM_BombRack_1000,
-                WitM_TorpedoRack
+                WitM_TorpedoRack,
+                WitM_CarrierElevator
             );
         }
     }

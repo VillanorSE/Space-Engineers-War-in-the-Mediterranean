@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carrier elevator planes. Their tracers are the pack's own (TransparentMaterials_WitM_Tracers.sbc). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<TransparentMaterials>
+		<!-- The turning propeller: a stock soft-edged texture on a disc. Color W is how dense it looks. -->
+		<TransparentMaterial>
+			<Id>
+				<TypeId>TransparentMaterialDefinition</TypeId>
+				<SubtypeId>WitM_CarrierElevatorPropDisc</SubtypeId>
+			</Id>
+			<AlphaMistingEnable>false</AlphaMistingEnable>
+			<AlphaSaturation>1</AlphaSaturation>
+			<CanBeAffectedByOtherLights>true</CanBeAffectedByOtherLights>
+			<IgnoreDepth>false</IgnoreDepth>
+			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
+			<Texture>Textures\Particles\WeaponLaser.dds</Texture>
+			<UseAtlas>false</UseAtlas>
+			<NeedSort>true</NeedSort>
+			<UVOffset>
+				<X>0</X>
+				<Y>0</Y>
+			</UVOffset>
+			<UVSize>
+				<X>1</X>
+				<Y>1</Y>
+			</UVSize>
+			<Color>
+				<X>0.12</X>
+				<Y>0.12</Y>
+				<Z>0.125</Z>
+				<W>0.4</W>
+			</Color>
+			<ColorAdd>
+				<X>0</X>
+				<Y>0</Y>
+				<Z>0</Z>
+				<W>0</W>
+			</ColorAdd>
+			<ShadowMultiplier>
+				<X>0</X>
+				<Y>0</Y>
+				<Z>0</Z>
+				<W>0</W>
+			</ShadowMultiplier>
+			<LightMultiplier>
+				<X>0.3</X>
+				<Y>0.3</Y>
+				<Z>0.3</Z>
+				<W>0.3</W>
+			</LightMultiplier>
+			<Reflectivity>0</Reflectivity>
+			<Fresnel>0</Fresnel>
+			<ReflectionShadow>0</ReflectionShadow>
+			<Gloss>0.1</Gloss>
+			<GlossTextureAdd>0</GlossTextureAdd>
+			<SpecularColorFactor>0</SpecularColorFactor>
+			<IsFlareOccluder>false</IsFlareOccluder>
+		</TransparentMaterial>
+	</TransparentMaterials>
+</Definitions>

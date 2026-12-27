@@ -1620,9 +1620,10 @@ namespace Scripts
                             ModelStoredEndLocalPosition,
                             ModelRelativeToShooterForwards,
                             ModelRelativeToShooterUp,
-                            ModelRelativeToOriginDirection,
+                            ModelRelativeToShooterDirection, // missing in CoreSystemsApiDefs.cs; numbered as WeaponCore reads it (CoreDefinitions.cs)
                             ModelOriginForwards,
                             ModelOriginUp,
+                            ModelRelativeToOriginDirection,
                             ModelAcceleration,
                         }
 
