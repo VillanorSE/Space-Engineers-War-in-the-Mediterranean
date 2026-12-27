@@ -99,7 +99,7 @@ namespace Scripts
                         With(PlaneFlying, ClimbOut(30, 20)),
                     },
                 },
-                AmmoGraphics = PlaneGraphics(PlaneRolling),
+                AmmoGraphics = PlaneGraphics(PlaneRolling, LandingLights),
                 AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.EngineSound.Scripted ? "" : "WitM_CarrierElevatorEngineFlying" },
             };
         }
@@ -122,10 +122,24 @@ namespace Scripts
         const string PlaneRolling = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Roll.mwm"; // wheels down, propeller a blurred disc
         const string PlaneFlying = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Flight.mwm"; // wheels up
         const string PlaneStopped = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Stopped.mwm"; // wheels down, propeller still
+        const string PlaneSpinning = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Spin"; // the same, the blades 15 degrees further each, 1 to 7
 
-        private static GraphicDef PlaneGraphics(string model)
+        // Red on the left wing tip, green on the right, white on the tail. The landing round adds a white lamp under the left wing, whose light
+        // falls on the deck.
+        const string FlyingLights = "WitM_CarrierElevator_PlaneLights";
+        const string LandingLights = "WitM_CarrierElevator_PlaneLandingLights";
+
+        private static GraphicDef PlaneGraphics(string model, string lights = FlyingLights)
         {
-            return new GraphicDef { ModelName = model, VisualProbability = 1f };
+            return new GraphicDef
+            {
+                ModelName = model,
+                VisualProbability = 1f,
+                Particles = new AmmoParticleDef
+                {
+                    Ammo = new ParticleDef { Name = lights, Extras = new ParticleOptionDef { Scale = 1f, MaxDistance = 3000, Restart = true } },
+                },
+            };
         }
 
         private static ApproachDef With(string model, ApproachDef stage)

@@ -1133,7 +1133,7 @@ namespace Scripts
             return stage;
         }
 
-        // WeaponCore only plays a stage's smoke for a round that has a particle of its own, so this one is empty.
+        // WeaponCore plays the smoke of the fall in place of the plane's lights.
         private static GraphicDef Crashing(GraphicDef graphics)
         {
             var bang = new ParticleDef
@@ -1142,13 +1142,9 @@ namespace Scripts
                 ApplyToShield = true,
                 Extras = new ParticleOptionDef { Scale = 1f, MaxDistance = 5000, HitPlayChance = 1f },
             };
-            graphics.Particles = new AmmoParticleDef
-            {
-                Ammo = new ParticleDef { Name = "WitM_CarrierElevator_NoSmoke", Extras = new ParticleOptionDef { Scale = 1f } },
-                Hit = bang,
-                VoxelHit = bang,
-                WaterHit = bang,
-            };
+            graphics.Particles.Hit = bang;
+            graphics.Particles.VoxelHit = bang;
+            graphics.Particles.WaterHit = bang;
             return graphics;
         }
 

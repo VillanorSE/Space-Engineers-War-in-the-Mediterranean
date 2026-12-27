@@ -33,7 +33,8 @@ namespace Scripts
                     AnimationSets = new[]
                     {
                         LiftSet("Platform", LiftCycle(0, -_lift.Drop, 0)),
-                        LiftSet("Counterweights", LiftCycle(0, _lift.Drop / 2, 0)),
+                        LiftSet("Counterweights", LiftCycle(0, _lift.Drop / 2, 0)), // starboard pair
+                        LiftSet("Counterweights2", LiftCycle(0, _lift.Drop / 2, 0)), // port pair
                         LiftSet("Rams", LiftCycle(0, 0, _lift.Drop / 4)),
                         PlaneSet(),
                         PropellerSet(),
@@ -43,7 +44,7 @@ namespace Scripts
                     {
                         Lamp("ReadyOn", Color(0.1f, 1, 0.2f, 1), 1.5f, ReadyLamp),
                         Lamp("ReadyOff", Color(0, 0, 0, 0), 0, ReadyLamp),
-                        Lamp("AwayOn", Color(1, 0.45f, 0.02f, 1), 1.5f, AwayLamp),
+                        Lamp("AwayOn", Color(1, 0.45f, 0.02f, 1), 2.6f, AwayLamp), // as bright as the game goes: the lamp texture passes 39 percent
                         Lamp("AwayOff", Color(0, 0, 0, 0), 0, AwayLamp),
                         Lamp("AllOff", Color(0, 0, 0, 0), 0, ReadyLamp, AwayLamp), // one lamp each would not do: WeaponCore skips the second of two equal ones
                     },

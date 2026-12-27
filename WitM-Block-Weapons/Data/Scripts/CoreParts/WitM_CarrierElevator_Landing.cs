@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.AreaOfDamageDef;
@@ -64,14 +65,20 @@ namespace Scripts
         const int LandingTicks = 18000;
         const int PropellerStops = 150; // ticks after the plane has stopped
 
+        // The propeller's last turn, 15 degrees at a time: ticks that each place is shown. A model for each place, and with three blades
+        // the ninth looks like the first.
+        static readonly int[] LastTurn = { 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 7, 9 };
+
         const int MarkStartId = 0;
-        const int MarkBowId = 1;
-        const int MarkAttitudeId = 2;
-        const int CircuitId = 3;
-        const int BehindShipId = 4;
-        const int CircuitOnId = 5;
-        const int ClimbHomeId = 6;
-        const int LineUpId = 7;
+        const int MarkSternId = 1;
+        const int MarkLevelId = 2;
+        const int MarkBowId = 3;
+        const int MarkAttitudeId = 4;
+        const int CircuitId = 5;
+        const int BehindShipId = 6;
+        const int CircuitOnId = 7;
+        const int ClimbHomeId = 8;
+        const int LineUpId = 9;
 
         private AmmoDef Re2001Landing => new AmmoDef
         {
@@ -105,7 +112,7 @@ namespace Scripts
                 },
                 Approaches = LandingStages(),
             },
-            AmmoGraphics = PlaneGraphics(PlaneFlying),
+            AmmoGraphics = PlaneGraphics(PlaneRolling, LandingLights),
             AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.EngineSound.Scripted ? "" : "WitM_CarrierElevatorEngineFlying" },
         };
 
@@ -119,7 +126,7 @@ namespace Scripts
 
         private ApproachDef[] LandingStages()
         {
-            var stages = new List<ApproachDef> { MarkStart, MarkBow, MarkAttitude, Circuit, BehindShip, CircuitOn, ClimbHome };
+            var stages = new List<ApproachDef> { MarkStart, MarkStern, MarkLevel, MarkBow, MarkAttitude, Circuit, BehindShip, CircuitOn, ClimbHome };
             stages.Add(Glide(BrakeFrom, 80, 300));
             var wheelsDown = stages.Count; // from the first braking step on
 
@@ -147,10 +154,16 @@ namespace Scripts
                 stage.End2Value = 20;
                 stages.Add(Branch(stage, Go(stages.Count + 1, end1: Forced), Go(parked, 1)));
             }
-            stages.Add(RunDown);
-            stages.Add(Parked);
-            for (int i = wheelsDown; i < stages.Count; i++)
-                stages[i] = With(i < stages.Count - 1 ? PlaneRolling : PlaneStopped, stages[i]);
+            // WeaponCore makes 64 models for every stage that names one, so most of them use the round's own, with its wheels down.
+            for (int i = 0; i < wheelsDown; i++)
+                stages[i] = With(PlaneFlying, stages[i]);
+            stages.Add(Standing(PropellerStops - LastTurn.Sum()));
+            for (int i = 0; i < LastTurn.Length; i++)
+            {
+                var place = (i + 1) % 8;
+                stages.Add(With(place == 0 ? PlaneStopped : PlaneSpinning + place + ".mwm", Standing(LastTurn[i])));
+            }
+            stages.Add(With(PlaneStopped, Parked(stages.Count)));
             return stages.ToArray();
         }
 
@@ -228,7 +241,49 @@ namespace Scripts
             }
         }
 
-        // One tick: stores a point far ahead of the bow, fixed to the ship.
+        // The fighter's last direction can be a degree or two off level with the deck, and 55 m behind the lift that is a metre or two of
+        // height. The next three stages, one tick each, take the error out. This one stores a point far astern on that line. WeaponCore's
+        // Elevation puts it twice as far from the level of the lift as the line is.
+        private ApproachDef MarkStern
+        {
+            get
+            {
+                var stage = MarkStart;
+                stage.StartEvent = DoNothing;
+                stage.StoredStartId = MarkStartId;
+                stage.Forward = ForwardStoredStartPosition; // back to where MarkStart began
+                stage.LeadDistance = 2 * FarAhead;
+                stage.LeadRotateElevatePositionC = true;
+                stage.Up = UpRelativeToShooter;
+                stage.Elevation = Shooter;
+                stage.EndEvent = StorePositionC;
+                stage.StoredEndType = Target; // means the place it steers for, with the Elevation
+                stage.End1Value = 1;
+                return stage;
+            }
+        }
+
+        // Halfway from there to a point twice as far ahead on the line, which is as far off the other way: exactly level with the lift.
+        private ApproachDef MarkLevel
+        {
+            get
+            {
+                var stage = MarkStart;
+                stage.StartEvent = StorePositionC;
+                stage.StoredStartType = MidPoint;
+                stage.StoredStartId = MarkStartId;
+                stage.Up = UpStoredStartPosition;
+                stage.DesiredElevation = -4 * FarAhead;
+                stage.LeadRotateElevatePositionB = true;
+                stage.PositionC = StoredEndPosition;
+                stage.StoredEndId = MarkSternId;
+                stage.Elevation = Nothing;
+                stage.End1Value = 1;
+                return stage;
+            }
+        }
+
+        // The same point, far ahead of the bow, fixed to the ship.
         private ApproachDef MarkBow
         {
             get
@@ -236,11 +291,8 @@ namespace Scripts
                 var stage = MarkStart;
                 stage.StartEvent = StorePositionC;
                 stage.StoredStartType = StoredStartLocalPosition;
-                stage.StoredStartId = MarkStartId;
-                stage.Up = UpStoredStartPosition;
-                stage.DesiredElevation = -FarAhead;
-                stage.Forward = ForwardRelativeToShooter;
-                stage.LeadRotateElevatePositionC = true;
+                stage.StoredStartId = MarkLevelId;
+                stage.PositionC = StoredStartPosition;
                 stage.Elevation = Nothing;
                 stage.End1Value = 1;
                 return stage;
@@ -337,32 +389,25 @@ namespace Scripts
             return Branch(stage, Go(CircuitId, end1: Forced), Go(next, 1));
         }
 
-        // It has stopped, and the propeller still turns.
-        private ApproachDef RunDown
+        // Stands on the deck. On a moving deck it cannot stand still, so there it goes on at once.
+        private ApproachDef Standing(int ticks)
         {
-            get
-            {
-                var stage = Parked;
-                stage.End1Value = PropellerStops;
-                stage.EndEvent = DoNothing;
-                return stage;
-            }
+            var stage = Flare(BehindLift(StopBehind, 0));
+            stage.SpeedCapMulti = 0.0001f;
+            stage.EndCondition1 = RelativeLifetime;
+            stage.End1Value = ticks;
+            stage.EndCondition2 = DistanceToEndTrajectory;
+            stage.End2Value = 2;
+            return stage;
         }
 
-        // Stands while the engine runs down, then is gone. On a moving deck it cannot stand still, so there it is gone at once.
-        private ApproachDef Parked
+        // The engine has stopped. Then it is gone. The stage goes on to itself: past the last one, WeaponCore turns the model to face the way it
+        // moves for one more frame, which on a standing plane can be backwards.
+        private ApproachDef Parked(int id)
         {
-            get
-            {
-                var stage = Flare(BehindLift(StopBehind, 0));
-                stage.SpeedCapMulti = 0.0001f;
-                stage.EndCondition1 = RelativeLifetime;
-                stage.End1Value = 360 - PropellerStops;
-                stage.EndCondition2 = DistanceToEndTrajectory;
-                stage.End2Value = 2;
-                stage.EndEvent = EndProjectile;
-                return stage;
-            }
+            var stage = Standing(360 - PropellerStops);
+            stage.EndEvent = EndProjectile;
+            return Branch(stage, Go(id, 1));
         }
     }
 }
