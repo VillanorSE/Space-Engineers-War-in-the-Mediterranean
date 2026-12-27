@@ -15,7 +15,7 @@ namespace Scripts
         // Every set ends where it began, so a cycle a client misses leaves nothing out of place.
         // Pictures only: the block's collision has a fixed floor at each level.
         const double LiftDrop = 10.0; // metres, four blocks
-        const int LiftStartDelay = 30;
+        const int LiftStartDelay = 300; // a plane launched from a rear lift at the same time is past this one after 2.6 s
         const int LiftDownTicks = 480;
         const int LiftWaitTicks = 120;
         const int LiftUpTicks = 540;
