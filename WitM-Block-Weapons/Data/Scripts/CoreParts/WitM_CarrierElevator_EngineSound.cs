@@ -30,9 +30,7 @@ namespace WitM_CarrierElevator
         static readonly Dictionary<string, int> PlaneRounds = new Dictionary<string, int>
         {
             { "Re.2001 Fighter", TakeOff },
-            { "Re.2001 Landing Test", TakeOff },
             { "Re.2001 Fighter Airborne", Fight },
-            { "Re.2001 Landing Test Airborne", Fight },
             { "Re.2001 Landing", Landing },
         };
 

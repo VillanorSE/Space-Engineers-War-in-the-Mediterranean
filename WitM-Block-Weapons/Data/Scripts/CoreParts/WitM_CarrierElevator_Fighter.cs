@@ -197,14 +197,12 @@ namespace Scripts
 
         // The guns fire where the nose points, so the flying does the aiming. Its settings come from a simulation of WeaponCore's steering.
         private AmmoDef Re2001Airborne => AirborneFighter("Re.2001 Fighter Airborne");
-        // For testing: up for 45 seconds, never fires, comes home.
-        private AmmoDef Re2001LandingTestAirborne => AirborneFighter("Re.2001 Landing Test Airborne", 2700, fights: false);
 
-        private AmmoDef AirborneFighter(string name, int sortie = SortieTicks, bool fights = true)
+        private AmmoDef AirborneFighter(string name, int sortie = SortieTicks)
         {
             var list = new List<ApproachDef>
             {
-                Join, Patrol(0), Look(0), fights ? Height(AirTurnId, PlanesFirstId) : Height(IgnoreId, IgnoreId),
+                Join, Patrol(0), Look(0), Height(AirTurnId, PlanesFirstId),
                 Decide, Turn(0), RunIn(0), Dive(0), PullOut(0), Away, SteepClimb,
                 AirTurn(0), Chase, AimCheck, Burst(0), Mark, FlyPast(0), FlyFarther,
                 IgnoreTarget, Home(sortie), AimAgain(0),

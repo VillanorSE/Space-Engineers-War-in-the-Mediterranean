@@ -88,8 +88,8 @@ namespace Scripts
                 Graphics = new HardPointParticleDef(),
             },
             Ammos = WithGuns(
-                CarrierAircraftRe2001, Re2001LandingTest,
-                Re2001Airborne, Re2001LandingTestAirborne, Re2001Landing),
+                CarrierAircraftRe2001,
+                Re2001Airborne, Re2001Landing),
             Animations = WitM_CarrierElevatorAnimations,
         };
     }

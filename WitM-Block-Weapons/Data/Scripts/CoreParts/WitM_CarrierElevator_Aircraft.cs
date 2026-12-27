@@ -49,9 +49,8 @@ namespace Scripts
         const double ParkedPitchSlope = 0.19765; // tangent of the parked plane's 11.18 degrees
         const int TakeOffTicks = 480; // a little less than the stages below take
 
-        // Two choices in the lift's ammo list, one crated plane each.
+        // The lift's ammo list: one crated plane each.
         private AmmoDef CarrierAircraftRe2001 => TakeOff("Re.2001 Fighter", "Re.2001 Fighter Airborne");
-        private AmmoDef Re2001LandingTest => TakeOff("Re.2001 Landing Test", "Re.2001 Landing Test Airborne");
 
         private AmmoDef TakeOff(string name, string airborne)
         {

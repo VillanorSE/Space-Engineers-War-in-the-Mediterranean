@@ -22,7 +22,7 @@ namespace Scripts
                 ProjectileAmmoNames = new[]
                 {
                     "Re.2001 Fighter", "Re.2001 Fighter Airborne",
-                    "Re.2001 Landing Test", "Re.2001 Landing Test Airborne", LandingRound,
+                    LandingRound,
                 },
             },
         };
