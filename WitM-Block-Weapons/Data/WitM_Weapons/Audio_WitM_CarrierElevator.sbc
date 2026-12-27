@@ -1,6 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Sounds>
+    <!-- The lift, made by lift_sounds.py: one piece timed to the whole reload, played by WeaponCore (ReloadSound).
+         Not loopable: the game would start a loop again whenever a player comes back into range. -->
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorLift</SubtypeId>
+      </Id>
+      <Category>BLOCK</Category>
+      <MaxDistance>200</MaxDistance>
+      <DistantSounds>
+        <DistantSound Distance="150" DistanceCrossfade="50" Sound="WitM_CarrierElevatorLiftDistant" />
+      </DistantSounds>
+      <Volume>0.8</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_Lift.wav</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorLiftDistant</SubtypeId>
+      </Id>
+      <Category>BLOCK</Category>
+      <MaxDistance>500</MaxDistance>
+      <Volume>0.8</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_LiftDistant.wav</Start>
+        </Wave>
+      </Waves>
+    </Sound>
     <!-- The engine: Griffon recordings, cut by engine_sounds.py (sources: se-mod-production). -->
     <!-- The start must be loopable: the game cuts off a sound that isn't, but fades one that is. The loop only plays when the
          game runs slowly, and the silence is there because WeaponCore asks for an ending. -->

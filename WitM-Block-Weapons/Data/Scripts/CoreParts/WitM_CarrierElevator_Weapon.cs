@@ -84,7 +84,7 @@ namespace Scripts
                     InventoryFillAmount = 0.9f,
                     InventoryLowAmount = 0.3f,
                 },
-                Audio = new HardPointAudioDef { PreFiringSound = "WitM_CarrierElevatorEngineStart" },
+                Audio = new HardPointAudioDef { PreFiringSound = "WitM_CarrierElevatorEngineStart", ReloadSound = "WitM_CarrierElevatorLift" },
                 Graphics = new HardPointParticleDef(),
             },
             Ammos = WithGuns(
