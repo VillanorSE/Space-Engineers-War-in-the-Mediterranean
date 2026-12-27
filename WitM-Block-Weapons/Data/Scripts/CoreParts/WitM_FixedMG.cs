@@ -51,7 +51,7 @@ namespace Scripts
             {
                 Threats = new[]
                 {
-                    Grids, Characters,
+                    Projectiles, Grids, Characters,
                 },
                 SubSystems = new[]
                 {
@@ -73,7 +73,7 @@ namespace Scripts
             {
                 PartName = "Fixed MG [7.7 mm]",
                 DeviateShotAngle = 0.24f,
-                AimingTolerance = 1f,
+                AimingTolerance = 8f,
                 AimLeadingPrediction = Advanced,
                 DelayCeaseFire = 0,
                 AddToleranceToTracking = false,
@@ -88,7 +88,7 @@ namespace Scripts
                 },
                 Ai = new AiDef
                 {
-                    TrackTargets = false,
+                    TrackTargets = true,
                     TurretAttached = false,
                     TurretController = false,
                     PrimaryTracking = false,
@@ -115,6 +115,7 @@ namespace Scripts
                 },
                 Other = new OtherDef
                 {
+                    AllowNoTargetFiring = true, // a fixed gun still fires at anything
                     ConstructPartCap = 0,
                     RotateBarrelAxis = 0,
                     EnergyPriority = 0,

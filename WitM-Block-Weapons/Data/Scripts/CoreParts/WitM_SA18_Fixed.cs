@@ -45,7 +45,7 @@ namespace Scripts {
             Targeting = new TargetingDef
             {
                 Threats = new[] {
-                    Grids, Characters,
+                    Projectiles, Grids, Characters,
                 },
                 SubSystems = new[] {
                     Thrust, Utility, Offense, Power, Production, Any,
@@ -62,7 +62,7 @@ namespace Scripts {
             {
                 PartName = "Puteaux SA 18 37mm Gun", // name of weapon in terminal
                 DeviateShotAngle = 0.14f,
-                AimingTolerance = 1f, // 0 - 180 firing angle
+                AimingTolerance = 8f, // 0 - 180 firing angle
                 AimLeadingPrediction = Accurate, // Off, Basic, Accurate, Advanced
                 DelayCeaseFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
 
@@ -73,7 +73,7 @@ namespace Scripts {
                     EnableOverload = false,
                 },
                 Ai = new AiDef {
-                    TrackTargets = false,
+                    TrackTargets = true,
                     TurretAttached = false,
                     TurretController = false,
                     PrimaryTracking = false,
@@ -95,6 +95,7 @@ namespace Scripts {
                     Offset = Vector(x: 0, y: 0, z: 0),
                 },
                 Other = new OtherDef {
+                    AllowNoTargetFiring = true, // a fixed gun still fires at anything
                     ConstructPartCap = 6,
                     RotateBarrelAxis = 0,
                     EnergyPriority = 0,
