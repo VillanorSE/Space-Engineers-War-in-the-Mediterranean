@@ -222,7 +222,7 @@ namespace WitM_CarrierElevator
         }
     }
 
-    [MyEntityComponentDescriptor(typeof(MyObjectBuilder_ConveyorSorter), false, "WitM_CarrierElevator")]
+    [MyEntityComponentDescriptor(typeof(MyObjectBuilder_ConveyorSorter), false, "WitM_CarrierElevator", "WitM_CarrierElevator_Short")]
     public class EngineSoundLift : MyGameLogicComponent
     {
         public override void Init(MyObjectBuilder_EntityBase objectBuilder)

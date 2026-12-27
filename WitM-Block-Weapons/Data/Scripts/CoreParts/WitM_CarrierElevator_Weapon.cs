@@ -20,7 +20,37 @@ namespace Scripts
     {
         const int EngineStartTicks = 300; // the engine starts, settles and revs up, then the plane rolls
 
-        WeaponDefinition WitM_CarrierElevator => new WeaponDefinition
+        // The two lifts differ only in what is listed here; the plane and its flight are the same.
+        struct LiftKind
+        {
+            public string Block, Name;
+            public double Drop; // metres from the flight deck to the hangar floor
+            public double WheelsOnDeck; // metres: the parked wheels' height above the block's centre
+            public double StopBehind; // metres behind the lift where a landed plane's wheels stop. The whole approach moves with it
+            public double FootBehind; // metres: the glide path meets the deck this far behind that; the wheels follow 15 to 20 m later
+        }
+
+        // Five blocks deep. A landed plane stops 22 blocks behind, so planes for a front lift stay clear of a rear one.
+        WeaponDefinition WitM_CarrierElevator => Elevator(new LiftKind
+        {
+            Block = "WitM_CarrierElevator", Name = "Carrier Elevator", Drop = 10, WheelsOnDeck = 6.5, StopBehind = 55, FootBehind = 52.5,
+        });
+
+        // Four blocks deep, for a ship with less deck behind its lift: 41 m are enough. A landed plane stops just short of the platform.
+        WeaponDefinition WitM_CarrierElevator_Short => Elevator(new LiftKind
+        {
+            Block = "WitM_CarrierElevator_Short", Name = "Carrier Elevator, Short", Drop = 7.5, WheelsOnDeck = 5.25, StopBehind = 12.5, FootBehind = 45,
+        });
+
+        LiftKind _lift; // the one being defined: its animations and its plane's landing read it
+
+        WeaponDefinition Elevator(LiftKind lift)
+        {
+            _lift = lift;
+            return ElevatorDefinition;
+        }
+
+        WeaponDefinition ElevatorDefinition => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
             {
@@ -28,7 +58,7 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
-                        SubtypeId = "WitM_CarrierElevator",
+                        SubtypeId = _lift.Block,
                         SpinPartId = "None",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
@@ -55,7 +85,7 @@ namespace Scripts
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Carrier Elevator",
+                PartName = _lift.Name,
                 AimingTolerance = 180f,
                 AimLeadingPrediction = Off,
                 Ui = new UiDef { DisableSupportingPD = true },

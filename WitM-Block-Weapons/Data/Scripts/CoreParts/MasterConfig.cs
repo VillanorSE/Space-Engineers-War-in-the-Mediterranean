@@ -31,7 +31,8 @@ namespace Scripts
                 WitM_BombRack_500,
                 WitM_BombRack_1000,
                 WitM_TorpedoRack,
-                WitM_CarrierElevator
+                WitM_CarrierElevator,
+                WitM_CarrierElevator_Short
             );
         }
     }

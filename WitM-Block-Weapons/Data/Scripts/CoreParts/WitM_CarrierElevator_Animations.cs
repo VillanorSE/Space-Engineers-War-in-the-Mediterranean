@@ -6,6 +6,7 @@ using static Scripts.Structure.WeaponDefinition.AnimationDef.PartAnimationSetDef
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove.MoveType;
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
 using static Scripts.Structure.WeaponDefinition.AnimationDef.PartAnimationSetDef.ResetConditions;
+using VRageMath;
 
 namespace Scripts
 {
@@ -14,13 +15,13 @@ namespace Scripts
         // The lift rests at the deck. A reload takes it down, puts a plane on it at the bottom and brings it back up.
         // Every set ends where it began, so a cycle a client misses leaves nothing out of place.
         // Pictures only: the block's collision has a fixed floor at each level.
-        const double LiftDrop = 10.0; // metres, four blocks
         const int LiftStartDelay = 300; // a plane launched from a rear lift at the same time is past this one after 2.6 s
         const int LiftDownTicks = 480;
         const int LiftWaitTicks = 120;
         const int LiftUpTicks = 540;
         const int LiftReloadTicks = LiftStartDelay + LiftDownTicks + LiftWaitTicks + LiftUpTicks + 30;
         const int StarterTicks = 45; // the starter turns the engine, then it catches
+        const string ReadyLamp = "Emissive0", AwayLamp = "Emissive1"; // the lamps' materials in the model
         const int LiftStep = 10; // ticks per straight piece of the eased travel
 
         private AnimationDef WitM_CarrierElevatorAnimations
@@ -31,11 +32,20 @@ namespace Scripts
                 {
                     AnimationSets = new[]
                     {
-                        LiftSet("Platform", LiftCycle(0, -LiftDrop, 0)),
-                        LiftSet("Counterweights", LiftCycle(0, LiftDrop / 2, 0)),
-                        LiftSet("Rams", LiftCycle(0, 0, LiftDrop / 4)),
+                        LiftSet("Platform", LiftCycle(0, -_lift.Drop, 0)),
+                        LiftSet("Counterweights", LiftCycle(0, _lift.Drop / 2, 0)),
+                        LiftSet("Rams", LiftCycle(0, 0, _lift.Drop / 4)),
                         PlaneSet(),
                         PropellerSet(),
+                        LightSet(),
+                    },
+                    Emissives = new[]
+                    {
+                        Lamp("ReadyOn", Color(0.1f, 1, 0.2f, 1), 1.5f, ReadyLamp),
+                        Lamp("ReadyOff", Color(0, 0, 0, 0), 0, ReadyLamp),
+                        Lamp("AwayOn", Color(1, 0.45f, 0.02f, 1), 1.5f, AwayLamp),
+                        Lamp("AwayOff", Color(0, 0, 0, 0), 0, AwayLamp),
+                        Lamp("AllOff", Color(0, 0, 0, 0), 0, ReadyLamp, AwayLamp), // one lamp each would not do: WeaponCore skips the second of two equal ones
                     },
                     EventParticles = new Dictionary<PartAnimationSetDef.EventTriggers, EventParticle[]> { [PreFire] = new[] { StartUpSmoke() } },
                 };
@@ -65,11 +75,11 @@ namespace Scripts
             {
                 LiftWait(Hide, 1),
                 LiftWait(Delay, LiftDownTicks + LiftWaitTicks / 2 - 2),
-                LiftMove(0, -LiftDrop, 0, 1),
+                LiftMove(0, -_lift.Drop, 0, 1),
                 LiftFadeIn(),
                 LiftWait(Delay, LiftWaitTicks / 2 - 1),
             };
-            reload.AddRange(LiftTravel(0, LiftDrop, 0, LiftUpTicks));
+            reload.AddRange(LiftTravel(0, _lift.Drop, 0, LiftUpTicks));
 
             var set = LiftSet("Plane", reload.ToArray());
             set.EventMoveSets[Firing] = new[] { LiftWait(Hide, 1) };
@@ -91,6 +101,34 @@ namespace Scripts
             set.EventMoveSets[Firing] = new[] { LiftWait(Hide, 1) };
             set.EventMoveSets[EmptyOnGameLoad] = new[] { LiftWait(Hide, 1) };
             return set;
+        }
+
+        // Green on the control boxes while the platform is at the deck. Amber there and at the corners of the deck opening while it is away.
+        private PartAnimationSetDef LightSet()
+        {
+            var set = LiftSet("None", new[]
+            {
+                LiftLight("ReadyOff"),
+                LiftLight("AwayOn"),
+                LiftWait(Delay, LiftDownTicks + LiftWaitTicks + LiftUpTicks - 4),
+                LiftLight("AwayOff"),
+                LiftLight("ReadyOn"),
+            });
+            set.EventMoveSets[TurnOn] = new[] { LiftLight("ReadyOn") };
+            set.EventMoveSets[TurnOff] = new[] { LiftLight("AllOff") };
+            return set;
+        }
+
+        private RelMove LiftLight(string lamp)
+        {
+            var move = LiftWait(Delay, 1);
+            move.EmissiveName = lamp;
+            return move;
+        }
+
+        private PartEmissive Lamp(string name, Vector4 color, float brightness, params string[] lamps)
+        {
+            return Emissive(name, false, true, new[] { color }, brightness, brightness, lamps);
         }
 
         // The starter turns it slowly, then the engine catches. Clockwise, seen from the cockpit.

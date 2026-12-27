@@ -45,20 +45,20 @@ namespace Scripts
     partial class Parts
     {
         // The way home, a round of its own: level around the ship until it is behind it, down the centre line of the deck, touchdown, and an
-        // arrestor wire stops it 22 blocks behind the lift, so planes for a front lift stay clear of a rear one. It gives no lead (Aggressiveness 0), so an enemy that WeaponCore still tracks cannot pull it aside.
+        // arrestor wire stops it behind the lift, see LiftKind. It gives no lead (Aggressiveness 0), so an enemy that WeaponCore still tracks cannot pull it aside.
         // Everything is measured from the lift in the ship's own frame, so it follows a ship that moves or turns.
         // "Behind" is metres behind the lift's centre, "height" is metres of the main wheels above the deck.
-        const double WheelsOnDeck = 6.5; // metres above the block's centre
-        const double StopBehind = 55; // where the wheels stop. The whole approach moves with this one number; 12.5 is just short of the platform
-        const double GlideFoot = StopBehind + 52.5; // behind: where the glide path meets the deck; the wheels follow 15 to 20 m later
-        const double WireCatches = StopBehind + 25.5; // behind: 34 m/s to a stop in 25 m, 2.3 g
-        const double LastLook = StopBehind + 97.5; // behind: too far off the centre line here, it goes around
-        const double SlowFrom = StopBehind + 257.5; // behind: the last stretch at approach speed
+        double StopBehind => _lift.StopBehind; // where the wheels stop
+        double GlideFoot => StopBehind + _lift.FootBehind; // behind: where the glide path meets the deck
+        double WireCatches => StopBehind + 25.5; // behind: 34 m/s to a stop in 25 m, 2.3 g
+        double LastLook => StopBehind + 97.5; // behind: too far off the centre line here, it goes around
+        double SlowFrom => StopBehind + 257.5; // behind: the last stretch at approach speed
         const double GlideSlope = 0.09;
         const double ApproachSpeed = 34; // m/s; 80 is full speed in the circuit
         const float AlignSpeed = 0.9f;
         const double CircuitRadius = 1100, CircuitHeight = 150; // WeaponCore adds the ship's own radius
-        const double BrakeFrom = StopBehind + 937.5, BrakeTo = StopBehind + 387.5; // behind: from full speed to approach speed
+        double BrakeFrom => StopBehind + 937.5; // behind: from full speed
+        double BrakeTo => StopBehind + 387.5; // to approach speed
         const double SpeedStep = 1.5; // m/s from one braking stage to the next
         const double FarAhead = 1e7; // so far that neither the plane's place nor an enemy's speed changes the direction
         const int LandingTicks = 18000;
@@ -160,7 +160,7 @@ namespace Scripts
             return slowBehind + (fastBehind - slowBehind) * (speed * speed - slow * slow) / (fast * fast - slow * slow);
         }
 
-        private static double GlideHeight(double behind)
+        private double GlideHeight(double behind)
         {
             return Math.Max(behind - GlideFoot, 0) * GlideSlope;
         }
@@ -173,7 +173,7 @@ namespace Scripts
             stage.StoredStartId = MarkBowId;
             stage.DesiredElevation = -behind;
             stage.Forward = ForwardRelativeToShooter;
-            stage.LeadDistance = WheelsOnDeck + height;
+            stage.LeadDistance = _lift.WheelsOnDeck + height;
             stage.LeadRotateElevatePositionC = true;
             stage.Elevation = Nothing;
             stage.StoredEndId = MarkAttitudeId;
