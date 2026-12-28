@@ -184,7 +184,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Ironsights",
+                        Name = "WitM_MG_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -193,7 +193,7 @@ namespace Scripts
                             Restart = false,
                             MaxDistance = 600,
                             MaxDuration = 0,
-                            Scale = 0.75f,
+                            Scale = 1f,
                         },
                     },
                 },
