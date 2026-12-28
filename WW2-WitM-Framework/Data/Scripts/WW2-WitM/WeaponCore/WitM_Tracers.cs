@@ -167,7 +167,7 @@ namespace Scripts
             return ammo;
         }
 
-        private AmmoDef WitM_Incendiary(AmmoDef ammo, float length, float width, int wispTicks)
+        private AmmoDef WitM_Incendiary(AmmoDef ammo, float length, float width, int wispTicks, float hitScale)
         {
             ammo = WitM_Plain(ammo, length, width, wispTicks, IncendiarySuffix);
             ammo.AreaOfDamage.ByBlockHit = new AreaOfDamageDef.ByBlockHitDef
@@ -181,7 +181,7 @@ namespace Scripts
             };
             ammo.DamageScales.Characters -= IncendiaryBurst * IncendiaryRadius * 0.5f; // WeaponCore gives a player burst x radius / 2
             ammo.AmmoGraphics.Particles.Hit.Name = "WitM_MG_Incendiary_Hit";
-            ammo.AmmoGraphics.Particles.Hit.Extras = new ParticleOptionDef { Scale = 1f, HitPlayChance = 1f, MaxDistance = 1500, };
+            ammo.AmmoGraphics.Particles.Hit.Extras = new ParticleOptionDef { Scale = hitScale, HitPlayChance = 1f, MaxDistance = 1500, };
             return ammo;
         }
 
