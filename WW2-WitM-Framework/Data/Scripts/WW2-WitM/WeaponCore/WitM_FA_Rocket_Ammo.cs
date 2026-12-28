@@ -133,7 +133,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 0.70f,
-                    CustomParticle = "Explosion_Warhead_15",
+                    CustomParticle = "WitM_Explosion_Bomb_Small",
                     CustomSound = "ArcWepSmallWarheadExpl",
                     Shape = Round,
                 },

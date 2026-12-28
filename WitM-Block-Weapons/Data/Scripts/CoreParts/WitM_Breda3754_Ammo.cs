@@ -131,7 +131,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 0.55f,
-                    CustomParticle = "Explosion_MediumCaliberShell",
+                    CustomParticle = "WitM_Explosion_37mm",
                     CustomSound = "ArcWepSmallMissileExpl",
                 },
             },
@@ -166,7 +166,7 @@ namespace Scripts
                         },
                     },
                 },
-                Particles = WitM_TracerParticles("WitM_TracerSparks37mm", "Explosion_MediumCaliberShell", 0.45f, 1f, 2000, false),
+                Particles = WitM_TracerParticles("WitM_TracerSparks37mm", "", 1f, 1f, 2000, false), // EndOfLife plays the burst
                 Lines = WitM_TracerLines(20f, 0.3f, 0.02f, Color(red: 30f, green: 17f, blue: 4f, alpha: 1f), WaveCalm, WispTicksShell),
             },
             AmmoAudio = new AmmoAudioDef

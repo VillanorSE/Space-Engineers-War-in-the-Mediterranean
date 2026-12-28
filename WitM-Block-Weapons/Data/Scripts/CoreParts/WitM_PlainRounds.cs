@@ -8,8 +8,8 @@ namespace Scripts
         // 130 mm burst. The test shows both: AA the Fletcher one, SAP the vanilla one.
         // Final choice: change the next line to BurstFletcher or BurstVanilla.
         private static readonly string BurstForBoth = "";
-        private const string BurstFletcher = "ExplosionSmall"; // needs Fletcher Armaments
-        private const string BurstVanilla = "Explosion_LargeCaliberShell";
+        private const string BurstFletcher = "WitM_Explosion_130mm_AA"; // same look as Fletcher's ExplosionSmall
+        private const string BurstVanilla = "WitM_Explosion_130mm_SAP";
         private static string WitM_130BurstAA => BurstForBoth != "" ? BurstForBoth : BurstFletcher;
         private static string WitM_130BurstSAP => BurstForBoth != "" ? BurstForBoth : BurstVanilla;
 

@@ -202,7 +202,7 @@ namespace Scripts
 					NoVisuals = false,
 					NoSound = false,
 					ParticleScale = 1,
-					CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
+					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
@@ -567,7 +567,7 @@ namespace Scripts
 					 NoVisuals = false,
 					 NoSound = true,
 					 ParticleScale = 0.1f,
-					 CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
+					 CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					 CustomSound = "", // SubtypeID from your Audio SBC, not a filename
 					 Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
 				 }, 
@@ -945,7 +945,7 @@ namespace Scripts
 					 NoVisuals = false,
 					 NoSound = true,
 					 ParticleScale = 0.1f,
-					 CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
+					 CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					 CustomSound = "", // SubtypeID from your Audio SBC, not a filename
 					 Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
 				 }, 
@@ -1284,7 +1284,7 @@ namespace Scripts
 					NoVisuals = false,
 					NoSound = false,
 					ParticleScale = 1,
-					CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
+					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
@@ -1648,7 +1648,7 @@ namespace Scripts
 					 NoVisuals = false,
 					 NoSound = true,
 					 ParticleScale = 1,
-					 CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
+					 CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					 CustomSound = "", // SubtypeID from your Audio SBC, not a filename
 					 Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				 }, 

@@ -171,7 +171,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 0.5f,
-                    CustomParticle = "ExplosionSmall",
+                    CustomParticle = "WitM_Explosion_130mm_AA",
                     CustomSound = "FlakExplosion",
                 }, 
             },

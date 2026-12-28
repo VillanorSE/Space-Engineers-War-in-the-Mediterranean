@@ -144,7 +144,7 @@ namespace Scripts {
                     },
                     Effect2 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_MediumCalibre",
+                        Name = "WitM_Muzzle_37mm",
                         Color = Color(red: 10, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 

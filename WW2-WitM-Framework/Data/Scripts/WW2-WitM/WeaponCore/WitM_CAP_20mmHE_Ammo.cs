@@ -189,7 +189,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 0.5f,
-                    CustomParticle = "Explosion_AmmunitionTiny", // Particle SubtypeID, from your Particle SBC
+                    CustomParticle = "WitM_Explosion_20mm", // Particle SubtypeID, from your Particle SBC
                     CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
@@ -329,7 +329,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "Explosion_AmmunitionTiny",
+                        Name = "", // EndOfLife plays the burst
                         ApplyToShield = true,
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef

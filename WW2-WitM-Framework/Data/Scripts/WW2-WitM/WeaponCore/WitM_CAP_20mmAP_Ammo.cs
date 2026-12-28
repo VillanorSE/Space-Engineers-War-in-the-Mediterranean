@@ -202,7 +202,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 1,
-                    CustomParticle = "MaterialHit_Metal_GatlingGun", // Particle SubtypeID, from your Particle SBC
+                    CustomParticle = "WitM_Incendiary_Hit", // Particle SubtypeID, from your Particle SBC
                     CustomSound = "WepShipGatlingImpMetal", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
@@ -342,7 +342,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "MaterialHit_Metal_GatlingGun",
+                        Name = "WitM_Incendiary_Hit",
                         ApplyToShield = true,
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef

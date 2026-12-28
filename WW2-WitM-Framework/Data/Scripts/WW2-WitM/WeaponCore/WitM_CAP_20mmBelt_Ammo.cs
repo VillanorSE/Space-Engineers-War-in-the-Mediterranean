@@ -189,7 +189,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = true,
                     ParticleScale = 0.5f,
-                    CustomParticle = "Explosion_AmmunitionTiny", // Particle SubtypeID, from your Particle SBC
+                    CustomParticle = "WitM_Explosion_20mm", // Particle SubtypeID, from your Particle SBC
                     CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
