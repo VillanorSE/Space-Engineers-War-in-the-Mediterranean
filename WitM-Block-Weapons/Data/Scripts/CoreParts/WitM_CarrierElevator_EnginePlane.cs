@@ -16,7 +16,9 @@ namespace WitM_CarrierElevator
         const float FadeInTicks = 78; // as long as the fade-out in WitM_CarrierElevator_EngineRunUp.xwm
         const int HandOverTicks = 3; // a round that ended may be followed by the next this much later
         const int StopTicks = 370; // room for the engine stop sound
-        const float HomeTicks = 90; // a landed plane's engine fades out in this time, from the moment the plane starts to fade
+        // The wire that stops a landing plane shuts its engine down: the loops give way to the shutdown sound, which is gone
+        // 3 seconds later, 1.8 after the plane.
+        const float LoopsOutTicks = 24, ShutdownHoldTicks = 60, ShutdownTicks = 180;
         const double SpeedOfSound = 343;
         const int Remembered = 400; // ticks of flight: more than sound needs for the hearing range (350)
         // The run-up is heard without delay, so the delay grows from nothing, by half a tick per tick, to what it should be.
@@ -31,7 +33,7 @@ namespace WitM_CarrierElevator
         const int PassPause = 300, PassTicks = 204;
 
         public const int Landing = 2;
-        public const double RollSpeed = 16; // m/s: only a plane that fades out on the deck is this slow
+        public const double ApproachSpeed = 34, RollSpeed = 16; // m/s: only a plane in the wire is slower than the approach
 
         public ulong Id;
         public long Lift;
@@ -43,8 +45,10 @@ namespace WitM_CarrierElevator
         readonly EngineLoop _slow = new EngineLoop("Slow"), _away = new EngineLoop("Away"), _rear = new EngineLoop("Rear"),
             _far = new EngineLoop("Far", 40);
         readonly EngineLoop[] _loops;
-        readonly MyEntity3DSoundEmitter _runUp = new MyEntity3DSoundEmitter(null), _pass = new MyEntity3DSoundEmitter(null);
-        static readonly MySoundPair RunUpSound = new MySoundPair("WitM_CarrierElevatorEngineRunUp");
+        readonly MyEntity3DSoundEmitter _runUp = new MyEntity3DSoundEmitter(null), _pass = new MyEntity3DSoundEmitter(null),
+            _shutdown = new MyEntity3DSoundEmitter(null);
+        static readonly MySoundPair RunUpSound = new MySoundPair("WitM_CarrierElevatorEngineRunUp"),
+            ShutdownSound = new MySoundPair("WitM_CarrierElevatorEngineShutdown");
         static readonly MySoundPair[] PassSounds =
         {
             new MySoundPair("WitM_CarrierElevatorEnginePass1"), new MySoundPair("WitM_CarrierElevatorEnginePass2"),
@@ -55,7 +59,7 @@ namespace WitM_CarrierElevator
         Vector3D _velocity;
         int _age, _endedFor, _endAge, _stoppedFor;
         float _fade;
-        bool _home;
+        int _wireAge, _shutFor; // the age at which the wire caught it, and for how long its shutdown has been heard
         int _rollStart;
         double _engine, _pitch, _delay, _mostDelay, _behind;
         float _fast, _dopplerShare;
@@ -77,7 +81,8 @@ namespace WitM_CarrierElevator
             Id = id;
             Leg = leg;
             Position = position;
-            Ended = _home = false;
+            Ended = false;
+            _wireAge = _shutFor = 0;
             _velocity = Vector3D.Zero;
             _age = _endedFor = _endAge = _stoppedFor = 0;
             _fade = airborne ? 1f : 0f;
@@ -114,8 +119,8 @@ namespace WitM_CarrierElevator
         {
             Position = position;
             _velocity = velocity;
-            if (Leg == Landing && velocity.LengthSquared() < (RollSpeed + 0.5) * (RollSpeed + 0.5))
-                _home = true;
+            if (Leg == Landing && _wireAge == 0 && velocity.LengthSquared() < (ApproachSpeed - 1) * (ApproachSpeed - 1))
+                _wireAge = _age;
         }
 
         public void Silence()
@@ -124,6 +129,7 @@ namespace WitM_CarrierElevator
                 _loops[i].Silence();
             _runUp.StopSound(true);
             _pass.StopSound(true);
+            _shutdown.StopSound(true);
         }
 
         // False when the plane is gone and quiet.
@@ -162,7 +168,7 @@ namespace WitM_CarrierElevator
             toPlane /= distance;
 
             // The engine is heard until the sound of its end arrives.
-            if (!_home && (_stoppedFor > 0 || gone && _age - _delay >= _endAge))
+            if (_wireAge == 0 && (_stoppedFor > 0 || gone && _age - _delay >= _endAge))
             {
                 var first = _stoppedFor++ == 0;
                 for (int i = 0; i < _loops.Length; i++)
@@ -173,9 +179,15 @@ namespace WitM_CarrierElevator
                 }
                 return _stoppedFor < StopTicks;
             }
-            _fade = _home ? _fade - 1f / HomeTicks : Math.Min(1f, _fade + 1f / FadeInTicks);
-            if (_fade <= 0f)
-                return false;
+            if (_shutFor > 0 || _wireAge > 0 && _age - _delay >= _wireAge)
+            {
+                Shutdown(ref source, distance);
+                if (_shutFor > ShutdownTicks)
+                    return false;
+                _fade = Math.Max(0f, _fade - 1f / LoopsOutTicks);
+            }
+            else
+                _fade = Math.Min(1f, _fade + 1f / FadeInTicks);
 
             // Faster is higher, up to cruise at 120 m/s. Above that the propeller holds the engine back: 140 m/s 1.06. Up to 46 m/s,
             // the end of the take-off run, it rises faster, so the loops come in at the pitch of the recorded run-up. A climb
@@ -221,6 +233,15 @@ namespace WitM_CarrierElevator
             _rear.Play(room * (float)Math.Sqrt(away * _fast * _behind), _pitch, rising, ref source, ref toPlane);
             _far.Play(_fade * (float)Math.Sqrt(far) * MathHelper.Lerp(Roll(), 1f, (float)close), _pitch, rising, ref source, ref toPlane);
             return true;
+        }
+
+        void Shutdown(ref Vector3D source, double distance)
+        {
+            _shutdown.SetPosition(source);
+            var left = MathHelper.Clamp((ShutdownTicks - _shutFor) / (ShutdownTicks - ShutdownHoldTicks), 0f, 1f);
+            _shutdown.VolumeMultiplier = distance > HearingRange ? 0f : (float)Math.Sin(left * MathHelper.PiOver2);
+            if (_shutFor++ == 0)
+                _shutdown.PlaySound(ShutdownSound, true);
         }
 
         // Starts the sound of a pass so that its loudest moment is heard together with the closest point of the pass.

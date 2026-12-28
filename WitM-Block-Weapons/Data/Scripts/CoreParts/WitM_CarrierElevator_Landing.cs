@@ -55,7 +55,7 @@ namespace Scripts
         double LastLook => GoneBehind + 97.5; // behind: too far off the centre line here, it goes around
         double SlowFrom => GoneBehind + 257.5; // behind: the last stretch at approach speed
         const double GlideSlope = 0.09;
-        const double ApproachSpeed = 34; // m/s; 80 is full speed in the circuit
+        const double ApproachSpeed = global::WitM_CarrierElevator.EnginePlane.ApproachSpeed; // m/s; 80 is full speed in the circuit
         const float AlignSpeed = 0.9f;
         const double CircuitRadius = 1100, CircuitHeight = 150; // WeaponCore adds the ship's own radius
         double BrakeFrom => GoneBehind + 937.5; // behind: from full speed

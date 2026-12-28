@@ -75,6 +75,23 @@
         </Wave>
       </Waves>
     </Sound>
+    <!-- The engine of a landing plane, from the moment the wire catches it. Pitch: the engine speed of the approach. -->
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEngineShutdown</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>-2.3</Pitch>
+      <Volume>1.0</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
     <!-- A close, fast pass, layered over the engine by the script. -->
     <Sound>
       <Id>
