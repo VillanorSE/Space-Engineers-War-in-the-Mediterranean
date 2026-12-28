@@ -163,6 +163,7 @@ namespace Scripts
             ammo = WitM_Plain(ammo, length, width, wispTicks, BallSuffix);
             ammo.BaseDamage *= BallDamage;
             ammo.DamageScales.Characters /= BallDamage;
+            ammo.AmmoGraphics.Particles.Hit = new ParticleDef(); // only tracers and incendiaries show their hits
             return ammo;
         }
 
