@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Dedicated behaviors for bounty and recon patrol contracts (kept separate from ambient, raid, and depot units so
+     contract targets never despawn early for player distance, unit leave, or give-up timers; Bounties.cs and
+     ReconContracts.cs manage their 90-minute contract lifetimes and leftover wreck cleanup). -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Behavior-Bounty-Ground-Gray-Car</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Behavior]
+			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:false]
+			[AutopilotData:WW2-Autopilot-DepotDefense]
+			[SecondaryAutopilotData:WW2-Autopilot-DepotHunt]
+			[TargetData:WW2-Targeting-DepotUnit]
+			[Triggers:WW2-Ground-Trigger-DampenersOnAtWaypoint]
+			[Triggers:WW2-Ground-Trigger-DampenersOffLeaving]
+			[Triggers:WW2-Depot-Trigger-PatrolToFight]
+			[Triggers:WW2-Depot-Trigger-FightToPatrol]
+			[Triggers:WW2-Depot-Trigger-Disabled]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Behavior-Bounty-Ground-Gray-Light</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Behavior]
+			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:false]
+			[AutopilotData:WW2-Autopilot-DepotDefense]
+			[SecondaryAutopilotData:WW2-Autopilot-DepotHunt]
+			[TargetData:WW2-Targeting-DepotUnit]
+			[Triggers:WW2-Ground-Trigger-DampenersOnAtWaypoint]
+			[Triggers:WW2-Ground-Trigger-DampenersOffLeaving]
+			[Triggers:WW2-Depot-Trigger-PatrolToFight]
+			[Triggers:WW2-Depot-Trigger-FightToPatrol]
+			[Triggers:WW2-Depot-Trigger-Disabled]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
+			[TriggerGroups:WW2-Points-Group-Gray-LightTank]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Behavior-Bounty-Ground-Gray-Medium</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Behavior]
+			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:false]
+			[AutopilotData:WW2-Autopilot-DepotDefense]
+			[SecondaryAutopilotData:WW2-Autopilot-DepotHunt]
+			[TargetData:WW2-Targeting-DepotUnit]
+			[Triggers:WW2-Ground-Trigger-DampenersOnAtWaypoint]
+			[Triggers:WW2-Ground-Trigger-DampenersOffLeaving]
+			[Triggers:WW2-Depot-Trigger-PatrolToFight]
+			[Triggers:WW2-Depot-Trigger-FightToPatrol]
+			[Triggers:WW2-Depot-Trigger-Disabled]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
+			[TriggerGroups:WW2-Points-Group-Gray-MediumTank]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Behavior-Bounty-Ground-Green-Car</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Behavior]
+			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:false]
+			[AutopilotData:WW2-Autopilot-DepotDefense]
+			[SecondaryAutopilotData:WW2-Autopilot-DepotHunt]
+			[TargetData:WW2-Targeting-DepotUnit]
+			[Triggers:WW2-Ground-Trigger-DampenersOnAtWaypoint]
+			[Triggers:WW2-Ground-Trigger-DampenersOffLeaving]
+			[Triggers:WW2-Depot-Trigger-PatrolToFight]
+			[Triggers:WW2-Depot-Trigger-FightToPatrol]
+			[Triggers:WW2-Depot-Trigger-Disabled]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Behavior-Bounty-Ground-Green-Light</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Behavior]
+			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:false]
+			[AutopilotData:WW2-Autopilot-DepotDefense]
+			[SecondaryAutopilotData:WW2-Autopilot-DepotHunt]
+			[TargetData:WW2-Targeting-DepotUnit]
+			[Triggers:WW2-Ground-Trigger-DampenersOnAtWaypoint]
+			[Triggers:WW2-Ground-Trigger-DampenersOffLeaving]
+			[Triggers:WW2-Depot-Trigger-PatrolToFight]
+			[Triggers:WW2-Depot-Trigger-FightToPatrol]
+			[Triggers:WW2-Depot-Trigger-Disabled]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
+			[TriggerGroups:WW2-Points-Group-Green-LightTank]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Behavior-Bounty-Ground-Green-Medium</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Behavior]
+			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:false]
+			[AutopilotData:WW2-Autopilot-DepotDefense]
+			[SecondaryAutopilotData:WW2-Autopilot-DepotHunt]
+			[TargetData:WW2-Targeting-DepotUnit]
+			[Triggers:WW2-Ground-Trigger-DampenersOnAtWaypoint]
+			[Triggers:WW2-Ground-Trigger-DampenersOffLeaving]
+			[Triggers:WW2-Depot-Trigger-PatrolToFight]
+			[Triggers:WW2-Depot-Trigger-FightToPatrol]
+			[Triggers:WW2-Depot-Trigger-Disabled]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
+			[TriggerGroups:WW2-Points-Group-Green-MediumTank]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Bounty-Air-Gray</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Behavior]
+			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Gray-Fighter]
+
+			[TargetData:WW2-Targeting-Fighter]
+			[OverrideTargetData:WW2-Targeting-Fighter]
+
+			[AutopilotData:WW2-Autopilot-Fighter-Patrol]
+			[SecondaryAutopilotData:WW2-Autopilot-Fighter-Approach]
+			[TertiaryAutopilotData:WW2-Autopilot-Fighter-Run]
+
+			[WeaponSystem:WW2-Weapons-Fighter]
+
+			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
+			[Triggers:WW2-Trigger-UnStatic]
+
+			[Triggers:WW2-Trigger-PatrolSwitch-Fighter-Gray]
+			[Triggers:WW2-Trigger-FighterSwitch-Fighter-Gray]
+			[Triggers:WW2-Trigger-FighterRunStart]
+			[Triggers:WW2-Trigger-FighterRunEnd]
+			[Triggers:WW2-Trigger-FighterTargetLost-Gray]
+			[Triggers:WW2-Trigger-PatrolNextFromLast]
+
+			[Triggers:WW2-Trigger-PlaneDown-Air]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Bounty-Air-Green</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Behavior]
+			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Green-Fighter]
+
+			[TargetData:WW2-Targeting-Fighter]
+			[OverrideTargetData:WW2-Targeting-Fighter]
+
+			[AutopilotData:WW2-Autopilot-Fighter-Patrol]
+			[SecondaryAutopilotData:WW2-Autopilot-Fighter-Approach]
+			[TertiaryAutopilotData:WW2-Autopilot-Fighter-Run]
+
+			[WeaponSystem:WW2-Weapons-Fighter]
+
+			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
+			[Triggers:WW2-Trigger-UnStatic]
+
+			[Triggers:WW2-Trigger-PatrolSwitch-Fighter-Green]
+			[Triggers:WW2-Trigger-FighterSwitch-Fighter-Green]
+			[Triggers:WW2-Trigger-FighterRunStart]
+			[Triggers:WW2-Trigger-FighterRunEnd]
+			[Triggers:WW2-Trigger-FighterTargetLost-Green]
+			[Triggers:WW2-Trigger-PatrolNextFromLast]
+
+			[Triggers:WW2-Trigger-PlaneDown-Air]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Contract-Corvette-Gray</SubtypeId>
+            </Id>
+            <Description>
+			
+			[RivalAI Behavior]
+			[BehaviorName:Nautical]
+			[RemoteControlCode:WitM-Ship]
+			[UseNoTargetTimer:false]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Gray-Corvette]
+			[TriggerGroups:WW2-TriggerGroup-Sinking]
+			
+			[AutopilotData:WW2-Autopilot-Corvette-Gabbiano]
+			[SecondaryAutopilotData:WW2-Autopilot-Corvette-GabbianoB]
+			[TargetData:WW2-Targeting-ShipMain]
+			
+			[WeaponSystem:WW2-Weapons-Corvette]
+			
+			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-AggressionSwitch-Corvette]
+			[Triggers:WW2-Trigger-PassiveSwitch-Corvette]
+			[Triggers:WW2-Trigger-PassiveSwitchNoTarget-Corvette]
+			[Triggers:WW2-KeenShip-Italian-3-Spawn-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Watch-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Rearm-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Eject-Trigger]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
+			[Triggers:WW2-Trigger-ReputationDamageHeavy-MilitaryShip-Gray]
+			
+			[TriggerGroups:WW2-TriggerGroup-Broadside]
+			
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Contract-Corvette-Green</SubtypeId>
+            </Id>
+            <Description>
+			
+			[RivalAI Behavior]
+			[BehaviorName:Nautical]
+			[RemoteControlCode:WitM-Ship]
+			[UseNoTargetTimer:false]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Green-Corvette]
+			[TriggerGroups:WW2-TriggerGroup-Sinking]
+			
+			[AutopilotData:WW2-Autopilot-Corvette-LaMalouine]
+			[SecondaryAutopilotData:WW2-Autopilot-Corvette-LaMalouineB]
+			[TargetData:WW2-Targeting-ShipMain]
+			
+			[WeaponSystem:WW2-Weapons-Corvette]
+			
+			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-AggressionSwitch-Corvette]
+			[Triggers:WW2-Trigger-PassiveSwitch-Corvette]
+			[Triggers:WW2-Trigger-PassiveSwitchNoTarget-Corvette]
+			[Triggers:WW2-KeenShip-French-3-Spawn-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Watch-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Rearm-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Eject-Trigger]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
+			[Triggers:WW2-Trigger-ReputationDamageHeavy-MilitaryShip-Green]
+			
+			[TriggerGroups:WW2-TriggerGroup-Broadside]
+			
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Contract-Destroyer-Spica</SubtypeId>
+            </Id>
+            <Description>
+			
+			[RivalAI Behavior]
+			[BehaviorName:Nautical]
+			[RemoteControlCode:WitM-Ship]
+			[UseNoTargetTimer:false]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Gray-Destroyer]
+			[TriggerGroups:WW2-TriggerGroup-Sinking]
+			
+			[AutopilotData:WW2-Autopilot-Destroyer-Spica]
+			[SecondaryAutopilotData:WW2-Autopilot-Destroyer-SpicaB]
+			[TargetData:WW2-Targeting-ShipMain]
+			
+			[WeaponSystem:WW2-Weapons-Destroyer]
+			
+			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-AggressionSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitchNoTarget-Destroyer]
+			[Triggers:WW2-KeenShip-Italian-2-Spawn-Trigger]
+			[Triggers:WW2-KeenShip-Italian-2-Watch-Trigger]
+			[Triggers:WW2-KeenShip-Italian-2-Rearm-Trigger]
+			[Triggers:WW2-KeenShip-Italian-2-Eject-Trigger]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
+			[Triggers:WW2-Trigger-ReputationDamageHeavy-MilitaryShip-Gray]
+			
+			[TriggerGroups:WW2-TriggerGroup-Broadside]
+			
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Contract-Destroyer-Crispi</SubtypeId>
+            </Id>
+            <Description>
+			
+			[RivalAI Behavior]
+			[BehaviorName:Nautical]
+			[RemoteControlCode:WitM-Ship]
+			[UseNoTargetTimer:false]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Gray-Destroyer]
+			[TriggerGroups:WW2-TriggerGroup-Sinking]
+			
+			[AutopilotData:WW2-Autopilot-Destroyer-Crispi]
+			[SecondaryAutopilotData:WW2-Autopilot-Destroyer-CrispiB]
+			[TargetData:WW2-Targeting-ShipMain]
+			
+			[WeaponSystem:WW2-Weapons-Destroyer]
+			
+			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-AggressionSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitchNoTarget-Destroyer]
+			[Triggers:WW2-KeenShip-Italian-3-Spawn-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Watch-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Rearm-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Eject-Trigger]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
+			[Triggers:WW2-Trigger-ReputationDamageHeavy-MilitaryShip-Gray]
+			
+			[TriggerGroups:WW2-TriggerGroup-Broadside]
+			
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Contract-Destroyer-Margottini</SubtypeId>
+            </Id>
+            <Description>
+			
+			[RivalAI Behavior]
+			[BehaviorName:Nautical]
+			[RemoteControlCode:WitM-Ship]
+			[UseNoTargetTimer:false]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Gray-Destroyer]
+			[TriggerGroups:WW2-TriggerGroup-Sinking]
+			
+			[AutopilotData:WW2-Autopilot-Destroyer-Margottini]
+			[SecondaryAutopilotData:WW2-Autopilot-Destroyer-MargottiniB]
+			[TargetData:WW2-Targeting-ShipMain]
+			
+			[WeaponSystem:WW2-Weapons-Destroyer]
+			
+			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-AggressionSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitchNoTarget-Destroyer]
+			[Triggers:WW2-KeenShip-Italian-3-Spawn-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Watch-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Rearm-Trigger]
+			[Triggers:WW2-KeenShip-Italian-3-Eject-Trigger]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Gray]
+			[Triggers:WW2-Trigger-ReputationDamageHeavy-MilitaryShip-Gray]
+			
+			[TriggerGroups:WW2-TriggerGroup-Broadside]
+			
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Contract-Destroyer-Bougainville</SubtypeId>
+            </Id>
+            <Description>
+			
+			[RivalAI Behavior]
+			[BehaviorName:Nautical]
+			[RemoteControlCode:WitM-Ship]
+			[UseNoTargetTimer:false]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Green-Destroyer]
+			[TriggerGroups:WW2-TriggerGroup-Sinking]
+			
+			[AutopilotData:WW2-Autopilot-Destroyer-Bougainville]
+			[SecondaryAutopilotData:WW2-Autopilot-Destroyer-BougainvilleB]
+			[TargetData:WW2-Targeting-ShipMain]
+			
+			[WeaponSystem:WW2-Weapons-Destroyer]
+			
+			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-AggressionSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitchNoTarget-Destroyer]
+			[Triggers:WW2-KeenShip-French-3-Spawn-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Watch-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Rearm-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Eject-Trigger]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
+			[Triggers:WW2-Trigger-ReputationDamageHeavy-MilitaryShip-Green]
+			
+			[TriggerGroups:WW2-TriggerGroup-Broadside]
+			
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Behavior-Contract-Destroyer-LeTriomphant</SubtypeId>
+            </Id>
+            <Description>
+			
+			[RivalAI Behavior]
+			[BehaviorName:Nautical]
+			[RemoteControlCode:WitM-Ship]
+			[UseNoTargetTimer:false]
+			[UsePlayerDistanceTimer:false]
+			[TriggerGroups:WW2-Points-Group-Green-Destroyer]
+			[TriggerGroups:WW2-TriggerGroup-Sinking]
+			
+			[AutopilotData:WW2-Autopilot-Destroyer-LeTriomphant]
+			[SecondaryAutopilotData:WW2-Autopilot-Destroyer-LeTriomphantB]
+			[TargetData:WW2-Targeting-ShipMain]
+			
+			[WeaponSystem:WW2-Weapons-Destroyer]
+			
+			[Triggers:WW2-Trigger-UnStatic]
+			[Triggers:WW2-Trigger-AggressionSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitch-Destroyer]
+			[Triggers:WW2-Trigger-PassiveSwitchNoTarget-Destroyer]
+			[Triggers:WW2-KeenShip-French-3-Spawn-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Watch-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Rearm-Trigger]
+			[Triggers:WW2-KeenShip-French-3-Eject-Trigger]
+			[Triggers:WW2-Trigger-ReputationDamageLight-Green]
+			[Triggers:WW2-Trigger-ReputationDamageHeavy-MilitaryShip-Green]
+			
+			[TriggerGroups:WW2-TriggerGroup-Broadside]
+			
+			</Description>
+        </EntityComponent>
+	</EntityComponents>
+</Definitions>

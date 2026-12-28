@@ -270,22 +270,7 @@ namespace WW2WitM.Supply
 
         private static void Despawn(BountyContract b)
         {
-            var group = new List<IMyCubeGrid>();
-            foreach (var id in b.Grids)
-            {
-                var grid = MyAPIGateway.Entities.GetEntityById(id) as IMyCubeGrid;
-                if (grid == null || grid.MarkedForClose)
-                    continue;
-                group.Clear();
-                MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
-                if (!group.Contains(grid))
-                    group.Add(grid);
-                if (PlayerHeld(group))
-                    continue;   // captured: it is the player's now
-                foreach (var g in group)
-                    if (!g.MarkedForClose)
-                        g.Close();
-            }
+            CloseGrids(b.Grids);
         }
 
         // ---------------- the kill ----------------
@@ -337,6 +322,9 @@ namespace WW2WitM.Supply
                 ours += kv.Value;
             }
             State.Bounties.Remove(b);
+            double removeAt = WarNewsSession.Now() + LeftoverMinutes * 60;
+            foreach (var id in b.Grids)
+                State.ReconLeftovers.Add(new ReconLeftover { Grid = id, AfterSeconds = removeAt });
             RemoveSighting(b);
             dirty = true;
             if (ours <= 0 || ours * 3 < total)
