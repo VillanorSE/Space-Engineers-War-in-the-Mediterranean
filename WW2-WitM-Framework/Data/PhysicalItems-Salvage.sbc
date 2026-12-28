@@ -3,14 +3,14 @@
 
 <!-- GVK-inspired salvage/unlock-ingot chain (see GV Deserts of Kharak's own CU/RU system for the
      reference pattern):
-     - Battle Wreckage (Ore) - salvaged from destroyed NPC grids, refines into Salvage Alloy.
-     - Salvage Alloy (Ingot) - small unlock ingredient for Industrial/Military/Advanced Military
-       Components (see Blueprints-Salvage.sbc). Sourced only via refining Battle Wreckage, or
-       bought at Port stores.
+     - Battle Wreckage (Ore) - salvaged from destroyed NPC grids and wrecks; used directly in the component
+       recipes (Blueprints-Salvage.sbc).
+     - Salvage Alloy (Ingot) - retired 2026-12-26 (owner): its only recipe turns 5 back into 1 wreckage. Kept defined so
+       stock players already hold does not vanish from their containers.
      - Salvaged Ordnance (Ingot) - looted directly (no ore of its own), from larger NPC kills
        only. Unlock ingredient for the toughest naval gun ammo (see ModAdjuster patch). Sourced
        only via loot or Port stores.
-     Icons (2026-11-08, owner): Prototech Scrap icon + "Wreck", unused vanilla potassium ingot + "Alloy",
+     Icons (2026-11-08, owner): WitM_BattleWreckage.png + "Wreckage", unused vanilla potassium ingot + "Alloy",
      uranium ingot + our OrdnanceBadge.png overlay (orange diamond) + "Ord.". Models still reuse vanilla assets, same
      asset-reuse pattern used elsewhere in this project - these are not custom models.
      Economy fields (MinimumOfferAmount/MaximumOfferAmount/MinimumOrderAmount/MaximumOrderAmount/
@@ -26,8 +26,8 @@
 				<SubtypeId>BattleWreckage</SubtypeId>
 			</Id>
 			<DisplayName>Battle Wreckage</DisplayName>
-			<Icon>Textures\GUI\Icons\component\ScrapPrototechComponent.dds</Icon>
-			<IconSymbol>Wreck</IconSymbol>
+			<Icon>Textures\GUI\Icons\Components\WitM_BattleWreckage.png</Icon>
+			<IconSymbol>Wreckage</IconSymbol>
 			<Size>
 				<X>0.2</X>
 				<Y>0.2</Y>

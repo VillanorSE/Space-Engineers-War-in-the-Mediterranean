@@ -110,7 +110,10 @@ namespace WW2WitM.WarNewsSystem
             MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(NetChannel, OnMessage);
 
             if (IsServer)
+            {
                 mes = new MesApiLite();
+                mes.OnReady += OnMesReady;
+            }
         }
 
         // State is loaded here rather than in LoadData so the game clock (GameDateTime) has been restored from the save.
@@ -129,7 +132,12 @@ namespace WW2WitM.WarNewsSystem
             {
                 MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
                 if (hooksRegistered) WarNewsHooks.Unregister(mes);
-                if (mes != null) mes.Unload();
+                WW2WitM.Supply.ShipSpawnGuard.Unregister(mes);
+                if (mes != null)
+                {
+                    mes.OnReady -= OnMesReady;
+                    mes.Unload();
+                }
                 WarNewsPlaces.Clear();
             }
             catch (Exception e)
@@ -164,6 +172,7 @@ namespace WW2WitM.WarNewsSystem
                 if (!hooksRegistered && mes != null && mes.Ready)
                 {
                     WarNewsHooks.Register(mes);
+                    WW2WitM.Supply.ShipSpawnGuard.Register(mes);
                     hooksRegistered = true;
                 }
 
@@ -183,6 +192,11 @@ namespace WW2WitM.WarNewsSystem
             {
                 Log("update: " + e);
             }
+        }
+
+        private void OnMesReady()
+        {
+            WW2WitM.Supply.ShipSpawnGuard.Register(mes);
         }
 
         // ---------------- supply runs (Supply Runs LCD) ----------------
