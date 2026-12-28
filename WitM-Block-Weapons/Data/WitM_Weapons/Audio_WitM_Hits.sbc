@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- WitM hits, shell bursts and explosions. Built by design/gun-sounds/hits-explosions/tools in se-mod-production; where each file comes from: NOTES.md there. -->
+<!-- WitM hits, shell bursts, explosions and releases. Built by design/gun-sounds/hits-explosions/tools in se-mod-production; where each file comes from: NOTES.md there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -72,6 +72,28 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Flyby_130mm</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>600</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <PreventSynchronization>1</PreventSynchronization>
+    <Volume>0.849</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_130mm_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_130mm_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_130mm_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_Burst_37mm</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
@@ -83,7 +105,7 @@
     <DistantSounds>
       <DistantSound Distance="400" Sound="WitM_Burst_37mmDistant" />
     </DistantSounds>
-    <Volume>1.72</Volume>
+    <Volume>1.56</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_37mm_1.xwm</Start>
@@ -103,15 +125,6 @@
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_37mm_6.xwm</Start>
       </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_37mm_7.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_37mm_8.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_37mm_9.xwm</Start>
-      </Wave>
     </Waves>
   </Sound>
   <Sound>
@@ -125,7 +138,7 @@
     <PreventSynchronization>2</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>0.559</Volume>
+    <Volume>0.642</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_37mmDistant_1.xwm</Start>
@@ -145,12 +158,6 @@
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_37mmDistant_6.xwm</Start>
       </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_37mmDistant_7.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_37mmDistant_8.xwm</Start>
-      </Wave>
     </Waves>
   </Sound>
   <Sound>
@@ -167,7 +174,7 @@
     <DistantSounds>
       <DistantSound Distance="600" Sound="WitM_Burst_FlakDistant" />
     </DistantSounds>
-    <Volume>2.08</Volume>
+    <Volume>1.59</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_Flak_1.xwm</Start>
@@ -190,12 +197,6 @@
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_Flak_7.xwm</Start>
       </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_Flak_8.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_Flak_9.xwm</Start>
-      </Wave>
     </Waves>
   </Sound>
   <Sound>
@@ -209,7 +210,7 @@
     <PreventSynchronization>2</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>0.926</Volume>
+    <Volume>0.841</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_FlakDistant_1.xwm</Start>
@@ -232,9 +233,6 @@
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_FlakDistant_7.xwm</Start>
       </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_FlakDistant_8.xwm</Start>
-      </Wave>
     </Waves>
   </Sound>
   <Sound>
@@ -251,7 +249,7 @@
     <DistantSounds>
       <DistantSound Distance="700" Sound="WitM_Hit_130mmDistant" />
     </DistantSounds>
-    <Volume>1.81</Volume>
+    <Volume>2.1</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Hit_130mm_1.xwm</Start>
@@ -284,7 +282,7 @@
     <PreventSynchronization>2</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>0.835</Volume>
+    <Volume>1.01</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Hit_130mmDistant_1.xwm</Start>
@@ -320,7 +318,7 @@
     <DistantSounds>
       <DistantSound Distance="700" Sound="WitM_Blast_MediumDistant" />
     </DistantSounds>
-    <Volume>1.85</Volume>
+    <Volume>1.93</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_Medium_1.xwm</Start>
@@ -359,7 +357,7 @@
     <PreventSynchronization>2</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.03</Volume>
+    <Volume>1.13</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_MediumDistant_1.xwm</Start>
@@ -379,6 +377,12 @@
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_MediumDistant_6.xwm</Start>
       </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_MediumDistant_7.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_MediumDistant_8.xwm</Start>
+      </Wave>
     </Waves>
   </Sound>
   <Sound>
@@ -395,7 +399,7 @@
     <DistantSounds>
       <DistantSound Distance="900" Sound="WitM_Blast_LargeDistant" />
     </DistantSounds>
-    <Volume>1.87</Volume>
+    <Volume>2.18</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_Large_1.xwm</Start>
@@ -412,36 +416,6 @@
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_Large_5.xwm</Start>
       </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_6.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_7.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_8.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_9.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_10.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_11.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_12.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_13.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_14.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Blast_Large_15.xwm</Start>
-      </Wave>
     </Waves>
   </Sound>
   <Sound>
@@ -455,7 +429,7 @@
     <PreventSynchronization>2</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.17</Volume>
+    <Volume>2.32</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_LargeDistant_1.xwm</Start>
@@ -466,27 +440,64 @@
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_LargeDistant_3.xwm</Start>
       </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeDistant_4.xwm</Start>
+      </Wave>
     </Waves>
   </Sound>
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Flyby_130mm</SubtypeId>
+      <SubtypeId>WitM_Release_Bomb</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>600</MaxDistance>
+    <MaxDistance>150</MaxDistance>
     <PitchVariation>40</PitchVariation>
-    <PreventSynchronization>1</PreventSynchronization>
-    <Volume>0.849</Volume>
+    <PreventSynchronization>2</PreventSynchronization>
+    <Volume>0.976</Volume>
     <Waves>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Flyby_130mm_1.xwm</Start>
+        <Start>Audio\WitM\WitM_Release_Bomb_1.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Flyby_130mm_2.xwm</Start>
+        <Start>Audio\WitM\WitM_Release_Bomb_2.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Flyby_130mm_3.xwm</Start>
+        <Start>Audio\WitM\WitM_Release_Bomb_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Release_Bomb_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Release_Bomb_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Release_Torpedo</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>200</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <PreventSynchronization>2</PreventSynchronization>
+    <Volume>1.15</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Release_Torpedo_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Release_Torpedo_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Release_Torpedo_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Release_Torpedo_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Release_Torpedo_5.xwm</Start>
       </Wave>
     </Waves>
   </Sound>

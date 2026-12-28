@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!-- Built by design/gun-sounds/cannons/tools/build_coh2.py in se-mod-production; where each file comes from: NOTES.md there. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Boys_Shot</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>1200</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <DistantSounds>
+      <DistantSound Distance="400" Sound="WitM_Boys_ShotDistant" />
+    </DistantSounds>
+    <Volume>1.76</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Boys_Shot_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Boys_Shot_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Boys_Shot_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Boys_ShotDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>1200</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.902</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Boys_ShotDistant_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Boys_ShotDistant_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Boys_ShotDistant_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>
