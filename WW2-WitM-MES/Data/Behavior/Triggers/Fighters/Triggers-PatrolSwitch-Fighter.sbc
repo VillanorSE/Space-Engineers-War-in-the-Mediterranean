@@ -242,5 +242,21 @@
 			[DisableTriggerNames:WW2-Trigger-FlightJoin]
 			</Description>
 		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-FlightWingMaxSortie</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:1320000]
+			[MaxCooldownMs:1320001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Actions:WW2-Action-FighterGiveUp]
+			</Description>
+		</EntityComponent>
 	</EntityComponents>
 </Definitions>
