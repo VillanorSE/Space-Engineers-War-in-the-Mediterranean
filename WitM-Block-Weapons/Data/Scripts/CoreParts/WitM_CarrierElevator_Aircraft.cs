@@ -100,7 +100,7 @@ namespace Scripts
                     },
                 },
                 AmmoGraphics = PlaneGraphics(PlaneRolling, LandingLights),
-                AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.EngineSound.Scripted ? "" : "WitM_CarrierElevatorEngineFlying" },
+                AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineFlying" },
             };
         }
 
@@ -123,7 +123,7 @@ namespace Scripts
         // among the round's own (ModelName), where the next plane would find it: wheels up on the deck, or fading all the way home.
         const string PlaneRolling = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Roll.mwm"; // wheels down, propeller a blurred disc
         const string PlaneFlying = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Flight.mwm"; // wheels up
-        const string PlaneLanded = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Landed.mwm"; // looks like PlaneRolling; LandedPlaneFade.cs fades it by its file name
+        const string PlaneLanded = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Landed.mwm"; // looks like PlaneRolling; Effects.cs fades it by its file name
 
         // Red on the left wing tip, green on the right, white on the tail. The landing round adds a white lamp under the left wing.
         const string FlyingLights = "WitM_CarrierElevator_PlaneLights";

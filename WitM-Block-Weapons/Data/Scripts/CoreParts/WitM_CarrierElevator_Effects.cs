@@ -12,28 +12,50 @@ using MyObjectBuilder_ConveyorSorter = Sandbox.Common.ObjectBuilders.MyObjectBui
 
 namespace WitM_CarrierElevator
 {
-    // Sound only, on each player's own PC: nothing here moves a plane or goes over the network.
-    // WeaponCore reports where each plane is and how fast it flies; EnginePlane.cs turns that into pitch and loudness.
-    // It also reports every shot of their guns: see GunSounds.cs.
-    [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
-    public class EngineSound : MySessionComponentBase
+    // An aircraft the lifts can carry. To add one: its ammo in Weapon.cs, its parked parts in Animations.cs, and an entry in Effects.Hangar.
+    public class Aircraft
     {
-        // false = back to the plain sounds WeaponCore plays by itself (constant pitch), without this script.
-        public const bool Scripted = true;
+        public string TakeOff, Fight, Landing; // the rounds of its flight, one after the other
+        public string Parked, Propeller; // its parts in the lift's model
+        public string Models; // what the file names of its models start with
+        public Vector3? Paint; // for models of the game's paintable metal. As the game stores it: hue, saturation - 0.8, value - 0.45
+    }
+
+    // The elevators' one script: what WeaponCore cannot show or play. It runs on each player's own PC, moves nothing and sends nothing.
+    // - Lift: only the aircraft that is loaded stands on it. WeaponCore moves, shows and hides all of them alike.
+    // - Planes: their paint, and the fade-out of a landed one.
+    // - Sound: WeaponCore reports where each plane is and how fast it flies, and every shot of its guns. EnginePlane.cs and
+    //   GunSounds.cs play them.
+    [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
+    public class Effects : MySessionComponentBase
+    {
+        // false = back to the plain sounds WeaponCore plays by itself (constant pitch).
+        public const bool ScriptedSound = true;
 
         const long WeaponCoreChannel = 67549756549;
-        const int AttachTicks = 60;
-        const double AdoptDistance = 150;
+        const int LiftTicks = 60; // how often the lifts are looked at
+        public const int FadeTicks = 36; // how long the last landing stage takes
+        const string LandedModel = "_Landed.mwm"; // only that stage may use the file
 
-        // The planes among everything a lift fires, and the part of the flight each round is. Add new aircraft here.
-        const int TakeOff = 0, Fight = 1, Landing = EnginePlane.Landing;
-        static readonly Dictionary<string, int> PlaneRounds = new Dictionary<string, int>
+        static readonly Aircraft[] Hangar =
         {
-            { "Re.2001 Fighter", TakeOff },
-            { "Re.2001 Fighter Airborne", Fight },
-            { "Re.2001 Landing", Landing },
+            new Aircraft
+            {
+                TakeOff = "Re.2001 Fighter", Fight = "Re.2001 Fighter Airborne", Landing = "Re.2001 Landing",
+                Parked = "Plane", Propeller = "PlaneProp", Models = "WitM_CarrierElevator_Plane",
+            },
+            new Aircraft
+            {
+                TakeOff = "V-156 Dive Bomber", Fight = "V-156 Dive Bomber Airborne", Landing = "V-156 Landing",
+                Parked = "V156", Propeller = "V156Prop", Models = "WitM_CarrierElevator_V156", Paint = new Vector3(0.57f, -0.52f, -0.03f),
+            },
         };
 
+        const double AdoptDistance = 150;
+
+        // The planes among everything a lift fires, and the part of the flight each round is.
+        const int TakeOff = 0, Fight = 1, Landing = EnginePlane.Landing;
+        static readonly Dictionary<string, int> PlaneRounds = new Dictionary<string, int>();
         static readonly List<MyEntity> Lifts = new List<MyEntity>();
 
         readonly List<EnginePlane> _planes = new List<EnginePlane>();
@@ -41,6 +63,7 @@ namespace WitM_CarrierElevator
         GunSounds _guns;
         Action<MyEntity, int, Action<long, int, ulong, long, Vector3D, bool>> _addMonitor, _removeMonitor;
         Func<ulong, MyTuple<Vector3D, Vector3D, float, float, long, string>> _getState;
+        Func<MyEntity, int, string> _getAmmo;
         Action<long, int, ulong, long, Vector3D, bool> _onRound;
         bool _listening;
         int _tick;
@@ -59,11 +82,19 @@ namespace WitM_CarrierElevator
 
         public override void LoadData()
         {
-            if (!Scripted || MyAPIGateway.Utilities.IsDedicated)
+            if (MyAPIGateway.Utilities.IsDedicated)
                 return;
+            PlaneRounds.Clear();
+            for (int i = 0; i < Hangar.Length; i++)
+            {
+                PlaneRounds[Hangar[i].TakeOff] = TakeOff;
+                PlaneRounds[Hangar[i].Fight] = Fight;
+                PlaneRounds[Hangar[i].Landing] = Landing;
+            }
             _onRound = OnRound;
             _guns = new GunSounds();
             _listening = true;
+            MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
             MyAPIGateway.Utilities.RegisterMessageHandler(WeaponCoreChannel, OnWeaponCore);
             MyAPIGateway.Utilities.SendModMessage(WeaponCoreChannel, "ApiEndpointRequest");
         }
@@ -71,12 +102,16 @@ namespace WitM_CarrierElevator
         protected override void UnloadData()
         {
             if (_listening)
+            {
+                MyAPIGateway.Entities.OnEntityAdd -= OnEntityAdd;
                 MyAPIGateway.Utilities.UnregisterMessageHandler(WeaponCoreChannel, OnWeaponCore);
+            }
             _listening = false;
             SilenceAll();
             _spare.Clear();
             _addMonitor = _removeMonitor = null;
             _getState = null;
+            _getAmmo = null;
             Lifts.Clear();
         }
 
@@ -85,8 +120,10 @@ namespace WitM_CarrierElevator
             var api = message as IReadOnlyDictionary<string, Delegate>;
             if (api == null)
                 return;
-            Delegate add, remove, state;
-            if (!api.TryGetValue("AddMonitorProjectile", out add) || !api.TryGetValue("RemoveMonitorProjectile", out remove)
+            Delegate add, remove, state, ammo;
+            if (api.TryGetValue("GetActiveAmmoBase", out ammo))
+                _getAmmo = ammo as Func<MyEntity, int, string>;
+            if (!ScriptedSound || !api.TryGetValue("AddMonitorProjectile", out add) || !api.TryGetValue("RemoveMonitorProjectile", out remove)
                 || !api.TryGetValue("GetProjectileState", out state))
                 return;
             _addMonitor = add as Action<MyEntity, int, Action<long, int, ulong, long, Vector3D, bool>>;
@@ -155,12 +192,18 @@ namespace WitM_CarrierElevator
 
         public override void UpdateAfterSimulation()
         {
+            _tick++;
+            if (_getAmmo != null && _tick % LiftTicks == 0)
+            {
+                for (int i = 0; i < Lifts.Count; i++)
+                    ShowLoaded(Lifts[i]);
+            }
             if (_getState == null || _addMonitor == null || _removeMonitor == null)
                 return;
             try
             {
                 // WeaponCore forgets who listens when it rebuilds a lift (a grid splits or merges), so sign up again.
-                if (_tick++ % AttachTicks == 0)
+                if (_tick % LiftTicks == 0)
                 {
                     for (int i = 0; i < Lifts.Count; i++)
                     {
@@ -205,6 +248,98 @@ namespace WitM_CarrierElevator
             }
         }
 
+        // Only the aircraft that is loaded stands on the lift. WeaponCore hides the parked plane when it takes off and while the platform goes
+        // down. After a change of ammo the other aircraft waits for that, so no plane turns into another in sight.
+        void ShowLoaded(MyEntity lift)
+        {
+            var ammo = _getAmmo(lift, 0);
+            Aircraft loaded = null;
+            MyEntitySubpart plane = null, propeller = null;
+            for (int i = 0; i < Hangar.Length && loaded == null; i++)
+            {
+                if (Hangar[i].TakeOff == ammo && FindParked(lift, Hangar[i], out plane, out propeller))
+                    loaded = Hangar[i];
+            }
+            if (loaded == null)
+                return;
+            Paint(plane.Render, loaded.Paint); // painting the block paints its parts too
+            Paint(propeller.Render, loaded.Paint);
+
+            MyEntitySubpart other, itsPropeller;
+            for (int i = 0; i < Hangar.Length && !plane.Render.Visible; i++)
+            {
+                if (Hangar[i] != loaded && FindParked(lift, Hangar[i], out other, out itsPropeller)
+                    && other.Render.Visible && other.Render.IsRenderObjectAssigned(0))
+                    return;
+            }
+            for (int i = 0; i < Hangar.Length; i++)
+            {
+                if (Hangar[i] == loaded || !FindParked(lift, Hangar[i], out other, out itsPropeller))
+                    continue;
+                Show(other.Render, false);
+                Show(itsPropeller.Render, false);
+            }
+            Show(plane.Render, true);
+            Show(propeller.Render, true);
+        }
+
+        static bool FindParked(MyEntity lift, Aircraft aircraft, out MyEntitySubpart plane, out MyEntitySubpart propeller)
+        {
+            propeller = null;
+            return lift.TryGetSubpart(aircraft.Parked, out plane) && plane.TryGetSubpart(aircraft.Propeller, out propeller);
+        }
+
+        static void Show(MyRenderComponentBase part, bool show)
+        {
+            if (part.Visible == show)
+                return;
+            part.Visible = show;
+            part.CastShadows = show;
+        }
+
+        static void Paint(MyRenderComponentBase part, Vector3? color)
+        {
+            if (color == null || part.EnableColorMaskHsv && part.ColorMaskHsv == color.Value)
+                return;
+            part.EnableColorMaskHsv = true;
+            part.ColorMaskHsv = color.Value;
+        }
+
+        // The models of the planes in flight. WeaponCore makes each once and uses it again for later planes, so once is enough.
+        void OnEntityAdd(IMyEntity entity)
+        {
+            var model = entity?.Model?.AssetName;
+            if (model == null || !model.StartsWith(ModContext.ModPath, StringComparison.OrdinalIgnoreCase))
+                return;
+            for (int i = 0; i < Hangar.Length; i++)
+            {
+                if (model.IndexOf(Hangar[i].Models, StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+                Paint(entity.Render, Hangar[i].Paint);
+                if (model.EndsWith(LandedModel, StringComparison.OrdinalIgnoreCase))
+                    entity.PositionComp.OnPositionChanged += new Fade { Render = entity.Render }.Moved;
+                return;
+            }
+        }
+
+        // A landed plane fades out as it rolls on, instead of vanishing at once. WeaponCore cannot fade a flying round's model, and the
+        // game's own fade leaves it standing where the round ended. The game calls this as the model moves: nothing runs without a landing.
+        class Fade
+        {
+            public MyRenderComponentBase Render;
+
+            int _start = -3 * FadeTicks;
+
+            public void Moved(MyPositionComponentBase position)
+            {
+                var now = MyAPIGateway.Session.GameplayFrameCounter;
+                if (now - _start > 2 * FadeTicks)
+                    _start = now; // the next plane
+                Render.Transparency = Math.Min(1f, (now - _start) / (float)FadeTicks);
+                Render.UpdateTransparency();
+            }
+        }
+
         // An error ends the plane sounds, not the game. The log says why.
         void Fail(Exception e)
         {
@@ -223,16 +358,16 @@ namespace WitM_CarrierElevator
     }
 
     [MyEntityComponentDescriptor(typeof(MyObjectBuilder_ConveyorSorter), false, "WitM_CarrierElevator", "WitM_CarrierElevator_Short")]
-    public class EngineSoundLift : MyGameLogicComponent
+    public class EffectsLift : MyGameLogicComponent
     {
         public override void Init(MyObjectBuilder_EntityBase objectBuilder)
         {
-            EngineSound.AddLift((MyEntity)Entity);
+            Effects.AddLift((MyEntity)Entity);
         }
 
         public override void Close()
         {
-            EngineSound.RemoveLift((MyEntity)Entity);
+            Effects.RemoveLift((MyEntity)Entity);
         }
     }
 }

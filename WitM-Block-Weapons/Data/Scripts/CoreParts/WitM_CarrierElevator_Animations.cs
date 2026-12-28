@@ -36,8 +36,10 @@ namespace Scripts
                         LiftSet("Counterweights", LiftCycle(0, _lift.Drop / 2, 0)), // starboard pair
                         LiftSet("Counterweights2", LiftCycle(0, _lift.Drop / 2, 0)), // port pair
                         LiftSet("Rams", LiftCycle(0, 0, _lift.Drop / 4)),
-                        PlaneSet(),
-                        PropellerSet(),
+                        PlaneSet("Plane"), // the parked aircraft all move alike: the script lets only the loaded one be seen (Hangar in Effects.cs)
+                        PropellerSet("PlaneProp"),
+                        PlaneSet("V156"),
+                        PropellerSet("V156Prop"),
                         LightSet(),
                     },
                     Emissives = new[]
@@ -59,7 +61,7 @@ namespace Scripts
         {
             return new EventParticle
             {
-                EmptyNames = new[] { "subpart_PlaneProp" }, // the exhausts are 1.9 m behind the propeller, at its height
+                EmptyNames = new[] { "subpart_PlaneProp" }, // the exhausts are 1.9 m behind the propeller, at its height; the V-156's propeller is within 0.3 m of it
                 MuzzleNames = new[] { "Any" },
                 Particle = new ParticleDef
                 {
@@ -70,7 +72,7 @@ namespace Scripts
             };
         }
 
-        private PartAnimationSetDef PlaneSet()
+        private PartAnimationSetDef PlaneSet(string part)
         {
             var reload = new List<RelMove>
             {
@@ -82,7 +84,7 @@ namespace Scripts
             };
             reload.AddRange(LiftTravel(0, _lift.Drop, 0, LiftUpTicks));
 
-            var set = LiftSet("Plane", reload.ToArray());
+            var set = LiftSet(part, reload.ToArray());
             set.EventMoveSets[Firing] = new[] { LiftWait(Hide, 1) };
             set.EventMoveSets[EmptyOnGameLoad] = new[] { LiftWait(Hide, 1) };
             return set;
@@ -90,9 +92,9 @@ namespace Scripts
 
         // The parked plane's propeller. It is a part of the plane, so it rides along, but it has to be hidden and shown on its own.
         // In flight the plane is a round, whose parts cannot move: its models carry a blurred disc.
-        private PartAnimationSetDef PropellerSet()
+        private PartAnimationSetDef PropellerSet(string part)
         {
-            var set = LiftSet("PlaneProp", new[]
+            var set = LiftSet(part, new[]
             {
                 LiftWait(Hide, 1),
                 LiftWait(Delay, LiftDownTicks + LiftWaitTicks / 2 - 1),

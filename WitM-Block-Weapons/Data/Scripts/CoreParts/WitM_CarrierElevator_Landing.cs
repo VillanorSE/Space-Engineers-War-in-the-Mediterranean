@@ -61,7 +61,7 @@ namespace Scripts
         double BrakeFrom => GoneBehind + 937.5; // behind: from full speed
         double BrakeTo => GoneBehind + 387.5; // to approach speed
         const double RollSpeed = global::WitM_CarrierElevator.EnginePlane.RollSpeed; // m/s on deck as it fades out
-        const int FadeTicks = global::WitM_CarrierElevator.LandedPlaneFade.Ticks;
+        const int FadeTicks = global::WitM_CarrierElevator.Effects.FadeTicks;
         const double SpeedStep = 3; // m/s from one braking stage to the next
         const double FarAhead = 1e7; // so far that neither the plane's place nor an enemy's speed changes the direction
         const int LandingTicks = 18000;
@@ -110,7 +110,7 @@ namespace Scripts
                 Approaches = LandingStages(),
             },
             AmmoGraphics = PlaneGraphics(PlaneFlying, LandingLights),
-            AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.EngineSound.Scripted ? "" : "WitM_CarrierElevatorEngineFlying" },
+            AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineFlying" },
         };
 
         // It hits nothing. WeaponCore gives this round the fighter's last target, also an enemy plane that is gone, and that one's place in
@@ -380,7 +380,7 @@ namespace Scripts
             return Branch(stage, Go(CircuitId, end1: Forced), Go(next, 1));
         }
 
-        // Rolls on while it fades out, see LandedPlaneFade.cs. The stage goes on to itself: past the last one, WeaponCore shows the round's own
+        // Rolls on while it fades out, see Effects.cs. The stage goes on to itself: past the last one, WeaponCore shows the round's own
         // model for one more frame.
         private ApproachDef FadeOut(int id)
         {

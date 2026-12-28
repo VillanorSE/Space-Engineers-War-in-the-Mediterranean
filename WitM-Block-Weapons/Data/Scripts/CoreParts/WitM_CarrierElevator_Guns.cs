@@ -129,7 +129,7 @@ namespace Scripts
         }
 
         // The sound script plays the shots (GunSounds.cs). Without it WeaponCore does.
-        private static string GunSound(string name) => global::WitM_CarrierElevator.EngineSound.Scripted ? "" : name;
+        private static string GunSound(string name) => global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : name;
 
         // ----- From here on: WitM's own rounds. -----
 

@@ -353,7 +353,7 @@ namespace Scripts
                 AmmoGraphics = Crashing(PlaneGraphics(PlaneFlying)),
                 AmmoAudio = new AmmoAudioDef
                 {
-                    TravelSound = global::WitM_CarrierElevator.EngineSound.Scripted ? "" : "WitM_CarrierElevatorEngineFlying",
+                    TravelSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineFlying",
                     HitSound = "WepSmallWarheadExpl",
                     HitPlayChance = 1f,
                 },
