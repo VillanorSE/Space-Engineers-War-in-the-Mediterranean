@@ -1,6 +1,6 @@
 // Twin open pintle LMG: WitM_PintleGun_TwinLMG_{Low,High}, two MAC 1934 7.5 mm guns on a central
 // carriage (GatlingTurretBase1 carriage, GatlingTurretBase2 cradle + guns). Same as two WitM_PintleGun_LMG:
-// 1800 rpm alternating, double heat capacity and cooling, double ammo, same ammo.
+// 900 rpm, both barrels at once, double heat capacity and cooling, double ammo, same ammo.
 // HardWare.Offset.y from measured _Gun.mwm bounds: -0.0125 (Low and High). Low stops at +60.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -118,8 +118,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1800, // 2 x 900 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 900, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,
@@ -280,8 +280,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1800, // 2 x 900 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 900, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,

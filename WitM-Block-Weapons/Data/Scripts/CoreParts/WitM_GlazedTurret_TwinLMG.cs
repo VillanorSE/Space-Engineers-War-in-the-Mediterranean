@@ -1,6 +1,6 @@
 // Twin glazed plane turret LMG: WitM_GlazedTurret_TwinLMG_{Centered,Even}{,_Tall}, two MAC 1934 7.5 mm guns, one
 // slot each, on one GatlingTurretBase2 subpart (muzzle_projectile_1 right, _2 left). Same as two WitM_GlazedTurret_LMG:
-// 1800 rpm alternating, double heat capacity and cooling, double ammo, same ammo.
+// 900 rpm, both barrels at once, double heat capacity and cooling, double ammo, same ammo.
 // HardWare.Offset.y = -0.0310 from measured Z bounds. Elevation -10..+60: the guns fill the dome slots.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -145,8 +145,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1800, // 2 x 900 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 900, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,

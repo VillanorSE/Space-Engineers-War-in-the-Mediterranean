@@ -1,6 +1,6 @@
 // Twin open pintle HMG: WitM_PintleGun_TwinHMG_{Low,High}, two Breda-SAFAT 12.7 mm guns on a central
 // carriage (GatlingTurretBase1 carriage, GatlingTurretBase2 cradle + guns). Same as two WitM_PintleGun_HMG:
-// 1200 rpm alternating, double heat capacity and cooling, double ammo, same ammo.
+// 600 rpm, both barrels at once, double heat capacity and cooling, double ammo, same ammo.
 // HardWare.Offset.y from measured _Gun.mwm bounds: -0.0112 (Low and High). Low stops at +60.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -118,8 +118,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1200, // 2 x 600 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 600, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 1,
@@ -280,8 +280,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1200, // 2 x 600 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 600, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 1,

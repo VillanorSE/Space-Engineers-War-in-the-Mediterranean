@@ -1,6 +1,6 @@
 // Twin glazed plane turret HMG: WitM_GlazedTurret_TwinHMG_{Centered,Even}{,_Tall}, two Breda-SAFAT 12.7 mm guns, one
 // slot each, on one GatlingTurretBase2 subpart (muzzle_projectile_1 right, _2 left). Same as two WitM_GlazedTurret_HMG:
-// 1200 rpm alternating, double heat capacity and cooling, double ammo, same ammo.
+// 600 rpm, both barrels at once, double heat capacity and cooling, double ammo, same ammo.
 // HardWare.Offset.y = -0.0250 from measured Z bounds. Elevation -10..+60: the guns fill the dome slots.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -145,8 +145,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1200, // 2 x 600 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 600, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 1,
