@@ -74,7 +74,7 @@ namespace Scripts
 
                 Ui = new UiDef
                 {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -145,13 +145,13 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_HMG_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_HMGTwin_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 40,
+                    FireSoundEndDelay = 0,
                     FireSoundNoBurst = true,
                 },
                 Graphics = new HardPointParticleDef
@@ -236,7 +236,7 @@ namespace Scripts
 
                 Ui = new UiDef
                 {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -307,13 +307,13 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_HMG_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_HMGTwin_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 40,
+                    FireSoundEndDelay = 0,
                     FireSoundNoBurst = true,
                 },
                 Graphics = new HardPointParticleDef

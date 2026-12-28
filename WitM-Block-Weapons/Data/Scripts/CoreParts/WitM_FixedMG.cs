@@ -81,7 +81,7 @@ namespace Scripts
 
                 Ui = new UiDef
                 {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -152,8 +152,8 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_MG77_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_MG77_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
                     HardPointRotationSound = "",

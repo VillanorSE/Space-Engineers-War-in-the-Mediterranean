@@ -69,7 +69,7 @@ namespace Scripts
                 CanShootSubmerged = false,
 
                 Ui = new UiDef {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -101,8 +101,8 @@ namespace Scripts
                     HeatSinkRate = 225,
                 },
                 Audio = new HardPointAudioDef {
-                    FiringSound = "WitM_MG77_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_MG77_Loop",
+                    FiringSoundPerShot = false,
                 },
                 Graphics = new HardPointParticleDef {
                     Effect1 = new ParticleDef {
