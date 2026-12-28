@@ -46,25 +46,52 @@ namespace Scripts
         // the fighter in WitM_CarrierElevator_Fighter.cs. Only the fighter may use a steering limit: at walking pace it would
         // swing the take-off run off course.
         // The muzzle is pitched up like the parked plane, so the flying one starts in the same attitude.
-        const double ParkedPitchSlope = 0.19765; // tangent of the parked plane's 11.18 degrees
+        const double ParkedPitchSlope = 0.19765; // tangent of the muzzle's 11.18 degrees, the parked Re.2001's
         const int TakeOffTicks = 480; // a little less than the stages below take
 
         // The lift's ammo list: one deed each.
-        private AmmoDef CarrierAircraftRe2001 => TakeOff("Re.2001 Fighter", "Re.2001 Fighter Airborne");
+        // Every round of a flight is named after its aircraft: also in Hangar (Effects.cs) and in Tags.cs.
+        private class PlaneKind
+        {
+            public string Name, Landing, Deed;
+            public double ParkedSlope; // tangent of its angle on three wheels
+            // Parts of a round cannot move, so each look of the plane is a model of its own, and a flight stage picks one.
+            public string Rolling; // wheels down, propeller a blurred disc
+            public string Flying; // wheels up
+            public string Empty, RollingEmpty; // the same with the bomb gone
+            public string Landed; // looks like RollingEmpty; Effects.cs fades it by its file name
+            public string Airborne { get { return Name + " Airborne"; } }
+        }
 
-        private AmmoDef TakeOff(string name, string airborne)
+        const string PlaneModels = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_";
+
+        private static readonly PlaneKind Re2001 = new PlaneKind
+        {
+            Name = "Re.2001 Fighter", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001", ParkedSlope = ParkedPitchSlope,
+            Rolling = PlaneModels + "Plane_Roll.mwm", Flying = PlaneModels + "Plane_Flight.mwm",
+            Empty = PlaneModels + "Plane_Flight.mwm", RollingEmpty = PlaneModels + "Plane_Roll.mwm", Landed = PlaneModels + "Plane_Landed.mwm",
+        };
+
+        private static readonly PlaneKind V156 = new PlaneKind
+        {
+            Name = "V-156 Dive Bomber", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber", ParkedSlope = 0.15964, // 9.07 degrees
+            Rolling = PlaneModels + "V156_Roll.mwm", Flying = PlaneModels + "V156_Flight.mwm",
+            Empty = PlaneModels + "V156_Empty.mwm", RollingEmpty = PlaneModels + "V156_Return.mwm", Landed = PlaneModels + "V156_Landed.mwm",
+        };
+
+        private AmmoDef TakeOff(PlaneKind plane)
         {
             return new AmmoDef
             {
-                AmmoMagazine = "WitM_Ammo_Re2001",
-                AmmoRound = name,
-                TerminalName = name,
+                AmmoMagazine = plane.Deed,
+                AmmoRound = plane.Name,
+                TerminalName = plane.Name,
                 BaseDamage = 1f,
                 Mass = 0f,
                 Health = PlaneHealth,
                 HardPointUsable = true,
                 GridsTargetSeekersTargetingThis = true, // so ships and planes can find it
-                Fragment = new FragmentDef { AmmoRound = airborne, Fragments = 1 },
+                Fragment = new FragmentDef { AmmoRound = plane.Airborne, Fragments = 1 },
                 AreaOfDamage = new AreaOfDamageDef
                 {
                     EndOfLife = new EndOfLifeDef { MinArmingTime = TakeOffTicks }, // shot down before this: no fighter appears
@@ -94,12 +121,12 @@ namespace Scripts
                     },
                     Approaches = new[]
                     {
-                        With(PlaneRolling, RollTailDown), With(PlaneRolling, RollTailUp),
-                        With(PlaneRolling, ClimbOut(60, 1)), With(PlaneFlying, ClimbOut(210, 1)),
-                        With(PlaneFlying, ClimbOut(30, 20)),
+                        With(plane.Rolling, MarkParked(plane.ParkedSlope)), With(plane.Rolling, RollTailDown), With(plane.Rolling, RollTailUp),
+                        With(plane.Rolling, ClimbOut(60, 1)), With(plane.Flying, ClimbOut(210, 1)),
+                        With(plane.Flying, ClimbOut(30, 20)),
                     },
                 },
-                AmmoGraphics = PlaneGraphics(PlaneRolling, LandingLights),
+                AmmoGraphics = PlaneGraphics(plane.Rolling, LandingLights),
                 AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineFlying" },
             };
         }
@@ -118,13 +145,8 @@ namespace Scripts
             Deform = new DeformDef { DeformType = NoDeform },
         };
 
-        // Parts of a round cannot move, so each look of the plane is a model of its own, and a flight stage picks one.
         // In a round with stages every stage has to pick one. WeaponCore puts the model of a round that is shot down or ends in a stage
         // among the round's own (ModelName), where the next plane would find it: wheels up on the deck, or fading all the way home.
-        const string PlaneRolling = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Roll.mwm"; // wheels down, propeller a blurred disc
-        const string PlaneFlying = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Flight.mwm"; // wheels up
-        const string PlaneLanded = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Landed.mwm"; // looks like PlaneRolling; Effects.cs fades it by its file name
-
         // Red on the left wing tip, green on the right, white on the tail. The landing round adds a white lamp under the left wing.
         const string FlyingLights = "WitM_CarrierElevator_PlaneLights";
         const string LandingLights = "WitM_CarrierElevator_PlaneLandingLights";
@@ -142,9 +164,25 @@ namespace Scripts
             };
         }
 
+        const int MarkParkedId = 0;
+        const int RollTailDownId = 1;
+
         private static ApproachDef With(string model, ApproachDef stage)
         {
             stage.AlternateModel = model;
+            return stage;
+        }
+
+        // One tick: stores a point far ahead where the nose of the parked plane points.
+        private ApproachDef MarkParked(double slope)
+        {
+            var stage = DeckStage();
+            stage.DesiredElevation = FarAhead * (slope - ParkedPitchSlope);
+            stage.End1Value = 0;
+            stage.EndEvent = StorePositionC;
+            stage.StoredEndType = StoredEndLocalPosition;
+            stage.ModelForwards = ModelOriginForwards;
+            stage.ModelMaximumAngleToRotate = 36000; // takes its attitude at once
             return stage;
         }
 
@@ -157,8 +195,9 @@ namespace Scripts
                 stage.StartEvent = StorePositionC; // a point far ahead of the bow, level with the deck and fixed to the ship
                 stage.StoredStartType = StoredStartLocalPosition;
                 stage.End1Value = 75;
-                stage.ModelForwards = ModelOriginForwards;
-                stage.ModelMaximumAngleToRotate = 36000; // takes its attitude at once
+                stage.ModelForwards = ModelStoredEndLocalPosition;
+                stage.StoredEndId = MarkParkedId;
+                stage.ModelMaximumAngleToRotate = 36000;
                 return stage;
             }
         }
@@ -206,7 +245,7 @@ namespace Scripts
         {
             var stage = StraightStage();
             stage.Forward = ForwardStoredStartLocalPosition;
-            stage.StoredStartId = 0; // RollTailDown
+            stage.StoredStartId = RollTailDownId;
             stage.Up = UpRelativeToShooter;
             stage.DesiredElevation = FarAhead * ParkedPitchSlope;
             stage.AccelMulti = accel;

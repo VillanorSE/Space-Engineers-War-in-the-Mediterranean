@@ -191,14 +191,43 @@ namespace Scripts
         // lets the landing round follow a plane that lived this long.
         const int SortieTicks = 10800;
         const int StopFighting = 1500, TurnToHeading = 600; // ticks before the end of that
-        const string LandingRound = "Re.2001 Landing";
         const double AirHeight = 170; // a target higher than this above ground or water is dogfought, a lower one strafed
         const double Forced = double.MaxValue; // a stage list entry with this always wins when its condition is met
 
         // The guns fire where the nose points, so the flying does the aiming. Its settings come from a simulation of WeaponCore's steering.
-        private AmmoDef Re2001Airborne => AirborneFighter("Re.2001 Fighter Airborne");
+        private AmmoDef Fighter(PlaneKind plane)
+        {
+            var stages = FighterStages(SortieTicks);
+            GoHomeAfter(stages, SortieTicks - StopFighting);
+            var fighter = Airborne(plane, stages.ToArray());
+            fighter.Fragment.Degrees = GunSpread;
+            fighter.Fragment.TimedSpawns = new TimedSpawnDef
+            {
+                Enable = true,
+                Interval = 1, // a step of the fire order every 2 ticks
+                MaxSpawns = 100000,
+                Proximity = GunRange, // a dogfight has its own, shorter limit: the aim check
+                PointAtTarget = false, // the rounds leave along the nose
+                PointType = Lead,
+            };
+            fighter.Pattern = FiredFromPlane(GunVolley, GunOrder());
+            return fighter;
+        }
 
-        private AmmoDef AirborneFighter(string name, int sortie = SortieTicks)
+        private static PatternDef FiredFromPlane(int perStep, params string[] rounds)
+        {
+            return new PatternDef
+            {
+                Patterns = rounds,
+                PatternSteps = perStep,
+                Mode = PatternDef.PatternModes.Fragment,
+                TriggerChance = 1f,
+                SkipParent = true,
+            };
+        }
+
+        // Also what the dive bomber's stages are made from, see WitM_CarrierElevator_DiveBomber.cs.
+        private List<ApproachDef> FighterStages(int sortie)
         {
             var list = new List<ApproachDef>
             {
@@ -288,12 +317,16 @@ namespace Scripts
             list.Add(BowAcross);
             list.Add(BowSwing(0));
             list.Add(BowSwing(1));
-            var stages = list.ToArray();
-            GoHomeAfter(stages, sortie - StopFighting);
+            return list;
+        }
+
+        // Any plane in the air, without its weapons.
+        private AmmoDef Airborne(PlaneKind plane, ApproachDef[] stages)
+        {
             return new AmmoDef
             {
                 AmmoMagazine = "Energy",
-                AmmoRound = name,
+                AmmoRound = plane.Airborne,
                 BaseDamage = 1f,
                 Mass = 0f,
                 Health = PlaneHealth + WreckHealth,
@@ -304,36 +337,18 @@ namespace Scripts
                 Sync = PlaneSync,
                 Fragment = new FragmentDef
                 {
-                    AmmoRound = LandingRound, // follows when the time is up; the guns are in the fire order below
+                    AmmoRound = plane.Landing, // follows when the time is up; what the plane fires or drops is in its Pattern
                     ArmWhenHit = true, // with timed spawns, WeaponCore sends the round above only with this on
                     Fragments = 1,
-                    Degrees = GunSpread,
-                    TimedSpawns = new TimedSpawnDef
-                    {
-                        Enable = true,
-                        Interval = 1, // a step of the fire order every 2 ticks
-                        MaxSpawns = 100000,
-                        Proximity = GunRange, // a dogfight has its own, shorter limit: the aim check
-                        PointAtTarget = false, // the rounds leave along the nose
-                        PointType = Lead,
-                    },
                 },
                 AreaOfDamage = new AreaOfDamageDef
                 {
-                    EndOfLife = new EndOfLifeDef { MinArmingTime = sortie }, // shot down before this: no landing
-                },
-                Pattern = new PatternDef
-                {
-                    Patterns = GunOrder(),
-                    PatternSteps = GunVolley,
-                    Mode = PatternDef.PatternModes.Fragment,
-                    TriggerChance = 1f,
-                    SkipParent = true,
+                    EndOfLife = new EndOfLifeDef { MinArmingTime = SortieTicks }, // shot down before this: no landing
                 },
                 Trajectory = new TrajectoryDef
                 {
                     Guidance = Smart,
-                    MaxLifeTime = sortie + 60,
+                    MaxLifeTime = SortieTicks + 60,
                     AccelPerSec = 15f,
                     DesiredSpeed = (float)LevelSpeed,
                     MaxTrajectory = 40000f, // metres flown, not range: a sortie at full speed is over 20 km
@@ -350,7 +365,7 @@ namespace Scripts
                     },
                     Approaches = stages,
                 },
-                AmmoGraphics = Crashing(PlaneGraphics(PlaneFlying)),
+                AmmoGraphics = Crashing(PlaneGraphics(plane.Flying)),
                 AmmoAudio = new AmmoAudioDef
                 {
                     TravelSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineFlying",
@@ -1162,18 +1177,19 @@ namespace Scripts
         }
 
         // Each of these stages may be the last of the fight. A dive or a burst that has begun is finished first.
-        private static void GoHomeAfter(ApproachDef[] stages, int ticks)
+        private static void GoHomeAfter(List<ApproachDef> stages, int ticks)
         {
             var last = new List<int> { HeightId, RunInId, AwayId, ChaseId, IgnoreId };
             for (int lap = 0; lap < Patrols.Length; lap++)
                 last.Add(LookStage(lap) - 1);
             foreach (var id in last)
             {
-                stages[id].EndCondition4 = Lifetime;
-                stages[id].End4Value = ticks;
+                var stage = stages[id];
+                stage.EndCondition4 = Lifetime;
+                stage.End4Value = ticks;
                 var next = new List<WeightedIdListDef> { Go(id == HeightId ? HomeAsternId : HeightId, end4: Forced) };
-                next.AddRange(stages[id].RestartList);
-                stages[id].RestartList = next.ToArray();
+                next.AddRange(stage.RestartList);
+                stages[id] = Branch(stage, next.ToArray());
             }
         }
 

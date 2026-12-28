@@ -21,8 +21,8 @@ namespace Scripts
                 Tag = PlaneTag,
                 ProjectileAmmoNames = new[]
                 {
-                    "Re.2001 Fighter", "Re.2001 Fighter Airborne",
-                    LandingRound,
+                    Re2001.Name, Re2001.Airborne, Re2001.Landing,
+                    V156.Name, V156.Airborne, V156.Landing,
                 },
             },
         };

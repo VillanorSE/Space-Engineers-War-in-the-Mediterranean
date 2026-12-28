@@ -77,10 +77,10 @@ namespace Scripts
         const int ClimbHomeId = 8;
         const int LineUpId = 9;
 
-        private AmmoDef Re2001Landing => new AmmoDef
+        private AmmoDef Landing(PlaneKind plane) => new AmmoDef
         {
             AmmoMagazine = "Energy",
-            AmmoRound = LandingRound,
+            AmmoRound = plane.Landing,
             BaseDamage = 1f,
             Mass = 0f,
             Health = PlaneHealth,
@@ -107,9 +107,9 @@ namespace Scripts
                     KeepAliveAfterTargetLoss = true,
                     IgnoreAntiSmarts = true,
                 },
-                Approaches = LandingStages(),
+                Approaches = LandingStages(plane),
             },
-            AmmoGraphics = PlaneGraphics(PlaneFlying, LandingLights),
+            AmmoGraphics = PlaneGraphics(plane.Empty, LandingLights),
             AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineFlying" },
         };
 
@@ -121,9 +121,9 @@ namespace Scripts
             return damage;
         }
 
-        private ApproachDef[] LandingStages()
+        private ApproachDef[] LandingStages(PlaneKind plane)
         {
-            var stages = new List<ApproachDef> { MarkStart, MarkStern, MarkLevel, MarkBow, MarkAttitude, Circuit, BehindShip, CircuitOn, ClimbHome };
+            var stages = new List<ApproachDef> { MarkStart, MarkStern, MarkLevel, MarkBow, MarkAttitude(plane.ParkedSlope), Circuit, BehindShip, CircuitOn, ClimbHome };
             stages.Add(Glide(BrakeFrom, 80, 300));
             var wheelsDown = stages.Count; // from the first braking step on
 
@@ -153,8 +153,8 @@ namespace Scripts
             }
             // Every stage names its model, see Aircraft.cs.
             for (int i = 0; i < stages.Count; i++)
-                stages[i] = With(i < wheelsDown ? PlaneFlying : PlaneRolling, stages[i]);
-            stages.Add(With(PlaneLanded, FadeOut(fade)));
+                stages[i] = With(i < wheelsDown ? plane.Empty : plane.RollingEmpty, stages[i]);
+            stages.Add(With(plane.Landed, FadeOut(fade)));
             return stages.ToArray();
         }
 
@@ -291,19 +291,16 @@ namespace Scripts
         }
 
         // One tick: the same, but where the nose of a parked plane points.
-        private ApproachDef MarkAttitude
+        private ApproachDef MarkAttitude(double slope)
         {
-            get
-            {
-                var stage = BehindLift(-FarAhead, FarAhead * ParkedPitchSlope);
-                stage.AccelMulti = 0;
-                stage.SpeedCapMulti = AlignSpeed;
-                stage.EndCondition1 = RelativeLifetime;
-                stage.End1Value = 1;
-                stage.EndEvent = StorePositionC;
-                stage.StoredEndType = StoredEndLocalPosition;
-                return stage;
-            }
+            var stage = BehindLift(-FarAhead, FarAhead * slope);
+            stage.AccelMulti = 0;
+            stage.SpeedCapMulti = AlignSpeed;
+            stage.EndCondition1 = RelativeLifetime;
+            stage.End1Value = 1;
+            stage.EndEvent = StorePositionC;
+            stage.StoredEndType = StoredEndLocalPosition;
+            return stage;
         }
 
         // Level around the ship, from wherever the fight ended, until it comes to the centre line.

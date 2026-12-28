@@ -1,0 +1,406 @@
+using System;
+using System.Collections.Generic;
+using static Scripts.Structure.WeaponDefinition;
+using static Scripts.Structure.WeaponDefinition.AmmoDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.AreaOfDamageDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.AreaOfDamageDef.AoeShape;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.AreaOfDamageDef.Falloff;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.CustomScalesDef.SkipMode;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DeformDef.DeformTypes;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.ShieldDef.ShieldType;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.EjectionDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.EjectionDef.SpawnType;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.EwarMode;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.EwarType;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.PushPullDef.Force;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.FragmentDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.PointTypes;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.FactionColor;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.PatternDef.PatternModes;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.ShapeDef.Shapes;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ConditionOperators;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Conditions;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.FwdRelativeTo;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ReInitCondition;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.RelativeTo;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StageEvents;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.UpRelativeTo;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelRelativeTo;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.GuidanceType;
+using static VRageRender.MyBillboard.BlendTypeEnum;
+
+namespace Scripts
+{
+    partial class Parts
+    {
+        // The dive bomber: circles the ship until it finds a target on the ground or water, climbs to 800 m, dives on it at 60 degrees, drops its
+        // one bomb 350 m away and pulls out. Then it circles the ship without the bomb until its time is up, and lands like the fighter.
+        // The bomb is not guided: it flies on the way the plane was going. The numbers come from a simulation of WeaponCore's steering, and the
+        // engine test in se-mod-production (tools/runbook/checks/carrier_elevator.py) checks the miss.
+        const double BombRunHeight = 800; // above the target
+        const double PushOverAt = 547; // from the target, seen from above
+        const double AimAbove = 15; // the nose points this far over the target: the bomb falls that much on its way down
+        const double TakeAimAt = 665, DropAt = 350; // to the target. How far it moves between the two says how far ahead to aim
+        const double RoomForBombRun = 1400, TurnBackToBomb = 2000; // to the target
+        const double DiveBomberPull = 6; // times 15 m/s2, to get the nose down
+        const double BomberPatrolReach = 1500; // to the ship: closer than this it can go straight onto its circle
+        static readonly Leg[] BomberTurns = { For(35, 1.2, 112), For(25, 1.8, 110), For(90, 2.4, 108), For(95, 2.4, 106) };
+        static readonly Leg[] BomberPullOuts = { For(30, 4, 136), For(30, 4, 130), For(30, 4, 124), For(90, 4, 118) };
+
+        // Its own stages follow the fighter's in the list. Those it does not need are left out at the end.
+        static int IdleId => BowAsternId + 4;
+        static int ReadyToBombId => IdleId + 1;
+        static int OverheadId => IdleId + 2;
+        static int StillThereId => IdleId + 3;
+        static int MarkPastId => IdleId + 4;
+        static int PushOverId => IdleId + 5;
+        static int TakeAimId => IdleId + 6;
+        static int LeadDiveId => IdleId + 7;
+        static int DropId => IdleId + 8;
+        static int BombedId => IdleId + 9; // pull-out without the bomb
+        static int BreakOffId => BombedId + BomberPullOuts.Length; // and with it
+        static int WithoutBomb => BreakOffId + BomberPullOuts.Length; // from here on, the way home once more: every stage has one model
+
+        private AmmoDef DiveBomber(PlaneKind plane)
+        {
+            var bomber = Airborne(plane, BomberStages(plane));
+            bomber.Fragment.TimedSpawns = new TimedSpawnDef { Enable = true, MaxSpawns = 1 }; // Drop is the only stage that lets go
+            bomber.Pattern = FiredFromPlane(1, DroppedBomb.AmmoRound);
+            return bomber;
+        }
+
+        private AmmoDef DroppedBomb
+        {
+            get
+            {
+                var bomb = WitM_Bomb_1000_HE;
+                bomb.AmmoMagazine = "Energy";
+                bomb.AmmoRound = bomb.TerminalName = "V-156 Bomb";
+                bomb.HardPointUsable = false;
+                bomb.Fragment.AdvOffset = Vector(x: 0, y: 0.49, z: 0.5); // where it hangs on the model
+                return bomb;
+            }
+        }
+
+        private ApproachDef[] BomberStages(PlaneKind plane)
+        {
+            var list = FighterStages(SortieTicks);
+
+            // Looking for a target. While enemy planes are about, WeaponCore finds only those, and the bomber leaves them alone.
+            for (int lap = 0; lap < Patrols.Length; lap++)
+            {
+                list[LookStage(lap) - 1] = KeepsCircling(list[LookStage(lap) - 1]);
+                var look = list[LookStage(lap)];
+                look.EndCondition2 = ReaquiredTarget; // has a target
+                look.End2Value = 0;
+                list[LookStage(lap)] = First(look, Go(HeightId, end2: Forced));
+            }
+            list[ToShipId] = KeepsCircling(list[ToShipId]);
+            list[HeightId] = Height(IdleId, DecideId);
+
+            // The way to the target.
+            list[DecideId] = FarEnough(AsternId, ExtendId);
+            for (int leg = 0; leg < BomberTurns.Length; leg++)
+                list[leg == 0 ? TurnId : TurnOnId + leg - 1] = BomberTurn(leg);
+            list[RunInId] = ClimbToBomb;
+            list[ExtendOnId] = ExtendToBomb;
+            GoHomeAfter(list, SortieTicks - StopFighting);
+
+            list.Add(Idle);
+            list.Add(FarEnough(OverheadId, HeightId));
+            list.Add(Overhead);
+            list.Add(Height(IdleId, MarkPastId));
+            list.Add(MarkPast);
+            list.Add(PushOver);
+            list.Add(TakeAim);
+            list.Add(LeadDive);
+            list.Add(Drop);
+            for (int leg = 0; leg < BomberPullOuts.Length; leg++)
+                list.Add(LevelOut(leg, BombedId, WithoutBomb + ClimbId, WithoutBomb + HeightId, WithoutBomb + FallId));
+            for (int leg = 0; leg < BomberPullOuts.Length; leg++)
+                list.Add(LevelOut(leg, BreakOffId, ClimbId, HeightId, FallId));
+            for (int id = 0; id < list.Count; id++)
+                list[id] = With(id >= DropId && id < BreakOffId ? plane.Empty : plane.Flying, list[id]);
+
+            for (int id = 0; id < IdleId; id++)
+                list.Add(With(plane.Empty, SecondCopy(list[id])));
+            for (int lap = 0; lap < Patrols.Length; lap++)
+            {
+                var look = list[WithoutBomb + LookStage(lap)];
+                look.StartEvent = DoNothing;
+                look.EndCondition2 = Ignore;
+                list[WithoutBomb + LookStage(lap)] = look;
+            }
+            list[WithoutBomb + HeightId] = Branch(list[WithoutBomb + HeightId], Go(WithoutBomb + HomeAsternId, end4: Forced), Go(WithoutBomb + BackId, 1));
+            return OnlyReachable(list);
+        }
+
+        // Without this it would break off its circle for every target it already knows of and cannot bomb.
+        private static ApproachDef KeepsCircling(ApproachDef stage)
+        {
+            stage.EndCondition1 = Ignore;
+            return stage;
+        }
+
+        // The same stage, going on to the second copies of the others. The ship's place and direction, stored at the start, stay where they are.
+        // A level turn to the ship ends in a turn to the target: no longer.
+        private static ApproachDef SecondCopy(ApproachDef stage)
+        {
+            return Renumbered(stage, id => (id == TurnOnId + 1 ? HeightId : id) + WithoutBomb, id => id == JoinId || id == LookId ? id : id + WithoutBomb);
+        }
+
+        private static ApproachDef Renumbered(ApproachDef stage, Func<int, int> next, Func<int, int> stored)
+        {
+            stage.StoredStartId = stored(stage.StoredStartId);
+            stage.StoredEndId = stored(stage.StoredEndId);
+            if (stage.RestartList != null)
+            {
+                var list = (WeightedIdListDef[])stage.RestartList.Clone();
+                for (int i = 0; i < list.Length; i++)
+                    list[i].ApproachId = next(list[i].ApproachId);
+                stage.RestartList = list;
+            }
+            return stage;
+        }
+
+        // Leaves out the stages that nothing leads to.
+        private static ApproachDef[] OnlyReachable(List<ApproachDef> all)
+        {
+            var place = new int[all.Count];
+            var open = new Stack<int>();
+            open.Push(0);
+            place[0] = 1;
+            while (open.Count > 0)
+            {
+                var next = all[open.Pop()].RestartList;
+                for (int i = 0; next != null && i < next.Length; i++)
+                {
+                    if (place[next[i].ApproachId] > 0)
+                        continue;
+                    place[next[i].ApproachId] = 1;
+                    open.Push(next[i].ApproachId);
+                }
+            }
+            var kept = new List<ApproachDef>();
+            for (int id = 0; id < place.Length; id++)
+            {
+                if (place[id] == 0)
+                    continue;
+                place[id] = kept.Count;
+                kept.Add(all[id]);
+            }
+            for (int i = 0; i < kept.Count; i++)
+                kept[i] = Renumbered(kept[i], id => place[id], id => place[id]);
+            return kept.ToArray();
+        }
+
+        // One tick: back onto its circle, or to the ship first?
+        private ApproachDef Idle
+        {
+            get
+            {
+                var stage = OneTick();
+                stage.PositionC = Shooter;
+                stage.EndCondition1 = DistanceFromPositionC;
+                stage.End1Value = NearShip;
+                stage.EndCondition3 = DistanceFromPositionC;
+                stage.End3Value = BomberPatrolReach;
+                return Branch(stage, Go(OverMarkId, end1: Forced), Go(PatrolId, end3: Forced), Go(BackAsternId, 1));
+            }
+        }
+
+        // One tick: far enough from the target for a bomb run?
+        private ApproachDef FarEnough(int yes, int no)
+        {
+            var stage = OneTick();
+            stage.LeadRotateElevatePositionC = false;
+            stage.EndCondition1 = EnemyTargetLoss;
+            stage.End1Value = 0.01;
+            stage.EndCondition3 = DistanceToTarget;
+            stage.End3Value = RoomForBombRun;
+            return Branch(stage, Go(HeightId, end1: Forced), Go(yes, end3: Forced), Go(no, 1));
+        }
+
+        // Four seconds of climbing turn towards the target.
+        private ApproachDef BomberTurn(int leg)
+        {
+            var stage = Toward(Fly(AtTarget(), BomberTurns[leg]), 3500, BombRunHeight + 200);
+            stage.EndCondition2 = EnemyTargetLoss;
+            stage.End2Value = 60;
+            PullUpBelow(ref stage, 40);
+            return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end2: Forced),
+                Go(leg < BomberTurns.Length - 1 ? TurnOnId + leg : RunInId, 1)), 3);
+        }
+
+        // Up to the height of the bomb run on the way to the target, at 14 to 24 degrees. When it gets there too high up or too close, it
+        // flies on past it and comes back.
+        private ApproachDef ClimbToBomb
+        {
+            get
+            {
+                var stage = Toward(Fly(AtTarget(), For(0, 2, 108)), 3500, 2 * BombRunHeight);
+                stage.PositionB = Surface;
+                stage.EndCondition1 = DesiredElevation; // this high or higher
+                stage.End1Value = 3 * BombRunHeight;
+                stage.ElevationTolerance = 2 * BombRunHeight + 10;
+                stage.EndCondition2 = DistanceFromTarget;
+                stage.End2Value = 1000;
+                return WhenShotDown(Branch(stage, Go(HeightId, end2: Forced), Go(ReadyToBombId, 1)), 3);
+            }
+        }
+
+        // Too close for a run: straight on, climbing, until there is room.
+        private ApproachDef ExtendToBomb
+        {
+            get
+            {
+                var stage = Toward(Fly(AtTarget(), For(1800, 2, 110)), 1500, BombRunHeight + 20);
+                stage.Forward = ForwardStoredStartPosition;
+                stage.StoredStartId = ExtendId;
+                stage.EndCondition2 = DistanceToTarget;
+                stage.End2Value = TurnBackToBomb;
+                PullUpBelow(ref stage, 40);
+                return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, 1)), 3);
+            }
+        }
+
+        // Straight at the point over the target.
+        private ApproachDef Overhead
+        {
+            get
+            {
+                var stage = OverTarget(BombRunHeight);
+                stage.AccelMulti = TurnPull;
+                stage.StartEvent = StorePositionA; // for MarkPast
+                stage.StoredStartType = Nothing;
+                stage.EndCondition1 = DistanceFromPositionC; // from the line straight up from the target
+                stage.End1Value = PushOverAt;
+                stage.EndCondition2 = EnemyTargetLoss;
+                stage.End2Value = 60;
+                stage.EndCondition4 = Lifetime;
+                stage.End4Value = SortieTicks - StopFighting;
+                stage.EndCondition5 = RelativeLifetime;
+                stage.End5Value = 1500;
+                return WhenShotDown(Branch(stage, Go(StillThereId, end1: Forced), Go(HeightId, 1)), 3);
+            }
+        }
+
+        // The goal is this far above the target, or below it.
+        private ApproachDef OverTarget(double height)
+        {
+            const double Lead = 2.5; // WeaponCore leads a raised goal by 2.3 m at least: straight up here, and taken off the height
+            var stage = AtTarget();
+            stage.LeadRotateElevatePositionC = true;
+            stage.Forward = ForwardRelativeToGravity;
+            stage.LeadDistance = Lead;
+            stage.DesiredElevation = height - Lead;
+            return stage;
+        }
+
+        // One tick, to store where the pull-out goes: 3 km on, the way it came, and 500 m up.
+        private ApproachDef MarkPast
+        {
+            get
+            {
+                var stage = OneTick();
+                stage.PositionC = PositionA;
+                stage.Up = UpStoredStartPosition; // back to where it began the run
+                stage.StoredStartId = OverheadId;
+                stage.DesiredElevation = -3150;
+                stage.Forward = ForwardRelativeToGravity;
+                stage.LeadDistance = 500;
+                stage.StartEvent = StorePositionC;
+                stage.StoredStartType = Nothing;
+                return Branch(stage, Go(PushOverId, 1));
+            }
+        }
+
+        private ApproachDef Diving(ApproachDef stage, double until, int next)
+        {
+            stage.AccelMulti = DiveBomberPull;
+            stage.SpeedCapMulti = Cap(DiveSpeed);
+            stage.ModelUp = ModelRelativeToGravity; // wings level all the way down
+            stage.EndCondition1 = DistanceFromTarget;
+            stage.End1Value = until;
+            stage.EndCondition2 = RelativeLifetime;
+            stage.End2Value = 400;
+            stage.EndCondition3 = EnemyTargetLoss;
+            stage.End3Value = 10;
+            return WhenShotDown(Branch(stage, Go(next, end1: Forced), Go(BreakOffId, 1)), 4);
+        }
+
+        private ApproachDef PushOver
+        {
+            get
+            {
+                var stage = Diving(OverTarget(AimAbove), TakeAimAt, TakeAimId);
+                PullUpBelow(ref stage, 200);
+                return First(stage, Go(BreakOffId, end5: Forced));
+            }
+        }
+
+        // One tick: stores the point as far below the target as the nose was pointing above it.
+        private ApproachDef TakeAim
+        {
+            get
+            {
+                var stage = Diving(OverTarget(-AimAbove), 0, LeadDiveId);
+                stage.AccelMulti = 0.1; // it does not steer there
+                stage.StartEvent = StorePositionC;
+                stage.StoredStartType = Nothing;
+                stage.EndCondition2 = RelativeLifetime;
+                stage.End2Value = 0;
+                return Branch(stage, Go(LeadDiveId, 1));
+            }
+        }
+
+        // The goal is as far beyond the target as the stored point is on this side of it. So it is above the target again, and ahead of a moving
+        // one by as much as that has moved since: about what it moves while the bomb falls.
+        private ApproachDef LeadDive => Diving(AheadOfTarget(), DropAt, DropId);
+
+        private ApproachDef AheadOfTarget()
+        {
+            var stage = AtTarget();
+            stage.PositionB = StoredStartPosition;
+            stage.StoredStartId = TakeAimId;
+            stage.Up = UpElevationDirection;
+            stage.Elevation = Target;
+            return stage;
+        }
+
+        // One tick. The bomb leaves at the start of it, at the speed and on the course of the plane.
+        private ApproachDef Drop
+        {
+            get
+            {
+                var stage = Diving(AheadOfTarget(), 0, BombedId);
+                stage.NoTimedSpawns = false;
+                stage.EndCondition2 = RelativeLifetime;
+                stage.End2Value = 0;
+                return Branch(stage, Go(BombedId, 1));
+            }
+        }
+
+        // 6 g, and down to climbing speed. A bomb dropped as above lets it level out about 80 m up.
+        private ApproachDef LevelOut(int leg, int first, int tooLow, int next, int shotDown)
+        {
+            var stage = Fly(FlightStage(), BomberPullOuts[leg]);
+            stage.PositionC = StoredStartPosition;
+            stage.StoredStartId = MarkPastId;
+            stage.Elevation = Nothing;
+            PullUpBelow(ref stage, 20);
+            return OnHealth(Branch(stage, Go(tooLow, end5: Forced), Go(leg < BomberPullOuts.Length - 1 ? first + leg + 1 : next, 1)), 3, HealthRemaining, WreckHealth, shotDown);
+        }
+    }
+}

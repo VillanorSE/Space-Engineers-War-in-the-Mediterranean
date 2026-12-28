@@ -119,8 +119,9 @@ namespace Scripts
                 Graphics = new HardPointParticleDef(),
             },
             Ammos = WithGuns(
-                CarrierAircraftRe2001,
-                Re2001Airborne, Re2001Landing),
+                TakeOff(Re2001), Fighter(Re2001), Landing(Re2001),
+                TakeOff(V156), DiveBomber(V156), Landing(V156),
+                DroppedBomb, WitM_Bomb_1000_HE_Core, WitM_Bomb_1000_HE_Frag),
             Animations = WitM_CarrierElevatorAnimations,
         };
     }
