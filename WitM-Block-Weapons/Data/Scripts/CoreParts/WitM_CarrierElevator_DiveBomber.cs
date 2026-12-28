@@ -45,13 +45,13 @@ namespace Scripts
     partial class Parts
     {
         // The dive bomber: circles the ship until it finds a target on the ground or water, climbs to 800 m, dives on it at 60 degrees, drops its
-        // one bomb 350 m away and pulls out. Then it circles the ship without the bomb until its time is up, and lands like the fighter.
+        // one bomb 350 m away and pulls out. Its rear gunner (WitM_CarrierElevator_RearGun.cs) fires at what comes up behind it. Then it circles the ship without the bomb until its time is up, and lands like the fighter.
         // The bomb is not guided: it flies on the way the plane was going. The numbers come from a simulation of WeaponCore's steering, and the
         // engine test in se-mod-production (tools/runbook/checks/carrier_elevator.py) checks the miss.
         const double BombRunHeight = 800; // above the target
         const double PushOverAt = 547; // from the target, seen from above
         const double AimAbove = 15; // the nose points this far over the target: the bomb falls that much on its way down
-        const double TakeAimAt = 665, DropAt = 350; // to the target. How far it moves between the two says how far ahead to aim
+        const double TakeAimAt = 672, DropAt = 357; // to the target. The bomb leaves 3 ticks later, 350 m away. How far it moves between the two says how far ahead to aim
         const double RoomForBombRun = 1400, TurnBackToBomb = 2000; // to the target
         const double DiveBomberPull = 6; // times 15 m/s2, to get the nose down
         const double BomberPatrolReach = 1500; // to the ship: closer than this it can go straight onto its circle
@@ -75,9 +75,41 @@ namespace Scripts
         private AmmoDef DiveBomber(PlaneKind plane)
         {
             var bomber = Airborne(plane, BomberStages(plane));
-            bomber.Fragment.TimedSpawns = new TimedSpawnDef { Enable = true, MaxSpawns = 1 }; // Drop is the only stage that lets go
-            bomber.Pattern = FiredFromPlane(1, DroppedBomb.AmmoRound);
+            // The rear gunner and the bomb rack always go together, but the rack lets its bomb go only at the end of a dive.
+            bomber.Fragment.TimedSpawns = new TimedSpawnDef
+            {
+                Enable = true, Interval = GunnerTicks - 1, MaxSpawns = 100000, GroupSize = GunnerBurst, GroupDelay = GunnerRest,
+            };
+            bomber.Pattern = FiredFromPlane(2, GunnerOf(plane), BombRackName);
             return bomber;
+        }
+
+        const string BombRackName = "V-156 Bomb Rack";
+
+        // Rides along for 6 ticks and drops the bomb if the target is less than 380 m away, within 20 degrees of the nose, and so far below that
+        // it takes a dive of 30 degrees or more to be pointed at it: that is only so in the Drop stage. There is one bomb because the plane pulls
+        // out without its gunner, and so without a rack, until the target is well off the nose.
+        private AmmoDef BombRack
+        {
+            get
+            {
+                var above = OneTick(); // is the plane in a ball of 200 m radius, 320 m above the target?
+                above.LeadRotateElevatePositionC = false;
+                above.LeadRotateElevatePositionB = true;
+                above.Forward = ForwardRelativeToGravity;
+                above.LeadDistance = 320;
+                above.EndCondition1 = DistanceFromPositionB;
+                above.End1Value = 200;
+                above.EndCondition3 = EnemyTargetLoss;
+                above.End3Value = 0.01;
+                above = Branch(above, Go(2, end3: Forced), Go(1, end1: Forced), Go(2, 1));
+                var rack = Rider(BombRackName, 6, DroppedBomb.AmmoRound, new[] { above, OpenFire, HoldFire });
+                rack.Fragment.TimedSpawns = new TimedSpawnDef
+                {
+                    Enable = true, StartTime = 3, Interval = 1, MaxSpawns = 1, Proximity = 380, PointType = Direct, DirectAimCone = 20,
+                };
+                return rack;
+            }
         }
 
         private AmmoDef DroppedBomb
@@ -132,6 +164,15 @@ namespace Scripts
                 list.Add(LevelOut(leg, BreakOffId, ClimbId, HeightId, FallId));
             for (int id = 0; id < list.Count; id++)
                 list[id] = With(id >= DropId && id < BreakOffId ? plane.Empty : plane.Flying, list[id]);
+
+            // The gunner is always at work, but for the last of the dive, the first second of the pull-out, and a wreck.
+            for (int id = 0; id < list.Count; id++)
+            {
+                var stage = list[id];
+                stage.NoTimedSpawns = id == FallId || id == TakeAimId || id == LeadDiveId || id == BombedId || id == BombedId + 1
+                    || id == BreakOffId || id == BreakOffId + 1;
+                list[id] = stage;
+            }
 
             for (int id = 0; id < IdleId; id++)
                 list.Add(With(plane.Empty, SecondCopy(list[id])));
@@ -385,7 +426,6 @@ namespace Scripts
             get
             {
                 var stage = Diving(AheadOfTarget(), 0, BombedId);
-                stage.NoTimedSpawns = false;
                 stage.EndCondition2 = RelativeLifetime;
                 stage.End2Value = 0;
                 return Branch(stage, Go(BombedId, 1));

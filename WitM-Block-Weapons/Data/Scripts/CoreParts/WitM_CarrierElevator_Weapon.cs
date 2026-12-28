@@ -88,7 +88,7 @@ namespace Scripts
                 PartName = _lift.Name,
                 AimingTolerance = 180f,
                 AimLeadingPrediction = Off,
-                Ui = new UiDef { DisableSupportingPD = true },
+                Ui = new UiDef { DisableSupportingPD = false }, // off, it sees no enemy that attacks its planes instead of the ship
                 Ai = new AiDef { TrackTargets = false, OverrideLeads = true },
                 HardWare = new HardwareDef
                 {
@@ -121,7 +121,7 @@ namespace Scripts
             Ammos = WithGuns(
                 TakeOff(Re2001), Fighter(Re2001), Landing(Re2001),
                 TakeOff(V156), DiveBomber(V156), Landing(V156),
-                DroppedBomb, WitM_Bomb_1000_HE_Core, WitM_Bomb_1000_HE_Frag),
+                BombRack, DroppedBomb, WitM_Bomb_1000_HE_Core, WitM_Bomb_1000_HE_Frag),
             Animations = WitM_CarrierElevatorAnimations,
         };
     }

@@ -76,6 +76,7 @@ namespace Scripts
                 ammos.Add(OnPlane(Incendiary(gun.Round()), gun, BeltNames[2]));
                 ammos.Add(MuzzleFlash(gun));
             }
+            ammos.AddRange(RearGun(V156, 2.4, 3.92));
             ammos.Add(EmptyRound(NoShot));
             return ammos.ToArray();
         }

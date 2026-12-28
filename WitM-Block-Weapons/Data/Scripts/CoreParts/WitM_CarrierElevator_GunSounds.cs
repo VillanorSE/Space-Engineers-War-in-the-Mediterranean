@@ -59,8 +59,8 @@ namespace WitM_CarrierElevator
             if (!_rounds.TryGetValue(round, out sound))
             {
                 if (!round.EndsWith(" Flash"))
-                    sound.Gun = round.Contains(" Wing Gun ") ? _wing : round.Contains(" Nose Gun ") ? _nose : null;
-                sound.Leads = round.Contains(" Left ");
+                    sound.Gun = round.Contains(" Wing Gun ") || round.Contains(" Rear Gun ") ? _wing : round.Contains(" Nose Gun ") ? _nose : null;
+                sound.Leads = !round.Contains(" Right ");
                 _rounds[round] = sound;
             }
             if (sound.Gun != null)
