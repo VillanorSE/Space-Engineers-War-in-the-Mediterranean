@@ -128,15 +128,17 @@ namespace Scripts
             return lines;
         }
 
-        // The spiral for 75 and 76 mm guns: bigger pictures, tinted like the 16 above.
-        private static readonly string[] ShellSpiral = { "WitM_ShellSpiral_0", "WitM_ShellSpiral_1", "WitM_ShellSpiral_2", "WitM_ShellSpiral_3", "WitM_ShellSpiral_4", "WitM_ShellSpiral_5", "WitM_ShellSpiral_6", "WitM_ShellSpiral_7" };
+        // 75 and 76 mm guns: 16 pictures of a flame streaming back with a turning spiral in it, one a tick, in this order and round again.
+        private static readonly string[] FlameSpiral = { "WitM_FlameSpiral_0", "WitM_FlameSpiral_1", "WitM_FlameSpiral_2", "WitM_FlameSpiral_3", "WitM_FlameSpiral_4", "WitM_FlameSpiral_5", "WitM_FlameSpiral_6", "WitM_FlameSpiral_7", "WitM_FlameSpiral_8", "WitM_FlameSpiral_9", "WitM_FlameSpiral_10", "WitM_FlameSpiral_11", "WitM_FlameSpiral_12", "WitM_FlameSpiral_13", "WitM_FlameSpiral_14", "WitM_FlameSpiral_15" };
 
         internal static LineDef WitM_ShellLines(float length, float width, Vector4 color, TrailDef smoke)
         {
             var lines = WitM_TracerLines(length, width, color, smoke);
+            lines.ColorVariance = new Randomize(); // random every tick, which would hide the movement
             lines.WidthVariance = new Randomize();
             lines.DropParentVelocity = false;
-            lines.Tracer.Textures = ShellSpiral;
+            lines.Tracer.Textures = FlameSpiral;
+            lines.Tracer.TextureMode = Cycle;
             return lines;
         }
 

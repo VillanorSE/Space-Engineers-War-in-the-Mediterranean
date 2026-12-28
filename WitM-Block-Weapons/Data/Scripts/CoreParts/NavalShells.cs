@@ -61,8 +61,9 @@ namespace Scripts
         private static readonly float[] Width = { 0.8f, 1.1f, 1.5f, 2.2f };
         private static readonly float[] SmokeWidth = { 1.2f, 1.8f, 2.4f, 4f };
         private static readonly int[] SmokeTicks = { 15, 15, 20, 35 };       // 1/60 s of flight; each tick is one more line to draw
-        // The burning shell: 8 pictures, and each tick shows one of them at random.
-        private static readonly string[] Flame = { "WitM_ShellFlame_0", "WitM_ShellFlame_1", "WitM_ShellFlame_2", "WitM_ShellFlame_3", "WitM_ShellFlame_4", "WitM_ShellFlame_5", "WitM_ShellFlame_6", "WitM_ShellFlame_7" };
+        // The burning shell: 16 pictures of a flame streaming back from the nose, one a tick, in this order and round again.
+        // No ColorVariance or WidthVariance on these lines: they change at random every tick and would hide the movement.
+        private static readonly string[] Flame = { "WitM_ShellFlame_0", "WitM_ShellFlame_1", "WitM_ShellFlame_2", "WitM_ShellFlame_3", "WitM_ShellFlame_4", "WitM_ShellFlame_5", "WitM_ShellFlame_6", "WitM_ShellFlame_7", "WitM_ShellFlame_8", "WitM_ShellFlame_9", "WitM_ShellFlame_10", "WitM_ShellFlame_11", "WitM_ShellFlame_12", "WitM_ShellFlame_13", "WitM_ShellFlame_14", "WitM_ShellFlame_15" };
         // ===========================
 
         internal const int Dual = 0, Medium = 1, Heavy = 2, Battleship = 3;
@@ -186,7 +187,7 @@ namespace Scripts
                     Width = Width[size],
                     Color = colour ?? HE,
                     Textures = Flame,
-                    TextureMode = Texture.Chaos,
+                    TextureMode = Texture.Cycle,
                 },
                 Trail = new TrailDef
                 {

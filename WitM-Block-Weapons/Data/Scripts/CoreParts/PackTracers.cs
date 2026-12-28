@@ -1,5 +1,5 @@
 // The Workshop's guns up to 47 mm: the same spiral tracers, colours and flying sparks as WitM's own guns (WitM_Tracers.cs).
-// Also the SC75-40 and the 75 mm aircraft cannon (bigger spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
+// Also the SC75-40 and the 75 mm aircraft cannon (flame with a spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
 // Looks only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
 using VRageMath;
