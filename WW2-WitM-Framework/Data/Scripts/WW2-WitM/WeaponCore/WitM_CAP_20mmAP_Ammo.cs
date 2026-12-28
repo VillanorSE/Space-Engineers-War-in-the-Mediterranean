@@ -342,12 +342,13 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "WitM_Incendiary_Hit",
+                        Name = "WitM_HMG_Hit",
                         ApplyToShield = true,
-                        Offset = Vector(x: 0, y: 0, z: 0),
+                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
                         {
-                            Scale = 1,
+                            Scale = 0.4f,
+                            MaxDistance = 3000,
                             HitPlayChance = 1f,
                         },
                     },

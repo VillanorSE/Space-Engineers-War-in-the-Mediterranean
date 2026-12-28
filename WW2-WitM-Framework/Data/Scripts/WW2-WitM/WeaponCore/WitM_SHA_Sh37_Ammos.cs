@@ -307,13 +307,14 @@ namespace Scripts
 					},
 					Hit = new ParticleDef
 					{
-						Name = "AWGClass1APSparks",
+						Name = "WitM_37mm_Hit",
 						ApplyToShield = true,
-						Offset = Vector(x: 0, y: 0, z: 0),
+						Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
 						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
 						Extras = new ParticleOptionDef
 						{
-							Scale = 0.27f,
+							Scale = 1f,
+							MaxDistance = 3000,
 							HitPlayChance = 1f,
 						},
 					},

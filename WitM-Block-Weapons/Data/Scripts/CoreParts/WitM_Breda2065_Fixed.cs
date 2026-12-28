@@ -226,7 +226,7 @@ namespace Scripts {
             },
             Ammos = new[] {
                 YtD_SC20_AP_ammo, YtD_SC20_AP_Plain, // the SC20-37's rounds (WitM_YtD_SC20-37_Ammo.cs): fed by WitM_Ammo_20mm
-				YtD_SC20_HE_ammo, YtD_SC20_HE_Plain, YtD_CC30_Secondary,
+				YtD_SC20_HE_ammo, YtD_SC20_HE_Plain, WitM_20mm_Fragment,
                 //AmmoType2, // Must list all primary, shrapnel, and pattern ammos.
             },
             //Animations = Weapon75_Animation,

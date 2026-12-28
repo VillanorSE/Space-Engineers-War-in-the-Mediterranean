@@ -188,7 +188,7 @@ namespace Scripts
 					//.Exponential drops off exponentially.  Does not scale to max radius
 					ArmOnlyOnHit = false, // Detonation only is available, After it hits something, when this is true. IE, if shot down, it won't explode.
 					MinArmingTime = 100, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
-					NoVisuals = false,
+					NoVisuals = true,
 					NoSound = true,
 					ParticleScale = 1,
 					CustomParticle = "Smoke_Autocannon", // Particle SubtypeID, from your Particle SBC
@@ -500,7 +500,7 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "WitM_20mm_Hit", 0.8f, 0.5f, 3000),
+				Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "WitM_20mm_Hit", 0.4f, 0.5f, 3000),
 				Lines = WitM_TracerLines(21f, 0.22f, 0.018f, Color(red: 15.69f, green: 31.67f, blue: 7.7f, alpha: 1f), WaveCalm, 0),
 			},
 			AmmoAudio = new AmmoAudioDef
@@ -556,7 +556,7 @@ namespace Scripts
 			},
 			Fragment = new FragmentDef // Formerly known as Shrapnel. Spawns specified ammo fragments on projectile death (via hit or detonation).
 			{
-				AmmoRound = "30mm Fragmentation", // AmmoRound field of the ammo to spawn.
+				AmmoRound = "20mm Fragmentation", // AmmoRound field of the ammo to spawn.
 				Fragments = 30, // Number of projectiles to spawn.
 				Degrees = 360, // Cone in which to randomise direction of spawned projectiles.
 				Reverse = false, // Spawn projectiles backward instead of forward.
@@ -667,7 +667,7 @@ namespace Scripts
 					NoVisuals = false,
 					NoSound = true,
 					ParticleScale = 1,
-					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
+					CustomParticle = "WitM_20mm_HE_Hit", // Particle SubtypeID, from your Particle SBC
 					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
 					Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
@@ -719,7 +719,7 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "WitM_20mm_Hit", 0.8f, 0.5f, 3000),
+				Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "", 1f, 1f, 3000), // EndOfLife plays the burst
 				Lines = WitM_TracerLines(21f, 0.22f, 0.018f, Color(red: 15.69f, green: 31.67f, blue: 7.7f, alpha: 1f), WaveCalm, 0),
 			},
 			AmmoAudio = new AmmoAudioDef

@@ -184,6 +184,18 @@ namespace Scripts
             return ammo;
         }
 
+        // The fragments of 20 mm HE rounds: the 30 mm ones without their own flash, as the round's burst is the picture.
+        private AmmoDef WitM_20mm_Fragment
+        {
+            get
+            {
+                var ammo = YtD_CC30_Secondary;
+                ammo.AmmoRound = "20mm Fragmentation";
+                ammo.AreaOfDamage.EndOfLife.NoVisuals = true;
+                return ammo;
+            }
+        }
+
         // How far a round flies is set by its flight time. MaxTrajectory cannot do it: WeaponCore also takes the slope of the
         // damage over distance and the targeting distance from it. RangeVariance lifts that limit for the flight alone.
         private TrajectoryDef WitM_Reach(float meters, TrajectoryDef path)

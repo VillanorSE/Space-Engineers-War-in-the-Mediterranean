@@ -144,7 +144,7 @@ namespace Scripts {
                     },
                     Effect2 = new ParticleDef
                     {
-                        Name = "WitM_Muzzle_37mm",
+                        Name = "WitM_130mm_Flash",
                         Color = Color(red: 10, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -152,9 +152,9 @@ namespace Scripts {
                         {
                             Loop = false,
                             Restart = false,
-                            MaxDistance = 100,
-                            MaxDuration = 0.3f,
-                            Scale = 0.3f,
+                            MaxDistance = 1200,
+                            MaxDuration = 0,
+                            Scale = 0.7f,
                         },
                     },
                     
