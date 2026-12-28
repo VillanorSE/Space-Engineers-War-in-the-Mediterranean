@@ -46,7 +46,7 @@ namespace Scripts
     {
         // The airborne fighter: circles the ship, looks for a target every 3 seconds and attacks what it finds.
         // On the ground or water: level turn, run in 330 m up, dive from 1,500 m out, with the trigger held from 900 m, pull up at 300 m, fly on, again.
-        // In the air: turn to the target, chase it, fire in bursts of 1 to 3 seconds, pull up over it from 110 m, fly past, again.
+        // In the air: turn to the target, chase it, fire in bursts of 1 to 3 seconds, settle behind it, pull up over it from 60 m, turn back at once, again.
         // When its time is up it goes home: WitM_CarrierElevator_Landing.cs.
         const int JoinId = 0;
         const int PatrolId = 1;
@@ -75,8 +75,7 @@ namespace Scripts
         const int BurstRetargetId = 24;
         const int HomeHeadingId = 25;
         const int RestId = 26;
-        const int MoreBurstId = 27; // three stages for each further part of a burst: burst, aim check, new block
-        static int PlanesFirstId => BurstStage(BurstParts.Length - 1) + 1; // after the burst stages
+        const int PlanesFirstId = 27;
         static int HeightAgainId => PlanesFirstId + 1;
         static int DiveOnId => HeightAgainId + 1; // the rest of the dive, of the firing pass and of the pull-up, see Steps
         static int FireOnId => DiveOnId + DiveIns.Length - 1;
@@ -116,6 +115,10 @@ namespace Scripts
         static int BowAsternId => HomeMarkId + 1; // the last turn, along the deck
         static int LingerId => BowAsternId + 4; // straight on for a moment before the first look
         static int HandOverId => LingerId + 2;
+        static int FollowId => HandOverId + 1; // behind an enemy plane, one for each of the Gaps
+        static int FireId => FollowId + Gaps.Length; // the same with the guns on
+        static int LookAheadId => FireId + Gaps.Length; // on the way in to a target on the ground
+        static int LastFighterId => LookAheadId + 1;
 
         // The player-built Re.2001 flies 120 m/s level and 140 in a steep dive. WeaponCore gives a plane nothing for diving, and goes from
         // one speed limit to the next at once. So the dive and the pull-up are cut into steps, each a little faster or slower.
@@ -148,16 +151,18 @@ namespace Scripts
         const double SavePull = 12; // only to get out of a steep dive near the ground: at 8, one plane in ten hit the water
         static readonly Leg[] Turns = { For(35, 1.5, 116), For(20, 2.2, 113), For(90, TurnPull, 109), For(95, TurnPull, 106) };
         static readonly Leg[] Swings = { For(35, 1.5, 115), For(110, TurnPull, 110) };
-        static readonly Leg[] RunIns = { For(40, TurnPull, 110), For(40, TurnPull, 114), For(40, TurnPull, 117), For(0, TurnPull, LevelSpeed) };
+        static readonly Leg[] RunIns = { For(40, TurnPull, 110), For(40, TurnPull, 114), For(40, TurnPull, 117), For(LookAgainTicks, TurnPull, LevelSpeed) };
         static readonly Leg[] AirTurns = { For(35, 1, 117), For(15, 2.5, 114), For(35, HardPull, 111), For(35, HardPull, 106), For(30, HardPull, 101) };
-        static readonly Leg[] FlyPasts = { For(35, HardPull, 108), For(30, 3, 110), For(40, 3, 113), For(30, 3, 115) };
+        static readonly Leg[] FlyPasts = { For(20, HardPull, 108), For(5, 3, 112) }; // short: it comes back around at once
         static readonly Leg SaveLeg = For(8, SavePull, 113);
         static readonly Leg[] ClimbOns = { For(40, 1.5, 114), For(60, TurnPull, 114), For(60, TurnPull, 115), For(80, TurnPull, 116) };
-        static readonly Leg[] Closes = { For(40, 1, 112), For(30, 3, 116), For(600, 3, LevelSpeed), For(20, 3, 114) }; // the last one eases off again
+        // Rolls in, turns hard until the target is ahead again, then catches up. The last one eases off.
+        static readonly Leg[] Closes = { For(15, 1, 112), For(180, HardPull, 100), For(600, 3, LevelSpeed), For(20, 3, 114) };
         static readonly Leg[] Breaks = { For(25, 1.5, 112), For(40, HardPull, 107), For(40, HardPull, 102) };
-        const double TooClose = 110, ClearAbove = 150; // metres to a target in the air, and over it
+        const double TooClose = 60, ClearAbove = 150; // metres to a target in the air, and over it
         const double ChaseSpeed = 106; // while it turns after its target. With the nose on it, it hardly turns, and wins speed back:
-        const double BurstSpeed = 112, LongBurstSpeed = 117;
+        // Behind an enemy plane it slows down in time and stays there, up to so many metres each. At one speed it flew past a bomber after a second or two.
+        static readonly Step[] Gaps = { Until(260, 80), Until(360, 94), Until(460, 106), Until(double.MaxValue, 117) };
         const double FarBehind = 600, CloseEnough = 450; // metres to the target: from farther than the first it catches up, to the second
 
         // Patrol: metres above the ship and radius. It stays with one for some time, then drifts to another. All of them are above
@@ -193,10 +198,10 @@ namespace Scripts
         const double NearShip = 450; // metres: closer than this it flies on over the ship, and circles from the other side
         const double DivePull = 6; // times 15 m/s2: gets the nose on the target before the guns open up
         const double DiveFloor = 90; // metres above the ground: lower than this in a dive it lets go and pulls up
-        // Dogfights: a burst is 1 to 3 seconds. It is made of parts, with an aim check after each but the last, and the
-        // plane may also let go early by chance. Then the trigger rests.
-        static readonly int[] BurstParts = { 60, 40, 40, 40 };
-        const int TriggerRest = 40;
+        // Dogfights: a burst is 1 to 3 seconds, now and then longer. After every second of it the plane checks its aim, and one time in two it lets go.
+        // Then the trigger rests.
+        const int BurstTicks = 60, TriggerRest = 40;
+        const int LookAgainTicks = 120; // so long a plane on its way to a target on the ground flies before it looks for enemy planes again
 
         // Every fighter is up for the same time, target or not. That keeps one that is shot down from landing: WeaponCore only
         // lets the landing round follow a plane that lived this long. A bomber that has dropped its bomb goes home at once, see HandOver.
@@ -244,19 +249,10 @@ namespace Scripts
             {
                 Join, Patrol(0), Look(0), Height(AirTurnId, PlanesFirstId),
                 Decide, Turn(0), RunIn(0), Dive(0), PullOut(0), Away, SteepClimb,
-                AirTurn(0), Chase, AimCheck, Burst(0), Mark, FlyPast(0), FlyFarther,
-                IgnoreTarget, Wandering(Home(sortie)), AimAgain(0),
+                AirTurn(0), Chase, AimCheck, Gap(FireId, true), Mark, FlyPast(0), FlyFarther,
+                IgnoreTarget, Wandering(Home(sortie)), AimAgain,
                 DiveIn(0), Diving(Retarget(DiveCheckId)), Diving(DiveCheck), Retarget(AimAgainId), HomeHeading(sortie), Rest,
             };
-            for (int part = 1; part < BurstParts.Length; part++)
-            {
-                list.Add(Burst(part));
-                if (part < BurstParts.Length - 1)
-                {
-                    list.Add(AimAgain(part));
-                    list.Add(Retarget(MoreBurstId + part * 3 - 2));
-                }
-            }
             // Before every strafing pass it looks again: WeaponCore keeps a plane on its first ground target for good, and it
             // would never turn to an enemy plane that comes later. The search takes planes first, and else the same grid.
             list.Add(Retarget(HeightAgainId, false));
@@ -269,7 +265,7 @@ namespace Scripts
                 list.Add(PullOut(i));
             for (int i = 0; i < SlowDownSteps; i++)
                 list.Add(SlowDown(sortie, i));
-            list.Add(ChaseOn);
+            list.Add(Gap(FollowId, false));
             for (int i = 1; i < Turns.Length; i++)
                 list.Add(Turn(i));
             for (int i = 1; i < RunIns.Length; i++)
@@ -331,6 +327,12 @@ namespace Scripts
             list.Add(Linger(0));
             list.Add(Linger(1));
             list.Add(HandOver);
+            for (int gap = 0; gap < Gaps.Length; gap++)
+                list.Add(Follow(gap));
+            for (int gap = 0; gap < Gaps.Length; gap++)
+                list.Add(Burst(gap));
+            list.Add(Retarget(LookAheadId + 1, false));
+            list.Add(Height(AirTurnId, RunOnId + RunIns.Length - 2));
             return list;
         }
 
@@ -676,14 +678,15 @@ namespace Scripts
         // Straight at the target, winning speed back.
         private ApproachDef RunIn(int leg)
         {
+            // The last leg repeats, and looks for enemy planes each time: also a target that was low when it was found can be a plane, just taking off.
             var last = leg == RunIns.Length - 1;
             var stage = Toward(Fly(AtTarget(), RunIns[leg]), 800, RunInHeight + 10);
-            stage.EndCondition2 = last ? EnemyTargetLoss : RelativeLifetime;
-            stage.End2Value = last ? 60 : RunIns[leg].Ticks;
+            stage.EndCondition2 = RelativeLifetime;
+            stage.End2Value = RunIns[leg].Ticks;
             stage.EndCondition1 = DistanceFromTarget;
             stage.End1Value = RunInEnd;
             PullUpBelow(ref stage, 90);
-            return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(DiveInId, end1: Forced), Go(last ? LookId : RunOnId + leg, 1)), 3);
+            return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(DiveInId, end1: Forced), Go(last ? LookAheadId : RunOnId + leg, 1)), 3);
         }
 
         // In the target's direction, for a point this far ahead of the plane and this high above the ground there. The ground curves
@@ -794,7 +797,6 @@ namespace Scripts
             {
                 var stage = RoomForRun(BeyondTarget());
                 stage.DesiredElevation = 400;
-                stage.End2Value = 720; // a plane that ran past its goal here looped down to it: decide again well before that
                 return WhenHit(stage, 3, HitLeavingId);
             }
         }
@@ -834,7 +836,7 @@ namespace Scripts
             stage.EndCondition1 = DistanceToTarget;
             stage.End1Value = TurnBack;
             stage.EndCondition2 = RelativeLifetime;
-            stage.End2Value = 1800;
+            stage.End2Value = LookAgainTicks; // then it looks for enemy planes, and goes on if there are none
             PullUpBelow(ref stage, 40);
             return Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, 1));
         }
@@ -955,13 +957,29 @@ namespace Scripts
             }
         }
 
-        private ApproachDef ChaseOn
+        // One tick: how far ahead is it?
+        private ApproachDef Gap(int stages, bool firing)
         {
-            get
+            var stage = HoldWings(ChaseStage(0));
+            stage.NoTimedSpawns = !firing;
+            if (firing)
             {
-                var stage = ChaseStage(4); // checks its aim 9 times a second
-                return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(AimCheckId, 1)), 4);
+                stage.StartEvent = StorePositionA; // for the next check
+                stage.StoredStartType = Nothing;
             }
+            stage.EndCondition2 = DistanceFromTarget;
+            stage.End2Value = Gaps[0].Until;
+            stage.EndCondition3 = DistanceFromTarget;
+            stage.End3Value = Gaps[1].Until;
+            stage.EndCondition4 = DistanceFromTarget;
+            stage.End4Value = Gaps[2].Until;
+            return Branch(stage, Go(ClimbId, end5: Forced), Go(stages, end2: 1000), Go(stages + 1, end3: 100), Go(stages + 2, end4: 10), Go(stages + 3, 1));
+        }
+
+        private ApproachDef Follow(int gap)
+        {
+            var stage = ChaseStage(4, Math.Min(ChaseSpeed, Gaps[gap].Speed)); // checks its aim 9 times a second
+            return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(AimCheckId, 1)), 4);
         }
 
         // One tick. Up is the line back along the flight path, so the distance to C is how far the nose points past the
@@ -979,17 +997,14 @@ namespace Scripts
         }
 
         // The same while firing, and less strict, so a burst does not end when the target sits on the edge.
-        private ApproachDef AimAgain(int part)
+        private ApproachDef AimAgain
         {
-            var stage = Chasing(AimStage(BurstStage(part), 175, 18, BurstStage(part + 1), RestId));
-            stage.NoTimedSpawns = false;
-            return stage;
-        }
-
-        // Where a part of a burst is in the stage list. Its aim check and its search for a new block follow it, except for the first.
-        private static int BurstStage(int part)
-        {
-            return part == 0 ? BurstId : MoreBurstId + (part - 1) * 3;
+            get
+            {
+                var stage = Chasing(AimStage(BurstId, 175, 18, BurstId, RestId));
+                stage.NoTimedSpawns = false;
+                return stage;
+            }
         }
 
         // The plane does not pull while it checks its aim, and it banks by its pull. So the wings dipped with every check, and
@@ -1034,21 +1049,14 @@ namespace Scripts
             return Branch(stage, Go(bad, end1: Forced), Go(bad, end4: Forced), Go(good, end2: Forced), Go(bad, 1));
         }
 
-        private ApproachDef Burst(int part)
+        private ApproachDef Burst(int gap)
         {
-            var stage = ChaseStage(BurstParts[part], part == 0 ? BurstSpeed : LongBurstSpeed);
+            var stage = ChaseStage(BurstTicks, Gaps[gap].Speed);
             stage.NoTimedSpawns = false;
-            stage.StartEvent = StorePositionA; // for the next check
-            stage.StoredStartType = Nothing;
             stage = WhenShotDown(stage, 3); // no check for a lost target: then no round leaves, and it looks for a new one
-            if (part == BurstParts.Length - 1)
-                return Then(stage, Go(ClimbId, end5: Forced), Go(MarkId, end2: Forced), Go(RestId, 1));
             stage.EndCondition4 = SinceTimedSpawn;
             stage.End4Value = Stalled;
-            var check = part == 0 ? AimAgainId : BurstStage(part) + 1;
-            var retarget = part == 0 ? BurstRetargetId : BurstStage(part) + 2;
-            return Then(stage, Go(ClimbId, end5: Forced), Go(MarkId, end2: Forced),
-                Go(retarget, end4: Forced), GoRandom(check), Sometimes(RestId));
+            return Then(stage, Go(ClimbId, end5: Forced), Go(MarkId, end2: Forced), Go(BurstRetargetId, end4: Forced), GoRandom(AimAgainId), GoRandom(RestId));
         }
 
         // Off the trigger for a moment, still chasing.
@@ -1056,7 +1064,7 @@ namespace Scripts
         {
             get
             {
-                var stage = ChaseStage(TriggerRest, BurstSpeed);
+                var stage = ChaseStage(TriggerRest, Gaps[1].Speed);
                 return WhenHit(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(ChaseId, 1)), 4, HitFightingId);
             }
         }

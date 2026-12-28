@@ -19,11 +19,8 @@ namespace Scripts
             new ProjectileTagAssignment
             {
                 Tag = PlaneTag,
-                ProjectileAmmoNames = new[]
-                {
-                    Re2001.Name, Re2001.Airborne, Re2001.Landing,
-                    V156.Name, V156.Airborne, V156.Landing,
-                },
+                // Not while they take off or land: fighters dived on planes that low as if they were strafing the ship.
+                ProjectileAmmoNames = new[] { Re2001.Airborne, V156.Airborne },
             },
         };
     }

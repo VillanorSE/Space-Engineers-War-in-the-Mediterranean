@@ -64,7 +64,7 @@ namespace Scripts
         static readonly Leg[] BomberPullOuts = { For(30, 4, 113), For(30, 4, 109), For(30, 4, 105), For(90, 4, BomberSpeed) };
 
         // Its own stages follow the fighter's in the list. Those it does not need are left out at the end.
-        static int IdleId => HandOverId + 1;
+        static int IdleId => LastFighterId + 1;
         static int ReadyToBombId => IdleId + 1;
         static int OverheadId => IdleId + 2;
         static int StillThereId => IdleId + 3;

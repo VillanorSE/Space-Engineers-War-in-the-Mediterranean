@@ -127,7 +127,7 @@ namespace Scripts
                     {
                         With(plane.Rolling, MarkParked(plane.ParkedSlope)), With(plane.Rolling, RollTailDown), With(plane.Rolling, RollTailUp),
                         With(plane.Rolling, ClimbOut(60, 1)), With(plane.Flying, ClimbOut(210, 1)),
-                        With(plane.Flying, ClimbOut(30, 20)),
+                        With(plane.Flying, ClimbOut(30, 20)), With(plane.Flying, FaceTarget),
                     },
                 },
                 AmmoGraphics = PlaneGraphics(plane.Rolling, LandingLights),
@@ -254,9 +254,22 @@ namespace Scripts
             stage.DesiredElevation = FarAhead * ParkedPitchSlope;
             stage.AccelMulti = accel;
             stage.End1Value = ticks;
-            if (accel > 1)
-                stage.EndEvent = EndProjectile; // the fighter takes over
             return stage;
+        }
+
+        // One tick, too short to turn it. The next round starts with the point this one steers for as its target's place. With the point far ahead
+        // enemy ships took it for out of their range, and their fighters never saw a plane unless it was after their own ship.
+        private ApproachDef FaceTarget
+        {
+            get
+            {
+                var stage = HoldWings(AtTarget());
+                stage.EndCondition1 = RelativeLifetime;
+                stage.End1Value = 0;
+                stage.AccelMulti = 0.1;
+                stage.EndEvent = EndProjectile; // the fighter takes over
+                return stage;
+            }
         }
 
         // In multiplayer the server flies the planes and corrects the players' copies.
