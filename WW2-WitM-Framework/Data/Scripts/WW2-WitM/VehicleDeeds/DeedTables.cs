@@ -39,15 +39,15 @@ namespace WW2WitM.VehicleDeeds
             new Vehicle("WitM_Deed_Potez630", "Potez 630", "Player-WW2-Potez630", LaunchKind.Plane, new Vector3D(0, 0, 1), new Vector3D(0, 1, 0), new Vector3D(-8.25, 1.19, -8.75), new Vector3D(8.25, 5.25, 2.75), double.NaN),
             new Vehicle("WitM_Deed_R35", "R35", "Player-WW2-R35", LaunchKind.Ground, new Vector3D(0, 0, -1), new Vector3D(0, 1, 0), new Vector3D(-1.25, 0.25, -2.75), new Vector3D(2.25, 3.52, 3.75), double.NaN),
             new Vehicle("WitM_Deed_Re2000", "Re.2000", "Player-WW2-Re2000", LaunchKind.Plane, new Vector3D(0, 1, 0), new Vector3D(-1, 0, 0), new Vector3D(-3.75, 2.25, -5.75), new Vector3D(-0.87, 10.25, 5.75), double.NaN),
-            new Vehicle("WitM_Deed_Re2001", "Re.2001", "Player-WW2-Re2001", LaunchKind.Plane, new Vector3D(1, 0, 0), new Vector3D(0, 1, 0), new Vector3D(-1.85, 1.15, -5.75), new Vector3D(6.75, 4.75, 5.75), double.NaN),
+            new Vehicle("WitM_Ammo_Re2001", "Re.2001", "Player-WW2-Re2001", LaunchKind.Plane, new Vector3D(1, 0, 0), new Vector3D(0, 1, 0), new Vector3D(-1.85, 1.15, -5.75), new Vector3D(6.75, 4.75, 5.75), double.NaN),
             new Vehicle("WitM_Deed_RenaultAHN", "Renault AHN", "Player-WW2-RenaultAHN", LaunchKind.Ground, new Vector3D(0, 0, 1), new Vector3D(0, 1, 0), new Vector3D(-2.25, 1.13, -0.75), new Vector3D(2.25, 5.75, 9.25), double.NaN),
             new Vehicle("WitM_Deed_Ro43", "Ro.43", "Player-WW2-Ro43", LaunchKind.SmallShip, new Vector3D(0, 0, -1), new Vector3D(0, 1, 0), new Vector3D(-5.75, 2.25, -1.25), new Vector3D(5.75, 7.75, 8.25), double.NaN),
             new Vehicle("WitM_Deed_SM79Bomber", "SM.79 Bomber", "Player-WW2-SM79_Bomber", LaunchKind.Plane, new Vector3D(0, 0, -1), new Vector3D(0, 1, 0), new Vector3D(-0.25, 0.76, -2.75), new Vector3D(20.25, 6.25, 13.25), double.NaN),
             new Vehicle("WitM_Deed_SM79Torpedo", "SM.79 Torpedo", "Player-WW2-SM79_Torpedo", LaunchKind.Plane, new Vector3D(0, 0, -1), new Vector3D(0, 1, 0), new Vector3D(-0.25, 0.69, -2.75), new Vector3D(20.25, 6.25, 13.25), double.NaN),
             new Vehicle("WitM_Deed_SomuaS35", "Somua S35", "Player-WW2-Somua_S35", LaunchKind.Ground, new Vector3D(0, 0, -1), new Vector3D(0, 1, 0), new Vector3D(-2.25, -0.32, -8.37), new Vector3D(2.25, 3.52, -0.25), double.NaN),
             new Vehicle("WitM_Deed_Strasbourg", "Strasbourg", "Player-WW2-Strasbourg", LaunchKind.BigShip, new Vector3D(0, 0, 1), new Vector3D(0, 1, 0), new Vector3D(-16.25, -8.75, -108.75), new Vector3D(16.25, 47.95, 106.25), 1.25),
-            new Vehicle("WitM_Deed_V156FBomber", "V-156-F Bomber", "Player-WW2-V-156-F_Bomber", LaunchKind.Plane, new Vector3D(0, 0, 1), new Vector3D(0, 1, 0), new Vector3D(-6.25, 1.64, -5.75), new Vector3D(6.25, 5.75, 4.25), double.NaN),
-            new Vehicle("WitM_Deed_V156FTorpedo", "V-156-F Torpedo", "Player-WW2-V-156-F_Torpedo", LaunchKind.Plane, new Vector3D(0, 0, 1), new Vector3D(0, 1, 0), new Vector3D(-6.25, 1.63, -5.75), new Vector3D(6.25, 5.75, 4.25), double.NaN),
+            new Vehicle("WitM_Ammo_V156FBomber", "V-156-F Bomber", "Player-WW2-V-156-F_Bomber", LaunchKind.Plane, new Vector3D(0, 0, 1), new Vector3D(0, 1, 0), new Vector3D(-6.25, 1.64, -5.75), new Vector3D(6.25, 5.75, 4.25), double.NaN),
+            new Vehicle("WitM_Ammo_V156FTorpedo", "V-156-F Torpedo", "Player-WW2-V-156-F_Torpedo", LaunchKind.Plane, new Vector3D(0, 0, 1), new Vector3D(0, 1, 0), new Vector3D(-6.25, 1.63, -5.75), new Vector3D(6.25, 5.75, 4.25), double.NaN),
             new Vehicle("WitM_Deed_Zara", "Zara", "Player-WW2-Zara", LaunchKind.BigShip, new Vector3D(0, 0, -1), new Vector3D(0, 1, 0), new Vector3D(-11.25, 3.75, -81.25), new Vector3D(11.25, 48.75, 101.25), 11.25),
         };
 

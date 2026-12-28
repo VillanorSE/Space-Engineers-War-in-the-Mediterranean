@@ -2,6 +2,7 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <!-- One profile per Factory plane, each forcing exactly its own plane as the store's only offer
      (MinOfferItems=MaxOfferItems=1, RequiredOffers matching that plane's own StoreItemId).
+     The planes a carrier elevator can launch are offered twice: the plane, and its deed.
      Applied to an actual Store block via WW2-Store-Behavior-FactoryPlaneSales.sbc, referenced
      from each Factory's own existing Behavior. -->
 	<EntityComponents>
@@ -27,10 +28,11 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-FactoryPlanes.xml]
-			[MinOfferItems:1]
-			[MaxOfferItems:1]
+			[MinOfferItems:2]
+			[MaxOfferItems:2]
 			[ItemsRequireInventory:false]
 			[RequiredOffers:WW2-Re2001]
+			[RequiredOffers:WW2-Deed-Re2001]
 			</Description>
 		</EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -111,10 +113,11 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-FactoryPlanes.xml]
-			[MinOfferItems:1]
-			[MaxOfferItems:1]
+			[MinOfferItems:2]
+			[MaxOfferItems:2]
 			[ItemsRequireInventory:false]
 			[RequiredOffers:WW2-V156FBomber]
+			[RequiredOffers:WW2-Deed-V156FBomber]
 			</Description>
 		</EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -125,10 +128,11 @@
 			<Description>
 			[MES Store]
 			[FileSource:WW2-Store-StoreItems-FactoryPlanes.xml]
-			[MinOfferItems:1]
-			[MaxOfferItems:1]
+			[MinOfferItems:2]
+			[MaxOfferItems:2]
 			[ItemsRequireInventory:false]
 			[RequiredOffers:WW2-V156FTorpedo]
+			[RequiredOffers:WW2-Deed-V156FTorpedo]
 			</Description>
 		</EntityComponent>
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">

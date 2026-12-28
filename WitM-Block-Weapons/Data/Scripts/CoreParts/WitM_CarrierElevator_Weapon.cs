@@ -92,7 +92,8 @@ namespace Scripts
                 Ai = new AiDef { TrackTargets = false, OverrideLeads = true },
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 3.4f, // three crated aircraft
+                    InventorySize = 0.005f, // m3: 10 deeds, the same as in CubeBlocks_WitM_CarrierElevator.sbc
+                    FixedInventorySize = true,
                     IdlePower = 0.05f,
                     Type = BlockWeapon,
                 },
@@ -111,8 +112,8 @@ namespace Scripts
                     DelayUntilFire = EngineStartTicks,
                     FireFull = true, // one click is enough: letting go does not stop the engine start
                     MagsToLoad = 1,
-                    InventoryFillAmount = 0.9f,
-                    InventoryLowAmount = 0.3f,
+                    InventoryFillAmount = 0.2f, // pulls no more than 2 out of the ship's cargo: a deed is worth a plane
+                    InventoryLowAmount = 0.15f,
                 },
                 Audio = new HardPointAudioDef { PreFiringSound = "WitM_CarrierElevatorEngineStart", ReloadSound = "WitM_CarrierElevatorLift" },
                 Graphics = new HardPointParticleDef(),

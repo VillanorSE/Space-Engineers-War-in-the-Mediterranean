@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Crated aircraft for the carrier elevator. Vanilla ingot recipes only. -->
+<!-- Deeds of the aircraft a carrier elevator can launch: its ammo, so they are ammo items and not components like the other deeds. /launch
+     (WW2-WitM-Framework, VehicleDeeds) takes them too. No blueprint: stores sell them. An elevator holds 10. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <AmmoMagazines>
     <AmmoMagazine>
@@ -7,40 +8,66 @@
         <TypeId>AmmoMagazine</TypeId>
         <SubtypeId>WitM_Ammo_Re2001</SubtypeId>
       </Id>
-      <DisplayName>Crated Re.2001 Fighter</DisplayName>
-      <Icon>Textures\GUI\Icons\ammo\Small_Rocket.dds</Icon>
+      <DisplayName>Re.2001 (deed)</DisplayName>
+      <Description>Load it in a carrier elevator to launch the plane as a drone; it comes back when the plane lands. Or fly it yourself: stand at one of your side's airfields and type /launch in chat.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Re2001.png</Icon>
       <Size>
-        <X>1.2</X>
-        <Y>0.2</Y>
+        <X>0.3</X>
+        <Y>0.02</Y>
         <Z>0.2</Z>
       </Size>
-      <Mass>2500</Mass>
-      <Volume>1000</Volume>
-      <Model>Models\Weapons\Projectile_Missile.mwm</Model>
-      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="Missile" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_V156FBomber</SubtypeId>
+      </Id>
+      <DisplayName>V-156-F Bomber (deed)</DisplayName>
+      <Description>Exchange it for the vehicle: stand at one of your side's airfields and type /launch in chat.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_V156FBomber.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="Missile" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_V156FTorpedo</SubtypeId>
+      </Id>
+      <DisplayName>V-156-F Torpedo (deed)</DisplayName>
+      <Description>Exchange it for the vehicle: stand at one of your side's airfields and type /launch in chat.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_V156FTorpedo.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
       <Capacity>1</Capacity>
       <AmmoDefinitionId Subtype="Missile" />
     </AmmoMagazine>
   </AmmoMagazines>
-  <Blueprints>
-    <Blueprint>
-      <Id>
-        <TypeId>BlueprintDefinition</TypeId>
-        <SubtypeId>WitM_Ammo_Re2001</SubtypeId>
-      </Id>
-      <DisplayName>Crated Re.2001 Fighter</DisplayName>
-      <Icon>Textures\GUI\Icons\ammo\Small_Rocket.dds</Icon>
-      <Prerequisites>
-        <Item Amount="2000" TypeId="Ingot" SubtypeId="Iron" />
-        <Item Amount="400" TypeId="Ingot" SubtypeId="Nickel" />
-        <Item Amount="100" TypeId="Ingot" SubtypeId="Silicon" />
-        <Item Amount="50" TypeId="Ingot" SubtypeId="Magnesium" />
-      </Prerequisites>
-      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Re2001" />
-      <BaseProductionTimeInSeconds>60</BaseProductionTimeInSeconds>
-    </Blueprint>
-  </Blueprints>
-  <BlueprintClassEntries>
-    <Entry Class="Ammo" BlueprintSubtypeId="WitM_Ammo_Re2001" />
-  </BlueprintClassEntries>
 </Definitions>

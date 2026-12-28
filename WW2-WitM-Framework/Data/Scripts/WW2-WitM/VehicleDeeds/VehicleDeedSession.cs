@@ -170,7 +170,7 @@ namespace WW2WitM.VehicleDeeds
                 if (HasDeed(character, v)) held.Add(v);
             if (held.Count == 0)
             {
-                problem = "You aren't carrying a deed. Ports sell ship deeds.";
+                problem = "You aren't carrying a deed. Ports sell ship deeds, and plane factories sell some plane deeds.";
                 return null;
             }
             if (wanted.Length == 0)
@@ -214,7 +214,8 @@ namespace WW2WitM.VehicleDeeds
 
         static MyDefinitionId DeedId(Vehicle v)
         {
-            return new MyDefinitionId(typeof(MyObjectBuilder_Component), v.Item);
+            // The planes a carrier elevator can launch are its ammo (WitM-Block-Weapons); the other deeds are components.
+            return new MyDefinitionId(v.Item.StartsWith("WitM_Ammo_") ? typeof(MyObjectBuilder_AmmoMagazine) : typeof(MyObjectBuilder_Component), v.Item);
         }
 
         static bool HasDeed(IMyCharacter character, Vehicle v)
