@@ -28,6 +28,8 @@ namespace WitM_CarrierElevator
     // The elevators' one script: what WeaponCore cannot do. It moves nothing and sends nothing. On the server:
     // - Deeds: a plane that has landed goes back into its lift. One that was shot down is lost.
     // - Targets: a lift with a bomber on it aims at ships and bases, not at planes.
+    // On the server and each player's PC:
+    // - No landing follows a plane that was shot down.
     // On each player's own PC:
     // - Lift: only the aircraft that is loaded stands on it. WeaponCore moves, shows and hides all of them alike.
     // - Planes: their paint, and the fade-out of a landed one.
@@ -60,6 +62,7 @@ namespace WitM_CarrierElevator
 
         const double AdoptDistance = 150;
         const double LandedSpeed = EnginePlane.RollSpeed + 1; // m/s: only the arrestor wire makes a plane this slow
+        const double HandOverSpeed = EnginePlane.HandOverSpeed + 3; // m/s: a landing that starts faster follows a plane that was shot down
 
         // The planes among everything a lift fires, and the part of the flight each round is.
         const int TakeOff = 0, Fight = 1, Landing = EnginePlane.Landing;
@@ -72,6 +75,7 @@ namespace WitM_CarrierElevator
         GunSounds _guns;
         Action<MyEntity, int, Action<long, int, ulong, long, Vector3D, bool>> _addMonitor, _removeMonitor;
         Func<ulong, MyTuple<Vector3D, Vector3D, float, float, long, string>> _getState;
+        Action<ulong, MyTuple<bool, Vector3D, Vector3D, float>> _setState;
         Func<MyEntity, int, string> _getAmmo;
         Action<long, int, ulong, long, Vector3D, bool> _onRound;
         bool _server, _player, _sound; // whose work this PC does; an error ends the sounds
@@ -122,6 +126,7 @@ namespace WitM_CarrierElevator
             _spare.Clear();
             _addMonitor = _removeMonitor = null;
             _getState = null;
+            _setState = null;
             _getAmmo = null;
             Lifts.Clear();
             AimsFor.Clear();
@@ -132,9 +137,11 @@ namespace WitM_CarrierElevator
             var api = message as IReadOnlyDictionary<string, Delegate>;
             if (api == null)
                 return;
-            Delegate add, remove, state, ammo;
+            Delegate add, remove, state, end, ammo;
             if (api.TryGetValue("GetActiveAmmoBase", out ammo))
                 _getAmmo = ammo as Func<MyEntity, int, string>;
+            if (api.TryGetValue("SetProjectileState", out end))
+                _setState = end as Action<ulong, MyTuple<bool, Vector3D, Vector3D, float>>;
             if (!api.TryGetValue("AddMonitorProjectile", out add) || !api.TryGetValue("RemoveMonitorProjectile", out remove)
                 || !api.TryGetValue("GetProjectileState", out state))
                 return;
@@ -159,22 +166,28 @@ namespace WitM_CarrierElevator
                     }
                     return;
                 }
-                if (!_sound)
-                    return;
                 var state = _getState(id);
                 int leg;
                 if (state.Item6 == null)
                     return;
-                if (!PlaneRounds.TryGetValue(state.Item6, out leg))
+                var plane = PlaneRounds.TryGetValue(state.Item6, out leg);
+                if (plane && leg == Landing && state.Item2.LengthSquared() > HandOverSpeed * HandOverSpeed)
+                {
+                    _setState?.Invoke(id, new MyTuple<bool, Vector3D, Vector3D, float>(true, Vector3D.Zero, Vector3D.Zero, 0)); // ends it
+                    return;
+                }
+                if (!_sound)
+                    return;
+                if (!plane)
                 {
                     _guns.Fired(state.Item6, ref position);
                     return;
                 }
                 if (leg > TakeOff && Adopt(lift, id, position, leg))
                     return;
-                var plane = _spare.Count > 0 ? _spare.Pop() : new EnginePlane();
-                plane.Start(lift, id, leg, position);
-                _planes.Add(plane);
+                var engine = _spare.Count > 0 ? _spare.Pop() : new EnginePlane();
+                engine.Start(lift, id, leg, position);
+                _planes.Add(engine);
             }
             catch (Exception e)
             {

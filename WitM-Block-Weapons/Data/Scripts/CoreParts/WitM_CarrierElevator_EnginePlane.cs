@@ -34,6 +34,7 @@ namespace WitM_CarrierElevator
 
         public const int Landing = 2;
         public const double ApproachSpeed = 34, RollSpeed = 16; // m/s: only a plane in the wire is slower than the approach
+        public const double HandOverSpeed = 66; // m/s: only a plane about to land is this slow in the air
 
         public ulong Id;
         public long Lift;

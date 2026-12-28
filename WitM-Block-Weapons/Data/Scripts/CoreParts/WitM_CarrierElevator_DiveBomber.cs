@@ -46,11 +46,11 @@ namespace Scripts
     {
         // The dive bomber: takes the ship or base the lift aims at, climbs to 800 m, dives on it at 65 degrees, drops its
         // one bomb 325 m away and pulls out. Its rear gunner (WitM_CarrierElevator_RearGun.cs) fires at what comes up behind it. Then it
-        // circles its ship without the bomb until its time is up, and lands like the fighter.
+        // flies straight home without the bomb and lands like the fighter.
         // The bomb is not guided: it flies on the way the plane was going. The numbers come from a simulation of WeaponCore's steering, and the
         // engine test in se-mod-production (tools/runbook/checks/carrier_elevator.py) checks the miss.
         const double BomberSpeed = 100, BomberDiveSpeed = 115; // Mike Dude's: WitM's bomber cores allow players 118
-        const int BomberSortie = 9000; // ticks: bombs a target 5 km away and is back in time, and circles less without a bomb
+        const int BomberSortie = 9000; // ticks: bombs a target 5 km away and is back in time. Then it goes home with its bomb, if it found nothing
         const double BombRunHeight = 800; // above the target
         const double PushOverAt = 490; // from the target, seen from above
         const double AimAbove = 29; // the nose points this far over the target: the bomb falls that much on its way down
@@ -58,11 +58,13 @@ namespace Scripts
         const double RoomForBombRun = 1400, TurnBackToBomb = 2000; // to the target
         const double DiveBomberPull = 6; // times 15 m/s2, to get the nose down
         const double BomberPatrolReach = 1500; // to the ship: closer than this it can go straight onto its circle
+        const double SlowDownWithin = 1500; // to the ship, on the way home without the bomb
+        const int LineUpTicks = 420; // the turn along the deck, and level there
         static readonly Leg[] BomberTurns = { For(35, 1.2, 98), For(25, 1.8, 96), For(90, 2.4, 94), For(95, 2.4, 92) };
         static readonly Leg[] BomberPullOuts = { For(30, 4, 113), For(30, 4, 109), For(30, 4, 105), For(90, 4, BomberSpeed) };
 
         // Its own stages follow the fighter's in the list. Those it does not need are left out at the end.
-        static int IdleId => BowAsternId + 4;
+        static int IdleId => HandOverId + 1;
         static int ReadyToBombId => IdleId + 1;
         static int OverheadId => IdleId + 2;
         static int StillThereId => IdleId + 3;
@@ -192,14 +194,30 @@ namespace Scripts
 
             for (int id = 0; id < IdleId; id++)
                 list.Add(With(plane.Empty, SecondCopy(list[id])));
-            for (int lap = 0; lap < Patrols.Length; lap++)
-            {
-                var look = list[SearchId + lap]; // only the choice of the next circle
-                look.StartEvent = DoNothing;
-                list[WithoutBomb + LookStage(lap)] = With(plane.Empty, SecondCopy(look));
-            }
-            list[WithoutBomb + HeightId] = Branch(list[WithoutBomb + HeightId], Go(WithoutBomb + HomeAsternId, end4: Forced), Go(WithoutBomb + BackId, 1));
+            HomeAtOnce(list);
             return OnlyReachable(list);
+        }
+
+        // Without its bomb it does not wait for its time to be up: straight home, and each part of the way there takes as long as it needs.
+        private static void HomeAtOnce(List<ApproachDef> list)
+        {
+            list[WithoutBomb + HeightId] = Branch(list[WithoutBomb + HeightId], Go(WithoutBomb + HomeAsternId, 1));
+            var home = list[WithoutBomb + HomeId];
+            home.EndCondition2 = home.EndCondition1; // at the latest when its time is up
+            home.End2Value = home.End1Value;
+            home.EndCondition1 = DistanceFromPositionC;
+            home.End1Value = SlowDownWithin;
+            list[WithoutBomb + HomeId] = home;
+            for (int step = 0; step < SlowDownSteps; step++)
+                list[WithoutBomb + SlowDownId + step] = Lasting(list[WithoutBomb + SlowDownId + step], SlowDownTicks);
+            list[WithoutBomb + HomeHeadingId] = Lasting(list[WithoutBomb + HomeHeadingId], LineUpTicks);
+        }
+
+        private static ApproachDef Lasting(ApproachDef stage, int ticks)
+        {
+            stage.EndCondition1 = RelativeLifetime;
+            stage.End1Value = ticks;
+            return stage;
         }
 
         // The fighter's speeds, brought down to the bomber's. The speed it joins the landing circuit with stays as it is.

@@ -114,12 +114,14 @@ namespace Scripts
         static int HomeSwingId => HomeAcrossId + 1;
         static int HomeMarkId => HomeSwingId + 4 * Swings.Length;
         static int BowAsternId => HomeMarkId + 1; // the last turn, along the deck
+        static int HandOverId => BowAsternId + 4;
 
         // The player-built Re.2001 flies 120 m/s level and 140 in a steep dive. WeaponCore gives a plane nothing for diving, and goes from
         // one speed limit to the next at once. So the dive and the pull-up are cut into steps, each a little faster or slower.
         const double LevelSpeed = 120, DiveSpeed = 140;
         const double LineUpSpeed = 72; // to join the landing circuit; below the landing round's 80, or WeaponCore would double that round's limit
         const int SlowDownSteps = 12, SlowDownTicks = 40; // 4 m/s each
+        const int HandOverTicks = 20;
 
         struct Step { public double Until, Speed; }
         static Step Until(double metres, double speed) { return new Step { Until = metres, Speed = speed }; }
@@ -189,8 +191,8 @@ namespace Scripts
         static readonly int[] BurstParts = { 60, 40, 40, 40 };
         const int TriggerRest = 40;
 
-        // Every plane of a kind is up for the same time, target or not. That keeps a plane that is shot down from landing: WeaponCore only
-        // lets the landing round follow a plane that lived this long.
+        // Every fighter is up for the same time, target or not. That keeps one that is shot down from landing: WeaponCore only
+        // lets the landing round follow a plane that lived this long. A bomber that has dropped its bomb goes home at once, see HandOver.
         const int SortieTicks = 10800;
         const int StopFighting = 1500, TurnToHeading = 600; // ticks before the end of that
         const double AirHeight = 170; // a target higher than this above ground or water is dogfought, a lower one strafed
@@ -319,6 +321,7 @@ namespace Scripts
             list.Add(BowAcross);
             list.Add(BowSwing(0));
             list.Add(BowSwing(1));
+            list.Add(HandOver);
             return list;
         }
 
@@ -345,7 +348,7 @@ namespace Scripts
                 },
                 AreaOfDamage = new AreaOfDamageDef
                 {
-                    EndOfLife = new EndOfLifeDef { MinArmingTime = plane.Sortie }, // shot down before this: no landing
+                    EndOfLife = new EndOfLifeDef { MinArmingTime = plane.Earliest }, // shot down before this: no landing. After it, see HandOver
                 },
                 Trajectory = new TrajectoryDef
                 {
@@ -1273,9 +1276,24 @@ namespace Scripts
             stage.AccelMulti = 6;
             stage.SpeedCapMulti = Cap(LineUpSpeed);
             stage.EndCondition1 = Lifetime;
-            stage.End1Value = sortie + 2;
-            stage.EndEvent = EndProjectile; // the landing round takes over
-            return stage;
+            stage.End1Value = sortie + 2 - HandOverTicks;
+            return WhenShotDown(Branch(stage, Go(HandOverId, 1)), 3);
+        }
+
+        // The landing round takes over. WeaponCore also sends that round after a plane that is shot down once it is old enough (Earliest), so
+        // the last third of a second is flown slower than anything else in the air, and Effects.cs ends a landing round that starts faster.
+        private ApproachDef HandOver
+        {
+            get
+            {
+                var stage = HomeHeading(0);
+                stage.SpeedCapMulti = Cap(global::WitM_CarrierElevator.EnginePlane.HandOverSpeed);
+                stage.EndCondition1 = RelativeLifetime;
+                stage.End1Value = HandOverTicks;
+                stage.EndCondition3 = Ignore;
+                stage.EndEvent = EndProjectile;
+                return Branch(stage, Go(HandOverId, 1));
+            }
         }
 
         private ApproachDef CircleShip(int lap = 0)
