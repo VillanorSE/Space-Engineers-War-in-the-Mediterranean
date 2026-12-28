@@ -214,7 +214,7 @@ namespace WW2WitM.VehicleDeeds
 
         static MyDefinitionId DeedId(Vehicle v)
         {
-            // The planes a carrier elevator can launch are its ammo (WitM-Block-Weapons); the other deeds are components.
+            // Aircraft deeds are ammo, for the carrier elevator (WitM-Block-Weapons); the other deeds are components.
             return new MyDefinitionId(v.Item.StartsWith("WitM_Ammo_") ? typeof(MyObjectBuilder_AmmoMagazine) : typeof(MyObjectBuilder_Component), v.Item);
         }
 
