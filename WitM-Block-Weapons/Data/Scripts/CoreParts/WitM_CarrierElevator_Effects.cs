@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Sandbox.ModAPI;
 using VRage;
+using VRage.Game;
 using VRage.Game.Components;
 using VRage.Game.Entity;
 using VRage.ModAPI;
@@ -16,12 +17,15 @@ namespace WitM_CarrierElevator
     public class Aircraft
     {
         public string TakeOff, Fight, Landing; // the rounds of its flight, one after the other
+        public string Deed; // the ammo item it is loaded as
         public string Parked, Propeller; // its parts in the lift's model
         public string Models; // what the file names of its models start with
         public Vector3? Paint; // for models of the game's paintable metal. As the game stores it: hue, saturation - 0.8, value - 0.45
     }
 
-    // The elevators' one script: what WeaponCore cannot show or play. It runs on each player's own PC, moves nothing and sends nothing.
+    // The elevators' one script: what WeaponCore cannot do. It moves nothing and sends nothing. On the server:
+    // - Deeds: a plane that has landed goes back into its lift. One that was shot down is lost.
+    // On each player's own PC:
     // - Lift: only the aircraft that is loaded stands on it. WeaponCore moves, shows and hides all of them alike.
     // - Planes: their paint, and the fade-out of a landed one.
     // - Sound: WeaponCore reports where each plane is and how fast it flies, and every shot of its guns. EnginePlane.cs and
@@ -41,17 +45,18 @@ namespace WitM_CarrierElevator
         {
             new Aircraft
             {
-                TakeOff = "Re.2001 Fighter", Fight = "Re.2001 Fighter Airborne", Landing = "Re.2001 Landing",
+                TakeOff = "Re.2001 Fighter", Fight = "Re.2001 Fighter Airborne", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001",
                 Parked = "Plane", Propeller = "PlaneProp", Models = "WitM_CarrierElevator_Plane",
             },
             new Aircraft
             {
-                TakeOff = "V-156 Dive Bomber", Fight = "V-156 Dive Bomber Airborne", Landing = "V-156 Landing",
+                TakeOff = "V-156 Dive Bomber", Fight = "V-156 Dive Bomber Airborne", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber",
                 Parked = "V156", Propeller = "V156Prop", Models = "WitM_CarrierElevator_V156", Paint = new Vector3(0.57f, -0.52f, -0.03f),
             },
         };
 
         const double AdoptDistance = 150;
+        const double LandedSpeed = EnginePlane.RollSpeed + 1; // m/s: only the arrestor wire makes a plane this slow
 
         // The planes among everything a lift fires, and the part of the flight each round is.
         const int TakeOff = 0, Fight = 1, Landing = EnginePlane.Landing;
@@ -65,7 +70,7 @@ namespace WitM_CarrierElevator
         Func<ulong, MyTuple<Vector3D, Vector3D, float, float, long, string>> _getState;
         Func<MyEntity, int, string> _getAmmo;
         Action<long, int, ulong, long, Vector3D, bool> _onRound;
-        bool _listening;
+        bool _server, _player, _sound; // whose work this PC does; an error ends the sounds
         int _tick;
         Vector3D _listenerVelocity;
 
@@ -82,8 +87,9 @@ namespace WitM_CarrierElevator
 
         public override void LoadData()
         {
-            if (MyAPIGateway.Utilities.IsDedicated)
-                return;
+            _server = MyAPIGateway.Session.IsServer;
+            _player = !MyAPIGateway.Utilities.IsDedicated;
+            _sound = _player && ScriptedSound;
             PlaneRounds.Clear();
             for (int i = 0; i < Hangar.Length; i++)
             {
@@ -92,21 +98,21 @@ namespace WitM_CarrierElevator
                 PlaneRounds[Hangar[i].Landing] = Landing;
             }
             _onRound = OnRound;
-            _guns = new GunSounds();
-            _listening = true;
-            MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
+            if (_player)
+            {
+                _guns = new GunSounds();
+                MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
+            }
             MyAPIGateway.Utilities.RegisterMessageHandler(WeaponCoreChannel, OnWeaponCore);
             MyAPIGateway.Utilities.SendModMessage(WeaponCoreChannel, "ApiEndpointRequest");
         }
 
         protected override void UnloadData()
         {
-            if (_listening)
-            {
+            if (_player)
                 MyAPIGateway.Entities.OnEntityAdd -= OnEntityAdd;
-                MyAPIGateway.Utilities.UnregisterMessageHandler(WeaponCoreChannel, OnWeaponCore);
-            }
-            _listening = false;
+            MyAPIGateway.Utilities.UnregisterMessageHandler(WeaponCoreChannel, OnWeaponCore);
+            _server = _player = _sound = false;
             SilenceAll();
             _spare.Clear();
             _addMonitor = _removeMonitor = null;
@@ -123,7 +129,7 @@ namespace WitM_CarrierElevator
             Delegate add, remove, state, ammo;
             if (api.TryGetValue("GetActiveAmmoBase", out ammo))
                 _getAmmo = ammo as Func<MyEntity, int, string>;
-            if (!ScriptedSound || !api.TryGetValue("AddMonitorProjectile", out add) || !api.TryGetValue("RemoveMonitorProjectile", out remove)
+            if (!api.TryGetValue("AddMonitorProjectile", out add) || !api.TryGetValue("RemoveMonitorProjectile", out remove)
                 || !api.TryGetValue("GetProjectileState", out state))
                 return;
             _addMonitor = add as Action<MyEntity, int, Action<long, int, ulong, long, Vector3D, bool>>;
@@ -138,6 +144,8 @@ namespace WitM_CarrierElevator
             {
                 if (!started)
                 {
+                    if (_server)
+                        TakeBack(lift, id);
                     for (int i = 0; i < _planes.Count; i++)
                     {
                         if (_planes[i].Id == id)
@@ -145,6 +153,8 @@ namespace WitM_CarrierElevator
                     }
                     return;
                 }
+                if (!_sound)
+                    return;
                 var state = _getState(id);
                 int leg;
                 if (state.Item6 == null)
@@ -163,6 +173,24 @@ namespace WitM_CarrierElevator
             catch (Exception e)
             {
                 Fail(e);
+            }
+        }
+
+        // A round has ended. If it was a plane that rolled out on the deck, its deed goes back into the lift that launched it. In creative mode
+        // a launch uses up nothing. A lift that has been filled up meanwhile has no room, and the deed is lost.
+        void TakeBack(long lift, ulong id)
+        {
+            var state = _getState(id);
+            if (state.Item6 == null || state.Item4 <= 0 || state.Item2.LengthSquared() > LandedSpeed * LandedSpeed)
+                return; // Item4: what is left of its health
+            for (int i = 0; i < Hangar.Length; i++)
+            {
+                if (Hangar[i].Landing != state.Item6)
+                    continue;
+                var block = MyAPIGateway.Entities.GetEntityById(lift);
+                if (block != null && block.HasInventory && !MyAPIGateway.Session.CreativeMode && !MyAPIGateway.Session.SessionSettings.InfiniteAmmo)
+                    block.GetInventory().AddItems(1, new MyObjectBuilder_AmmoMagazine { SubtypeName = Hangar[i].Deed });
+                return;
             }
         }
 
@@ -193,7 +221,7 @@ namespace WitM_CarrierElevator
         public override void UpdateAfterSimulation()
         {
             _tick++;
-            if (_getAmmo != null && _tick % LiftTicks == 0)
+            if (_player && _getAmmo != null && _tick % LiftTicks == 0)
             {
                 for (int i = 0; i < Lifts.Count; i++)
                     ShowLoaded(Lifts[i]);
@@ -211,6 +239,8 @@ namespace WitM_CarrierElevator
                         _addMonitor(Lifts[i], 0, _onRound);
                     }
                 }
+                if (!_sound)
+                    return;
                 var camera = MyAPIGateway.Session.Camera;
                 if (camera == null)
                     return;
@@ -340,11 +370,11 @@ namespace WitM_CarrierElevator
             }
         }
 
-        // An error ends the plane sounds, not the game. The log says why.
+        // An error ends the plane sounds, not the game, and not the deeds. The log says why.
         void Fail(Exception e)
         {
-            _getState = null;
-            MyLog.Default.WriteLineAndConsole("Carrier Elevator: plane sounds switched off: " + e);
+            _sound = false;
+            MyLog.Default.WriteLineAndConsole("Carrier Elevator: error, plane sounds switched off: " + e);
             SilenceAll();
         }
 
