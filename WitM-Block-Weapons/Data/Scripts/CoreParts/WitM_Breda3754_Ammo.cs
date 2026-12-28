@@ -130,7 +130,7 @@ namespace Scripts
                     MinArmingTime = 0,
                     NoVisuals = false,
                     NoSound = false,
-                    ParticleScale = 0.55f,
+                    ParticleScale = 0.2f,
                     CustomParticle = "WitM_Explosion_37mm",
                     CustomSound = "ArcWepSmallMissileExpl",
                 },

@@ -5,13 +5,8 @@ namespace Scripts
 {
     partial class Parts
     {
-        // 130 mm burst. The test shows both: AA the Fletcher one, SAP the vanilla one.
-        // Final choice: change the next line to BurstFletcher or BurstVanilla.
-        private static readonly string BurstForBoth = "";
-        private const string BurstFletcher = "WitM_Explosion_130mm_AA"; // same look as Fletcher's ExplosionSmall
-        private const string BurstVanilla = "WitM_Explosion_130mm_SAP";
-        private static string WitM_130BurstAA => BurstForBoth != "" ? BurstForBoth : BurstFletcher;
-        private static string WitM_130BurstSAP => BurstForBoth != "" ? BurstForBoth : BurstVanilla;
+        private const string WitM_130BurstAA = "WitM_Explosion_130mm_AA";
+        private const string WitM_130BurstSAP = "WitM_Explosion_130mm_SAP";
 
         private AmmoDef WitM_FixedMG_Ball => WitM_Ball(WitM_FixedMG_Ammo, 0.8f, 0.03f, WispTicksGun);
         private AmmoDef WitM_FixedMG_Incendiary => WitM_Incendiary(WitM_FixedMG_Ammo, 0.8f, 0.03f, WispTicksGun);
