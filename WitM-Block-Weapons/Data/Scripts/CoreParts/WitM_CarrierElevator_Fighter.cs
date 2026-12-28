@@ -114,12 +114,19 @@ namespace Scripts
         static int HomeSwingId => HomeAcrossId + 1;
         static int HomeMarkId => HomeSwingId + 4 * Swings.Length;
         static int BowAsternId => HomeMarkId + 1; // the last turn, along the deck
-        static int HandOverId => BowAsternId + 4;
+        static int LingerId => BowAsternId + 4; // straight on for a moment before the first look
+        static int HandOverId => LingerId + 2;
 
         // The player-built Re.2001 flies 120 m/s level and 140 in a steep dive. WeaponCore gives a plane nothing for diving, and goes from
         // one speed limit to the next at once. So the dive and the pull-up are cut into steps, each a little faster or slower.
         const double LevelSpeed = 120, DiveSpeed = 140;
         const double LineUpSpeed = 72; // to join the landing circuit; below the landing round's 80, or WeaponCore would double that round's limit
+        // Two planes launched together flew the whole sortie in step. So each is a little faster or slower than the next, in all of its flight, and on the
+        // long legs to and from a target the point it steers for keeps moving: every WanderTicks to another place this many metres off.
+        // The runs themselves stay exact. More speed spread, and the slowest would start slower than its take-off ended, see HandOver too.
+        const float SpeedSpread = 4;
+        const double WanderFrom = 400, WanderTo = 700;
+        const int WanderTicks = 180;
         const int SlowDownSteps = 12, SlowDownTicks = 40; // 4 m/s each
         const int HandOverTicks = 20;
 
@@ -238,7 +245,7 @@ namespace Scripts
                 Join, Patrol(0), Look(0), Height(AirTurnId, PlanesFirstId),
                 Decide, Turn(0), RunIn(0), Dive(0), PullOut(0), Away, SteepClimb,
                 AirTurn(0), Chase, AimCheck, Burst(0), Mark, FlyPast(0), FlyFarther,
-                IgnoreTarget, Home(sortie), AimAgain(0),
+                IgnoreTarget, Wandering(Home(sortie)), AimAgain(0),
                 DiveIn(0), Diving(Retarget(DiveCheckId)), Diving(DiveCheck), Retarget(AimAgainId), HomeHeading(sortie), Rest,
             };
             for (int part = 1; part < BurstParts.Length; part++)
@@ -321,6 +328,8 @@ namespace Scripts
             list.Add(BowAcross);
             list.Add(BowSwing(0));
             list.Add(BowSwing(1));
+            list.Add(Linger(0));
+            list.Add(Linger(1));
             list.Add(HandOver);
             return list;
         }
@@ -356,6 +365,7 @@ namespace Scripts
                     MaxLifeTime = plane.Sortie + 60,
                     AccelPerSec = 15f,
                     DesiredSpeed = (float)LevelSpeed,
+                    SpeedVariance = Random(-SpeedSpread, SpeedSpread),
                     MaxTrajectory = 40000f, // metres flown, not range: a sortie at full speed is over 20 km
                     GravityMultiplier = 0.001f, // lets the model bank against gravity; the plane itself does not sink
                     Smarts = new SmartsDef
@@ -400,8 +410,23 @@ namespace Scripts
                 stage.End1Value = 1;
                 stage.ModelUp = ModelOriginUp;
                 stage.ModelMaximumAngleToRotate = 36000; // takes the climbing plane's attitude at once
-                return Branch(stage, Go(LookId, 1)); // before it circles: else it banks away from its target first
+                return Branch(stage, GoRandom(LookId), GoRandom(LingerId)); // looks before it circles: else it banks away from its target first
             }
+        }
+
+        // One plane in two goes straight on for 0.75 s before it looks for a target, and every second one of those for as long again. So planes
+        // that take off together do not turn together.
+        private ApproachDef Linger(int more)
+        {
+            var stage = Fly(FlightStage(), For(45, 2, 117));
+            stage.PositionC = PositionA;
+            stage.Forward = ForwardStoredStartLocalPosition;
+            stage.StoredStartId = JoinId;
+            stage.LeadRotateElevatePositionC = true;
+            stage.LeadDistance = 1500;
+            stage.DesiredElevation = 200; // still climbing a little
+            stage.Elevation = Nothing;
+            return WhenShotDown(more == 0 ? Branch(stage, GoRandom(LookId), GoRandom(LingerId + 1)) : Branch(stage, Go(LookId, 1)), 3);
         }
 
         private ApproachDef Patrol(int lap)
@@ -640,7 +665,7 @@ namespace Scripts
         // about 2 km, WeaponCore's lead for a passing target is stronger than a gentle pull, and rolls the plane the wrong way first.
         private ApproachDef Turn(int leg)
         {
-            var stage = Toward(Fly(AtTarget(), Turns[leg]), 3500, 550);
+            var stage = Wandering(Toward(Fly(AtTarget(), Turns[leg]), 3500, 550));
             stage.EndCondition2 = EnemyTargetLoss;
             stage.End2Value = 60;
             PullUpBelow(ref stage, leg < 2 ? 40 : 70); // it starts low, right after take-off
@@ -803,6 +828,7 @@ namespace Scripts
 
         private ApproachDef RoomForRun(ApproachDef stage)
         {
+            stage = Wandering(stage);
             stage.AccelMulti = TurnPull;
             stage.SpeedCapMulti = Cap(114);
             stage.EndCondition1 = DistanceToTarget;
@@ -1343,6 +1369,15 @@ namespace Scripts
             stage.End1Value = 150;
             stage.EndCondition2 = RelativeLifetime;
             stage.End2Value = 1800;
+            return stage;
+        }
+
+        // Only for a goal that is far away and measured above the ground: the offset goes up and down too.
+        private static ApproachDef Wandering(ApproachDef stage)
+        {
+            stage.OffsetMinRadius = WanderFrom;
+            stage.OffsetMaxRadius = WanderTo;
+            stage.OffsetTime = WanderTicks;
             return stage;
         }
 

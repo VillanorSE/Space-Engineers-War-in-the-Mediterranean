@@ -319,7 +319,7 @@ namespace Scripts
         // Four seconds of climbing turn towards the target.
         private ApproachDef BomberTurn(int leg)
         {
-            var stage = Toward(Fly(AtTarget(), BomberTurns[leg]), 3500, BombRunHeight + 200);
+            var stage = Wandering(Toward(Fly(AtTarget(), BomberTurns[leg]), 3500, BombRunHeight + 200));
             stage.EndCondition2 = EnemyTargetLoss;
             stage.End2Value = 60;
             PullUpBelow(ref stage, 40);
@@ -333,7 +333,7 @@ namespace Scripts
         {
             get
             {
-                var stage = Toward(Fly(AtTarget(), For(0, 2, 95)), 3500, 2 * BombRunHeight);
+                var stage = Wandering(Toward(Fly(AtTarget(), For(0, 2, 95)), 3500, 2 * BombRunHeight));
                 stage.EndCondition1 = DesiredElevation; // this high above the target, or higher
                 stage.End1Value = 3 * BombRunHeight;
                 stage.ElevationTolerance = 2 * BombRunHeight + 10;

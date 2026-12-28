@@ -108,6 +108,7 @@ namespace Scripts
                     MaxLifeTime = 10800,
                     AccelPerSec = 15f, // the take-off run: about 46 m/s after 70 m
                     DesiredSpeed = (float)plane.Speed - 5, // below the next round's, or WeaponCore would double that round's limit
+                    SpeedVariance = Random(-5, 1),
                     MaxTrajectory = 20000f,
                     GravityMultiplier = 0.001f, // lets the model bank against gravity; the plane itself does not sink
                     Smarts = new SmartsDef
