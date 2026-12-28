@@ -51,9 +51,10 @@ namespace Scripts
         // ===== LOOK: TUNE HERE =====
         // HE yellow, AP white, SAP deep red, as in World of Warships, all with dark smoke behind them.
         // WeaponCore squares colours and more: 6 is bright, 36 is blinding white. All three give the same light.
-        internal static readonly Vector4 HE = new Vector4(3.4f, 3.2f, 0.63f, 1f);
-        internal static readonly Vector4 AP = new Vector4(3.13f, 3.13f, 3.13f, 1f);
-        internal static readonly Vector4 SAP = new Vector4(6f, 0.4f, 0.1f, 1f);
+        // Twice what the plain streak had: the flame picture is thinner and gives less light.
+        internal static readonly Vector4 HE = new Vector4(6.8f, 6.4f, 1.26f, 1f);
+        internal static readonly Vector4 AP = new Vector4(6.26f, 6.26f, 6.26f, 1f);
+        internal static readonly Vector4 SAP = new Vector4(12f, 0.8f, 0.2f, 1f);
         private static readonly Vector4 Smoke = new Vector4(0.1f, 0.1f, 0.1f, 0.95f); // light smoke would glow at night
         //                                          57-133 mm, 138-155 mm, 203 mm, 250 mm and up
         private static readonly float[] Length = { 16f, 22f, 28f, 40f };     // meters
@@ -96,7 +97,7 @@ namespace Scripts
             "6Inch53 Casemate",
         };
 
-        // Coastal guns on land keep the plain streak.
+        // Coastal guns on land keep the plain streak, at half the colour.
         private static readonly HashSet<string> CoastalParts = new HashSet<string>
         {
             "CA90-45 Coastal Turret",
@@ -141,6 +142,8 @@ namespace Scripts
                 ammo.AmmoGraphics.Lines = Lines(size, ammo.AmmoGraphics.Lines.DropParentVelocity, colour: Colour(ammo.AmmoRound));
                 if (CoastalParts.Contains(gun.HardPoint.PartName))
                 {
+                    var full = Colour(ammo.AmmoRound);
+                    ammo.AmmoGraphics.Lines.Tracer.Color = new Vector4(full.X / 2, full.Y / 2, full.Z / 2, 1f);
                     ammo.AmmoGraphics.Lines.Tracer.Textures = new[] { "ProjectileTrailLine" };
                     ammo.AmmoGraphics.Lines.Tracer.TextureMode = Texture.Normal;
                     ammo.AmmoGraphics.Lines.Trail.Back = true;

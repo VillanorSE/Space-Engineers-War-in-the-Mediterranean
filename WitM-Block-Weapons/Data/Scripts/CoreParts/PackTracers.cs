@@ -1,5 +1,5 @@
 // The Workshop's guns up to 47 mm: the same spiral tracers, colours and flying sparks as WitM's own guns (WitM_Tracers.cs).
-// Also the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
+// Also the SC75-40 and the 75 mm aircraft cannon (bigger spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
 // Looks only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
 using VRageMath;
@@ -13,7 +13,7 @@ namespace Scripts
 {
     internal static class PackTracers
     {
-        private enum Size { Mg, Hmg, Mm20, Mm37, Tank, Mortar100, Mortar228, Ship }
+        private enum Size { Mg, Hmg, Mm20, Mm37, Tank, Mm75, Mortar100, Mortar228, Ship }
 
         // The gun's PartName in its pack.
         private static readonly Dictionary<string, Size> Guns = new Dictionary<string, Size>
@@ -75,6 +75,7 @@ namespace Scripts
             { "CC30-34 Tank Gun", Size.Tank },
             { "SC47-15 Tank Gun", Size.Tank },
 
+            { "SC75-40 QF Support Gun", Size.Mm75 },
             { "ZM-10cm Mortar", Size.Mortar100 },
             { "SC228-42 Heavy Mortar", Size.Mortar228 },
             { "NC228-60 Naval Gun", Size.Ship },
@@ -100,13 +101,24 @@ namespace Scripts
             };
         }
 
+        // The 75 mm aircraft cannon has the 57 mm one's PartName, so its block tells it.
+        private static bool IsAircraft75(WeaponDefinition gun)
+        {
+            foreach (var mount in gun.Assignments.MountPoints)
+                if (mount.SubtypeId == "CAP_75AircraftCannon")
+                    return true;
+            return false;
+        }
+
         // Every round that shows a tracer, not its splinters. Returns how many.
         internal static int Change(WeaponDefinition gun)
         {
             Size size;
             if (gun.HardPoint.PartName == null || gun.Ammos == null || gun.HardPoint.DefinitionPriority > 0 // WitM's own version of a pack gun
-                || !Guns.TryGetValue(gun.HardPoint.PartName, out size))
+                || !Guns.TryGetValue(gun.HardPoint.PartName, out size) && !IsAircraft75(gun))
                 return 0;
+            if (IsAircraft75(gun))
+                size = Size.Mm75;
 
             var splinters = new HashSet<string>();
             foreach (var ammo in gun.Ammos)
@@ -117,7 +129,7 @@ namespace Scripts
             foreach (var ammo in gun.Ammos)
             {
                 if (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" || ammo.AmmoRound.Contains("Flare")
-                    || !ammo.AmmoGraphics.Lines.Tracer.Enable)
+                    || !ammo.AmmoGraphics.Lines.Tracer.Enable || size == Size.Mm75 && ammo.AmmoRound.Contains("Smoke"))
                     continue;
                 Look(ammo, size);
                 count++;
@@ -150,6 +162,12 @@ namespace Scripts
                     lines = Parts.WitM_TracerLines(length, 0.3f, ap ? Parts.White37mm : Parts.Yellow37mm, Parts.ShellWisp);
                     sparks = ap ? "WitM_TracerSparks37mmAP" : "WitM_TracerSparks37mm";
                     break;
+                case Size.Mm75: // as the M3 75 mm and the F-34
+                    lines = !ap && round.Contains("HE")
+                        ? Parts.WitM_ShellLines(7f, 0.4f, Parts.TankAmber75mm, Parts.TankSmokeHE)
+                        : Parts.WitM_ShellLines(10f, 0.4f, Parts.TankAmber75mm, Parts.TankSmoke75mmAP);
+                    sparks = "";
+                    break;
                 case Size.Mortar100:
                     lines = MortarLines(6f, 0.4f);
                     sparks = "";
@@ -164,11 +182,11 @@ namespace Scripts
                     break;
                 default:
                     if (round.Contains("Canister"))
-                        lines = Parts.WitM_TracerLines(Parts.TankLength, Parts.TankWidth, Parts.TankOrange);
+                        lines = Parts.WitM_TankLines(Parts.TankLength, Parts.TankWidth, Parts.TankOrange);
                     else if (!ap && round.Contains("HE"))
-                        lines = Parts.WitM_TracerLines(Parts.TankLengthHE, Parts.TankWidthHE, Parts.TankAmber, Parts.TankSmokeHE);
+                        lines = Parts.WitM_TankLines(Parts.TankLengthHE, Parts.TankWidthHE, Parts.TankAmber, Parts.TankSmokeHE);
                     else
-                        lines = Parts.WitM_TracerLines(Parts.TankLength, Parts.TankWidth, Parts.TankAmber);
+                        lines = Parts.WitM_TankLines(Parts.TankLength, Parts.TankWidth, Parts.TankAmber);
                     sparks = "WitM_TracerSparksShell";
                     break;
             }

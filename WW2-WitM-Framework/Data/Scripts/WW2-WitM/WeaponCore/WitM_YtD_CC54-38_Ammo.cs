@@ -320,7 +320,7 @@ namespace Scripts
 						},
 					},
 				},
-				Lines = WitM_TracerLines(TankLength, TankWidth, TankAmber),
+				Lines = WitM_TankLines(TankLength, TankWidth, TankAmber),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
@@ -995,7 +995,7 @@ namespace Scripts
 						},
 					},
 				},
-				Lines = WitM_TracerLines(TankLength, TankWidth, TankOrange),
+				Lines = WitM_TankLines(TankLength, TankWidth, TankOrange),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{

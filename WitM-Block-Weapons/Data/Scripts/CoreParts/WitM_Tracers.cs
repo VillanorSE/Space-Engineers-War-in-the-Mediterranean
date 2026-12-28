@@ -54,14 +54,15 @@ namespace Scripts
         internal static readonly Vector4 White37mm = new Vector4(20.4f, 20.4f, 20.4f, 1f);
         internal static readonly Vector4 TankAmber = new Vector4(26.4f, 22.7f, 17.2f, 1f);  // 30 to 47 mm
         internal static readonly Vector4 TankOrange = new Vector4(28f, 17.5f, 10.5f, 1f);   // 47 mm canister, the hue of the 75 mm's
-        internal static readonly Vector4 TankAmber75mm = new Vector4(4f, 3.45f, 2.6f, 1f);
+        internal static readonly Vector4 TankAmber75mm = new Vector4(8f, 6.9f, 5.2f, 1f); // mortars too
         // Tank guns: length and width in meters.
         internal const float TankLength = 5f, TankWidth = 0.2f;     // 30 to 47 mm AP
         internal const float TankLengthHE = 6f, TankWidthHE = 0.25f;
         // Gray smoke behind tank shells: length in 1/60 s of flight (each is one more line to draw), width in meters.
+        // It starts at the nose: the spiral fades out toward its end, and smoke from there would leave a gap.
         private const float TankSmokeGray = 0.48f;
-        internal static readonly TrailDef TankSmokeHE = WitM_Wisp(30, 0.4f, TankSmokeGray, 0.8f, true);
-        private static readonly TrailDef TankSmoke75mmAP = WitM_Wisp(15, 0.2f, TankSmokeGray, 0.6f, true);
+        internal static readonly TrailDef TankSmokeHE = WitM_Wisp(30, 0.4f, TankSmokeGray, 0.8f);
+        internal static readonly TrailDef TankSmoke75mmAP = WitM_Wisp(15, 0.2f, TankSmokeGray, 0.6f);
         // =====================================
 
         // The smoke that tells a 37 mm AA tracer from a 20 mm one.
@@ -116,16 +117,26 @@ namespace Scripts
             };
         }
 
-        // The spiral for 75 and 76 mm tank guns: bigger pictures, tinted like the 16 above.
+        // The same 16 for tank guns of 30 to 47 mm, moved so that the nose is at the very end of each. Above it is not, which makes
+        // a single slow round seem to jump back and forth.
+        private static readonly string[] TankSpiral = { "WitM_TankTracer_0", "WitM_TankTracer_1", "WitM_TankTracer_2", "WitM_TankTracer_3", "WitM_TankTracer_4", "WitM_TankTracer_5", "WitM_TankTracer_6", "WitM_TankTracer_7", "WitM_TankTracer_8", "WitM_TankTracer_9", "WitM_TankTracer_10", "WitM_TankTracer_11", "WitM_TankTracer_12", "WitM_TankTracer_13", "WitM_TankTracer_14", "WitM_TankTracer_15" };
+
+        internal static LineDef WitM_TankLines(float length, float width, Vector4 color, TrailDef smoke = default(TrailDef))
+        {
+            var lines = WitM_TracerLines(length, width, color, smoke);
+            lines.Tracer.Textures = TankSpiral;
+            return lines;
+        }
+
+        // The spiral for 75 and 76 mm guns: bigger pictures, tinted like the 16 above.
         private static readonly string[] ShellSpiral = { "WitM_ShellSpiral_0", "WitM_ShellSpiral_1", "WitM_ShellSpiral_2", "WitM_ShellSpiral_3", "WitM_ShellSpiral_4", "WitM_ShellSpiral_5", "WitM_ShellSpiral_6", "WitM_ShellSpiral_7" };
 
-        private static LineDef WitM_ShellLines(float length, float width, Vector4 color, TrailDef smoke)
+        internal static LineDef WitM_ShellLines(float length, float width, Vector4 color, TrailDef smoke)
         {
             var lines = WitM_TracerLines(length, width, color, smoke);
             lines.WidthVariance = new Randomize();
             lines.DropParentVelocity = false;
             lines.Tracer.Textures = ShellSpiral;
-            lines.Trail.Back = false; // from the nose: the spiral fades out, smoke from its end would leave a gap
             return lines;
         }
 

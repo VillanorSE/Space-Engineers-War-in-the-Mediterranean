@@ -1,7 +1,7 @@
 // Ship gun spread: the Workshop's large grid guns scatter two to three times as wide at every target.
 // Takes the definitions the gun packs send to WeaponCore, raises DeviateShotAngle and sends them on with a higher priority.
 // Small grid versions of the same guns scatter wider at small grid targets only.
-// The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 47 mm and mortars their tracers (PackTracers.cs).
+// The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 47 mm, two of 75 mm and the mortars their tracers (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
