@@ -141,7 +141,7 @@
   <BlockLimits>
     <Name>H2 Generators</Name>
     <BlockGroups>H2 Generators</BlockGroups>
-    <MaxCount>0</MaxCount>
+    <MaxCount>1</MaxCount>
     <CrossConnectorPunishment>false</CrossConnectorPunishment>
     <PunishByNoFlyZone>true</PunishByNoFlyZone>
     <IsCriticalLimit>false</IsCriticalLimit>
@@ -172,6 +172,16 @@
     <Name>Renewables</Name>
     <BlockGroups>PowerPassive</BlockGroups>
     <MaxCount>4</MaxCount>
+    <CrossConnectorPunishment>false</CrossConnectorPunishment>
+    <PunishByNoFlyZone>true</PunishByNoFlyZone>
+    <IsCriticalLimit>false</IsCriticalLimit>
+    <PunishmentType>ShutOff</PunishmentType>
+    <AllowedDirections>Any</AllowedDirections>
+  </BlockLimits>
+  <BlockLimits>
+    <Name>Static Drills</Name>
+    <BlockGroups>StaticDrills</BlockGroups>
+    <MaxCount>2</MaxCount>
     <CrossConnectorPunishment>false</CrossConnectorPunishment>
     <PunishByNoFlyZone>true</PunishByNoFlyZone>
     <IsCriticalLimit>false</IsCriticalLimit>
@@ -267,8 +277,7 @@
   <BlockLimits>
     <Name>MnM Projector</Name>
     <BlockGroups>MnMProjector</BlockGroups>
-    <MaxCount>0</MaxCount>
-    <LimitVisibility>Hidden</LimitVisibility>
+    <MaxCount>1</MaxCount>
     <CrossConnectorPunishment>false</CrossConnectorPunishment>
     <PunishByNoFlyZone>true</PunishByNoFlyZone>
     <IsCriticalLimit>false</IsCriticalLimit>

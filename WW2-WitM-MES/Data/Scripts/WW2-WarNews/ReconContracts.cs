@@ -242,6 +242,16 @@ namespace WW2WitM.Supply
             }
         }
 
+        // A vehicle a player took over is never removed (owner 2026-12-26): a player is a main owner of any grid of the group.
+        private static bool PlayerHeld(List<IMyCubeGrid> group)
+        {
+            foreach (var g in group)
+                foreach (var o in g.BigOwners)
+                    if (o != 0 && MyAPIGateway.Players.TryGetSteamId(o) != 0)
+                        return true;
+            return false;
+        }
+
         private static void CloseGrids(List<long> ids)
         {
             var group = new List<IMyCubeGrid>();
@@ -254,6 +264,8 @@ namespace WW2WitM.Supply
                 MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
                 if (!group.Contains(grid))
                     group.Add(grid);
+                if (PlayerHeld(group))
+                    continue;   // captured: it is the player's now
                 foreach (var g in group)
                     if (!g.MarkedForClose)
                         g.Close();

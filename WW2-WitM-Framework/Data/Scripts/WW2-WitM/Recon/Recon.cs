@@ -129,7 +129,7 @@ namespace WW2WitM.ReconCamera
             { "Recon", "Recon Plane" }, { "Miner", "Mining Site" },
         };
 
-        // Player cores: class and SCF MaxMass (Framework Data/Cores/*_core.xml, 2026-12-09; -1 = no mass cap).
+        // Player cores: class and SCF MaxMass (Framework Data/Cores/*_core.xml, 2026-12-27; -1 = no mass cap).
         private static readonly Dictionary<string, string> CoreClass = new Dictionary<string, string>
         {
             { "WW2-Core-Air-Fighter", "Fighter" }, { "WW2-Core-Air-Recon", "Recon" }, { "WW2-Core-Air-Attacker", "Attacker" },
@@ -143,13 +143,13 @@ namespace WW2WitM.ReconCamera
         };
         private static readonly Dictionary<string, double> CoreMass = new Dictionary<string, double>
         {
-            { "WW2-Core-Air-Fighter", 7500 }, { "WW2-Core-Air-Recon", 9000 }, { "WW2-Core-Air-Attacker", 12800 },
-            { "WW2-Core-Air-Bomber", 19900 }, { "WW2-Core-Air-Utility", 100000 },
+            { "WW2-Core-Air-Fighter", 9750 }, { "WW2-Core-Air-Recon", 12250 }, { "WW2-Core-Air-Attacker", 14050 },
+            { "WW2-Core-Air-Bomber", 23250 }, { "WW2-Core-Air-Utility", 101250 },
             { "WW2-Core-Naval-Utility", 1000000 }, { "WW2-Core-Naval-Corvette", 218000 }, { "WW2-Core-Naval-Destroyer", 890000 },
             { "WW2-Core-Naval-Cruiser", 1530000 }, { "WW2-Core-Naval-HeavyCruiser", 2500000 },
             { "WW2-Core-Naval-Battleship", 4000000 }, { "WW2-Core-Naval-Carrier", 4070000 },
-            { "WW2-Core-Ground-Utility", 80000 }, { "WW2-Core-Ground-ArmoredCar", 21000 }, { "WW2-Core-Ground-LightTank", 24500 },
-            { "WW2-Core-Ground-MediumTank", 45300 }, { "WW2-Core-Ground-HeavyTank", 80500 },
+            { "WW2-Core-Ground-Utility", 81250 }, { "WW2-Core-Ground-ArmoredCar", 22250 }, { "WW2-Core-Ground-LightTank", 25750 },
+            { "WW2-Core-Ground-MediumTank", 46550 }, { "WW2-Core-Ground-HeavyTank", 81750 },
         };
 
         public static ReconState State = new ReconState();

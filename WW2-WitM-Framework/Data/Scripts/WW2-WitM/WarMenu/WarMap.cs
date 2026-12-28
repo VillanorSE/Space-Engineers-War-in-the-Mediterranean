@@ -949,8 +949,8 @@ namespace WW2WitM.WarMenu
             if (body != null)
             {
                 under = WarMap.CoreUnder(WarMap.Markers, pos, mine, PlaceMarker, icon);
-                // Other icons and all names keep clear of the player's arrow.
-                WarMap.PlaceIcon(taken, placed, mine, icon);
+                // Names keep clear of the player's arrow. Icons don't: moved aside, they showed the player kilometres off when zoomed out.
+                taken.Add(new RectangleF(mine.X - icon * 0.4f, mine.Y - icon * 0.4f, icon * 0.8f, icon * 0.8f));
             }
             for (int i = 0; i < WarMap.Markers.Count; i++)
             {
