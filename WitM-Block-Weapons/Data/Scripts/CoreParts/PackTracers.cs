@@ -1,5 +1,6 @@
 // The Workshop's guns up to 47 mm: the same spiral tracers, colours and flying sparks as WitM's own guns (WitM_Tracers.cs).
 // Also the SC75-40 and the 75 mm aircraft cannon (flame with a spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
+// The bigger tank guns, howitzers and recoilless guns keep their pack's tracer; only their trail line gets the soft fade (TrailOnly).
 // Their other rounds and splinters keep their look; a trail line among them gets the picture of the soft smoke.
 // Looks only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
@@ -82,6 +83,28 @@ namespace Scripts
             { "NC228-60 Naval Gun", Size.Ship },
         };
 
+        // Over 47 mm, with the tracer of their pack: only the trail line changes. The 75 mm aircraft cannon shares the 57 mm one's name and is not one of them.
+        private static readonly HashSet<string> TrailOnly = new HashSet<string>
+        {
+            "57mm Aircraft Cannon",
+            "RC60-43 Recoilless Rifle",
+            "HIW70-44 Recoilless Gun",
+            "HIW70-44 Recoilless Weapon",
+            "CC77-42 Tank Gun",
+            "CC84-42 Tank Gun",
+            "CC84-42[B] Tank Gun",
+            "KwK36 88mm Rifled Gun",
+            "CC90-43 Tank Gun",
+            "CC90-49 Tank Gun",
+            "SC105-34 Support Howitzer",
+            "SC120-28 Support Howitzer",
+            "CC122-45 Tank Gun",
+            "CC127-44 Tank Gun",
+            "CC127-55 Tank Gun",
+            "SC140-31 Howitzer",
+            "SC175-54 Heavy Howitzer",
+        };
+
         // A mortar bomb: a glowing ball with a short flame, no smoke. 4 pictures, and each tick shows one of them at random.
         private static readonly string[] Ball = { "WitM_MortarBall_0", "WitM_MortarBall_1", "WitM_MortarBall_2", "WitM_MortarBall_3" };
 
@@ -113,22 +136,22 @@ namespace Scripts
 
         // The 75 mm aircraft cannon's proximity shell flies most of its way as this second round, which takes over in mid-air.
         private const string SecondStage = "HE-VT75";
+        private const string SecondStage57 = "HE-VTS2"; // the same on the 57 mm one
 
         // Every round that shows a tracer, not its splinters. Returns how many.
         internal static int Change(WeaponDefinition gun)
         {
             Size size;
-            if (gun.HardPoint.PartName == null || gun.Ammos == null || gun.HardPoint.DefinitionPriority > 0 // WitM's own version of a pack gun
-                || !Guns.TryGetValue(gun.HardPoint.PartName, out size) && !IsAircraft75(gun))
+            if (gun.HardPoint.PartName == null || gun.Ammos == null || gun.HardPoint.DefinitionPriority > 0) // WitM's own version of a pack gun
+                return 0;
+            if (TrailOnly.Contains(gun.HardPoint.PartName) && !IsAircraft75(gun))
+                return ChangeTrails(gun);
+            if (!Guns.TryGetValue(gun.HardPoint.PartName, out size) && !IsAircraft75(gun))
                 return 0;
             if (IsAircraft75(gun))
                 size = Size.Mm75;
 
-            var splinters = new HashSet<string>();
-            foreach (var ammo in gun.Ammos)
-                if (!string.IsNullOrEmpty(ammo.Fragment.AmmoRound))
-                    splinters.Add(ammo.Fragment.AmmoRound);
-
+            var splinters = Splinters(gun);
             var count = 0;
             foreach (var ammo in gun.Ammos)
             {
@@ -143,6 +166,54 @@ namespace Scripts
                 count++;
             }
             return count;
+        }
+
+        private static HashSet<string> Splinters(WeaponDefinition gun)
+        {
+            var names = new HashSet<string>();
+            foreach (var ammo in gun.Ammos)
+                if (!string.IsNullOrEmpty(ammo.Fragment.AmmoRound))
+                    names.Add(ammo.Fragment.AmmoRound);
+            return names;
+        }
+
+        // The trail line alone, on every round that has one. Returns how many.
+        private static int ChangeTrails(WeaponDefinition gun)
+        {
+            var splinters = Splinters(gun);
+            var count = 0;
+            foreach (var ammo in gun.Ammos)
+            {
+                var trail = ammo.AmmoGraphics.Lines.Trail;
+                if (!trail.Enable)
+                    continue;
+                count++;
+                var second = ammo.AmmoRound == SecondStage57;
+                if (!second && splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" || ammo.Trajectory.MaxTrajectory < 50f) // over at once
+                {
+                    Parts.WitM_SoftPicture(ammo);
+                    continue;
+                }
+                var tracer = ammo.AmmoGraphics.Lines.Tracer;
+                ammo.AmmoGraphics.Lines.Trail = new TrailDef();
+                if (tracer.Length >= 10f) // the 57 and 88 mm: a tracer long enough to see without a glowing trail, so gray smoke from its end, as on 75 mm guns
+                    ammo.AmmoGraphics.AdvancedLines = !ammo.AmmoRound.Contains("AP") && ammo.AmmoRound.Contains("HE")
+                        ? Parts.TankSmokeHE(ammo.Trajectory, !second, tracer.Length) : Parts.TankSmoke75mmAP(ammo.Trajectory, tracer.Length);
+                else // a tracer of 0.5 to 2 m: the glowing streak behind it is what one sees, so it keeps its colour and width
+                    ammo.AmmoGraphics.AdvancedLines = Parts.WitM_SoftTrail(ammo.Trajectory, trail.DecayTime < 10 ? 1 : 2, trail.DecayTime * 3 / 2, Glow(trail.Color), trail.CustomWidth > 0 ? trail.CustomWidth : tracer.Width);
+            }
+            return count;
+        }
+
+        // The packs' streaks are so bright (20 to 60) that they stay solid to the end and no fade would show. As bright as the 75 mm flame, in the
+        // same hue, they fade; they last half as long again, as the end of a fading streak is hard to see.
+        private const float StreakPeak = 8f;
+
+        private static Vector4 Glow(Vector4 color)
+        {
+            var peak = System.Math.Max(color.X, System.Math.Max(color.Y, color.Z));
+            var scale = peak > StreakPeak ? StreakPeak / peak : 1f;
+            return new Vector4(color.X * scale, color.Y * scale, color.Z * scale, color.W);
         }
 
         private static void Look(AmmoDef ammo, Size size, bool second)
