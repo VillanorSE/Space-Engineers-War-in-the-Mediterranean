@@ -16,6 +16,7 @@ namespace WitM_CarrierElevator
         const float FadeInTicks = 78; // as long as the fade-out in WitM_CarrierElevator_EngineRunUp.xwm
         const int HandOverTicks = 3; // a round that ended may be followed by the next this much later
         const int StopTicks = 370; // room for the engine stop sound
+        const float HomeTicks = 90; // a landed plane's engine fades out in this time, from the moment the plane starts to fade
         const double SpeedOfSound = 343;
         const int Remembered = 400; // ticks of flight: more than sound needs for the hearing range (350)
         // The run-up is heard without delay, so the delay grows from nothing, by half a tick per tick, to what it should be.
@@ -30,6 +31,7 @@ namespace WitM_CarrierElevator
         const int PassPause = 300, PassTicks = 204;
 
         public const int Landing = 2;
+        public const double RollSpeed = 16; // m/s: only a plane that fades out on the deck is this slow
 
         public ulong Id;
         public long Lift;
@@ -53,6 +55,7 @@ namespace WitM_CarrierElevator
         Vector3D _velocity;
         int _age, _endedFor, _endAge, _stoppedFor;
         float _fade;
+        bool _home;
         int _rollStart;
         double _engine, _pitch, _delay, _mostDelay, _behind;
         float _fast, _dopplerShare;
@@ -74,7 +77,7 @@ namespace WitM_CarrierElevator
             Id = id;
             Leg = leg;
             Position = position;
-            Ended = false;
+            Ended = _home = false;
             _velocity = Vector3D.Zero;
             _age = _endedFor = _endAge = _stoppedFor = 0;
             _fade = airborne ? 1f : 0f;
@@ -111,8 +114,8 @@ namespace WitM_CarrierElevator
         {
             Position = position;
             _velocity = velocity;
-            if (Leg == Landing && velocity.LengthSquared() < 0.25)
-                End(); // home: the engine stops while the plane still stands on the deck
+            if (Leg == Landing && velocity.LengthSquared() < (RollSpeed + 0.5) * (RollSpeed + 0.5))
+                _home = true;
         }
 
         public void Silence()
@@ -159,7 +162,7 @@ namespace WitM_CarrierElevator
             toPlane /= distance;
 
             // The engine is heard until the sound of its end arrives.
-            if (_stoppedFor > 0 || gone && _age - _delay >= _endAge)
+            if (!_home && (_stoppedFor > 0 || gone && _age - _delay >= _endAge))
             {
                 var first = _stoppedFor++ == 0;
                 for (int i = 0; i < _loops.Length; i++)
@@ -170,7 +173,9 @@ namespace WitM_CarrierElevator
                 }
                 return _stoppedFor < StopTicks;
             }
-            _fade = Math.Min(1f, _fade + 1f / FadeInTicks);
+            _fade = _home ? _fade - 1f / HomeTicks : Math.Min(1f, _fade + 1f / FadeInTicks);
+            if (_fade <= 0f)
+                return false;
 
             // Faster is higher, up to cruise at 120 m/s. Above that the propeller holds the engine back: 140 m/s 1.06. Up to 46 m/s,
             // the end of the take-off run, it rises faster, so the loops come in at the pitch of the recorded run-up. A climb

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.AreaOfDamageDef;
@@ -46,28 +45,26 @@ namespace Scripts
     partial class Parts
     {
         // The way home, a round of its own: level around the ship until it is behind it, down the centre line of the deck, touchdown, and an
-        // arrestor wire stops it behind the lift, see LiftKind. It gives no lead (Aggressiveness 0), so an enemy that WeaponCore still tracks cannot pull it aside.
+        // arrestor wire slows it down. It fades out as it rolls on, and is gone before it reaches the lift, see LiftKind.
+        // It gives no lead (Aggressiveness 0), so an enemy that WeaponCore still tracks cannot pull it aside.
         // Everything is measured from the lift in the ship's own frame, so it follows a ship that moves or turns.
         // "Behind" is metres behind the lift's centre, "height" is metres of the main wheels above the deck.
-        double StopBehind => _lift.StopBehind; // where the wheels stop
-        double GlideFoot => StopBehind + _lift.FootBehind; // behind: where the glide path meets the deck
-        double WireCatches => StopBehind + 25.5; // behind: 34 m/s to a stop in 25 m, 2.3 g
-        double LastLook => StopBehind + 97.5; // behind: too far off the centre line here, it goes around
-        double SlowFrom => StopBehind + 257.5; // behind: the last stretch at approach speed
+        double GoneBehind => _lift.GoneBehind; // where the wheels are when it is gone
+        double GlideFoot => GoneBehind + _lift.FootBehind; // behind: where the glide path meets the deck
+        double WireCatches => GoneBehind + 25.5; // behind: 34 to 16 m/s in 16 m, 2.9 g
+        double LastLook => GoneBehind + 97.5; // behind: too far off the centre line here, it goes around
+        double SlowFrom => GoneBehind + 257.5; // behind: the last stretch at approach speed
         const double GlideSlope = 0.09;
         const double ApproachSpeed = 34; // m/s; 80 is full speed in the circuit
         const float AlignSpeed = 0.9f;
         const double CircuitRadius = 1100, CircuitHeight = 150; // WeaponCore adds the ship's own radius
-        double BrakeFrom => StopBehind + 937.5; // behind: from full speed
-        double BrakeTo => StopBehind + 387.5; // to approach speed
-        const double SpeedStep = 1.5; // m/s from one braking stage to the next
+        double BrakeFrom => GoneBehind + 937.5; // behind: from full speed
+        double BrakeTo => GoneBehind + 387.5; // to approach speed
+        const double RollSpeed = global::WitM_CarrierElevator.EnginePlane.RollSpeed; // m/s on deck as it fades out
+        const int FadeTicks = global::WitM_CarrierElevator.LandedPlaneFade.Ticks;
+        const double SpeedStep = 3; // m/s from one braking stage to the next
         const double FarAhead = 1e7; // so far that neither the plane's place nor an enemy's speed changes the direction
         const int LandingTicks = 18000;
-        const int PropellerStops = 150; // ticks after the plane has stopped
-
-        // The propeller's last turn, 15 degrees at a time: ticks that each place is shown. A model for each place, and with three blades
-        // the ninth looks like the first.
-        static readonly int[] LastTurn = { 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 7, 9 };
 
         const int MarkStartId = 0;
         const int MarkSternId = 1;
@@ -112,7 +109,7 @@ namespace Scripts
                 },
                 Approaches = LandingStages(),
             },
-            AmmoGraphics = PlaneGraphics(PlaneRolling, LandingLights),
+            AmmoGraphics = PlaneGraphics(PlaneFlying, LandingLights),
             AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.EngineSound.Scripted ? "" : "WitM_CarrierElevatorEngineFlying" },
         };
 
@@ -144,26 +141,20 @@ namespace Scripts
             stages.Add(OnDeck(WireCatches, ApproachSpeed));
 
             // The arrestor wire.
-            steps = (int)(ApproachSpeed / SpeedStep);
-            var parked = stages.Count + steps;
+            steps = (int)((ApproachSpeed - RollSpeed) / SpeedStep);
+            var fade = stages.Count + steps;
             for (int i = 1; i <= steps; i++)
             {
-                var speed = ApproachSpeed * (steps - i + 0.5) / steps;
-                var stage = OnDeck(BehindAt(speed, 0, ApproachSpeed, StopBehind, WireCatches), speed);
-                stage.EndCondition2 = RelativeLifetime; // on a moving ship: it has come to rest on the deck before the place
+                var speed = RollSpeed + (ApproachSpeed - RollSpeed) * (steps - i + 0.5) / steps;
+                var stage = OnDeck(BehindAt(speed, RollSpeed, ApproachSpeed, GoneBehind + RollSpeed * FadeTicks / 60, WireCatches), speed);
+                stage.EndCondition2 = RelativeLifetime; // on a moving ship it does not get there
                 stage.End2Value = 20;
-                stages.Add(Branch(stage, Go(stages.Count + 1, end1: Forced), Go(parked, 1)));
+                stages.Add(Branch(stage, Go(stages.Count + 1, end1: Forced), Go(fade, 1)));
             }
-            // WeaponCore makes 64 models for every stage that names one, so most of them use the round's own, with its wheels down.
-            for (int i = 0; i < wheelsDown; i++)
-                stages[i] = With(PlaneFlying, stages[i]);
-            stages.Add(Standing(PropellerStops - LastTurn.Sum()));
-            for (int i = 0; i < LastTurn.Length; i++)
-            {
-                var place = (i + 1) % 8;
-                stages.Add(With(place == 0 ? PlaneStopped : PlaneSpinning + place + ".mwm", Standing(LastTurn[i])));
-            }
-            stages.Add(With(PlaneStopped, Parked(stages.Count)));
+            // Every stage names its model, see Aircraft.cs.
+            for (int i = 0; i < stages.Count; i++)
+                stages[i] = With(i < wheelsDown ? PlaneFlying : PlaneRolling, stages[i]);
+            stages.Add(With(PlaneLanded, FadeOut(fade)));
             return stages.ToArray();
         }
 
@@ -389,23 +380,13 @@ namespace Scripts
             return Branch(stage, Go(CircuitId, end1: Forced), Go(next, 1));
         }
 
-        // Stands on the deck. On a moving deck it cannot stand still, so there it goes on at once.
-        private ApproachDef Standing(int ticks)
+        // Rolls on while it fades out, see LandedPlaneFade.cs. The stage goes on to itself: past the last one, WeaponCore shows the round's own
+        // model for one more frame.
+        private ApproachDef FadeOut(int id)
         {
-            var stage = Flare(BehindLift(StopBehind, 0));
-            stage.SpeedCapMulti = 0.0001f;
+            var stage = OnDeck(GoneBehind, RollSpeed);
             stage.EndCondition1 = RelativeLifetime;
-            stage.End1Value = ticks;
-            stage.EndCondition2 = DistanceToEndTrajectory;
-            stage.End2Value = 2;
-            return stage;
-        }
-
-        // The engine has stopped. Then it is gone. The stage goes on to itself: past the last one, WeaponCore turns the model to face the way it
-        // moves for one more frame, which on a standing plane can be backwards.
-        private ApproachDef Parked(int id)
-        {
-            var stage = Standing(360 - PropellerStops);
+            stage.End1Value = FadeTicks;
             stage.EndEvent = EndProjectile;
             return Branch(stage, Go(id, 1));
         }

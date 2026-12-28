@@ -94,8 +94,8 @@ namespace Scripts
                     },
                     Approaches = new[]
                     {
-                        RollTailDown, RollTailUp,
-                        ClimbOut(60, 1), With(PlaneFlying, ClimbOut(210, 1)),
+                        With(PlaneRolling, RollTailDown), With(PlaneRolling, RollTailUp),
+                        With(PlaneRolling, ClimbOut(60, 1)), With(PlaneFlying, ClimbOut(210, 1)),
                         With(PlaneFlying, ClimbOut(30, 20)),
                     },
                 },
@@ -119,13 +119,13 @@ namespace Scripts
         };
 
         // Parts of a round cannot move, so each look of the plane is a model of its own, and a flight stage picks one.
+        // In a round with stages every stage has to pick one. WeaponCore puts the model of a round that is shot down or ends in a stage
+        // among the round's own (ModelName), where the next plane would find it: wheels up on the deck, or fading all the way home.
         const string PlaneRolling = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Roll.mwm"; // wheels down, propeller a blurred disc
         const string PlaneFlying = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Flight.mwm"; // wheels up
-        const string PlaneStopped = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Stopped.mwm"; // wheels down, propeller still
-        const string PlaneSpinning = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Spin"; // the same, the blades 15 degrees further each, 1 to 7
+        const string PlaneLanded = "\\Models\\WitM\\CarrierElevator\\WitM_CarrierElevator_Plane_Landed.mwm"; // looks like PlaneRolling; LandedPlaneFade.cs fades it by its file name
 
-        // Red on the left wing tip, green on the right, white on the tail. The landing round adds a white lamp under the left wing, whose light
-        // falls on the deck.
+        // Red on the left wing tip, green on the right, white on the tail. The landing round adds a white lamp under the left wing.
         const string FlyingLights = "WitM_CarrierElevator_PlaneLights";
         const string LandingLights = "WitM_CarrierElevator_PlaneLandingLights";
 

@@ -26,20 +26,20 @@ namespace Scripts
             public string Block, Name;
             public double Drop; // metres from the flight deck to the hangar floor
             public double WheelsOnDeck; // metres: the parked wheels' height above the block's centre
-            public double StopBehind; // metres behind the lift where a landed plane's wheels stop. The whole approach moves with it
+            public double GoneBehind; // metres behind the lift where a landed plane's wheels are when it is gone. The whole approach moves with it
             public double FootBehind; // metres: the glide path meets the deck this far behind that; the wheels follow 15 to 20 m later
         }
 
-        // Five blocks deep. A landed plane stops 22 blocks behind, so planes for a front lift stay clear of a rear one.
+        // Five blocks deep. A landed plane fades out 22 blocks behind, so planes for a front lift stay clear of a rear one.
         WeaponDefinition WitM_CarrierElevator => Elevator(new LiftKind
         {
-            Block = "WitM_CarrierElevator", Name = "Carrier Elevator", Drop = 10, WheelsOnDeck = 6.5, StopBehind = 55, FootBehind = 52.5,
+            Block = "WitM_CarrierElevator", Name = "Carrier Elevator", Drop = 10, WheelsOnDeck = 6.5, GoneBehind = 55, FootBehind = 52.5,
         });
 
-        // Four blocks deep, for a ship with less deck behind its lift: 41 m are enough. A landed plane stops just short of the platform.
+        // Four blocks deep, for a ship with less deck behind its lift: 41 m are enough. A landed plane is gone just short of the platform.
         WeaponDefinition WitM_CarrierElevator_Short => Elevator(new LiftKind
         {
-            Block = "WitM_CarrierElevator_Short", Name = "Carrier Elevator, Short", Drop = 7.5, WheelsOnDeck = 5.25, StopBehind = 12.5, FootBehind = 45,
+            Block = "WitM_CarrierElevator_Short", Name = "Carrier Elevator, Short", Drop = 7.5, WheelsOnDeck = 5.25, GoneBehind = 12.5, FootBehind = 45,
         });
 
         LiftKind _lift; // the one being defined: its animations and its plane's landing read it
