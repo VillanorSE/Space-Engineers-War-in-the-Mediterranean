@@ -181,7 +181,7 @@ namespace Scripts {
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "ArcWepShip_KGS_M3_75_Shot_Close", // Audio for firing.
+                    FiringSound = "WitM_M3_Shot", // Audio for firing.
                     FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
                     ReloadSound = "ArcWepShip_KGS_M3_75_Reload_Full", // Sound SubtypeID, for when your Weapon is in a reloading state
                     NoAmmoSound = "",
