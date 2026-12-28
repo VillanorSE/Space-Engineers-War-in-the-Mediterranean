@@ -151,7 +151,7 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_Release_Torpedo",
+                    FiringSound = "WepShipGatlingNoAmmo",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
