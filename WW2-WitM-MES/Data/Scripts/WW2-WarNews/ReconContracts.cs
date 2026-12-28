@@ -22,8 +22,8 @@ namespace WW2WitM.Supply
     {
         private const string ReconContractType = "WitM_Recon";
         private const int ReconOfferMinutes = 180, ReconMinutes = 90, ReconRestMinutes = 60, ReconLivePerSide = 3;
-        private const int LeftoverMinutes = 20;
-        private const double ReconSpawnRange = 6000, SearchRadius = 2000, LeftoverClear = 3000;
+        private const int LeftoverMinutes = 10;
+        private const double ReconSpawnRange = 6000, SearchRadius = 2000, LeftoverClear = 2500;
         // Force buildup 300-800 m from the enemy site; fixed targets among the three nearest enemy ones; an installation counts as hidden
         // more than WarMap's SiteRadius from a site.
         private const double BuildupMin = 300, BuildupMax = 800, SiteRadius = 1500, EstimateNewsHours = 6;
@@ -242,13 +242,39 @@ namespace WW2WitM.Supply
             }
         }
 
-        // A vehicle a player took over is never removed (owner 2026-12-26): a player is a main owner of any grid of the group.
+        // A vehicle a player took over, partially owns, docks to, or sits in is never removed (owner 2026-12-26).
         private static bool PlayerHeld(List<IMyCubeGrid> group)
         {
+            var online = new List<IMyPlayer>();
+            MyAPIGateway.Players.GetPlayers(online, p => p != null && !p.IsBot);
+            var blocks = new List<IMySlimBlock>();
             foreach (var g in group)
+            {
                 foreach (var o in g.BigOwners)
                     if (o != 0 && MyAPIGateway.Players.TryGetSteamId(o) != 0)
                         return true;
+                foreach (var o in g.SmallOwners)
+                    if (o != 0 && MyAPIGateway.Players.TryGetSteamId(o) != 0)
+                        return true;
+                var ctrl = MyAPIGateway.Players.GetPlayerControllingEntity(g);
+                if (ctrl != null && !ctrl.IsBot)
+                    return true;
+                if (online.Count > 0)
+                {
+                    blocks.Clear();
+                    g.GetBlocks(blocks, b => b.FatBlock is IMyCockpit);
+                    foreach (var b in blocks)
+                    {
+                        var cockpit = (IMyCockpit)b.FatBlock;
+                        if (cockpit.Pilot == null)
+                            continue;
+                        long pilotId = cockpit.Pilot.EntityId;
+                        foreach (var p in online)
+                            if (p.Character != null && p.Character.EntityId == pilotId)
+                                return true;
+                    }
+                }
+            }
             return false;
         }
 
@@ -261,11 +287,11 @@ namespace WW2WitM.Supply
                 if (grid == null || grid.MarkedForClose)
                     continue;
                 group.Clear();
-                MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
+                MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Physical, group);
                 if (!group.Contains(grid))
                     group.Add(grid);
                 if (PlayerHeld(group))
-                    continue;   // captured: it is the player's now
+                    continue;   // captured, docked to a player grid, or occupied: leave it alone
                 foreach (var g in group)
                     if (!g.MarkedForClose)
                         g.Close();
