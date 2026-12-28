@@ -125,7 +125,7 @@ namespace Scripts {
                 },
                 Audio = new HardPointAudioDef {
 					PreFiringSound = "",
-                    FiringSound = "ArcWepMediumCalibreShot", // vanilla stand-in, ours: WitM_SA18_Shot
+                    FiringSound = "WitM_SA18_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "", //"LoadSound",
                     NoAmmoSound = "ArcWepShipGatlingNoAmmo",

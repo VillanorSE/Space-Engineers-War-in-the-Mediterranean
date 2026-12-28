@@ -133,7 +133,7 @@ namespace Scripts {
                 },
                 Audio = new HardPointAudioDef {
                     PreFiringSound = "",
-                    FiringSound = "ArcWepShipAutocannonShot", // vanilla stand-in, ours: WitM_Breda2065_Shot
+                    FiringSound = "WitM_20mm_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",//"LoadSound",
                     NoAmmoSound = "ArcWepShipGatlingNoAmmo",
