@@ -22,6 +22,22 @@
 		</Description>
 	</EntityComponent>
 
+	<!-- Empties every programmable block at spawn. Only for ships MES levels while idle (ReturnToLevelMultiplier in
+	     their autopilot profiles); never on wrecks, anchored ships or cargo ships. -->
+	<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+		<Id>
+			<TypeId>Inventory</TypeId>
+			<SubtypeId>WW2-Manipulation-ClearScripts</SubtypeId>
+		</Id>
+		<Description>
+
+			[MES Manipulation]
+
+			[EraseIngameScripts:true]
+
+		</Description>
+	</EntityComponent>
+
 	</EntityComponents>
 </Definitions>
 
