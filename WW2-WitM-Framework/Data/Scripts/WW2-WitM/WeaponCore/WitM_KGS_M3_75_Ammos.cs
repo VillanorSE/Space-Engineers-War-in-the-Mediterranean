@@ -2623,22 +2623,7 @@ namespace Scripts
                             ColorVariance = Random(start: 0f, end: 0f)
                         }
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = false,
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {
-                            "WeaponLaser", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 20, green: 5, blue: 2.5f, alpha: 1),
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
+                    Trail = PelletSmoke,
                     OffsetEffect = new OffsetEffectDef
                     {
                         MaxOffset = 0,// 0 offset value disables this effect

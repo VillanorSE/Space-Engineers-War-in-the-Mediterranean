@@ -152,7 +152,7 @@ namespace Scripts
                 size = Size.Mm75;
 
             var splinters = Splinters(gun);
-            var count = 0;
+            var count = SmokePellets(gun);
             foreach (var ammo in gun.Ammos)
             {
                 var second = ammo.AmmoRound == SecondStage;
@@ -177,11 +177,26 @@ namespace Scripts
             return names;
         }
 
+        // The pellets of canister rounds. Returns how many kinds.
+        private static int SmokePellets(WeaponDefinition gun)
+        {
+            var count = 0;
+            foreach (var shell in gun.Ammos)
+                if (shell.AmmoRound.Contains("Canister"))
+                    foreach (var ammo in gun.Ammos)
+                        if (ammo.AmmoRound == shell.Fragment.AmmoRound)
+                        {
+                            ammo.AmmoGraphics.Lines.Trail = Parts.PelletSmoke;
+                            count++;
+                        }
+            return count;
+        }
+
         // The trail line alone, on every round that has one. Returns how many.
         private static int ChangeTrails(WeaponDefinition gun)
         {
             var splinters = Splinters(gun);
-            var count = 0;
+            var count = SmokePellets(gun);
             foreach (var ammo in gun.Ammos)
             {
                 var trail = ammo.AmmoGraphics.Lines.Trail;
@@ -271,7 +286,10 @@ namespace Scripts
                         smoke = Parts.TankSmokeHE(ammo.Trajectory);
                     }
                     else
+                    {
                         lines = Parts.WitM_TankLines(Parts.TankLength, Parts.TankWidth, Parts.TankAmber);
+                        smoke = Parts.TankSmokeAP(ammo.Trajectory);
+                    }
                     sparks = "WitM_TracerSparksShell";
                     break;
             }

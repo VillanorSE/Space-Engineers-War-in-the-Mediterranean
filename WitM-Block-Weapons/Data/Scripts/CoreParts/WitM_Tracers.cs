@@ -62,7 +62,18 @@ namespace Scripts
         // Gray smoke, see SMOKE TRAILS below: how long it lasts in 1/60 s, how wide it is in meters. Red, green, blue, opacity.
         // Behind tank shells it starts at the nose: the tracer fades out toward its end, and smoke from there would leave a gap.
         internal static AdvBillboardsDef TankSmokeHE(TrajectoryDef path, bool fadeIn = true, float back = 0.4f) { return WitM_SoftTrail(path, 2, 30, new Vector4(0.48f, 0.48f, 0.48f, 0.8f), 0.4f, 0.2f, back, fadeIn); }
+        internal static AdvBillboardsDef TankSmokeAP(TrajectoryDef path) { return WitM_SoftTrail(path, 2, 15, new Vector4(0.48f, 0.48f, 0.48f, 0.6f), 0.15f, 0f, 0.4f); }
         internal static AdvBillboardsDef TankSmoke75mmAP(TrajectoryDef path, float back = 0.6f) { return WitM_SoftTrail(path, 2, 20, new Vector4(0.48f, 0.48f, 0.48f, 0.6f), 0.2f, 0f, back); }
+        // A canister round bursts 1 m from the gun, so its smoke is on the 60 to 250 pellets: a thin line each, as this is one more line to draw per pellet and tick.
+        internal static readonly TrailDef PelletSmoke = new TrailDef
+        {
+            Enable = true,
+            Textures = new[] { "WitM_SmokeTrail" },
+            DecayTime = 10,
+            Color = new Vector4(0.48f, 0.48f, 0.48f, 0.5f),
+            CustomWidth = 0.03f,
+            UseColorFade = true,
+        };
         // Tells a 37 mm AA tracer from a 20 mm one. It starts at the end of the tracer.
         internal static AdvBillboardsDef Smoke37mm(TrajectoryDef path) { return WitM_SoftTrail(path, 2, 10, new Vector4(0.35f, 0.35f, 0.35f, 0.5f), 0.12f, 0f, path.DesiredSpeed / 40f); }
         // =====================================

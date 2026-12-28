@@ -321,6 +321,7 @@ namespace Scripts
 					},
 				},
 				Lines = WitM_TankLines(TankLength, TankWidth, TankAmber),
+				AdvancedLines = TankSmokeAP(Path(speed: 700f, reach: 7500f)),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
