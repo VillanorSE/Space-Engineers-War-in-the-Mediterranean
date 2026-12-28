@@ -205,13 +205,21 @@ namespace WitM_CarrierElevator
                 if (leg > TakeOff && Adopt(lift, id, position, leg))
                     return;
                 var engine = _spare.Count > 0 ? _spare.Pop() : new EnginePlane();
-                engine.Start(Engines[state.Item6], lift, id, leg, position);
+                engine.Start(Engines[state.Item6], leg == TakeOff ? TuneOf(lift) : EngineSounds.NextTune(), lift, id, leg, position);
                 _planes.Add(engine);
             }
             catch (Exception e)
             {
                 Fail(e);
             }
+        }
+
+        // A plane goes on at the pitch its engine started with.
+        static int TuneOf(long lift)
+        {
+            EngineStart start;
+            var block = MyAPIGateway.Entities.GetEntityById(lift) as MyEntity;
+            return block != null && Starts.TryGetValue(block, out start) ? start.Tune : EngineSounds.NextTune();
         }
 
         // A round has ended. If it was a plane that rolled out on the deck, its deed goes back into the lift that launched it. In creative mode
@@ -286,6 +294,8 @@ namespace WitM_CarrierElevator
                 }
                 if (!_sound)
                     return;
+                foreach (var start in Starts.Values)
+                    start.Update();
                 var camera = MyAPIGateway.Session.Camera;
                 if (camera == null)
                     return;
@@ -331,7 +341,6 @@ namespace WitM_CarrierElevator
             EngineStart start;
             if (!Starts.TryGetValue(lift, out start))
                 Starts[lift] = start = new EngineStart(this, lift);
-            start.Watch();
             _removeEvents(lift, 0, start.OnEvent);
             _addEvents(lift, 0, start.OnEvent);
         }
@@ -340,14 +349,17 @@ namespace WitM_CarrierElevator
         class EngineStart
         {
             const int PreFire = 8; // WeaponCore's number for the time between the click and the launch
-            const int LongestTicks = 330; // the launch comes after 300 (EngineStartTicks in Weapon.cs)
+            const int LaunchTicks = 300; // EngineStartTicks in Weapon.cs
+            const int LongestTicks = 330;
 
             public readonly Action<int, bool> OnEvent; // one object, or WeaponCore could not find it again to remove it
             readonly Effects _effects;
             readonly MyEntity _lift;
             readonly MyEntity3DSoundEmitter _emitter;
             MySoundPair _playing;
-            int _started;
+            int _reported, _begins;
+
+            public int Tune { get; private set; }
 
             public EngineStart(Effects effects, MyEntity lift)
             {
@@ -370,16 +382,21 @@ namespace WitM_CarrierElevator
                 if (!_effects._sound || _effects._getAmmo == null || !Engines.TryGetValue(_effects._getAmmo(_lift, 0) ?? "", out engine))
                     return;
                 engine.Load();
-                _playing = engine.Start;
-                _started = _effects._tick;
-                _emitter.PlaySound(_playing, true);
+                Tune = EngineSounds.NextTune();
+                _playing = engine.Start[Tune];
+                _reported = _effects._tick;
+                // At a higher pitch the recording is over sooner. It begins that much later, up to 0.2 s, so its last rev still meets the launch.
+                _begins = _reported + (int)Math.Max(0, LaunchTicks * (1 - 1 / EngineSounds.Tunes[Tune]));
             }
 
-            // A lift that WeaponCore rebuilds during a start (its grid splits or merges) never reports the end.
-            public void Watch()
+            public void Update()
             {
-                if (_playing != null && _effects._tick - _started > LongestTicks)
-                    Stop();
+                if (_playing == null)
+                    return;
+                if (_effects._tick == _begins)
+                    _emitter.PlaySound(_playing, true);
+                else if (_effects._tick - _reported > LongestTicks)
+                    Stop(); // a lift that WeaponCore rebuilds during a start (its grid splits or merges) never reports the end
             }
 
             // Fades out at once: the run-up of the plane takes over in this moment.

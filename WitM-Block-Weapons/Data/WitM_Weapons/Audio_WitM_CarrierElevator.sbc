@@ -2,6 +2,8 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Sounds>
     <!-- The lift, made by lift_sounds.py: one piece timed to the whole reload, played by WeaponCore (ReloadSound).
+         Four takes with the same timing and motors at other pitches; the game picks one. PitchVariation (hundredths of a semitone)
+         moves its last thud by up to 0.14 s: more would part it from the platform.
          Not loopable: the game would start a loop again whenever a player comes back into range.
          Poly2 fades with distance from the start; the game's usual curve stays loud nearly to MaxDistance. -->
     <Sound>
@@ -11,6 +13,7 @@
       </Id>
       <Category>BLOCK</Category>
       <MaxDistance>200</MaxDistance>
+      <PitchVariation>10</PitchVariation>
       <DistantSounds>
         <DistantSound Distance="80" DistanceCrossfade="40" Sound="WitM_CarrierElevatorLiftDistant" />
       </DistantSounds>
@@ -19,7 +22,16 @@
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_Lift.xwm</Start>
+          <Start>Audio\WitM\WitM_CarrierElevator_Lift1.xwm</Start>
+        </Wave>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_Lift2.xwm</Start>
+        </Wave>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_Lift3.xwm</Start>
+        </Wave>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_Lift4.xwm</Start>
         </Wave>
       </Waves>
     </Sound>
@@ -30,18 +42,91 @@
       </Id>
       <Category>BLOCK</Category>
       <MaxDistance>500</MaxDistance>
+      <PitchVariation>10</PitchVariation>
       <Volume>0.5</Volume>
       <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_LiftDistant.xwm</Start>
+          <Start>Audio\WitM\WitM_CarrierElevator_LiftDistant1.xwm</Start>
+        </Wave>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_LiftDistant2.xwm</Start>
+        </Wave>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_LiftDistant3.xwm</Start>
+        </Wave>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_LiftDistant4.xwm</Start>
         </Wave>
       </Waves>
     </Sound>
-    <!-- The Re.2001's engine: Griffon recordings, cut by engine_sounds.py (sources: se-mod-production). -->
-    <!-- The start must be loopable: the game cuts off a sound that isn't, but fades one that is. The loop only plays when the
-         game runs slowly, and the silence is there because WeaponCore asks for an ending. -->
+    <!-- A close, fast pass, layered over the engine by the script. The engines' own sounds: Audio_WitM_CarrierElevator_EnginePitch.sbc. -->
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEnginePass1</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <PitchVariation>50</PitchVariation>
+      <Volume>1.0</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EnginePass1.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEnginePass2</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <PitchVariation>50</PitchVariation>
+      <Volume>1.0</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EnginePass2.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEnginePass3</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <PitchVariation>50</PitchVariation>
+      <Volume>1.0</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EnginePass3.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEnginePass4</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <PitchVariation>50</PitchVariation>
+      <Volume>1.0</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EnginePass4.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <!-- Constant pitch, played by WeaponCore itself: only used with Effects.ScriptedSound = false. -->
     <Sound>
       <Id>
         <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
@@ -59,149 +144,6 @@
         </Wave>
       </Waves>
     </Sound>
-    <!-- Played by the engine sound script from the launch on, as one piece. -->
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorEngineRunUp</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
-      <Volume>1.0</Volume>
-      <Loopable>false</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_EngineRunUp.xwm</Start>
-        </Wave>
-      </Waves>
-    </Sound>
-    <!-- The engine of a landing plane, from the moment the wire catches it. Pitch: the engine speed of the approach. -->
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorEngineShutdown</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
-      <Pitch>-2.3</Pitch>
-      <Volume>1.0</Volume>
-      <Loopable>false</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</Start>
-        </Wave>
-      </Waves>
-    </Sound>
-    <!-- The V-156's radial engine: Wildcat recordings, cut and used in the same way. The shutdown has the change from approach speed in it. -->
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorRadialStart</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>400</MaxDistance>
-      <Volume>1.0</Volume>
-      <Loopable>true</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_RadialStart.xwm</Start>
-          <Loop>Audio\WitM\WitM_CarrierElevator_RadialIdle.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_Silence.xwm</End>
-        </Wave>
-      </Waves>
-    </Sound>
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorRadialRunUp</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
-      <Volume>1.0</Volume>
-      <Loopable>false</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_RadialRunUp.xwm</Start>
-        </Wave>
-      </Waves>
-    </Sound>
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorRadialShutdown</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
-      <Volume>1.0</Volume>
-      <Loopable>false</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</Start>
-        </Wave>
-      </Waves>
-    </Sound>
-    <!-- A close, fast pass, layered over the engine by the script. -->
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorEnginePass1</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
-      <Volume>1.0</Volume>
-      <Loopable>false</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_EnginePass1.xwm</Start>
-        </Wave>
-      </Waves>
-    </Sound>
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorEnginePass2</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
-      <Volume>1.0</Volume>
-      <Loopable>false</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_EnginePass2.xwm</Start>
-        </Wave>
-      </Waves>
-    </Sound>
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorEnginePass3</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
-      <Volume>1.0</Volume>
-      <Loopable>false</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_EnginePass3.xwm</Start>
-        </Wave>
-      </Waves>
-    </Sound>
-    <Sound>
-      <Id>
-        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-        <SubtypeId>WitM_CarrierElevatorEnginePass4</SubtypeId>
-      </Id>
-      <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
-      <Volume>1.0</Volume>
-      <Loopable>false</Loopable>
-      <Waves>
-        <Wave Type="D3">
-          <Start>Audio\WitM\WitM_CarrierElevator_EnginePass4.xwm</Start>
-        </Wave>
-      </Waves>
-    </Sound>
-    <!-- Constant pitch, played by WeaponCore itself: only used with Effects.ScriptedSound = false. -->
     <Sound>
       <Id>
         <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
