@@ -163,5 +163,59 @@
 			<SpecularColorFactor>1</SpecularColorFactor>
 			<IsFlareOccluder>false</IsFlareOccluder>
 		</TransparentMaterial>
+		<!-- The closed canopies of the planes: nobody sits inside. A flat black cover lies under the glass. -->
+		<TransparentMaterial>
+			<Id>
+				<TypeId>TransparentMaterialDefinition</TypeId>
+				<SubtypeId>WitM_CarrierElevatorGlassDark</SubtypeId>
+			</Id>
+			<AlphaMistingEnable>false</AlphaMistingEnable>
+			<AlphaSaturation>1</AlphaSaturation>
+			<CanBeAffectedByOtherLights>true</CanBeAffectedByOtherLights>
+			<IgnoreDepth>false</IgnoreDepth>
+			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
+			<Texture>Textures\Particles\WeaponLaser.dds</Texture>
+			<UseAtlas>false</UseAtlas>
+			<NeedSort>true</NeedSort>
+			<UVOffset>
+				<X>0</X>
+				<Y>0</Y>
+			</UVOffset>
+			<UVSize>
+				<X>1</X>
+				<Y>1</Y>
+			</UVSize>
+			<Color>
+				<X>0.01</X>
+				<Y>0.013</Y>
+				<Z>0.016</Z>
+				<W>0.85</W>
+			</Color>
+			<ColorAdd>
+				<X>0</X>
+				<Y>0</Y>
+				<Z>0</Z>
+				<W>0</W>
+			</ColorAdd>
+			<ShadowMultiplier>
+				<X>0</X>
+				<Y>0</Y>
+				<Z>0</Z>
+				<W>0</W>
+			</ShadowMultiplier>
+			<LightMultiplier>
+				<X>0.8</X>
+				<Y>0.8</Y>
+				<Z>0.8</Z>
+				<W>0.8</W>
+			</LightMultiplier>
+			<Reflectivity>0.4</Reflectivity>
+			<Fresnel>0</Fresnel>
+			<ReflectionShadow>0</ReflectionShadow>
+			<Gloss>0.9</Gloss>
+			<GlossTextureAdd>0</GlossTextureAdd>
+			<SpecularColorFactor>1</SpecularColorFactor>
+			<IsFlareOccluder>false</IsFlareOccluder>
+		</TransparentMaterial>
 	</TransparentMaterials>
 </Definitions>

@@ -39,7 +39,7 @@
         </Wave>
       </Waves>
     </Sound>
-    <!-- The engine: Griffon recordings, cut by engine_sounds.py (sources: se-mod-production). -->
+    <!-- The Re.2001's engine: Griffon recordings, cut by engine_sounds.py (sources: se-mod-production). -->
     <!-- The start must be loopable: the game cuts off a sound that isn't, but fades one that is. The loop only plays when the
          game runs slowly, and the silence is there because WeaponCore asks for an ending. -->
     <Sound>
@@ -89,6 +89,54 @@
       <Waves>
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <!-- The V-156's radial engine: Wildcat recordings, cut and used in the same way. The shutdown has the change from approach speed in it. -->
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorRadialStart</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>400</MaxDistance>
+      <Volume>1.0</Volume>
+      <Loopable>true</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_RadialStart.xwm</Start>
+          <Loop>Audio\WitM\WitM_CarrierElevator_RadialIdle.xwm</Loop>
+          <End>Audio\WitM\WitM_CarrierElevator_Silence.xwm</End>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorRadialRunUp</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Volume>1.0</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_RadialRunUp.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorRadialShutdown</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Volume>1.0</Volume>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</Start>
         </Wave>
       </Waves>
     </Sound>

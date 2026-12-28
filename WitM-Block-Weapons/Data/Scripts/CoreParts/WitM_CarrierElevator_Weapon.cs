@@ -118,7 +118,7 @@ namespace Scripts
                     InventoryFillAmount = 0.2f, // pulls no more than 2 out of the ship's cargo: a deed is worth a plane
                     InventoryLowAmount = 0.15f,
                 },
-                Audio = new HardPointAudioDef { PreFiringSound = "WitM_CarrierElevatorEngineStart", ReloadSound = "WitM_CarrierElevatorLift" },
+                Audio = new HardPointAudioDef { PreFiringSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineStart", ReloadSound = "WitM_CarrierElevatorLift" },
                 Graphics = new HardPointParticleDef(),
             },
             Ammos = WithGuns(

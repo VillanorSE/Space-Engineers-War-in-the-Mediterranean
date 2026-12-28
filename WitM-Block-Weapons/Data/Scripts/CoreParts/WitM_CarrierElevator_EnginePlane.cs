@@ -1,10 +1,41 @@
 using System;
-using System.Collections.Generic;
 using Sandbox.Game.Entities;
 using VRageMath;
 
 namespace WitM_CarrierElevator
 {
+    // The sounds of one kind of engine. They are looked up when first needed: the game must know its sounds by then.
+    // To add one: its recordings in engine_sounds.py, and its other sounds in Audio_WitM_CarrierElevator.sbc.
+    public class EngineSounds
+    {
+        // The second number is the engine speed the slow loop was recorded at, as a share of the fast one's.
+        public static readonly EngineSounds Griffon = new EngineSounds("Engine", 0.85), Wildcat = new EngineSounds("Radial", 0.83);
+
+        public readonly double SlowEngine;
+        public MySoundPair Start, RunUp, Shutdown;
+        public MySoundPair[,] Slow, Away, Rear, Far;
+        readonly string _name;
+
+        EngineSounds(string name, double slowEngine)
+        {
+            _name = "WitM_CarrierElevator" + name;
+            SlowEngine = slowEngine;
+        }
+
+        public void Load()
+        {
+            if (Start != null)
+                return;
+            Start = new MySoundPair(_name + "Start");
+            RunUp = new MySoundPair(_name + "RunUp");
+            Shutdown = new MySoundPair(_name + "Shutdown");
+            Slow = EngineLoop.Sounds(_name + "Slow");
+            Away = EngineLoop.Sounds(_name + "Away");
+            Rear = EngineLoop.Sounds(_name + "Rear");
+            Far = EngineLoop.Sounds(_name + "Far");
+        }
+    }
+
     // The engine sound of one plane: loops by engine speed and side (slow, fast, fast from behind) and a distant one. Each
     // plays at the pitch that the engine and the Doppler effect call for. A close, fast pass adds a recorded one on top.
     // Sound takes time to arrive: the plane is heard where it was when the sound left it, 3 seconds ago at 1 km. The loops
@@ -13,7 +44,7 @@ namespace WitM_CarrierElevator
     {
         const double HearingRange = 2000; // MaxDistance of the sounds
         const int RunUpTicks = 185; // until here only the recorded run-up plays (the first two take-off stages)
-        const float FadeInTicks = 78; // as long as the fade-out in WitM_CarrierElevator_EngineRunUp.xwm
+        const float FadeInTicks = 78; // as long as the fade-out in the run-up sound
         const int HandOverTicks = 3; // a round that ended may be followed by the next this much later
         const int StopTicks = 370; // room for the engine stop sound
         // The wire that stops a landing plane shuts its engine down: the loops give way to the shutdown sound, which is gone
@@ -23,10 +54,13 @@ namespace WitM_CarrierElevator
         const int Remembered = 400; // ticks of flight: more than sound needs for the hearing range (350)
         // The run-up is heard without delay, so the delay grows from nothing, by half a tick per tick, to what it should be.
         const double DelayGrowth = 0.5;
-        // The slow loop was recorded at 0.85 of the fast one's engine speed. The change-over takes half a second, and the two
-        // limits keep it from flickering.
-        const double SlowEngine = 0.85, ToFast = 0.94, ToSlow = 0.9;
+        // Between the slow and the fast loop. The change-over takes half a second, and the two limits keep it from flickering.
+        const double ToFast = 0.94, ToSlow = 0.9;
         const float ChangeOver = 1f / 30f;
+        // Near and far change over between these distances, 8 seconds of flight, and are even half way.
+        const double NearOnly = 250, FarOnly = 1100;
+        // Distant planes share the loudness of so many, or a dozen would sound like a beehive.
+        const float CrowdOf = 2f;
         // A pass is heard within PassDistance (loudest within a third of it), above PassSpeed, once in PassPause ticks.
         const double PassDistance = 80, PassSpeed = 55;
         const double PassPeak = 0.45; // seconds from the start of a pass sound to its loudest moment (engine_sounds.py)
@@ -42,20 +76,18 @@ namespace WitM_CarrierElevator
         public bool Ended;
         public Vector3D Position;
 
-        // Named after the sounds in Audio_EnginePitch.sbc.
-        readonly EngineLoop _slow = new EngineLoop("Slow"), _away = new EngineLoop("Away"), _rear = new EngineLoop("Rear"),
-            _far = new EngineLoop("Far", 40);
+        EngineSounds _sounds;
+        readonly EngineLoop _slow = new EngineLoop(), _away = new EngineLoop(), _rear = new EngineLoop(), _far = new EngineLoop(40);
         readonly EngineLoop[] _loops;
         readonly MyEntity3DSoundEmitter _runUp = new MyEntity3DSoundEmitter(null), _pass = new MyEntity3DSoundEmitter(null),
             _shutdown = new MyEntity3DSoundEmitter(null);
-        static readonly MySoundPair RunUpSound = new MySoundPair("WitM_CarrierElevatorEngineRunUp"),
-            ShutdownSound = new MySoundPair("WitM_CarrierElevatorEngineShutdown");
         static readonly MySoundPair[] PassSounds =
         {
             new MySoundPair("WitM_CarrierElevatorEnginePass1"), new MySoundPair("WitM_CarrierElevatorEnginePass2"),
             new MySoundPair("WitM_CarrierElevatorEnginePass3"), new MySoundPair("WitM_CarrierElevatorEnginePass4"),
         };
         static int _nextPass;
+        static float _heard, _crowd; // the distant planes heard, this tick so far and last tick
         readonly Vector3D[] _positions = new Vector3D[Remembered], _velocities = new Vector3D[Remembered];
         Vector3D _velocity;
         int _age, _endedFor, _endAge, _stoppedFor;
@@ -75,8 +107,14 @@ namespace WitM_CarrierElevator
             _loops = new[] { _slow, _away, _rear, _far };
         }
 
-        public void Start(long lift, ulong id, int leg, Vector3D position)
+        public void Start(EngineSounds sounds, long lift, ulong id, int leg, Vector3D position)
         {
+            sounds.Load();
+            _sounds = sounds;
+            _slow.Use(sounds.Slow);
+            _away.Use(sounds.Away);
+            _rear.Use(sounds.Rear);
+            _far.Use(sounds.Far);
             var airborne = leg > 0;
             Lift = lift;
             Id = id;
@@ -98,7 +136,7 @@ namespace WitM_CarrierElevator
                 return;
             _runUp.SetPosition(position);
             _runUp.VolumeMultiplier = 1f;
-            _runUp.PlaySound(RunUpSound, true);
+            _runUp.PlaySound(_sounds.RunUp, true);
         }
 
         public void HandOver(ulong id, int leg)
@@ -122,6 +160,13 @@ namespace WitM_CarrierElevator
             _velocity = velocity;
             if (Leg == Landing && _wireAge == 0 && velocity.LengthSquared() < (ApproachSpeed - 1) * (ApproachSpeed - 1))
                 _wireAge = _age;
+        }
+
+        // Once a tick, before the planes.
+        public static void CountCrowd()
+        {
+            _crowd += (_heard - _crowd) * 0.02f;
+            _heard = 0f;
         }
 
         public void Silence()
@@ -222,17 +267,20 @@ namespace WitM_CarrierElevator
             // The engine makes a little room for the pass.
             var room = _fade * (1f - 0.2f * _passLoudness * MathHelper.Clamp((150 - _sincePass) / 90f, 0f, 1f));
 
-            // Near and far change over between 300 and 1500 m, 10 seconds of flight, and are even at 900. An S-curve: whichever
-            // comes in, near or far, starts softly.
-            var close = MathHelper.Clamp((1500 - distance) / 1200, 0, 1);
+            // An S-curve: whichever comes in, near or far, starts softly.
+            var close = MathHelper.Clamp((FarOnly - distance) / (FarOnly - NearOnly), 0, 1);
             var away = close * close * (3 - 2 * close); // loudness squared
             var far = 1 - away;
             if (distance > HearingRange)
                 away = far = 0;
-            _slow.Play(room * (float)Math.Sqrt(away * (1 - _fast)), _pitch / SlowEngine, rising, ref source, ref toPlane);
+            else
+                _heard += _fade * (float)(1 - close);
+            var share = MathHelper.Lerp((float)Math.Sqrt(CrowdOf / Math.Max(_crowd, CrowdOf)), 1f, (float)close);
+            room *= share;
+            _slow.Play(room * (float)Math.Sqrt(away * (1 - _fast)), _pitch / _sounds.SlowEngine, rising, ref source, ref toPlane);
             _away.Play(room * (float)Math.Sqrt(away * _fast * (1 - _behind)), _pitch, rising, ref source, ref toPlane);
             _rear.Play(room * (float)Math.Sqrt(away * _fast * _behind), _pitch, rising, ref source, ref toPlane);
-            _far.Play(_fade * (float)Math.Sqrt(far) * MathHelper.Lerp(Roll(), 1f, (float)close), _pitch, rising, ref source, ref toPlane);
+            _far.Play(_fade * share * (float)Math.Sqrt(far) * MathHelper.Lerp(Roll(), 1f, (float)close), _pitch, rising, ref source, ref toPlane);
             return true;
         }
 
@@ -242,7 +290,7 @@ namespace WitM_CarrierElevator
             var left = MathHelper.Clamp((ShutdownTicks - _shutFor) / (ShutdownTicks - ShutdownHoldTicks), 0f, 1f);
             _shutdown.VolumeMultiplier = distance > HearingRange ? 0f : (float)Math.Sin(left * MathHelper.PiOver2);
             if (_shutFor++ == 0)
-                _shutdown.PlaySound(ShutdownSound, true);
+                _shutdown.PlaySound(_sounds.Shutdown, true);
         }
 
         // Starts the sound of a pass so that its loudest moment is heard together with the closest point of the pass.
@@ -341,28 +389,35 @@ namespace WitM_CarrierElevator
         }
 
         readonly Voice[] _voices = new Voice[Voices];
-        readonly MySoundPair[,] _sounds;
+        MySoundPair[,] _sounds;
         readonly float _handOver; // a tick's share of the fade between two rungs
         int _active = -1;
         int _start;
         int _retry;
 
-        static readonly Dictionary<string, MySoundPair[,]> Tables = new Dictionary<string, MySoundPair[,]>();
-
-        public EngineLoop(string name, int handOverTicks = 18)
+        public EngineLoop(int handOverTicks = 18)
         {
             _handOver = 1f / handOverTicks;
             for (int i = 0; i < Voices; i++)
                 _voices[i] = new Voice();
-            if (Tables.TryGetValue(name, out _sounds))
-                return;
-            _sounds = new MySoundPair[Rungs, Starts];
+        }
+
+        // Only while it is silent.
+        public void Use(MySoundPair[,] sounds)
+        {
+            _sounds = sounds;
+        }
+
+        // Named as in Audio_WitM_CarrierElevator_EnginePitch.sbc.
+        public static MySoundPair[,] Sounds(string name)
+        {
+            var sounds = new MySoundPair[Rungs, Starts];
             for (int i = 0; i < Rungs; i++)
             {
                 for (int k = 0; k < Starts; k++)
-                    _sounds[i, k] = new MySoundPair("WitM_CarrierElevatorEngine" + name + i.ToString("00") + "s" + k);
+                    sounds[i, k] = new MySoundPair(name + i.ToString("00") + "s" + k);
             }
-            Tables[name] = _sounds;
+            return sounds;
         }
 
         static double[] MakePitches()

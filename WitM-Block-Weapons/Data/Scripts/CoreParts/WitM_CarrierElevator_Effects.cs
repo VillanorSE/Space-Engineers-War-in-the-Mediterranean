@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using Sandbox.ModAPI.Interfaces;
 using VRage;
@@ -21,6 +22,7 @@ namespace WitM_CarrierElevator
         public string Deed; // the ammo item it is loaded as
         public string Parked, Propeller; // its parts in the lift's model
         public string Models; // what the file names of its models start with
+        public EngineSounds Engine;
         public bool Bomber; // attacks ships and bases only
         public Vector3? Paint; // for models of the game's paintable metal. As the game stores it: hue, saturation - 0.8, value - 0.45
     }
@@ -33,6 +35,7 @@ namespace WitM_CarrierElevator
     // On each player's own PC:
     // - Lift: only the aircraft that is loaded stands on it. WeaponCore moves, shows and hides all of them alike.
     // - Planes: their paint, and the fade-out of a landed one.
+    // - Engine start: WeaponCore has one start sound for all aircraft, so it only reports when a start begins and ends.
     // - Sound: WeaponCore reports where each plane is and how fast it flies, and every shot of its guns. EnginePlane.cs and
     //   GunSounds.cs play them.
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
@@ -51,12 +54,12 @@ namespace WitM_CarrierElevator
             new Aircraft
             {
                 TakeOff = "Re.2001 Fighter", Fight = "Re.2001 Fighter Airborne", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001",
-                Parked = "Plane", Propeller = "PlaneProp", Models = "WitM_CarrierElevator_Plane",
+                Parked = "Plane", Propeller = "PlaneProp", Models = "WitM_CarrierElevator_Plane", Engine = EngineSounds.Griffon,
             },
             new Aircraft
             {
                 TakeOff = "V-156 Dive Bomber", Fight = "V-156 Dive Bomber Airborne", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber",
-                Parked = "V156", Propeller = "V156Prop", Models = "WitM_CarrierElevator_V156", Bomber = true, Paint = new Vector3(0.57f, -0.52f, -0.03f),
+                Parked = "V156", Propeller = "V156Prop", Models = "WitM_CarrierElevator_V156", Engine = EngineSounds.Wildcat, Bomber = true, Paint = new Vector3(0.57f, -0.52f, -0.03f),
             },
         };
 
@@ -67,7 +70,9 @@ namespace WitM_CarrierElevator
         // The planes among everything a lift fires, and the part of the flight each round is.
         const int TakeOff = 0, Fight = 1, Landing = EnginePlane.Landing;
         static readonly Dictionary<string, int> PlaneRounds = new Dictionary<string, int>();
+        static readonly Dictionary<string, EngineSounds> Engines = new Dictionary<string, EngineSounds>(); // of each of those rounds
         static readonly List<MyEntity> Lifts = new List<MyEntity>();
+        static readonly Dictionary<MyEntity, EngineStart> Starts = new Dictionary<MyEntity, EngineStart>();
         static readonly Dictionary<MyEntity, Aircraft> AimsFor = new Dictionary<MyEntity, Aircraft>(); // what was loaded when its targets were last set
 
         readonly List<EnginePlane> _planes = new List<EnginePlane>();
@@ -76,6 +81,7 @@ namespace WitM_CarrierElevator
         Action<MyEntity, int, Action<long, int, ulong, long, Vector3D, bool>> _addMonitor, _removeMonitor;
         Func<ulong, MyTuple<Vector3D, Vector3D, float, float, long, string>> _getState;
         Action<ulong, MyTuple<bool, Vector3D, Vector3D, float>> _setState;
+        Action<MyEntity, int, Action<int, bool>> _addEvents, _removeEvents;
         Func<MyEntity, int, string> _getAmmo;
         Action<long, int, ulong, long, Vector3D, bool> _onRound;
         bool _server, _player, _sound; // whose work this PC does; an error ends the sounds
@@ -92,6 +98,10 @@ namespace WitM_CarrierElevator
         {
             Lifts.Remove(lift);
             AimsFor.Remove(lift);
+            EngineStart start;
+            if (Starts.TryGetValue(lift, out start))
+                start.Silence();
+            Starts.Remove(lift);
         }
 
         public override void LoadData()
@@ -100,11 +110,13 @@ namespace WitM_CarrierElevator
             _player = !MyAPIGateway.Utilities.IsDedicated;
             _sound = _player && ScriptedSound;
             PlaneRounds.Clear();
+            Engines.Clear();
             for (int i = 0; i < Hangar.Length; i++)
             {
                 PlaneRounds[Hangar[i].TakeOff] = TakeOff;
                 PlaneRounds[Hangar[i].Fight] = Fight;
                 PlaneRounds[Hangar[i].Landing] = Landing;
+                Engines[Hangar[i].TakeOff] = Engines[Hangar[i].Fight] = Engines[Hangar[i].Landing] = Hangar[i].Engine;
             }
             _onRound = OnRound;
             if (_player)
@@ -125,10 +137,12 @@ namespace WitM_CarrierElevator
             SilenceAll();
             _spare.Clear();
             _addMonitor = _removeMonitor = null;
+            _addEvents = _removeEvents = null;
             _getState = null;
             _setState = null;
             _getAmmo = null;
             Lifts.Clear();
+            Starts.Clear();
             AimsFor.Clear();
         }
 
@@ -137,11 +151,16 @@ namespace WitM_CarrierElevator
             var api = message as IReadOnlyDictionary<string, Delegate>;
             if (api == null)
                 return;
-            Delegate add, remove, state, end, ammo;
+            Delegate add, remove, state, end, ammo, listen, unlisten;
             if (api.TryGetValue("GetActiveAmmoBase", out ammo))
                 _getAmmo = ammo as Func<MyEntity, int, string>;
             if (api.TryGetValue("SetProjectileState", out end))
                 _setState = end as Action<ulong, MyTuple<bool, Vector3D, Vector3D, float>>;
+            if (api.TryGetValue("RegisterEventMonitor", out listen) && api.TryGetValue("UnRegisterEventMonitor", out unlisten))
+            {
+                _addEvents = listen as Action<MyEntity, int, Action<int, bool>>;
+                _removeEvents = unlisten as Action<MyEntity, int, Action<int, bool>>;
+            }
             if (!api.TryGetValue("AddMonitorProjectile", out add) || !api.TryGetValue("RemoveMonitorProjectile", out remove)
                 || !api.TryGetValue("GetProjectileState", out state))
                 return;
@@ -186,7 +205,7 @@ namespace WitM_CarrierElevator
                 if (leg > TakeOff && Adopt(lift, id, position, leg))
                     return;
                 var engine = _spare.Count > 0 ? _spare.Pop() : new EnginePlane();
-                engine.Start(lift, id, leg, position);
+                engine.Start(Engines[state.Item6], lift, id, leg, position);
                 _planes.Add(engine);
             }
             catch (Exception e)
@@ -261,6 +280,8 @@ namespace WitM_CarrierElevator
                     {
                         _removeMonitor(Lifts[i], 0, _onRound);
                         _addMonitor(Lifts[i], 0, _onRound);
+                        if (_sound)
+                            ListenForStart(Lifts[i]);
                     }
                 }
                 if (!_sound)
@@ -278,6 +299,7 @@ namespace WitM_CarrierElevator
                 var velocity = rider == null ? Vector3D.Zero : (Vector3D)rider.LinearVelocity;
                 _listenerVelocity += (velocity - _listenerVelocity) * 0.15;
 
+                EnginePlane.CountCrowd();
                 for (int i = _planes.Count - 1; i >= 0; i--)
                 {
                     var plane = _planes[i];
@@ -299,6 +321,84 @@ namespace WitM_CarrierElevator
             catch (Exception e)
             {
                 Fail(e);
+            }
+        }
+
+        void ListenForStart(MyEntity lift)
+        {
+            if (_addEvents == null || _removeEvents == null)
+                return;
+            EngineStart start;
+            if (!Starts.TryGetValue(lift, out start))
+                Starts[lift] = start = new EngineStart(this, lift);
+            start.Watch();
+            _removeEvents(lift, 0, start.OnEvent);
+            _addEvents(lift, 0, start.OnEvent);
+        }
+
+        // The engine start on one lift, played as WeaponCore would play it.
+        class EngineStart
+        {
+            const int PreFire = 8; // WeaponCore's number for the time between the click and the launch
+            const int LongestTicks = 330; // the launch comes after 300 (EngineStartTicks in Weapon.cs)
+
+            public readonly Action<int, bool> OnEvent; // one object, or WeaponCore could not find it again to remove it
+            readonly Effects _effects;
+            readonly MyEntity _lift;
+            readonly MyEntity3DSoundEmitter _emitter;
+            MySoundPair _playing;
+            int _started;
+
+            public EngineStart(Effects effects, MyEntity lift)
+            {
+                _effects = effects;
+                _lift = lift;
+                _emitter = new MyEntity3DSoundEmitter(lift);
+                OnEvent = Changed;
+            }
+
+            void Changed(int trigger, bool on)
+            {
+                if (trigger != PreFire)
+                    return;
+                if (!on)
+                {
+                    Stop();
+                    return;
+                }
+                EngineSounds engine;
+                if (!_effects._sound || _effects._getAmmo == null || !Engines.TryGetValue(_effects._getAmmo(_lift, 0) ?? "", out engine))
+                    return;
+                engine.Load();
+                _playing = engine.Start;
+                _started = _effects._tick;
+                _emitter.PlaySound(_playing, true);
+            }
+
+            // A lift that WeaponCore rebuilds during a start (its grid splits or merges) never reports the end.
+            public void Watch()
+            {
+                if (_playing != null && _effects._tick - _started > LongestTicks)
+                    Stop();
+            }
+
+            // Fades out at once: the run-up of the plane takes over in this moment.
+            void Stop()
+            {
+                if (_playing == null)
+                    return;
+                if (_emitter.IsPlaying)
+                {
+                    _emitter.StopSound(true);
+                    _emitter.PlaySound(_playing, false, true, false, false, true);
+                }
+                _playing = null;
+            }
+
+            public void Silence()
+            {
+                _emitter.StopSound(true);
+                _playing = null;
             }
         }
 
@@ -429,6 +529,8 @@ namespace WitM_CarrierElevator
             for (int i = 0; i < _planes.Count; i++)
                 _planes[i].Silence();
             _planes.Clear();
+            foreach (var start in Starts.Values)
+                start.Silence();
             _guns?.Silence();
         }
     }
