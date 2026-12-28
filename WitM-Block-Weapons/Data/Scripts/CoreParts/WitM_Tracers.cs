@@ -41,10 +41,34 @@ namespace Scripts
         private const float Gun20Reach = 5000f; // the FC.20's gun; the Breda 20/65 has its 5000 in its own ammo file
         // ====================================================
 
-        // Wave of the tracer: which pictures it picks from. The side swing is about 1 to 3 cm on every gun.
-        private static readonly string[] WaveAll = { "WitM_Tracer_0", "WitM_Tracer_1", "WitM_Tracer_2", "WitM_Tracer_3", "WitM_Tracer_4", "WitM_Tracer_5", "WitM_Tracer_6", "WitM_Tracer_7", "WitM_Tracer_8", "WitM_Tracer_9", "WitM_Tracer_10", "WitM_Tracer_11", "WitM_Tracer_12", "WitM_Tracer_13", "WitM_Tracer_14", "WitM_Tracer_15" };
-        private static readonly string[] WaveSmall = { "WitM_Tracer_0", "WitM_Tracer_1", "WitM_Tracer_2", "WitM_Tracer_3", "WitM_Tracer_4", "WitM_Tracer_5", "WitM_Tracer_7", "WitM_Tracer_8", "WitM_Tracer_9", "WitM_Tracer_10", "WitM_Tracer_11", "WitM_Tracer_12", "WitM_Tracer_13", "WitM_Tracer_14" };
-        private static readonly string[] WaveCalm = { "WitM_Tracer_0", "WitM_Tracer_14", "WitM_Tracer_1", "WitM_Tracer_3", "WitM_Tracer_8", "WitM_Tracer_9", "WitM_Tracer_10", "WitM_Tracer_13" };
+        // ===== TRACER COLOURS: TUNE HERE =====
+        // HE yellow and AP white as in World of Warships, tank guns pale amber as in World of Tanks; MGs amber, HMGs red.
+        // Red, green, blue. WeaponCore raises them to about the square, so a small step shows. A thicker line needs smaller
+        // numbers: the light adds up, and too much of it turns every colour white.
+        internal static readonly Vector4 MgAmber = new Vector4(23.5f, 14.7f, 4.4f, 1f);
+        internal static readonly Vector4 HmgRed = new Vector4(33.79f, 10.76f, 4.95f, 1f);
+        internal static readonly Vector4 Yellow20mm = new Vector4(30.5f, 28.6f, 5.6f, 1f);
+        internal static readonly Vector4 White20mm = new Vector4(28.2f, 28.2f, 28.2f, 1f);
+        internal static readonly Vector4 Yellow37mm = new Vector4(22.1f, 20.7f, 4.1f, 1f);
+        internal static readonly Vector4 White37mm = new Vector4(20.4f, 20.4f, 20.4f, 1f);
+        internal static readonly Vector4 TankAmber = new Vector4(26.4f, 22.7f, 17.2f, 1f);  // 30 to 47 mm
+        internal static readonly Vector4 TankOrange = new Vector4(28f, 17.5f, 10.5f, 1f);   // 47 mm canister, the hue of the 75 mm's
+        private static readonly Vector4 TankAmber75mm = new Vector4(4f, 3.45f, 2.6f, 1f);
+        // Tank guns: length and width in meters.
+        internal const float TankLength = 5f, TankWidth = 0.2f;     // 30 to 47 mm AP
+        internal const float TankLengthHE = 6f, TankWidthHE = 0.25f;
+        // Gray smoke behind tank shells: length in 1/60 s of flight (each is one more line to draw), width in meters.
+        private const float TankSmokeGray = 0.48f;
+        internal static readonly TrailDef TankSmokeHE = WitM_Wisp(30, 0.4f, TankSmokeGray, 0.8f, true);
+        private static readonly TrailDef TankSmoke75mmAP = WitM_Wisp(15, 0.2f, TankSmokeGray, 0.6f, true);
+        // =====================================
+
+        // The smoke that tells a 37 mm AA tracer from a 20 mm one.
+        internal static readonly TrailDef ShellWisp = WitM_Wisp(WispTicksShell, WispWidthShell, WispGrayShell, WispOpacityShell, true);
+
+        // Mike Dude's spiral: 16 pictures of one burning round, and each tick shows one of them at random. Each has a slight
+        // tint of its own, on purpose: it varies the hue a little. Every gun up to 47 mm uses all 16.
+        private static readonly string[] Spiral = { "WitM_Tracer_0", "WitM_Tracer_1", "WitM_Tracer_2", "WitM_Tracer_3", "WitM_Tracer_4", "WitM_Tracer_5", "WitM_Tracer_6", "WitM_Tracer_7", "WitM_Tracer_8", "WitM_Tracer_9", "WitM_Tracer_10", "WitM_Tracer_11", "WitM_Tracer_12", "WitM_Tracer_13", "WitM_Tracer_14", "WitM_Tracer_15" };
         private static readonly string[] WaveHeavy = { "WitM_TracerHeavy_0", "WitM_TracerHeavy_1", "WitM_TracerHeavy_2", "WitM_TracerHeavy_3", "WitM_TracerHeavy_4", "WitM_TracerHeavy_5", "WitM_TracerHeavy_6", "WitM_TracerHeavy_7" };
 
         private const string PlainSuffix = " Plain";
@@ -70,25 +94,36 @@ namespace Scripts
             };
         }
 
-        private LineDef WitM_TracerLines(float length, float width, float widthVariance, Vector4 color, string[] wave, int wispTicks)
+        internal static LineDef WitM_TracerLines(float length, float width, Vector4 color, TrailDef smoke = default(TrailDef))
         {
             return new LineDef
             {
-                ColorVariance = Random(start: 0.75f, end: 1.25f),
-                WidthVariance = Random(start: -widthVariance, end: widthVariance),
+                ColorVariance = new Randomize { Start = 0.75f, End = 1.25f },
+                WidthVariance = new Randomize { Start = -0.08f * width, End = 0.08f * width },
                 DropParentVelocity = true,
                 Tracer = new TracerBaseDef
                 {
                     Enable = true,
-                    Length = length, // DesiredSpeed / 40
+                    Length = length, // DesiredSpeed / 40, but tank guns have their own
                     Width = width,
                     Color = color,
                     FactionColor = DontUse,
-                    Textures = wave,
+                    Textures = Spiral,
                     TextureMode = Chaos,
                 },
-                Trail = wispTicks > 0 ? WitM_Wisp(wispTicks, WispWidthShell, WispGrayShell, WispOpacityShell, true) : new TrailDef(),
+                Trail = smoke,
             };
+        }
+
+        // 75 mm tank shells keep the plain streak.
+        private static LineDef WitM_ShellLines(float length, float width, Vector4 color, TrailDef smoke)
+        {
+            var lines = WitM_TracerLines(length, width, color, smoke);
+            lines.WidthVariance = new Randomize();
+            lines.DropParentVelocity = false;
+            lines.Tracer.Textures = new[] { "ProjectileTrailLine" };
+            lines.Tracer.TextureMode = Normal;
+            return lines;
         }
 
         // Dark dash with a gray wisp behind it: visible, but far dimmer than a tracer.
@@ -111,7 +146,7 @@ namespace Scripts
             };
         }
 
-        private TrailDef WitM_Wisp(int ticks, float width, float gray, float opacity, bool behindTracer = false)
+        private static TrailDef WitM_Wisp(int ticks, float width, float gray, float opacity, bool behindTracer = false)
         {
             return new TrailDef
             {
@@ -119,7 +154,7 @@ namespace Scripts
                 Textures = new[] { "WeaponLaser" },
                 TextureMode = Normal,
                 DecayTime = ticks,
-                Color = Color(red: gray, green: gray, blue: gray, alpha: opacity),
+                Color = new Vector4(gray, gray, gray, opacity),
                 FactionColor = DontUse,
                 Back = behindTracer,
                 CustomWidth = width,

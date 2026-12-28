@@ -49,8 +49,11 @@ namespace Scripts
         // ==========================
 
         // ===== LOOK: TUNE HERE =====
-        // A deep red shell with dark smoke behind it. WeaponCore squares colours and more: 6 is bright, 36 is blinding white.
-        private static readonly Vector4 Glow = new Vector4(6f, 0.4f, 0.1f, 1f);
+        // HE yellow, AP white, SAP deep red, as in World of Warships, all with dark smoke behind them.
+        // WeaponCore squares colours and more: 6 is bright, 36 is blinding white. All three give the same light.
+        internal static readonly Vector4 HE = new Vector4(3.4f, 3.2f, 0.63f, 1f);
+        internal static readonly Vector4 AP = new Vector4(3.13f, 3.13f, 3.13f, 1f);
+        internal static readonly Vector4 SAP = new Vector4(6f, 0.4f, 0.1f, 1f);
         private static readonly Vector4 Smoke = new Vector4(0.1f, 0.1f, 0.1f, 0.95f); // light smoke would glow at night
         //                                          57-133 mm, 138-155 mm, 203 mm, 250 mm and up
         private static readonly float[] Length = { 16f, 22f, 28f, 40f };     // meters
@@ -94,6 +97,13 @@ namespace Scripts
         // Heavy anti-aircraft shells of guns that also have a shell for ships: they stay flat and keep their speed.
         private const string FlatShell = "Anti-Air Shell";
 
+        // From the pack's name for the round. One without AP in its name is HE.
+        private static Vector4 Colour(string round)
+        {
+            if (round == "6-InchSP") return AP; // Fletcher Armaments' armor-piercing shell
+            return round.Contains("SAP") ? SAP : round.Contains("AP") ? AP : HE;
+        }
+
         internal static int Size(string part, bool dual)
         {
             if (dual || part == "CA90-45 Coastal Turret") return Dual;
@@ -119,7 +129,7 @@ namespace Scripts
                     ammo.Trajectory = Arc(ammo.Trajectory, speed, dual ? DualBend : MainBend);
                 if (size == Heavy && ammo.Trajectory.MaxTrajectory < 4200f) // 203 mm: the shell must outlast its 4,000 m, the arc is longer
                     ammo.Trajectory.RangeVariance = new Randomize { Start = 1f, End = -10000f };
-                ammo.AmmoGraphics.Lines = Lines(size, ammo.AmmoGraphics.Lines.DropParentVelocity);
+                ammo.AmmoGraphics.Lines = Lines(size, ammo.AmmoGraphics.Lines.DropParentVelocity, colour: Colour(ammo.AmmoRound));
                 ammo.AmmoGraphics.Particles.Ammo = new ParticleDef();
                 count++;
             }
@@ -146,7 +156,7 @@ namespace Scripts
             return path;
         }
 
-        internal static LineDef Lines(int size, bool dropParentVelocity)
+        internal static LineDef Lines(int size, bool dropParentVelocity, Vector4? colour = null)
         {
             return new LineDef
             {
@@ -156,7 +166,7 @@ namespace Scripts
                     Enable = true,
                     Length = Length[size],
                     Width = Width[size],
-                    Color = Glow,
+                    Color = colour ?? HE,
                     Textures = new[] { "ProjectileTrailLine" },
                 },
                 Trail = new TrailDef

@@ -1,0 +1,141 @@
+// The Workshop's guns up to 47 mm: the same spiral tracers, colours and flying sparks as WitM's own guns (WitM_Tracers.cs).
+// Looks only. SmallTargetSpread.cs applies this. Bigger guns are in NavalShells.cs.
+using System.Collections.Generic;
+using VRageMath;
+using static Scripts.Structure;
+using static Scripts.Structure.WeaponDefinition;
+using static Scripts.Structure.WeaponDefinition.AmmoDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef;
+
+namespace Scripts
+{
+    internal static class PackTracers
+    {
+        private enum Size { Mg, Hmg, Mm20, Mm37, Tank }
+
+        // The gun's PartName in its pack.
+        private static readonly Dictionary<string, Size> Guns = new Dictionary<string, Size>
+        {
+            { "M1910 Maxim Machine Gun", Size.Mg },
+            { "MG6-35 Light Machine Gun", Size.Mg },
+            { "MG6-35 Light Machine Gun [Ball Mounted]", Size.Mg },
+            { "MG6-35 Light Machine Gun [Mounted]", Size.Mg },
+
+            { "12.7mm DSHK_2BU", Size.Hmg },
+            { "13mm Quad Hotchkiss", Size.Hmg },
+            { "13mm Quad Hotchkiss Small", Size.Hmg },
+            { "13mm Twin Hotchkiss", Size.Hmg },
+            { "50Cal", Size.Hmg },
+            { "M2 Turret FA", Size.Hmg },
+            { "M2 Turret FA SG", Size.Hmg },
+            { "MG14-56 Heavy Machine Gun", Size.Hmg },
+
+            // 20 to 28 mm
+            { "1.1mm Chicago Piano", Size.Mm20 },
+            { "1.1mm Chicago Piano G2", Size.Mm20 },
+            { "1.1mm Chicago Piano G3", Size.Mm20 },
+            { "1.1mm Chicago Piano G4", Size.Mm20 },
+            { "20mm Autocannon", Size.Mm20 }, // the FC.20's offset block; the normal one has WitM's own version
+            { "20mm Oerlikon Dual", Size.Mm20 },
+            { "20mm Oerlikon Dual Small", Size.Mm20 },
+            { "20mm Oerlikon Single", Size.Mm20 },
+            { "20mm Oerlikon Single Small", Size.Mm20 },
+            { "20mm Oerlikon Static", Size.Mm20 },
+            { "2Cm Flak 38", Size.Mm20 },
+            { "2cm Flakvierling Remodel", Size.Mm20 },
+            { "LATIR 20-40", Size.Mm20 },
+            { "SC20-39 Automatic Turret", Size.Mm20 },
+            { "Type96SingleMount", Size.Mm20 },
+            { "Wing Embedded 20mm Autocannon", Size.Mm20 },
+
+            // 37 to 45 mm, automatic
+            { "37mm Flak", Size.Mm37 },
+            { "37mm Flak Single", Size.Mm37 },
+            { "37mm MLE 1933 Remodel", Size.Mm37 },
+            { "37mm MLE 1935 ACAD Remodel", Size.Mm37 },
+            { "37mm Quad 70k", Size.Mm37 },
+            { "40mm Aircraft Cannon", Size.Mm37 },
+            { "40mm Bofors Quad G2", Size.Mm37 },
+            { "40mm Bofors Quad G3", Size.Mm37 },
+            { "40mm Bofors Quad G4", Size.Mm37 },
+            { "40mm Bofors Quad Remodel", Size.Mm37 },
+            { "40mm Bofors Single", Size.Mm37 },
+            { "40mm Bofors Single Static", Size.Mm37 },
+            { "40mm Bofors Twin", Size.Mm37 },
+            { "40mm L/60 Bofors Quad", Size.Mm37 },
+            { "40MM Quad Bofors", Size.Mm37 },
+            { "QF4 Pom Pom Remodel", Size.Mm37 },
+            { "SC45-40 Autocannon", Size.Mm37 },
+            { "SC45-40 Automatic Turret", Size.Mm37 },
+
+            // 30 to 47 mm
+            { "20-K 45mm Rifled Gun", Size.Tank },
+            { "CC30-34 Tank Gun", Size.Tank },
+            { "SC47-15 Tank Gun", Size.Tank },
+        };
+
+        // Every round that shows a tracer, not its splinters. Returns how many.
+        internal static int Change(WeaponDefinition gun)
+        {
+            Size size;
+            if (gun.HardPoint.PartName == null || gun.Ammos == null || gun.HardPoint.DefinitionPriority > 0 // WitM's own version of a pack gun
+                || !Guns.TryGetValue(gun.HardPoint.PartName, out size))
+                return 0;
+
+            var splinters = new HashSet<string>();
+            foreach (var ammo in gun.Ammos)
+                if (!string.IsNullOrEmpty(ammo.Fragment.AmmoRound))
+                    splinters.Add(ammo.Fragment.AmmoRound);
+
+            var count = 0;
+            foreach (var ammo in gun.Ammos)
+            {
+                if (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" || ammo.AmmoRound.Contains("Flare")
+                    || !ammo.AmmoGraphics.Lines.Tracer.Enable)
+                    continue;
+                Look(ammo, size);
+                count++;
+            }
+            return count;
+        }
+
+        private static void Look(AmmoDef ammo, Size size)
+        {
+            var round = ammo.AmmoRound.Replace("CAP_", "");
+            var ap = round.Contains("AP"); // one without AP in its name is HE
+            var length = ammo.Trajectory.DesiredSpeed / 40f;
+            LineDef lines;
+            string sparks;
+            switch (size)
+            {
+                case Size.Mg:
+                    lines = Parts.WitM_TracerLines(length, 0.1f, Parts.MgAmber);
+                    sparks = "WitM_TracerSparksMG";
+                    break;
+                case Size.Hmg:
+                    lines = Parts.WitM_TracerLines(length, 0.15f, Parts.HmgRed);
+                    sparks = "WitM_TracerSparksHMG";
+                    break;
+                case Size.Mm20:
+                    lines = Parts.WitM_TracerLines(length, 0.22f, ap ? Parts.White20mm : Parts.Yellow20mm);
+                    sparks = ap ? "WitM_TracerSparks20mmAP" : "WitM_TracerSparks20mm";
+                    break;
+                case Size.Mm37:
+                    lines = Parts.WitM_TracerLines(length, 0.3f, ap ? Parts.White37mm : Parts.Yellow37mm, Parts.ShellWisp);
+                    sparks = ap ? "WitM_TracerSparks37mmAP" : "WitM_TracerSparks37mm";
+                    break;
+                default:
+                    if (round.Contains("Canister"))
+                        lines = Parts.WitM_TracerLines(Parts.TankLength, Parts.TankWidth, Parts.TankOrange);
+                    else if (!ap && round.Contains("HE"))
+                        lines = Parts.WitM_TracerLines(Parts.TankLengthHE, Parts.TankWidthHE, Parts.TankAmber, Parts.TankSmokeHE);
+                    else
+                        lines = Parts.WitM_TracerLines(Parts.TankLength, Parts.TankWidth, Parts.TankAmber);
+                    sparks = "WitM_TracerSparksShell";
+                    break;
+            }
+            ammo.AmmoGraphics.Lines = lines;
+            ammo.AmmoGraphics.Particles.Ammo = new ParticleDef { Name = sparks, Extras = new ParticleOptionDef { Scale = 1f, }, };
+        }
+    }
+}

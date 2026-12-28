@@ -1,7 +1,7 @@
 // Ship gun spread: the Workshop's large grid guns scatter two to three times as wide at every target.
 // Takes the definitions the gun packs send to WeaponCore, raises DeviateShotAngle and sends them on with a higher priority.
 // Small grid versions of the same guns scatter wider at small grid targets only.
-// The big guns' shells also get their arc and their look here (NavalShells.cs).
+// The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 47 mm their tracers (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
@@ -155,6 +155,7 @@ namespace Scripts
         private bool _sending;
         private int _power;
         private int _shells;
+        private int _tracers;
 
         public override void LoadData()
         {
@@ -173,6 +174,7 @@ namespace Scripts
             MyLog.Default.WriteLine("WitM ship gun spread: set on " + _done.Count + " of " + _factors.Count + " guns");
             MyLog.Default.WriteLine("WitM gun power: 1 kW set on " + _power + " guns of other mods");
             MyLog.Default.WriteLine("WitM naval shells: arc and look set on " + _shells + " shells");
+            MyLog.Default.WriteLine("WitM tracers: set on " + _tracers + " rounds of other mods");
         }
 
         protected override void UnloadData()
@@ -247,8 +249,10 @@ namespace Scripts
                         && _factors.TryGetValue(gun.HardPoint.PartName, out factor);
                     var power = gun.HardPoint.HardWare.IdlePower > TokenPower && FiresRealAmmo(gun);
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
-                    if (!spread && !power && !tube)
+                    var tracers = PackTracers.Change(gun);
+                    if (!spread && !power && !tube && tracers == 0)
                         continue;
+                    _tracers += tracers;
                     if (tube)
                         Parts.ChangeShipTube(gun, ModContext.ModPath);
                     if (spread)

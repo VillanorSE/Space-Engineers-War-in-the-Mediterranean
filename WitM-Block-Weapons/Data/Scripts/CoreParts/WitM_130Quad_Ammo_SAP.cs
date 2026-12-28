@@ -282,7 +282,7 @@ namespace Scripts
                 VisualProbability = 1f,
                 ShieldHitDraw = true,
                 Particles = WitM_TracerParticles("", "", 1f, 1f, 3000), // no hit effect; points the EndOfLife burst along the shot
-                Lines = NavalShells.Lines(NavalShells.Dual, true),
+                Lines = NavalShells.Lines(NavalShells.Dual, true, colour: NavalShells.SAP),
             },
             AmmoAudio = new AmmoAudioDef
             {

@@ -281,7 +281,7 @@ namespace Scripts
 					},
 				},
 				Particles = WitM_TracerParticles("WitM_TracerSparksMG", "WitM_MG_Hit", 0.4f, 0.75f, 2000),
-				Lines = WitM_TracerLines(18.25f, 0.1f, 0.008f, Color(red: 21.16f, green: 15.88f, blue: 5.34f, alpha: 1f), WaveAll, 0),
+				Lines = WitM_TracerLines(18.25f, 0.1f, MgAmber),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
