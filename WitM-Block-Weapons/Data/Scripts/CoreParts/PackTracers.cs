@@ -1,17 +1,19 @@
 // The Workshop's guns up to 47 mm: the same spiral tracers, colours and flying sparks as WitM's own guns (WitM_Tracers.cs).
-// Looks only. SmallTargetSpread.cs applies this. Bigger guns are in NavalShells.cs.
+// Also the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
+// Looks only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
 using VRageMath;
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef;
 
 namespace Scripts
 {
     internal static class PackTracers
     {
-        private enum Size { Mg, Hmg, Mm20, Mm37, Tank }
+        private enum Size { Mg, Hmg, Mm20, Mm37, Tank, Mortar100, Mortar228, Ship }
 
         // The gun's PartName in its pack.
         private static readonly Dictionary<string, Size> Guns = new Dictionary<string, Size>
@@ -72,7 +74,31 @@ namespace Scripts
             { "20-K 45mm Rifled Gun", Size.Tank },
             { "CC30-34 Tank Gun", Size.Tank },
             { "SC47-15 Tank Gun", Size.Tank },
+
+            { "ZM-10cm Mortar", Size.Mortar100 },
+            { "SC228-42 Heavy Mortar", Size.Mortar228 },
+            { "NC228-60 Naval Gun", Size.Ship },
         };
+
+        // A mortar bomb: a glowing ball with a short flame, no smoke. 4 pictures, and each tick shows one of them at random.
+        private static readonly string[] Ball = { "WitM_MortarBall_0", "WitM_MortarBall_1", "WitM_MortarBall_2", "WitM_MortarBall_3" };
+
+        private static LineDef MortarLines(float length, float width)
+        {
+            return new LineDef
+            {
+                ColorVariance = new Randomize { Start = 0.75f, End = 1.25f },
+                Tracer = new TracerBaseDef
+                {
+                    Enable = true,
+                    Length = length,
+                    Width = width,
+                    Color = Parts.TankAmber75mm,
+                    Textures = Ball,
+                    TextureMode = Texture.Chaos,
+                },
+            };
+        }
 
         // Every round that shows a tracer, not its splinters. Returns how many.
         internal static int Change(WeaponDefinition gun)
@@ -124,6 +150,18 @@ namespace Scripts
                     lines = Parts.WitM_TracerLines(length, 0.3f, ap ? Parts.White37mm : Parts.Yellow37mm, Parts.ShellWisp);
                     sparks = ap ? "WitM_TracerSparks37mmAP" : "WitM_TracerSparks37mm";
                     break;
+                case Size.Mortar100:
+                    lines = MortarLines(6f, 0.4f);
+                    sparks = "";
+                    break;
+                case Size.Mortar228:
+                    lines = MortarLines(9f, 0.6f);
+                    sparks = "";
+                    break;
+                case Size.Ship: // drawn like the 203 mm
+                    lines = NavalShells.Lines(NavalShells.Heavy, false, colour: NavalShells.Colour(round));
+                    sparks = "";
+                    break;
                 default:
                     if (round.Contains("Canister"))
                         lines = Parts.WitM_TracerLines(Parts.TankLength, Parts.TankWidth, Parts.TankOrange);
@@ -135,7 +173,7 @@ namespace Scripts
                     break;
             }
             ammo.AmmoGraphics.Lines = lines;
-            ammo.AmmoGraphics.Particles.Ammo = new ParticleDef { Name = sparks, Extras = new ParticleOptionDef { Scale = 1f, }, };
+            ammo.AmmoGraphics.Particles.Ammo = sparks == "" ? new ParticleDef() : new ParticleDef { Name = sparks, Extras = new ParticleOptionDef { Scale = 1f, }, };
         }
     }
 }

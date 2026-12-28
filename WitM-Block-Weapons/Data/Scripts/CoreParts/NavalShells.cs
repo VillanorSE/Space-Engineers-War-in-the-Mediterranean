@@ -60,6 +60,8 @@ namespace Scripts
         private static readonly float[] Width = { 0.8f, 1.1f, 1.5f, 2.2f };
         private static readonly float[] SmokeWidth = { 1.2f, 1.8f, 2.4f, 4f };
         private static readonly int[] SmokeTicks = { 15, 15, 20, 35 };       // 1/60 s of flight; each tick is one more line to draw
+        // The burning shell: 8 pictures, and each tick shows one of them at random.
+        private static readonly string[] Flame = { "WitM_ShellFlame_0", "WitM_ShellFlame_1", "WitM_ShellFlame_2", "WitM_ShellFlame_3", "WitM_ShellFlame_4", "WitM_ShellFlame_5", "WitM_ShellFlame_6", "WitM_ShellFlame_7" };
         // ===========================
 
         internal const int Dual = 0, Medium = 1, Heavy = 2, Battleship = 3;
@@ -94,11 +96,18 @@ namespace Scripts
             "6Inch53 Casemate",
         };
 
+        // Coastal guns on land keep the plain streak.
+        private static readonly HashSet<string> CoastalParts = new HashSet<string>
+        {
+            "CA90-45 Coastal Turret",
+            "CA250-35 Coastal Artillery Turret",
+        };
+
         // Heavy anti-aircraft shells of guns that also have a shell for ships: they stay flat and keep their speed.
         private const string FlatShell = "Anti-Air Shell";
 
         // From the pack's name for the round. One without AP in its name is HE.
-        private static Vector4 Colour(string round)
+        internal static Vector4 Colour(string round)
         {
             if (round == "6-InchSP") return AP; // Fletcher Armaments' armor-piercing shell
             return round.Contains("SAP") ? SAP : round.Contains("AP") ? AP : HE;
@@ -130,6 +139,12 @@ namespace Scripts
                 if (size == Heavy && ammo.Trajectory.MaxTrajectory < 4200f) // 203 mm: the shell must outlast its 4,000 m, the arc is longer
                     ammo.Trajectory.RangeVariance = new Randomize { Start = 1f, End = -10000f };
                 ammo.AmmoGraphics.Lines = Lines(size, ammo.AmmoGraphics.Lines.DropParentVelocity, colour: Colour(ammo.AmmoRound));
+                if (CoastalParts.Contains(gun.HardPoint.PartName))
+                {
+                    ammo.AmmoGraphics.Lines.Tracer.Textures = new[] { "ProjectileTrailLine" };
+                    ammo.AmmoGraphics.Lines.Tracer.TextureMode = Texture.Normal;
+                    ammo.AmmoGraphics.Lines.Trail.Back = true;
+                }
                 ammo.AmmoGraphics.Particles.Ammo = new ParticleDef();
                 count++;
             }
@@ -167,7 +182,8 @@ namespace Scripts
                     Length = Length[size],
                     Width = Width[size],
                     Color = colour ?? HE,
-                    Textures = new[] { "ProjectileTrailLine" },
+                    Textures = Flame,
+                    TextureMode = Texture.Chaos,
                 },
                 Trail = new TrailDef
                 {
@@ -175,7 +191,7 @@ namespace Scripts
                     Textures = new[] { "WeaponLaser" },
                     DecayTime = SmokeTicks[size],
                     Color = Smoke,
-                    Back = true,
+                    Back = false, // from the nose: the flame fades out, smoke from its end would leave a gap
                     CustomWidth = SmokeWidth[size],
                     UseColorFade = true,
                 },

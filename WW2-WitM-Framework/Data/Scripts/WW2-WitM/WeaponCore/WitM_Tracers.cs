@@ -1,6 +1,7 @@
 // Shared looks for the WitM rounds. Tracer textures and effects by Mike Dude (GV-Server-Mods), with permission.
 // MG and HMG belts: tracer, ball, incendiary, or all tracers. Ball and incendiary are copies of the tracer; what they add is below.
 // 20 mm belts: tracer and plain rounds in turn, equal but for the look.
+// The pictures of the big guns and mortars come from make_shell_tracers.py in se-mod-production, design/tracers.
 // This file is the same in WitM-Block-Weapons and WW2-WitM-Framework (coax MG): change both.
 using VRageMath;
 using static Scripts.Structure.WeaponDefinition;
@@ -53,7 +54,7 @@ namespace Scripts
         internal static readonly Vector4 White37mm = new Vector4(20.4f, 20.4f, 20.4f, 1f);
         internal static readonly Vector4 TankAmber = new Vector4(26.4f, 22.7f, 17.2f, 1f);  // 30 to 47 mm
         internal static readonly Vector4 TankOrange = new Vector4(28f, 17.5f, 10.5f, 1f);   // 47 mm canister, the hue of the 75 mm's
-        private static readonly Vector4 TankAmber75mm = new Vector4(4f, 3.45f, 2.6f, 1f);
+        internal static readonly Vector4 TankAmber75mm = new Vector4(4f, 3.45f, 2.6f, 1f);
         // Tank guns: length and width in meters.
         internal const float TankLength = 5f, TankWidth = 0.2f;     // 30 to 47 mm AP
         internal const float TankLengthHE = 6f, TankWidthHE = 0.25f;
@@ -115,14 +116,16 @@ namespace Scripts
             };
         }
 
-        // 75 mm tank shells keep the plain streak.
+        // The spiral for 75 and 76 mm tank guns: bigger pictures, tinted like the 16 above.
+        private static readonly string[] ShellSpiral = { "WitM_ShellSpiral_0", "WitM_ShellSpiral_1", "WitM_ShellSpiral_2", "WitM_ShellSpiral_3", "WitM_ShellSpiral_4", "WitM_ShellSpiral_5", "WitM_ShellSpiral_6", "WitM_ShellSpiral_7" };
+
         private static LineDef WitM_ShellLines(float length, float width, Vector4 color, TrailDef smoke)
         {
             var lines = WitM_TracerLines(length, width, color, smoke);
             lines.WidthVariance = new Randomize();
             lines.DropParentVelocity = false;
-            lines.Tracer.Textures = new[] { "ProjectileTrailLine" };
-            lines.Tracer.TextureMode = Normal;
+            lines.Tracer.Textures = ShellSpiral;
+            lines.Trail.Back = false; // from the nose: the spiral fades out, smoke from its end would leave a gap
             return lines;
         }
 
