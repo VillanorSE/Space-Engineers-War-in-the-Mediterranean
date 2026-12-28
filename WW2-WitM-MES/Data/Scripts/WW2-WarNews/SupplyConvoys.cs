@@ -39,8 +39,8 @@ namespace WW2WitM.Supply
 
     public static class SupplyConvoys
     {
-        // D-047: a truck loads 4 from its port's Onward box and delivers 10.
-        public const int TruckCost = 4, TruckDelivery = 10;
+        // D-047 (scaled 1.5x for 1.5x longer departure timers): a truck loads 6 from its port's Onward box and delivers 15.
+        public const int TruckCost = 6, TruckDelivery = 15;
 
         public const string GrayTruck = "NPC-WW2-Fiat626-Convoy", GreenTruck = "NPC-WW2-RenaultAHN-Convoy";
         public const string GroupPrefix = "WW2-Convoy-";
