@@ -358,6 +358,7 @@ namespace WitM_CarrierElevator
             readonly MyEntity3DSoundEmitter _emitter;
             MySoundPair _playing;
             int _reported, _begins;
+            bool _begun;
 
             public int Tune { get; private set; }
 
@@ -384,6 +385,7 @@ namespace WitM_CarrierElevator
                 engine.Load();
                 Tune = EngineSounds.NextTune();
                 _playing = engine.Start[Tune];
+                _begun = false;
                 _reported = _effects._tick;
                 // At a higher pitch the recording is over sooner. It begins that much later, up to 0.2 s, so its last rev still meets the launch.
                 _begins = _reported + (int)Math.Max(0, LaunchTicks * (1 - 1 / EngineSounds.Tunes[Tune]));
@@ -393,8 +395,11 @@ namespace WitM_CarrierElevator
             {
                 if (_playing == null)
                     return;
-                if (_effects._tick == _begins)
+                if (!_begun && _effects._tick >= _begins) // the report may come after this tick's update
+                {
+                    _begun = true;
                     _emitter.PlaySound(_playing, true);
+                }
                 else if (_effects._tick - _reported > LongestTicks)
                     Stop(); // a lift that WeaponCore rebuilds during a start (its grid splits or merges) never reports the end
             }
