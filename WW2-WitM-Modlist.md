@@ -46,3 +46,7 @@ Surface Mod Component, Carrier Landing - Arrestor Cable and Tailhook, Boat Parts
 ArmourEssentials, SETB Community Tank Parts, KONTAKT Ground Systems, Yakobe's Machinations, Terran Titans - Naval Blocks,
 Terran Titans - Naval Advanced Systems, Terran Titans - WW2 Weapons Pack, Scope Framework, Definition Extension API,
 [Mexpex] Thruster FX Framework, Text HUD API, Fix LCD support, Camera Panning, Bot_spawner (RobotBots).
+
+Load order for the gun sounds: to hear the guns of Fletcher Armaments, Consty Aircraft Pack - Ordnance, KONTAKT Ground Systems,
+Yakobe's Machinations and Terran Titans - WW2 Weapons Pack a second after the flash from afar, add those five and
+WW2-WitM-Framework to your world yourself, with the Framework above all five on the mod screen (it then loads after them).
