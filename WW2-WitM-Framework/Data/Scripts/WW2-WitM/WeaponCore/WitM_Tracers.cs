@@ -3,10 +3,12 @@
 // 20 mm belts: tracer and plain rounds in turn, equal but for the look.
 // The pictures of the big guns and mortars come from make_shell_tracers.py in se-mod-production, design/tracers.
 // This file is the same in WitM-Block-Weapons and WW2-WitM-Framework (coax MG): change both.
+using System.Collections.Generic;
 using VRageMath;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.FactionColor;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
@@ -16,15 +18,14 @@ namespace Scripts
     partial class Parts
     {
         // ===== PLAIN ROUNDS: TUNE HERE =====
-        private const float WispGray = 0.48f;      // 0 = black, 1 = white; higher shows more at night
-        private const float WispOpacity = 0.6f;    // 0 = nothing, 1 = solid; higher shows more by day
-        private const float WispGrayShell = 0.35f; // the smoke behind 37 mm and 130 mm tracers
-        private const float WispOpacityShell = 0.5f;
+        private const float WispGray = 0.7f;       // 0 = black, 1 = white; higher shows more at night
+        private const float WispOpacity = 0.5f;    // 0 = nothing, 1 = solid; higher shows more by day
         private const float WispWidth = 0.02f;     // only counts close up, the game widens distant lines
-        private const float WispWidthShell = 0.05f;
-        private const int WispTicksGun = 1;        // wisp length in 1/60 s of flight; 1 is the shortest (MG 12 m, HMG 13 m)
-        private const int WispTicks20mm = 2;       // 28 m
-        private const int WispTicksShell = 4;      // 37 mm and 130 mm, 28 to 56 m
+        // Wisp length in 1/60 s of flight, fading; each is one more line to draw. Half the gap between two rounds
+        // on a single gun, all of it on a twin; longer, and a burst looks like a beam.
+        private const int WispTicksMg = 2;         // 24 of 49 m
+        private const int WispTicksHmg = 3;        // 38 of 76 m
+        internal const int WispTicks20mm = 3;      // 42 m
         private const float DashGray = 0.3f;       // the round itself, at the front of the wisp
         private const float DashOpacity = 0.8f;
         // ===================================
@@ -58,15 +59,13 @@ namespace Scripts
         // Tank guns: length and width in meters.
         internal const float TankLength = 5f, TankWidth = 0.2f;     // 30 to 47 mm AP
         internal const float TankLengthHE = 6f, TankWidthHE = 0.25f;
-        // Gray smoke behind tank shells: length in 1/60 s of flight (each is one more line to draw), width in meters.
-        // It starts at the nose: the spiral fades out toward its end, and smoke from there would leave a gap.
-        private const float TankSmokeGray = 0.48f;
-        internal static readonly TrailDef TankSmokeHE = WitM_Wisp(30, 0.4f, TankSmokeGray, 0.8f);
-        internal static readonly TrailDef TankSmoke75mmAP = WitM_Wisp(15, 0.2f, TankSmokeGray, 0.6f);
+        // Gray smoke, see SMOKE TRAILS below: how long it lasts in 1/60 s, how wide it is in meters. Red, green, blue, opacity.
+        // Behind tank shells it starts at the nose: the tracer fades out toward its end, and smoke from there would leave a gap.
+        internal static AdvBillboardsDef TankSmokeHE(TrajectoryDef path, bool fadeIn = true) { return WitM_SoftTrail(path, 2, 30, new Vector4(0.48f, 0.48f, 0.48f, 0.8f), 0.4f, 0.2f, 0.4f, fadeIn); }
+        internal static AdvBillboardsDef TankSmoke75mmAP(TrajectoryDef path) { return WitM_SoftTrail(path, 2, 20, new Vector4(0.48f, 0.48f, 0.48f, 0.6f), 0.2f, 0f, 0.6f); }
+        // Tells a 37 mm AA tracer from a 20 mm one. It starts at the end of the tracer.
+        internal static AdvBillboardsDef Smoke37mm(TrajectoryDef path) { return WitM_SoftTrail(path, 2, 10, new Vector4(0.35f, 0.35f, 0.35f, 0.5f), 0.12f, 0f, path.DesiredSpeed / 40f); }
         // =====================================
-
-        // The smoke that tells a 37 mm AA tracer from a 20 mm one.
-        internal static readonly TrailDef ShellWisp = WitM_Wisp(WispTicksShell, WispWidthShell, WispGrayShell, WispOpacityShell, true);
 
         // Mike Dude's spiral: 16 pictures of one burning round, and each tick shows one of them at random. Each has a slight
         // tint of its own, on purpose: it varies the hue a little. Every gun up to 47 mm uses all 16.
@@ -96,7 +95,7 @@ namespace Scripts
             };
         }
 
-        internal static LineDef WitM_TracerLines(float length, float width, Vector4 color, TrailDef smoke = default(TrailDef))
+        internal static LineDef WitM_TracerLines(float length, float width, Vector4 color)
         {
             return new LineDef
             {
@@ -113,17 +112,81 @@ namespace Scripts
                     Textures = Spiral,
                     TextureMode = Chaos,
                 },
-                Trail = smoke,
             };
         }
+
+        // ===== SMOKE TRAILS =====
+        // Mike Dude's soft trails, set up as on his Kharak cannons: the smoke fades in and widens over its first piece at the gun, then
+        // fades out and narrows as it ages. A piece keeps the picture it was made with, so the first picture does the fade-in.
+        // WeaponCore goes round the list of pictures, so it has to outlast the flight, or the smoke fades in again in mid-air.
+        // Fade times follow Kharak too, a quarter of the calibre in ticks (155 mm 40, 480 mm 120), but none is shorter than it was before.
+        //   every  ticks between pieces    fade  ticks a piece lasts      width  meters at 400 m and beyond
+        //   near   meters within 150 m, thin enough to hide the square front end; 0 = the same width at every distance
+        //   back   meters behind the nose where the smoke starts        fadeIn  false: goes on from the smoke of the round before
+        internal static AdvBillboardsDef WitM_SoftTrail(TrajectoryDef path, int every, int fade, Vector4 color, float width, float near = 0f, float back = 0f, bool fadeIn = true)
+        {
+            var perTick = path.DesiredSpeed / 60f;
+            var wait = 0; // empty pieces, so that no smoke starts behind the gun
+            while (perTick > 0 && perTick * System.Math.Max(1, wait * every) < back)
+                wait++;
+
+            var flight = perTick > 0 ? path.MaxTrajectory / perTick * 1.4f : float.MaxValue; // shells slow down on their way up
+            if (path.RangeVariance.End < 0) // flies on past its range, to the end of its life
+                flight = float.MaxValue;
+            if (path.MaxLifeTime > 0 && path.MaxLifeTime < flight)
+                flight = path.MaxLifeTime;
+            var pictures = new string[(int)System.Math.Min(flight, 3600f) / every + wait + 2];
+            for (var i = 0; i < pictures.Length; i++)
+                pictures[i] = i < wait ? "WitM_SmokeBlank" : i == wait && fadeIn ? "WitM_SmokeStart" : "WitM_SmokeTrail";
+
+            var piece = new Trail
+            {
+                P0 = new Vector3(0, 0, back),
+                Color = color,
+                Materials = pictures,
+                ColorFade = true,
+                DelayBetweenSpawns = (uint)every - 1,
+                TimeRendered = (uint)fade,
+            };
+            var trails = new List<Trail>();
+            if (near > 0)
+            {
+                AddTrail(trails, piece, near, 150);
+                AddTrail(trails, piece, (float)System.Math.Sqrt(near * width), 400);
+            }
+            // The game draws no plain trail thinner than its distance / 1400; a soft one needs wider copies for that.
+            var to = width * 1400;
+            AddTrail(trails, piece, width, to);
+            for (; to < 2000; to *= 2) AddTrail(trails, piece, to / 1000, to * 2);
+            AddTrail(trails, piece, to / 1000, 0);
+            return new AdvBillboardsDef { Enable = true, UseModelRotation = true, AdvTrails = trails.ToArray() };
+        }
+
+        private static void AddTrail(List<Trail> trails, Trail piece, float width, float to)
+        {
+            piece.Width = width;
+            piece.MinViewDistance = trails.Count > 0 ? trails[trails.Count - 1].MaxViewDistance : 0;
+            piece.MaxViewDistance = to;
+            trails.Add(piece);
+        }
+
+        // Splinters and other small rounds: their plain trail line keeps its colour, size and time, and gets the soft picture.
+        internal static void WitM_SoftPicture(AmmoDef ammo)
+        {
+            if (ammo.AmmoGraphics.Lines.Trail.Enable)
+                ammo.AmmoGraphics.Lines.Trail.Textures = new[] { "WitM_SmokeTrail" };
+        }
+
+        // For a round's own ammo file: speed in m/s, reach in meters.
+        private static TrajectoryDef Path(float speed, float reach) { return new TrajectoryDef { DesiredSpeed = speed, MaxTrajectory = reach }; }
 
         // The same 16 for tank guns of 30 to 47 mm, moved so that the nose is at the very end of each. Above it is not, which makes
         // a single slow round seem to jump back and forth.
         private static readonly string[] TankSpiral = { "WitM_TankTracer_0", "WitM_TankTracer_1", "WitM_TankTracer_2", "WitM_TankTracer_3", "WitM_TankTracer_4", "WitM_TankTracer_5", "WitM_TankTracer_6", "WitM_TankTracer_7", "WitM_TankTracer_8", "WitM_TankTracer_9", "WitM_TankTracer_10", "WitM_TankTracer_11", "WitM_TankTracer_12", "WitM_TankTracer_13", "WitM_TankTracer_14", "WitM_TankTracer_15" };
 
-        internal static LineDef WitM_TankLines(float length, float width, Vector4 color, TrailDef smoke = default(TrailDef))
+        internal static LineDef WitM_TankLines(float length, float width, Vector4 color)
         {
-            var lines = WitM_TracerLines(length, width, color, smoke);
+            var lines = WitM_TracerLines(length, width, color);
             lines.Tracer.Textures = TankSpiral;
             return lines;
         }
@@ -131,9 +194,9 @@ namespace Scripts
         // 75 and 76 mm guns: 16 pictures of a flame streaming back with a turning spiral in it, one a tick, in this order and round again.
         private static readonly string[] FlameSpiral = { "WitM_FlameSpiral_0", "WitM_FlameSpiral_1", "WitM_FlameSpiral_2", "WitM_FlameSpiral_3", "WitM_FlameSpiral_4", "WitM_FlameSpiral_5", "WitM_FlameSpiral_6", "WitM_FlameSpiral_7", "WitM_FlameSpiral_8", "WitM_FlameSpiral_9", "WitM_FlameSpiral_10", "WitM_FlameSpiral_11", "WitM_FlameSpiral_12", "WitM_FlameSpiral_13", "WitM_FlameSpiral_14", "WitM_FlameSpiral_15" };
 
-        internal static LineDef WitM_ShellLines(float length, float width, Vector4 color, TrailDef smoke)
+        internal static LineDef WitM_ShellLines(float length, float width, Vector4 color)
         {
-            var lines = WitM_TracerLines(length, width, color, smoke);
+            var lines = WitM_TracerLines(length, width, color);
             lines.ColorVariance = new Randomize(); // random every tick, which would hide the movement
             lines.WidthVariance = new Randomize();
             lines.DropParentVelocity = false;
@@ -142,7 +205,7 @@ namespace Scripts
             return lines;
         }
 
-        // Dark dash with a gray wisp behind it: visible, but far dimmer than a tracer.
+        // Dark dash with a very thin, light, fading wisp behind it: visible, but far dimmer than a tracer.
         private LineDef WitM_PlainLines(float length, float width, int wispTicks)
         {
             return new LineDef
@@ -158,22 +221,23 @@ namespace Scripts
                     Textures = new[] { "ProjectileTrailLine" },
                     TextureMode = Normal,
                 },
-                Trail = WitM_Wisp(wispTicks, WispWidth, WispGray, WispOpacity),
+                Trail = WitM_Wisp(wispTicks),
             };
         }
 
-        private static TrailDef WitM_Wisp(int ticks, float width, float gray, float opacity, bool behindTracer = false)
+        // The soft trail's picture on a plain trail. It fades out; it lasts 2 or 3 ticks, so a fade-in would be over inside the muzzle flash.
+        // The plain trail also keeps the wisp from getting too thin to see far away, with one line where a soft trail needs seven sets.
+        internal static TrailDef WitM_Wisp(int ticks)
         {
             return new TrailDef
             {
                 Enable = true,
-                Textures = new[] { "WeaponLaser" },
+                Textures = new[] { "WitM_SmokeTrail" },
                 TextureMode = Normal,
                 DecayTime = ticks,
-                Color = new Vector4(gray, gray, gray, opacity),
+                Color = new Vector4(WispGray, WispGray, WispGray, WispOpacity),
                 FactionColor = DontUse,
-                Back = behindTracer,
-                CustomWidth = width,
+                CustomWidth = WispWidth,
                 UseColorFade = true,
             };
         }

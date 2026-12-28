@@ -373,7 +373,7 @@ namespace Scripts
 						Enable = true,
 						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
 						Textures = new[] {
-							"WeaponLaser", // Please always have this Line set, if this Section is enabled.
+							"WitM_SmokeTrail", // Please always have this Line set, if this Section is enabled.
 						},
 						TextureMode = Normal,
 						DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
@@ -1455,7 +1455,7 @@ namespace Scripts
 						Enable = true,
 						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
 						Textures = new[] {
-							"WeaponLaser", // Please always have this Line set, if this Section is enabled.
+							"WitM_SmokeTrail", // Please always have this Line set, if this Section is enabled.
 						},
 						TextureMode = Normal,
 						DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.

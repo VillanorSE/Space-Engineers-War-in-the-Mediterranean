@@ -525,7 +525,8 @@ namespace Scripts
 					 },
 				 },
 				Particles = WitM_TracerParticles("WitM_TracerSparksShell", "", 1f, 1f, 2000, false), // EndOfLife plays the burst
-				Lines = WitM_TankLines(TankLengthHE, TankWidthHE, TankAmber, TankSmokeHE),
+				Lines = WitM_TankLines(TankLengthHE, TankWidthHE, TankAmber),
+				AdvancedLines = TankSmokeHE(Path(speed: 420f, reach: 7000f)),
 			 },
 			AmmoAudio = new AmmoAudioDef
 			 {

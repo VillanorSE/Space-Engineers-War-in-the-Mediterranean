@@ -59,8 +59,11 @@ namespace Scripts
         //                                          57-133 mm, 138-155 mm, 203 mm, 250 mm and up
         private static readonly float[] Length = { 16f, 22f, 28f, 40f };     // meters
         private static readonly float[] Width = { 0.8f, 1.1f, 1.5f, 2.2f };
+        // The smoke is a soft trail, see SMOKE TRAILS in WitM_Tracers.cs. How long it lasts goes by the calibre, as on Kharak's 155 and 480 mm.
         private static readonly float[] SmokeWidth = { 1.2f, 1.8f, 2.4f, 4f };
-        private static readonly int[] SmokeTicks = { 15, 15, 20, 35 };       // 1/60 s of flight; each tick is one more line to draw
+        private static readonly float[] SmokeNear = { 0.4f, 0.5f, 0.7f, 1f }; // up close: thin enough for the flame to hide its front end
+        private static readonly int[] SmokeTicks = { 30, 40, 52, 96 };       // 1/60 s
+        private static readonly int[] SmokeEvery = { 2, 2, 2, 4 };           // one piece of smoke every so many ticks
         // The burning shell: 16 pictures of a flame streaming back from the nose, one a tick, in this order and round again.
         // No ColorVariance or WidthVariance on these lines: they change at random every tick and would hide the movement.
         private static readonly string[] Flame = { "WitM_ShellFlame_0", "WitM_ShellFlame_1", "WitM_ShellFlame_2", "WitM_ShellFlame_3", "WitM_ShellFlame_4", "WitM_ShellFlame_5", "WitM_ShellFlame_6", "WitM_ShellFlame_7", "WitM_ShellFlame_8", "WitM_ShellFlame_9", "WitM_ShellFlame_10", "WitM_ShellFlame_11", "WitM_ShellFlame_12", "WitM_ShellFlame_13", "WitM_ShellFlame_14", "WitM_ShellFlame_15" };
@@ -135,19 +138,23 @@ namespace Scripts
             foreach (var ammo in gun.Ammos)
             {
                 if (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy")
+                {
+                    Parts.WitM_SoftPicture(ammo);
                     continue;
+                }
                 if (ammo.AmmoRound != FlatShell)
                     ammo.Trajectory = Arc(ammo.Trajectory, speed, dual ? DualBend : MainBend);
                 if (size == Heavy && ammo.Trajectory.MaxTrajectory < 4200f) // 203 mm: the shell must outlast its 4,000 m, the arc is longer
                     ammo.Trajectory.RangeVariance = new Randomize { Start = 1f, End = -10000f };
                 ammo.AmmoGraphics.Lines = Lines(size, ammo.AmmoGraphics.Lines.DropParentVelocity, colour: Colour(ammo.AmmoRound));
-                if (CoastalParts.Contains(gun.HardPoint.PartName))
+                var coastal = CoastalParts.Contains(gun.HardPoint.PartName);
+                ammo.AmmoGraphics.AdvancedLines = SmokeTrail(size, ammo.Trajectory, coastal);
+                if (coastal)
                 {
                     var full = Colour(ammo.AmmoRound);
                     ammo.AmmoGraphics.Lines.Tracer.Color = new Vector4(full.X / 2, full.Y / 2, full.Z / 2, 1f);
                     ammo.AmmoGraphics.Lines.Tracer.Textures = new[] { "ProjectileTrailLine" };
                     ammo.AmmoGraphics.Lines.Tracer.TextureMode = Texture.Normal;
-                    ammo.AmmoGraphics.Lines.Trail.Back = true;
                 }
                 ammo.AmmoGraphics.Particles.Ammo = new ParticleDef();
                 count++;
@@ -189,17 +196,13 @@ namespace Scripts
                     Textures = Flame,
                     TextureMode = Texture.Cycle,
                 },
-                Trail = new TrailDef
-                {
-                    Enable = true,
-                    Textures = new[] { "WeaponLaser" },
-                    DecayTime = SmokeTicks[size],
-                    Color = Smoke,
-                    Back = false, // from the nose: the flame fades out, smoke from its end would leave a gap
-                    CustomWidth = SmokeWidth[size],
-                    UseColorFade = true,
-                },
             };
+        }
+
+        // From the nose: the flame fades out, smoke from its end would leave a gap. The plain streak hides it, so there it starts at the end.
+        internal static AdvBillboardsDef SmokeTrail(int size, TrajectoryDef path, bool behindTracer = false)
+        {
+            return Parts.WitM_SoftTrail(path, SmokeEvery[size], SmokeTicks[size], Smoke, SmokeWidth[size], SmokeNear[size], behindTracer ? Length[size] : Length[size] / 16f);
         }
     }
 }

@@ -397,20 +397,7 @@ namespace Scripts
                             ColorVariance = Random(start: 0f, end: 0f)
                         }
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] {
-                            "Smoke_Trail", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 3, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 0, green: 0, blue: 1, alpha: 0.4f),
-                        Back = false,
-                        CustomWidth = 0.2f,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
+                    Trail = WitM_Wisp(WispTicks20mm), // as the plain rounds of the Breda 20/65
                     OffsetEffect = new OffsetEffectDef
                     {
                         MaxOffset = 0,// 0 offset value disables this effect

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tracers by Mike Dude (GV-Server-Mods), used with his permission. -->
+<!-- Tracers and smoke trails by Mike Dude (GV-Server-Mods), used with his permission. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 	<TransparentMaterials>
 		<TransparentMaterial>
@@ -1588,6 +1588,69 @@
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
 			<Texture>Textures\Particles\WitM_TankTracer_15.dds</Texture>
+			<UseAtlas>false</UseAtlas>
+			<UVOffset>
+				<X>0</X>
+				<Y>0</Y>
+			</UVOffset>
+			<UVSize>
+				<X>1</X>
+				<Y>1</Y>
+			</UVSize>
+		</TransparentMaterial>
+		<TransparentMaterial>
+			<Id>
+				<TypeId>TransparentMaterialDefinition</TypeId>
+				<SubtypeId>WitM_SmokeTrail</SubtypeId>
+			</Id>
+			<AlphaMistingEnable>false</AlphaMistingEnable>
+			<AlphaSaturation>1</AlphaSaturation>
+			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
+			<IgnoreDepth>false</IgnoreDepth>
+			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
+			<Texture>Textures\Particles\WitM_SmokeTrail.dds</Texture>
+			<UseAtlas>false</UseAtlas>
+			<UVOffset>
+				<X>0</X>
+				<Y>0</Y>
+			</UVOffset>
+			<UVSize>
+				<X>1</X>
+				<Y>1</Y>
+			</UVSize>
+		</TransparentMaterial>
+		<TransparentMaterial>
+			<Id>
+				<TypeId>TransparentMaterialDefinition</TypeId>
+				<SubtypeId>WitM_SmokeStart</SubtypeId>
+			</Id>
+			<AlphaMistingEnable>false</AlphaMistingEnable>
+			<AlphaSaturation>1</AlphaSaturation>
+			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
+			<IgnoreDepth>false</IgnoreDepth>
+			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
+			<Texture>Textures\Particles\WitM_SmokeStart.dds</Texture>
+			<UseAtlas>false</UseAtlas>
+			<UVOffset>
+				<X>0</X>
+				<Y>0</Y>
+			</UVOffset>
+			<UVSize>
+				<X>1</X>
+				<Y>1</Y>
+			</UVSize>
+		</TransparentMaterial>
+		<TransparentMaterial>
+			<Id>
+				<TypeId>TransparentMaterialDefinition</TypeId>
+				<SubtypeId>WitM_SmokeBlank</SubtypeId>
+			</Id>
+			<AlphaMistingEnable>false</AlphaMistingEnable>
+			<AlphaSaturation>1</AlphaSaturation>
+			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
+			<IgnoreDepth>false</IgnoreDepth>
+			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
+			<Texture>Textures\Particles\WitM_SmokeBlank.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>

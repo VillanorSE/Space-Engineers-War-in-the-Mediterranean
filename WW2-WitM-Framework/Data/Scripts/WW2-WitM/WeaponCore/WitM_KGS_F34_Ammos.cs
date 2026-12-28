@@ -377,7 +377,8 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = WitM_ShellLines(10f, 0.4f, TankAmber75mm, TankSmoke75mmAP),
+                Lines = WitM_ShellLines(10f, 0.4f, TankAmber75mm),
+                AdvancedLines = TankSmoke75mmAP(Path(speed: KGS_F34_APHE_Velocity, reach: 20000f)),
             },
             AmmoAudio = new AmmoAudioDef
             {
@@ -1503,7 +1504,8 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = WitM_ShellLines(7f, 0.4f, TankAmber75mm, TankSmokeHE),
+                Lines = WitM_ShellLines(7f, 0.4f, TankAmber75mm),
+                AdvancedLines = TankSmokeHE(Path(speed: KGS_F34_HE_Velocity, reach: 20000f)),
             },
             AmmoAudio = new AmmoAudioDef
             {
@@ -2410,7 +2412,7 @@ namespace Scripts
                         Enable = true,
                         AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
                         Textures = new[] {
-                            "WeaponLaser", // Please always have this Line set, if this Section is enabled.
+                            "WitM_SmokeTrail", // Please always have this Line set, if this Section is enabled.
                         },
                         TextureMode = Normal,
                         DecayTime = 32, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.

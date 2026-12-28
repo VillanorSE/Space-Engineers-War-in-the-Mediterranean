@@ -283,6 +283,7 @@ namespace Scripts
                 ShieldHitDraw = true,
                 Particles = WitM_TracerParticles("", "", 1f, 1f, 3000), // no hit effect; points the EndOfLife burst along the shot
                 Lines = NavalShells.Lines(NavalShells.Dual, true, colour: NavalShells.SAP),
+                AdvancedLines = NavalShells.SmokeTrail(NavalShells.Dual, Path(speed: 760f, reach: 4200f)),
             },
             AmmoAudio = new AmmoAudioDef
             {

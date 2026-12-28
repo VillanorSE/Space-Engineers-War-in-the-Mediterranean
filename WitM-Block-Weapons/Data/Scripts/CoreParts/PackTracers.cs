@@ -1,5 +1,6 @@
 // The Workshop's guns up to 47 mm: the same spiral tracers, colours and flying sparks as WitM's own guns (WitM_Tracers.cs).
 // Also the SC75-40 and the 75 mm aircraft cannon (flame with a spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
+// Their other rounds and splinters keep their look; a trail line among them gets the picture of the soft smoke.
 // Looks only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
 using VRageMath;
@@ -110,6 +111,9 @@ namespace Scripts
             return false;
         }
 
+        // The 75 mm aircraft cannon's proximity shell flies most of its way as this second round, which takes over in mid-air.
+        private const string SecondStage = "HE-VT75";
+
         // Every round that shows a tracer, not its splinters. Returns how many.
         internal static int Change(WeaponDefinition gun)
         {
@@ -128,21 +132,26 @@ namespace Scripts
             var count = 0;
             foreach (var ammo in gun.Ammos)
             {
-                if (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" || ammo.AmmoRound.Contains("Flare")
+                var second = ammo.AmmoRound == SecondStage;
+                if (!second && (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy") || ammo.AmmoRound.Contains("Flare")
                     || !ammo.AmmoGraphics.Lines.Tracer.Enable || size == Size.Mm75 && ammo.AmmoRound.Contains("Smoke"))
+                {
+                    Parts.WitM_SoftPicture(ammo);
                     continue;
-                Look(ammo, size);
+                }
+                Look(ammo, size, second);
                 count++;
             }
             return count;
         }
 
-        private static void Look(AmmoDef ammo, Size size)
+        private static void Look(AmmoDef ammo, Size size, bool second)
         {
             var round = ammo.AmmoRound.Replace("CAP_", "");
             var ap = round.Contains("AP"); // one without AP in its name is HE
             var length = ammo.Trajectory.DesiredSpeed / 40f;
             LineDef lines;
+            var smoke = new AdvBillboardsDef();
             string sparks;
             switch (size)
             {
@@ -159,13 +168,14 @@ namespace Scripts
                     sparks = ap ? "WitM_TracerSparks20mmAP" : "WitM_TracerSparks20mm";
                     break;
                 case Size.Mm37:
-                    lines = Parts.WitM_TracerLines(length, 0.3f, ap ? Parts.White37mm : Parts.Yellow37mm, Parts.ShellWisp);
+                    lines = Parts.WitM_TracerLines(length, 0.3f, ap ? Parts.White37mm : Parts.Yellow37mm);
+                    smoke = Parts.Smoke37mm(ammo.Trajectory);
                     sparks = ap ? "WitM_TracerSparks37mmAP" : "WitM_TracerSparks37mm";
                     break;
                 case Size.Mm75: // as the M3 75 mm and the F-34
-                    lines = !ap && round.Contains("HE")
-                        ? Parts.WitM_ShellLines(7f, 0.4f, Parts.TankAmber75mm, Parts.TankSmokeHE)
-                        : Parts.WitM_ShellLines(10f, 0.4f, Parts.TankAmber75mm, Parts.TankSmoke75mmAP);
+                    var he = !ap && round.Contains("HE");
+                    lines = Parts.WitM_ShellLines(he ? 7f : 10f, 0.4f, Parts.TankAmber75mm);
+                    smoke = he ? Parts.TankSmokeHE(ammo.Trajectory, !second) : Parts.TankSmoke75mmAP(ammo.Trajectory);
                     sparks = "";
                     break;
                 case Size.Mortar100:
@@ -178,19 +188,24 @@ namespace Scripts
                     break;
                 case Size.Ship: // drawn like the 203 mm
                     lines = NavalShells.Lines(NavalShells.Heavy, false, colour: NavalShells.Colour(round));
+                    smoke = NavalShells.SmokeTrail(NavalShells.Heavy, ammo.Trajectory);
                     sparks = "";
                     break;
                 default:
                     if (round.Contains("Canister"))
                         lines = Parts.WitM_TankLines(Parts.TankLength, Parts.TankWidth, Parts.TankOrange);
                     else if (!ap && round.Contains("HE"))
-                        lines = Parts.WitM_TankLines(Parts.TankLengthHE, Parts.TankWidthHE, Parts.TankAmber, Parts.TankSmokeHE);
+                    {
+                        lines = Parts.WitM_TankLines(Parts.TankLengthHE, Parts.TankWidthHE, Parts.TankAmber);
+                        smoke = Parts.TankSmokeHE(ammo.Trajectory);
+                    }
                     else
                         lines = Parts.WitM_TankLines(Parts.TankLength, Parts.TankWidth, Parts.TankAmber);
                     sparks = "WitM_TracerSparksShell";
                     break;
             }
             ammo.AmmoGraphics.Lines = lines;
+            ammo.AmmoGraphics.AdvancedLines = smoke;
             ammo.AmmoGraphics.Particles.Ammo = sparks == "" ? new ParticleDef() : new ParticleDef { Name = sparks, Extras = new ParticleOptionDef { Scale = 1f, }, };
         }
     }

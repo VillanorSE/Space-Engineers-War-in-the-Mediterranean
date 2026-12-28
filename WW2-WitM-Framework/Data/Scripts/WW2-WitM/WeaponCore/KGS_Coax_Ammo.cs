@@ -296,8 +296,8 @@ namespace Scripts
 			},
 		};
 
-        private AmmoDef WitM_KGS_762_MG_Ball => WitM_Ball(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksGun);
-        private AmmoDef WitM_KGS_762_MG_Incendiary => WitM_Incendiary(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksGun, 0.3f);
+        private AmmoDef WitM_KGS_762_MG_Ball => WitM_Ball(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg);
+        private AmmoDef WitM_KGS_762_MG_Incendiary => WitM_Incendiary(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg, 0.3f);
         private AmmoDef WitM_KGS_762_MG_Tracers => WitM_AllTracer(WitM_KGS_762_MG);
     }
 }
