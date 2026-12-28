@@ -133,6 +133,7 @@ namespace WW2WitM.WarNewsSystem
                 MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
                 if (hooksRegistered) WarNewsHooks.Unregister(mes);
                 WW2WitM.Supply.ShipSpawnGuard.Unregister(mes);
+                WW2WitM.Supply.DynamicSpawnGuard.Unregister(mes);
                 if (mes != null)
                 {
                     mes.OnReady -= OnMesReady;
@@ -173,6 +174,7 @@ namespace WW2WitM.WarNewsSystem
                 {
                     WarNewsHooks.Register(mes);
                     WW2WitM.Supply.ShipSpawnGuard.Register(mes);
+                    WW2WitM.Supply.DynamicSpawnGuard.Register(mes);
                     hooksRegistered = true;
                 }
 
@@ -197,6 +199,7 @@ namespace WW2WitM.WarNewsSystem
         private void OnMesReady()
         {
             WW2WitM.Supply.ShipSpawnGuard.Register(mes);
+            WW2WitM.Supply.DynamicSpawnGuard.Register(mes);
         }
 
         // ---------------- supply runs (Supply Runs LCD) ----------------
