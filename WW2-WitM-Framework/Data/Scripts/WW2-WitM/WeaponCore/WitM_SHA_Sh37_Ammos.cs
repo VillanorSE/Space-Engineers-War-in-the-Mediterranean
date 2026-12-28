@@ -447,7 +447,7 @@ namespace Scripts
 			 },
 			Fragment = new FragmentDef // Formerly known as Shrapnel. Spawns specified ammo fragments on projectile death (via hit or detonation).
 			 {
-				 AmmoRound = "30mm Fragmentation", // AmmoRound field of the ammo to spawn.
+				 AmmoRound = "20mm Fragmentation", // AmmoRound field of the ammo to spawn.
 				 Fragments = 60, // Number of projectiles to spawn.
 				 Degrees = 360, // Cone in which to randomize direction of spawned projectiles.
 				 Reverse = false, // Spawn projectiles backward instead of forward.
@@ -566,10 +566,10 @@ namespace Scripts
 					 //.Exponential drops off exponentially.  Does not scale to max radius
 					 ArmOnlyOnHit = false, // Detonation only is available, After it hits something, when this is true. IE, if shot down, it won't explode.
 					 MinArmingTime = 0, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
-					 NoVisuals = true,
+					 NoVisuals = false,
 					 NoSound = true,
-					 ParticleScale = 0.1f,
-					 CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
+					 ParticleScale = 0.2f,
+					 CustomParticle = "WitM_Explosion_37mm", // Particle SubtypeID, from your Particle SBC
 					 CustomSound = "", // SubtypeID from your Audio SBC, not a filename
 					 Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
 				 }, 
@@ -635,7 +635,7 @@ namespace Scripts
 					 },
 					Hit = new ParticleDef
 					 {
-						 Name = "Smoke_Autocannon",
+						 Name = "", // EndOfLife plays the burst
 						 ApplyToShield = true,
 						 Offset = Vector(x: 0, y: 0, z: 0),
 						 DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it

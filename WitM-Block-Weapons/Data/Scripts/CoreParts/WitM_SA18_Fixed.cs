@@ -168,7 +168,7 @@ namespace Scripts {
             },
             Ammos = new [] {
                 YtD_Sh37_APHE,
-				YtD_Sh37_HE, YtD_CC30_Secondary,
+				YtD_Sh37_HE, WitM_20mm_Fragment,
             },
             //Animations = ,
             // Don't edit below this line

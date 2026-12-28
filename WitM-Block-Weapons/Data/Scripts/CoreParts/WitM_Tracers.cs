@@ -184,7 +184,7 @@ namespace Scripts
             return ammo;
         }
 
-        // The fragments of 20 mm HE rounds: the 30 mm ones without their own flash, as the round's burst is the picture.
+        // The fragments of 20 mm HE rounds and of the SA 18 and Sh.37 HE: the 30 mm ones without their own flash, as the round's burst is the picture.
         private AmmoDef WitM_20mm_Fragment
         {
             get
