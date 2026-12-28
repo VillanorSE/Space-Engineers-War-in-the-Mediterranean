@@ -193,24 +193,25 @@ namespace Scripts
             }
 
             for (int id = 0; id < IdleId; id++)
-                list.Add(With(plane.Empty, SecondCopy(list[id])));
-            HomeAtOnce(list);
+                list.Add(With(plane.Empty, SecondCopy(list[id], WithoutBomb)));
+            HomeAtOnce(list, WithoutBomb);
             return OnlyReachable(list);
         }
 
-        // Without its bomb it does not wait for its time to be up: straight home, and each part of the way there takes as long as it needs.
-        private static void HomeAtOnce(List<ApproachDef> list)
+        // A bomber without its bomb, or a fighter with nothing left to fight, does not wait for its time to be up: straight home, and each part
+        // of the way there takes as long as it needs. These are the stages of the second copy, which begins at that number.
+        private static void HomeAtOnce(List<ApproachDef> list, int copy)
         {
-            list[WithoutBomb + HeightId] = Branch(list[WithoutBomb + HeightId], Go(WithoutBomb + HomeAsternId, 1));
-            var home = list[WithoutBomb + HomeId];
+            list[copy + HeightId] = Branch(list[copy + HeightId], Go(copy + HomeAsternId, 1));
+            var home = list[copy + HomeId];
             home.EndCondition2 = home.EndCondition1; // at the latest when its time is up
             home.End2Value = home.End1Value;
             home.EndCondition1 = DistanceFromPositionC;
             home.End1Value = SlowDownWithin;
-            list[WithoutBomb + HomeId] = home;
+            list[copy + HomeId] = home;
             for (int step = 0; step < SlowDownSteps; step++)
-                list[WithoutBomb + SlowDownId + step] = Lasting(list[WithoutBomb + SlowDownId + step], SlowDownTicks);
-            list[WithoutBomb + HomeHeadingId] = Lasting(list[WithoutBomb + HomeHeadingId], LineUpTicks);
+                list[copy + SlowDownId + step] = Lasting(list[copy + SlowDownId + step], SlowDownTicks);
+            list[copy + HomeHeadingId] = Lasting(list[copy + HomeHeadingId], LineUpTicks);
         }
 
         private static ApproachDef Lasting(ApproachDef stage, int ticks)
@@ -239,9 +240,9 @@ namespace Scripts
 
         // The same stage, going on to the second copies of the others. The ship's place and direction, stored at the start, stay where they are.
         // A level turn to the ship ends in a turn to the target: no longer.
-        private static ApproachDef SecondCopy(ApproachDef stage)
+        private static ApproachDef SecondCopy(ApproachDef stage, int copy)
         {
-            return Renumbered(stage, id => (id == TurnOnId + 1 ? HeightId : id) + WithoutBomb, id => id == JoinId || id == LookId ? id : id + WithoutBomb);
+            return Renumbered(stage, id => (id == TurnOnId + 1 ? HeightId : id) + copy, id => id == JoinId || id == LookId ? id : id + copy);
         }
 
         private static ApproachDef Renumbered(ApproachDef stage, Func<int, int> next, Func<int, int> stored)

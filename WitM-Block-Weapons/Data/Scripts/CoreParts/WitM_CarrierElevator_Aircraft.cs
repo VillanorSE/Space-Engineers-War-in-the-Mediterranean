@@ -70,7 +70,7 @@ namespace Scripts
 
         private static readonly PlaneKind Re2001 = new PlaneKind
         {
-            Name = "Re.2001 Fighter", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001", ParkedSlope = ParkedPitchSlope, Speed = LevelSpeed, Sortie = SortieTicks, Earliest = SortieTicks,
+            Name = "Re.2001 Fighter", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001", ParkedSlope = ParkedPitchSlope, Speed = LevelSpeed, Sortie = SortieTicks, Earliest = NothingLeft + 800,
             Rolling = PlaneModels + "Plane_Roll.mwm", Flying = PlaneModels + "Plane_Flight.mwm",
             Empty = PlaneModels + "Plane_Flight.mwm", RollingEmpty = PlaneModels + "Plane_Roll.mwm", Landed = PlaneModels + "Plane_Landed.mwm",
         };

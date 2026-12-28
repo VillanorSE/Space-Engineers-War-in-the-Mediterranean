@@ -47,7 +47,7 @@ namespace Scripts
         // The airborne fighter: circles the ship, looks for a target every 3 seconds and attacks what it finds.
         // On the ground or water: level turn, run in 330 m up, dive from 1,500 m out, with the trigger held from 900 m, pull up at 300 m, fly on, again.
         // In the air: turn to the target, chase it, fire in bursts of 1 to 3 seconds, settle behind it, pull up over it from 60 m, turn back at once, again.
-        // When its time is up it goes home: WitM_CarrierElevator_Landing.cs.
+        // When its time is up, or when it has fought and finds nothing more, it goes home: WitM_CarrierElevator_Landing.cs.
         const int JoinId = 0;
         const int PatrolId = 1;
         const int LookId = 2;
@@ -203,9 +203,11 @@ namespace Scripts
         const int BurstTicks = 60, TriggerRest = 40;
         const int LookAgainTicks = 120; // so long a plane on its way to a target on the ground flies before it looks for enemy planes again
 
-        // Every fighter is up for the same time, target or not. That keeps one that is shot down from landing: WeaponCore only
-        // lets the landing round follow a plane that lived this long. A bomber that has dropped its bomb goes home at once, see HandOver.
-        const int SortieTicks = 10800;
+        const int SortieTicks = 10800; // on patrol, or as long as it finds targets
+        // A fighter that has had a target and finds no other for this long goes home. After an enemy plane WeaponCore never gives it a ship
+        // or base again in that flight, so it would only circle. The next one off the lift can attack anything.
+        const int NothingLeft = 1200;
+        const double SteadyPull = 6, SteadyHeight = 500, SteadySlowDown = 100, SwingFloor = 140; // see WithSteadyWayBack
         const int StopFighting = 1500, TurnToHeading = 600; // ticks before the end of that
         const double AirHeight = 170; // a target higher than this above ground or water is dogfought, a lower one strafed
         const double Forced = double.MaxValue; // a stage list entry with this always wins when its condition is met
@@ -215,7 +217,7 @@ namespace Scripts
         {
             var stages = FighterStages(plane.Sortie);
             GoHomeAfter(stages, plane.Sortie - StopFighting);
-            var fighter = Airborne(plane, stages.ToArray());
+            var fighter = Airborne(plane, HomeWhenNothingIsLeft(stages));
             fighter.Fragment.Degrees = GunSpread;
             fighter.Fragment.TimedSpawns = new TimedSpawnDef
             {
@@ -228,6 +230,94 @@ namespace Scripts
             };
             fighter.Pattern = FiredFromPlane(GunVolley, GunOrder());
             return fighter;
+        }
+
+        // Adds a second way home, for a plane whose time is not up. WeaponCore counts how long the plane has been without a target, as long as
+        // the stages it flies ask for that. A plane that never had one is not counted: it stays on patrol.
+        private ApproachDef[] HomeWhenNothingIsLeft(List<ApproachDef> list)
+        {
+            int again = list.Count, diving = 2 * again, levelOut = diving + 1;
+            for (int id = 0; id < again; id++)
+                list.Add(SecondCopy(list[id], again));
+            HomeAtOnce(list, again);
+            foreach (var id in new[] { HeightId, OverMarkId + 1 }) // on its way over the ship and back it comes past the first one all the time
+            {
+                var stage = list[id];
+                stage.EndCondition5 = EnemyTargetLoss;
+                stage.End5Value = NothingLeft;
+                list[id] = First(stage, Go(again + HeightId, end5: Forced));
+            }
+            // It flies to and fro over the ship, not in a circle: see Steady.
+            list[OverMarkId + 1] = Renumbered(list[OverMarkId + 1], id => id == LookId ? HeightId : id, id => id);
+            list[HeightId] = Renumbered(list[HeightId], id => id == BackId ? diving : id, id => id);
+            for (int copy = 0; copy <= again; copy += again)
+                WithSteadyWayBack(list, copy);
+            list.Add(Diving(levelOut));
+            list.Add(LevelOutFirst);
+            return OnlyReachable(list);
+        }
+
+        // A fighter follows the wreck of its enemy down. When that is gone, WeaponCore goes on steering as if every goal moved with the wreck's
+        // last speed, straight down: the closer the goal and the gentler the pull, the more. Half of those planes flew into the sea. So the goals
+        // on the way back are high up, and the pull is hard. A plane with nothing to correct flies that high.
+        private static void WithSteadyWayBack(List<ApproachDef> list, int copy)
+        {
+            foreach (var id in new[] { ToShipId, OverMarkId + 1, HomeId })
+                list[copy + id] = Steady(list[copy + id], SteadyHeight);
+            for (int step = 1; step < SlowDownSteps; step++)
+            {
+                var stage = Steady(list[copy + SlowDownId + step], SteadySlowDown);
+                stage.Elevation = Nothing; // straight on, whatever the ground ahead does
+                list[copy + SlowDownId + step] = stage;
+            }
+            foreach (var id in new[] { BackAsternId, HomeAsternId })
+            {
+                var stage = list[copy + id];
+                stage.End1Value = 1414; // level turns for all that is more than 90 degrees off, and not 130
+                list[copy + id] = stage;
+            }
+            for (int leg = 0; leg < 4 * Swings.Length; leg++)
+                foreach (var first in new[] { SwingId, HomeSwingId })
+                {
+                    var stage = list[copy + first + leg];
+                    PullUpBelow(ref stage, SwingFloor);
+                    list[copy + first + leg] = stage;
+                }
+            var last = list[copy + HomeHeadingId];
+            PullUpBelow(ref last, 50); // around again
+            list[copy + HomeHeadingId] = First(last, Go(copy + ClimbId, end5: Forced));
+        }
+
+        private static ApproachDef Steady(ApproachDef stage, double height)
+        {
+            stage.AccelMulti = SteadyPull;
+            stage.DesiredElevation = height;
+            return stage;
+        }
+
+        // One tick: does it go down by 10 degrees or more? A level turn does not end a dive.
+        private ApproachDef Diving(int levelOut)
+        {
+            var stage = NoseUp;
+            stage.StoredStartId = HeightId;
+            stage.AccelMulti = 0.1;
+            stage.SpeedCapMulti = Cap(ChaseSpeed);
+            stage.End1Value = 1532;
+            return Branch(stage, Go(BackId, end1: Forced), Go(levelOut, 1));
+        }
+
+        private ApproachDef LevelOutFirst
+        {
+            get
+            {
+                var stage = Fly(FlightStage(), For(12, LevelOutPull, 113));
+                stage.PositionC = PositionA;
+                stage.LeadRotateElevatePositionC = true;
+                stage.DesiredElevation = 4000;
+                stage.Elevation = Nothing;
+                PullUpBelow(ref stage, SwingFloor);
+                return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, 1)), 3);
+            }
         }
 
         private static PatternDef FiredFromPlane(int perStep, params string[] rounds)
@@ -519,6 +609,7 @@ namespace Scripts
                 stage.StoredStartId = OverMarkId;
                 stage.LeadDistance = 1500;
                 stage.Elevation = Surface;
+                stage.ElevationRelativeToC = false; // above the ground ahead, also when it comes out of a dive
                 stage.DesiredElevation = HomeHeight;
                 stage.AccelMulti = TurnPull;
                 stage.EndCondition1 = DistanceToPositionC;
