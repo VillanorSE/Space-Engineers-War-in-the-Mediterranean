@@ -25,8 +25,6 @@ namespace WW2WitM.Supply
         public const double ShipAreaCooldownSeconds = 1200.0; // 20 min
         public const double ShipPlayerCooldownRadius = 8000.0;
         public const double ShipPlayerCooldownSeconds = 900.0; // 15 min
-        public const double ShipRepeatRadius = 25000.0;
-        public const double ShipRepeatMemorySeconds = 2700.0; // 45 min
 
         // Dynamic land installation & shallow-wreck limits.
         public const int MaxActiveLandNearPlayer = 3;
@@ -68,9 +66,6 @@ namespace WW2WitM.Supply
             public bool AreaBlocked;
             public bool PlayerBlocked;
             public int ActiveShipCount;
-            public int WarLevel;
-            public readonly HashSet<string> ActiveShipClasses = new HashSet<string>(StringComparer.Ordinal);
-            public readonly Dictionary<string, string> LastClassByFaction = new Dictionary<string, string>(StringComparer.Ordinal);
         }
 
         private class LandScanCache
@@ -193,21 +188,6 @@ namespace WW2WitM.Supply
                 if (shipCache.AreaBlocked || shipCache.PlayerBlocked || shipCache.ActiveShipCount >= MaxActiveShipsNearPlayer)
                     return false;
 
-                if (!string.IsNullOrEmpty(spawnGroup))
-                {
-                    ShipMeta meta;
-                    if (DynamicWarships.TryGetValue(spawnGroup, out meta) && shipCache.WarLevel >= 2)
-                    {
-                        string lastClass;
-                        if (shipCache.LastClassByFaction.TryGetValue(meta.Faction, out lastClass)
-                            && string.Equals(lastClass, meta.ShipClass, StringComparison.Ordinal))
-                            return false;
-
-                        if (shipCache.ActiveShipClasses.Contains(meta.ShipClass))
-                            return false;
-                    }
-                }
-
                 return true;
             }
             catch (Exception e)
@@ -245,15 +225,10 @@ namespace WW2WitM.Supply
             shipCache.AreaBlocked = false;
             shipCache.PlayerBlocked = false;
             shipCache.ActiveShipCount = 0;
-            shipCache.ActiveShipClasses.Clear();
-            shipCache.LastClassByFaction.Clear();
-            shipCache.WarLevel = ReadWarLevel();
 
-            PruneRecords(recentShipSpawns, now, ShipRepeatMemorySeconds);
+            PruneRecords(recentShipSpawns, now, ShipAreaCooldownSeconds);
 
             double areaSq = ShipAreaCooldownRadius * ShipAreaCooldownRadius;
-            double repeatSq = ShipRepeatRadius * ShipRepeatRadius;
-            var latestTime = new Dictionary<string, double>(StringComparer.Ordinal);
 
             for (int i = 0; i < recentShipSpawns.Count; i++)
             {
@@ -264,15 +239,6 @@ namespace WW2WitM.Supply
                 double dSq = Vector3D.DistanceSquared(coords, r.Pos);
                 if (age < ShipAreaCooldownSeconds && dSq <= areaSq)
                     shipCache.AreaBlocked = true;
-                if (age < ShipRepeatMemorySeconds && dSq <= repeatSq && !string.IsNullOrEmpty(r.Faction) && !string.IsNullOrEmpty(r.ShipClass))
-                {
-                    double prev;
-                    if (!latestTime.TryGetValue(r.Faction, out prev) || r.Time >= prev)
-                    {
-                        latestTime[r.Faction] = r.Time;
-                        shipCache.LastClassByFaction[r.Faction] = r.ShipClass;
-                    }
-                }
             }
 
             long playerId = NearestOnlinePlayer(coords, PlayerMatchRadius);
@@ -323,8 +289,6 @@ namespace WW2WitM.Supply
                     continue;
 
                 shipCache.ActiveShipCount++;
-                if (!string.IsNullOrEmpty(shipClass))
-                    shipCache.ActiveShipClasses.Add(shipClass);
             }
             seenGrids.Clear();
         }
@@ -409,7 +373,7 @@ namespace WW2WitM.Supply
                 ShipMeta meta;
                 if (DynamicWarships.TryGetValue(group, out meta))
                 {
-                    PruneRecords(recentShipSpawns, now, ShipRepeatMemorySeconds);
+                    PruneRecords(recentShipSpawns, now, ShipAreaCooldownSeconds);
                     if (!IsDuplicateRecent(recentShipSpawns, pos, now, meta.Faction, meta.ShipClass))
                     {
                         recentShipSpawns.Add(new SpawnRecord
@@ -542,14 +506,6 @@ namespace WW2WitM.Supply
                 return false;
             var faction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(grid.BigOwners[0]);
             return faction != null && !faction.AcceptHumans;
-        }
-
-        private static int ReadWarLevel()
-        {
-            int wl;
-            if (!MyAPIGateway.Utilities.GetVariable("WarLevel", out wl) || wl < 1)
-                return 1;
-            return wl;
         }
 
         private static long NearestOnlinePlayer(Vector3D coords, double maxRadius)

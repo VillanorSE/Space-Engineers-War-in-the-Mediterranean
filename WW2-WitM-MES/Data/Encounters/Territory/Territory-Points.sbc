@@ -1160,7 +1160,7 @@
 
 <!-- ==================== CARGO SHIP DELIVERIES ====================
      Fixed-route ships (Paths-Nautical.sbc): at the END of the 5-min unload (timer enabled by
-     WW2-Territory-Action-CargoShip-BeginUnload) the DESTINATION anchor of the route gets +150 (+45 for LaSpezia<->Civitavecchia), scaled 1.5x alongside the 1.5x longer departure timers, one-sided (no loss to the rival), and the ship's faction bank +100M. Retired is set
+     WW2-Territory-Action-CargoShip-BeginUnload) the DESTINATION anchor of the route gets +125 (+38 for LaSpezia<->Civitavecchia; was +100/+30 before departures were cut by a third, owner chose half the boost), one-sided (no loss to the rival), and the ship's faction bank +100M. Retired is set
      only at the final despawn (Triggers-CargoShip-RouteArrival.sbc), so sinking it while unloading still scores a kill. Civitavecchia scores for the Rome anchor. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
@@ -1192,7 +1192,7 @@
 			[RivalAI Action]
 			[IncreaseSandboxCounters:Tripoli_Points]
 			[IncreaseSandboxCounters:Gray_Score]
-			[IncreaseSandboxCountersAmount:150]
+			[IncreaseSandboxCountersAmount:125]
 			[ChangeNpcFactionCredits:true]
 			[ChangeNpcFactionCreditsTag:GRAY]
 			[ChangeNpcFactionCreditsAmount:100000000]
@@ -1229,7 +1229,7 @@
 			[RivalAI Action]
 			[IncreaseSandboxCounters:LaSpezia_Points]
 			[IncreaseSandboxCounters:Gray_Score]
-			[IncreaseSandboxCountersAmount:150]
+			[IncreaseSandboxCountersAmount:125]
 			[ChangeNpcFactionCredits:true]
 			[ChangeNpcFactionCreditsTag:GRAY]
 			[ChangeNpcFactionCreditsAmount:100000000]
@@ -1266,7 +1266,7 @@
 			[RivalAI Action]
 			[IncreaseSandboxCounters:Rome_Points]
 			[IncreaseSandboxCounters:Gray_Score]
-			[IncreaseSandboxCountersAmount:45]
+			[IncreaseSandboxCountersAmount:38]
 			[ChangeNpcFactionCredits:true]
 			[ChangeNpcFactionCreditsTag:GRAY]
 			[ChangeNpcFactionCreditsAmount:100000000]
@@ -1303,7 +1303,7 @@
 			[RivalAI Action]
 			[IncreaseSandboxCounters:LaSpezia_Points]
 			[IncreaseSandboxCounters:Gray_Score]
-			[IncreaseSandboxCountersAmount:45]
+			[IncreaseSandboxCountersAmount:38]
 			[ChangeNpcFactionCredits:true]
 			[ChangeNpcFactionCreditsTag:GRAY]
 			[ChangeNpcFactionCreditsAmount:100000000]
@@ -1340,7 +1340,7 @@
 			[RivalAI Action]
 			[IncreaseSandboxCounters:Toulon_Points]
 			[IncreaseSandboxCounters:Green_Score]
-			[IncreaseSandboxCountersAmount:150]
+			[IncreaseSandboxCountersAmount:125]
 			[ChangeNpcFactionCredits:true]
 			[ChangeNpcFactionCreditsTag:GREEN]
 			[ChangeNpcFactionCreditsAmount:100000000]
@@ -1377,7 +1377,7 @@
 			[RivalAI Action]
 			[IncreaseSandboxCounters:Oran_Points]
 			[IncreaseSandboxCounters:Green_Score]
-			[IncreaseSandboxCountersAmount:150]
+			[IncreaseSandboxCountersAmount:125]
 			[ChangeNpcFactionCredits:true]
 			[ChangeNpcFactionCreditsTag:GREEN]
 			[ChangeNpcFactionCreditsAmount:100000000]
@@ -1414,7 +1414,7 @@
 			[RivalAI Action]
 			[IncreaseSandboxCounters:Alexandria_Points]
 			[IncreaseSandboxCounters:Green_Score]
-			[IncreaseSandboxCountersAmount:150]
+			[IncreaseSandboxCountersAmount:125]
 			[ChangeNpcFactionCredits:true]
 			[ChangeNpcFactionCreditsTag:GREEN]
 			[ChangeNpcFactionCreditsAmount:100000000]
@@ -1451,7 +1451,7 @@
 			[RivalAI Action]
 			[IncreaseSandboxCounters:Toulon_Points]
 			[IncreaseSandboxCounters:Green_Score]
-			[IncreaseSandboxCountersAmount:150]
+			[IncreaseSandboxCountersAmount:125]
 			[ChangeNpcFactionCredits:true]
 			[ChangeNpcFactionCreditsTag:GREEN]
 			[ChangeNpcFactionCreditsAmount:100000000]
