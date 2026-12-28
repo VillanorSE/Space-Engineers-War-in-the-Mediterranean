@@ -192,7 +192,7 @@ namespace Scripts
             return count;
         }
 
-        // The trail line alone, on every round that has one. Returns how many.
+        // The trail line alone, on every round but the splinters without one. Returns how many.
         private static int ChangeTrails(WeaponDefinition gun)
         {
             var splinters = Splinters(gun);
@@ -200,18 +200,19 @@ namespace Scripts
             foreach (var ammo in gun.Ammos)
             {
                 var trail = ammo.AmmoGraphics.Lines.Trail;
-                if (!trail.Enable)
+                var second = ammo.AmmoRound == SecondStage57;
+                var small = !second && splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" || ammo.Trajectory.MaxTrajectory < 50f; // over at once
+                if (!trail.Enable && (small || !ammo.AmmoGraphics.Lines.Tracer.Enable))
                     continue;
                 count++;
-                var second = ammo.AmmoRound == SecondStage57;
-                if (!second && splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" || ammo.Trajectory.MaxTrajectory < 50f) // over at once
+                if (small)
                 {
                     Parts.WitM_SoftPicture(ammo);
                     continue;
                 }
                 var tracer = ammo.AmmoGraphics.Lines.Tracer;
                 ammo.AmmoGraphics.Lines.Trail = new TrailDef();
-                if (tracer.Length >= 10f) // the 57 and 88 mm: a tracer long enough to see without a glowing trail, so gray smoke from its end, as on 75 mm guns
+                if (!trail.Enable || tracer.Length >= 10f) // no line in the pack, or a tracer long enough to see without a glowing one (57 and 88 mm): gray smoke from its end, as on 75 mm guns
                     ammo.AmmoGraphics.AdvancedLines = !ammo.AmmoRound.Contains("AP") && ammo.AmmoRound.Contains("HE")
                         ? Parts.TankSmokeHE(ammo.Trajectory, !second, tracer.Length) : Parts.TankSmoke75mmAP(ammo.Trajectory, tracer.Length);
                 else // a tracer of 0.5 to 2 m: the glowing streak behind it is what one sees, so it keeps its colour and width
