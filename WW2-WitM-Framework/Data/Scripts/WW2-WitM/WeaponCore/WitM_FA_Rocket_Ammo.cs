@@ -192,7 +192,7 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "",
-                HitSound = "WitM_Explosion_Medium",
+                HitSound = "WitM_Blast_Medium",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",

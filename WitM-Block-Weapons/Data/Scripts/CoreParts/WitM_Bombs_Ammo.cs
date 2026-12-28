@@ -187,7 +187,7 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "",
-                HitSound = "WitM_Explosion_Medium",
+                HitSound = "WitM_Blast_Medium",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
@@ -352,7 +352,7 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "",
-                HitSound = "WitM_Explosion_Large",
+                HitSound = "WitM_Blast_Large",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
@@ -678,7 +678,7 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "",
-                HitSound = "WitM_Explosion_Medium",
+                HitSound = "WitM_Blast_Medium",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
@@ -843,7 +843,7 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "",
-                HitSound = "WitM_Explosion_Large",
+                HitSound = "WitM_Blast_Large",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
@@ -1169,7 +1169,7 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "",
-                HitSound = "WitM_Explosion_Large",
+                HitSound = "WitM_Blast_Large",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
