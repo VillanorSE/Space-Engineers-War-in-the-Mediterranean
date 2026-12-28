@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Sandbox.ModAPI;
+using Sandbox.ModAPI.Interfaces;
 using VRage;
 using VRage.Game;
 using VRage.Game.Components;
@@ -20,11 +21,13 @@ namespace WitM_CarrierElevator
         public string Deed; // the ammo item it is loaded as
         public string Parked, Propeller; // its parts in the lift's model
         public string Models; // what the file names of its models start with
+        public bool Bomber; // attacks ships and bases only
         public Vector3? Paint; // for models of the game's paintable metal. As the game stores it: hue, saturation - 0.8, value - 0.45
     }
 
     // The elevators' one script: what WeaponCore cannot do. It moves nothing and sends nothing. On the server:
     // - Deeds: a plane that has landed goes back into its lift. One that was shot down is lost.
+    // - Targets: a lift with a bomber on it aims at ships and bases, not at planes.
     // On each player's own PC:
     // - Lift: only the aircraft that is loaded stands on it. WeaponCore moves, shows and hides all of them alike.
     // - Planes: their paint, and the fade-out of a landed one.
@@ -51,7 +54,7 @@ namespace WitM_CarrierElevator
             new Aircraft
             {
                 TakeOff = "V-156 Dive Bomber", Fight = "V-156 Dive Bomber Airborne", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber",
-                Parked = "V156", Propeller = "V156Prop", Models = "WitM_CarrierElevator_V156", Paint = new Vector3(0.57f, -0.52f, -0.03f),
+                Parked = "V156", Propeller = "V156Prop", Models = "WitM_CarrierElevator_V156", Bomber = true, Paint = new Vector3(0.57f, -0.52f, -0.03f),
             },
         };
 
@@ -62,6 +65,7 @@ namespace WitM_CarrierElevator
         const int TakeOff = 0, Fight = 1, Landing = EnginePlane.Landing;
         static readonly Dictionary<string, int> PlaneRounds = new Dictionary<string, int>();
         static readonly List<MyEntity> Lifts = new List<MyEntity>();
+        static readonly Dictionary<MyEntity, Aircraft> AimsFor = new Dictionary<MyEntity, Aircraft>(); // what was loaded when its targets were last set
 
         readonly List<EnginePlane> _planes = new List<EnginePlane>();
         readonly Stack<EnginePlane> _spare = new Stack<EnginePlane>();
@@ -83,6 +87,7 @@ namespace WitM_CarrierElevator
         internal static void RemoveLift(MyEntity lift)
         {
             Lifts.Remove(lift);
+            AimsFor.Remove(lift);
         }
 
         public override void LoadData()
@@ -119,6 +124,7 @@ namespace WitM_CarrierElevator
             _getState = null;
             _getAmmo = null;
             Lifts.Clear();
+            AimsFor.Clear();
         }
 
         void OnWeaponCore(object message)
@@ -221,10 +227,15 @@ namespace WitM_CarrierElevator
         public override void UpdateAfterSimulation()
         {
             _tick++;
-            if (_player && _getAmmo != null && _tick % LiftTicks == 0)
+            if (_getAmmo != null && _tick % LiftTicks == 0)
             {
                 for (int i = 0; i < Lifts.Count; i++)
-                    ShowLoaded(Lifts[i]);
+                {
+                    if (_server)
+                        PickTargets(Lifts[i]);
+                    if (_player)
+                        ShowLoaded(Lifts[i]);
+                }
             }
             if (_getState == null || _addMonitor == null || _removeMonitor == null)
                 return;
@@ -275,6 +286,28 @@ namespace WitM_CarrierElevator
             catch (Exception e)
             {
                 Fail(e);
+            }
+        }
+
+        // A plane starts with the target its lift aims at, and a bomber that starts with a plane for a target never bombs. So when a bomber is
+        // loaded, this turns the lift's "Projectiles" switch off, and on again for the next fighter. In between it is the player's.
+        void PickTargets(MyEntity lift)
+        {
+            var ammo = _getAmmo(lift, 0);
+            Aircraft before;
+            AimsFor.TryGetValue(lift, out before);
+            for (int i = 0; i < Hangar.Length; i++)
+            {
+                if (Hangar[i].TakeOff != ammo || Hangar[i] == before)
+                    continue;
+                var block = lift as IMyTerminalBlock;
+                var planes = block?.GetProperty("WC_Projectiles")?.AsBool();
+                if (planes == null)
+                    return; // WeaponCore has not made its switches yet
+                AimsFor[lift] = Hangar[i];
+                if ((Hangar[i].Bomber || before != null && before.Bomber) && planes.GetValue(block) == Hangar[i].Bomber)
+                    planes.SetValue(block, !Hangar[i].Bomber);
+                return;
             }
         }
 

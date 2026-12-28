@@ -80,6 +80,7 @@ namespace Scripts
                 ClosestFirst = true,
                 IgnoreDumbProjectiles = true,
                 MaxTargetDistance = 5000,
+                MaxTrackingTime = 1500, // then the lift aims at another ship or base in range, if there is one
                 TopTargets = 4,
                 TopBlocks = 8,
             },
@@ -89,9 +90,11 @@ namespace Scripts
                 AimingTolerance = 180f,
                 AimLeadingPrediction = Off,
                 Ui = new UiDef { DisableSupportingPD = false }, // off, it sees no enemy that attacks its planes instead of the ship
-                Ai = new AiDef { TrackTargets = false, OverrideLeads = true },
+                Ai = new AiDef { TrackTargets = false, OverrideLeads = true, TargetGridCenter = true }, // no block: gone when a bomb hits it
                 HardWare = new HardwareDef
                 {
+                    MinAzimuth = -180, // nothing turns, but without a range here WeaponCore gives a lift no ship as a target, only planes
+                    MaxAzimuth = 180,
                     InventorySize = 0.005f, // m3: 10 deeds, the same as in CubeBlocks_WitM_CarrierElevator.sbc
                     FixedInventorySize = true,
                     IdlePower = 0.05f,

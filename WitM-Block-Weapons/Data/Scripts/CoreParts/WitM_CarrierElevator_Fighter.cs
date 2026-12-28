@@ -151,12 +151,14 @@ namespace Scripts
         const double BurstSpeed = 112, LongBurstSpeed = 117;
         const double FarBehind = 600, CloseEnough = 450; // metres to the target: from farther than the first it catches up, to the second
 
-        // Patrol: metres above the ship and radius. It stays with one for some time, then drifts to another.
+        // Patrol: metres above the ship and radius. It stays with one for some time, then drifts to another. All of them are above
+        // AirHeight: a plane that circled lower was strafed like a ship, not dogfought.
         struct Lap { public double Height, Radius; }
         static readonly Lap[] Patrols =
         {
-            new Lap { Height = 150, Radius = 900 }, new Lap { Height = 230, Radius = 1200 }, new Lap { Height = 115, Radius = 1000 },
+            new Lap { Height = 230, Radius = 900 }, new Lap { Height = 300, Radius = 1200 }, new Lap { Height = 260, Radius = 1000 },
         };
+        const double HomeHeight = 180; // over the ship, and on the way home
 
         // The last part of a plane's health is the wreck's: from there on it is shot down, and falls burning. Hits on the
         // wreck use that part up too, and then it vanishes.
@@ -187,7 +189,7 @@ namespace Scripts
         static readonly int[] BurstParts = { 60, 40, 40, 40 };
         const int TriggerRest = 40;
 
-        // Every plane is up for the same time, target or not. That keeps a plane that is shot down from landing: WeaponCore only
+        // Every plane of a kind is up for the same time, target or not. That keeps a plane that is shot down from landing: WeaponCore only
         // lets the landing round follow a plane that lived this long.
         const int SortieTicks = 10800;
         const int StopFighting = 1500, TurnToHeading = 600; // ticks before the end of that
@@ -197,8 +199,8 @@ namespace Scripts
         // The guns fire where the nose points, so the flying does the aiming. Its settings come from a simulation of WeaponCore's steering.
         private AmmoDef Fighter(PlaneKind plane)
         {
-            var stages = FighterStages(SortieTicks);
-            GoHomeAfter(stages, SortieTicks - StopFighting);
+            var stages = FighterStages(plane.Sortie);
+            GoHomeAfter(stages, plane.Sortie - StopFighting);
             var fighter = Airborne(plane, stages.ToArray());
             fighter.Fragment.Degrees = GunSpread;
             fighter.Fragment.TimedSpawns = new TimedSpawnDef
@@ -343,12 +345,12 @@ namespace Scripts
                 },
                 AreaOfDamage = new AreaOfDamageDef
                 {
-                    EndOfLife = new EndOfLifeDef { MinArmingTime = SortieTicks }, // shot down before this: no landing
+                    EndOfLife = new EndOfLifeDef { MinArmingTime = plane.Sortie }, // shot down before this: no landing
                 },
                 Trajectory = new TrajectoryDef
                 {
                     Guidance = Smart,
-                    MaxLifeTime = SortieTicks + 60,
+                    MaxLifeTime = plane.Sortie + 60,
                     AccelPerSec = 15f,
                     DesiredSpeed = (float)LevelSpeed,
                     MaxTrajectory = 40000f, // metres flown, not range: a sortie at full speed is over 20 km
@@ -445,6 +447,7 @@ namespace Scripts
         {
             var stage = CircleShip();
             stage.Orbit = false;
+            stage.DesiredElevation = HomeHeight;
             return stage;
         }
 
@@ -486,7 +489,7 @@ namespace Scripts
                 stage.StoredStartId = OverMarkId;
                 stage.LeadDistance = 1500;
                 stage.Elevation = Surface;
-                stage.DesiredElevation = Patrols[0].Height + 30; // down to its circle on the way: too high above it, it dived
+                stage.DesiredElevation = HomeHeight;
                 stage.AccelMulti = TurnPull;
                 stage.EndCondition1 = DistanceToPositionC;
                 stage.End1Value = NearShip + 30;
@@ -928,7 +931,7 @@ namespace Scripts
             get
             {
                 var stage = ChaseStage(4); // checks its aim 9 times a second
-                return WhenHit(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(AimCheckId, 1)), 4, HitFightingId);
+                return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(AimCheckId, 1)), 4);
             }
         }
 
@@ -1008,7 +1011,7 @@ namespace Scripts
             stage.NoTimedSpawns = false;
             stage.StartEvent = StorePositionA; // for the next check
             stage.StoredStartType = Nothing;
-            stage = WhenHit(stage, 3, HitFightingId); // no check for a lost target: then no round leaves, and it looks for a new one
+            stage = WhenShotDown(stage, 3); // no check for a lost target: then no round leaves, and it looks for a new one
             if (part == BurstParts.Length - 1)
                 return Then(stage, Go(ClimbId, end5: Forced), Go(MarkId, end2: Forced), Go(RestId, 1));
             stage.EndCondition4 = SinceTimedSpawn;
@@ -1084,7 +1087,8 @@ namespace Scripts
             return stage;
         }
 
-        // Under fire. One tick: shot down, or does it break away? In a chase it stays on its target about one time in three.
+        // Under fire. One tick: shot down, or does it break away? With the nose on its target it presses on whatever hits it. Between bursts and
+        // while it catches up, one hit in four turns it away.
         private ApproachDef Hit(int breaks, int stays)
         {
             var stage = HoldWings(AtTarget());
@@ -1093,7 +1097,7 @@ namespace Scripts
             stage.End1Value = WreckHealth;
             stage.EndCondition2 = RelativeLifetime;
             stage.End2Value = 0;
-            return Branch(stage, Go(FallId, end1: Forced), GoRandom(breaks), new WeightedIdListDef { ApproachId = stays, Weight = new Randomize { Start = 0.01f, End = 0.7f } });
+            return Branch(stage, Go(FallId, end1: Forced), GoRandom(breaks), new WeightedIdListDef { ApproachId = stays, Weight = new Randomize { Start = 0.01f, End = 2 } });
         }
 
         // Out of a dogfight: turns its back on its target, climbing a little. The goal is 8 km off, and the ground curves away below it.
@@ -1215,7 +1219,7 @@ namespace Scripts
             }
             else
             {
-                stage = Toward(stage, 1500, Patrols[0].Height + 30);
+                stage = Toward(stage, 1500, HomeHeight);
                 stage.Forward = ForwardStoredStartPosition;
                 stage.StoredStartId = HomeMarkId;
                 stage.AccelMulti = TurnPull;

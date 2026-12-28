@@ -55,6 +55,8 @@ namespace Scripts
         {
             public string Name, Landing, Deed;
             public double ParkedSlope; // tangent of its angle on three wheels
+            public double Speed; // level, m/s
+            public int Sortie; // ticks from the end of the climb-out to the landing
             // Parts of a round cannot move, so each look of the plane is a model of its own, and a flight stage picks one.
             public string Rolling; // wheels down, propeller a blurred disc
             public string Flying; // wheels up
@@ -67,14 +69,14 @@ namespace Scripts
 
         private static readonly PlaneKind Re2001 = new PlaneKind
         {
-            Name = "Re.2001 Fighter", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001", ParkedSlope = ParkedPitchSlope,
+            Name = "Re.2001 Fighter", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001", ParkedSlope = ParkedPitchSlope, Speed = LevelSpeed, Sortie = SortieTicks,
             Rolling = PlaneModels + "Plane_Roll.mwm", Flying = PlaneModels + "Plane_Flight.mwm",
             Empty = PlaneModels + "Plane_Flight.mwm", RollingEmpty = PlaneModels + "Plane_Roll.mwm", Landed = PlaneModels + "Plane_Landed.mwm",
         };
 
         private static readonly PlaneKind V156 = new PlaneKind
         {
-            Name = "V-156 Dive Bomber", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber", ParkedSlope = 0.15964, // 9.07 degrees
+            Name = "V-156 Dive Bomber", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber", ParkedSlope = 0.15964, Speed = BomberSpeed, Sortie = BomberSortie, // 9.07 degrees
             Rolling = PlaneModels + "V156_Roll.mwm", Flying = PlaneModels + "V156_Flight.mwm",
             Empty = PlaneModels + "V156_Empty.mwm", RollingEmpty = PlaneModels + "V156_Return.mwm", Landed = PlaneModels + "V156_Landed.mwm",
         };
@@ -104,7 +106,7 @@ namespace Scripts
                     Guidance = Smart,
                     MaxLifeTime = 10800,
                     AccelPerSec = 15f, // the take-off run: about 46 m/s after 70 m
-                    DesiredSpeed = 115, // below the fighter's, or WeaponCore would double the fighter's limit
+                    DesiredSpeed = (float)plane.Speed - 5, // below the next round's, or WeaponCore would double that round's limit
                     MaxTrajectory = 20000f,
                     GravityMultiplier = 0.001f, // lets the model bank against gravity; the plane itself does not sink
                     Smarts = new SmartsDef
