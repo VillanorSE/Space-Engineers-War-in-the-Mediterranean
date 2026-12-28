@@ -146,7 +146,8 @@ namespace Scripts
             return path;
         }
 
-        internal static LineDef Lines(int size, bool dropParentVelocity)
+        // offScreen: drawn even out of view, or a shell that bursts behind you is silent
+        internal static LineDef Lines(int size, bool dropParentVelocity, bool offScreen = false)
         {
             return new LineDef
             {
@@ -158,6 +159,7 @@ namespace Scripts
                     Width = Width[size],
                     Color = Glow,
                     Textures = new[] { "ProjectileTrailLine" },
+                    AlwaysDraw = offScreen,
                 },
                 Trail = new TrailDef
                 {

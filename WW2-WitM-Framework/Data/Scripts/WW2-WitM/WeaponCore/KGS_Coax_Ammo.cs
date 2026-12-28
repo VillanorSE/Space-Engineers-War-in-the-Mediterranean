@@ -286,12 +286,12 @@ namespace Scripts
 			AmmoAudio = new AmmoAudioDef
 			{
 				TravelSound = "",
-				HitSound = "ArcImpMetalMetalCat0",
+				HitSound = "WitM_Hit_Bullet",
 				ShieldHitSound = "",
 				PlayerHitSound = "",
 				VoxelHitSound = "",
 				FloatingHitSound = "",
-				HitPlayChance = 1f,
+				HitPlayChance = 0.5f,
 				HitPlayShield = true,
 			},
 		};

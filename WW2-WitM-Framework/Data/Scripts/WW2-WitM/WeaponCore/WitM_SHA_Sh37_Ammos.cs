@@ -200,7 +200,7 @@ namespace Scripts
 					ArmOnlyOnHit = false, // Detonation only is available, After it hits something, when this is true. IE, if shot down, it won't explode.
 					MinArmingTime = 0, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
 					NoVisuals = true,
-					NoSound = false,
+					NoSound = true, // the hit sound is the burst: heard even off screen
 					ParticleScale = 1,
 					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
@@ -395,7 +395,7 @@ namespace Scripts
 			AmmoAudio = new AmmoAudioDef
 			{
 				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
+				HitSound = "WitM_Burst_37mm", //HitSound = "ArcImpMetalMetalCat0",
 				//ShotSound = "WepRifleShot",
 				ShieldHitSound = "",
 				PlayerHitSound = "",
@@ -722,7 +722,7 @@ namespace Scripts
 			AmmoAudio = new AmmoAudioDef
 			 {
 				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat0", //HitSound = "ArcImpMetalMetalCat0",
+				HitSound = "WitM_Burst_37mm", //HitSound = "ArcImpMetalMetalCat0",
 				//ShotSound = "WepRifleShot",
 				ShieldHitSound = "",
 				PlayerHitSound = "",

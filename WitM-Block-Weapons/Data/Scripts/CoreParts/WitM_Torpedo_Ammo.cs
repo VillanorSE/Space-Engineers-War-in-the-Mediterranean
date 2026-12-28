@@ -135,7 +135,7 @@ namespace Scripts
             NoSound = false,
             ParticleScale = 1f,
             CustomParticle = "WaterBlast",
-            CustomSound = "ArcWepLrgWarheadExpl",
+            CustomSound = "WitM_Explosion_Large",
             Shape = Round,
         };
 

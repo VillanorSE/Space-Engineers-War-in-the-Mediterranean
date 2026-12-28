@@ -408,12 +408,12 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-                HitSound = "ImpMetalMetalCat3",
+                HitSound = "WitM_Burst_20mm",
                 ShotSound = "",
-                ShieldHitSound = "ImpMetalMetalCat3",
-                PlayerHitSound = "ImpMetalMetalCat3",
-                VoxelHitSound = "ImpMetalMetalCat3",
-                FloatingHitSound = "ImpMetalMetalCat3",
+                ShieldHitSound = "",
+                PlayerHitSound = "",
+                VoxelHitSound = "",
+                FloatingHitSound = "",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
             },

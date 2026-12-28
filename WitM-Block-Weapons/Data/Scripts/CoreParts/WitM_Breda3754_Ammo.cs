@@ -129,7 +129,7 @@ namespace Scripts
                     ArmOnlyOnHit = true,
                     MinArmingTime = 0,
                     NoVisuals = false,
-                    NoSound = false,
+                    NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 0.2f,
                     CustomParticle = "WitM_Explosion_37mm",
                     CustomSound = "ArcWepSmallMissileExpl",
@@ -172,7 +172,7 @@ namespace Scripts
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "ArcMediumShellFlightSound",
-                HitSound = "ArcImpMetalMetalCat3",
+                HitSound = "WitM_Burst_37mm",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
             },

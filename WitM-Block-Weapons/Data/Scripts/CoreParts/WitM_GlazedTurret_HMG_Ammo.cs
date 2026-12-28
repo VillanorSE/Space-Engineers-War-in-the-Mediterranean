@@ -140,8 +140,8 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                HitSound = "WepShipGatlingImpMetal",
-                HitPlayChance = 1f,
+                HitSound = "WitM_Hit_Bullet",
+                HitPlayChance = 0.5f,
                 HitPlayShield = true,
             },
         };

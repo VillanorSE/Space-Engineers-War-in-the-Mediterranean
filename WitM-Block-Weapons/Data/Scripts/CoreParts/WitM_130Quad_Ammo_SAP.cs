@@ -170,7 +170,7 @@ namespace Scripts
                     ArmOnlyOnHit = false,
                     MinArmingTime = 0,
                     NoVisuals = false,
-                    NoSound = false,
+                    NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 1f,
                     CustomParticle = WitM_130BurstSAP,
                     CustomSound = "ArcWepSmallMissileExpl",
@@ -286,13 +286,13 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-                HitSound = "",
+                TravelSound = "WitM_Flyby_130mm", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                HitSound = "WitM_Hit_130mm",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
                 VoxelHitSound = "",
                 FloatingHitSound = "",
-                HitPlayChance = 0.5f,
+                HitPlayChance = 1f,
                 HitPlayShield = true,
             },
             Ejection = new EjectionDef // Optional Component, allows generation of Particle or Item (Typically magazine), on firing, to simulate Tank shell ejection
