@@ -16,19 +16,28 @@ namespace WW2WitM.RudderPlacement
     // A rudder that fails is switched off and says why in its terminal info; it is switched on again once it passes,
     // unless the player switched it off. The check runs on every machine (for the terminal text); only the server
     // switches blocks. Grids without a helm are left alone.
+    // Forward screw propellers (water atmospheric thrusters whose wash points astern) follow the same rule (issue 132).
+    // Reverse, sideways and TT maneuvering propellers are not checked.
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
     public class RudderPlacementSession : MySessionComponentBase
     {
         static readonly HashSet<string> RudderSubtypes = new HashSet<string> { "TTRudder1shiprudder" };
+        static readonly HashSet<string> ScrewSubtypes = new HashSet<string>
+        {
+            "BoatProp3Blade", "BoatProp4Blade", "BoatProp3BladeYellow", "BoatProp4BladeYellow", "BoatProp3BladeYellowPower",
+            "BoatPropellor3x3Huge", "BoatPropellor3x3HugeDualEven"
+        };
+        const string OffVariable = "WitM-PlacementOff"; // saved with the world, so a reload still switches them back on
         const double SternFraction = 0.25; // rudder's aft end within the rear 25% of the hull length (owner 2026-12-01)
         const int CheckTicks = 300;        // 5 s
-        const string Rule = "Rudders work in the rear 25% of the hull, in the water, with open water behind or below.";
+        const string Where = " work in the rear 25% of the hull, in the water, with open water behind or below.";
 
         class Rudder
         {
             public IMyTerminalBlock Block;
             public string Problem;          // null = placement OK
             public bool SwitchedOffByUs;
+            public bool Screw;              // a propeller: only checked while it pushes the ship forward
         }
 
         class Ship
@@ -44,12 +53,20 @@ namespace WW2WitM.RudderPlacement
         readonly List<Ship> work = new List<Ship>();
         readonly List<Rudder> keep = new List<Rudder>();
         readonly List<IMySlimBlock> slims = new List<IMySlimBlock>();
-        bool isServer;
+        readonly HashSet<long> offIds = new HashSet<long>();
+        bool isServer, offChanged;
         int tick;
 
         public override void BeforeStart()
         {
             isServer = MyAPIGateway.Session.IsServer;
+            string saved;
+            if (isServer && MyAPIGateway.Utilities.GetVariable(OffVariable, out saved) && saved != null)
+                foreach (var part in saved.Split(','))
+                {
+                    long id;
+                    if (long.TryParse(part, out id)) offIds.Add(id);
+                }
             MyAPIGateway.Entities.GetEntities(null, e => { Track(e); return false; });
             MyAPIGateway.Entities.OnEntityAdd += Track;
         }
@@ -67,7 +84,7 @@ namespace WW2WitM.RudderPlacement
 
         static void BlockChanged(Ship ship, IMySlimBlock b)
         {
-            if (b.FatBlock is IMyGyro || b.FatBlock is IMyShipController) ship.Dirty = true;
+            if (b.FatBlock is IMyGyro || b.FatBlock is IMyThrust || b.FatBlock is IMyShipController) ship.Dirty = true;
         }
 
         void Untrack(Ship ship)
@@ -88,6 +105,11 @@ namespace WW2WitM.RudderPlacement
                 if (ship.Dirty) Rebuild(ship);
                 if (ship.Rudders.Count > 0) Check(ship);
             }
+            if (offChanged)
+            {
+                offChanged = false;
+                MyAPIGateway.Utilities.SetVariable(OffVariable, string.Join(",", offIds));
+            }
         }
 
         void Rebuild(Ship ship)
@@ -96,18 +118,20 @@ namespace WW2WitM.RudderPlacement
             ship.Helm = null;
             keep.Clear();
             slims.Clear();
-            ship.Grid.GetBlocks(slims, s => s.FatBlock is IMyGyro || s.FatBlock is IMyShipController);
+            ship.Grid.GetBlocks(slims, s => s.FatBlock is IMyGyro || s.FatBlock is IMyThrust || s.FatBlock is IMyShipController);
             foreach (var s in slims)
             {
                 var fb = s.FatBlock;
                 var c = fb as IMyShipController;
                 if (c != null && c.CanControlShip && (ship.Helm == null || c.IsMainCockpit)) ship.Helm = c;
                 var t = fb as IMyTerminalBlock;
-                if (t == null || !(fb is IMyGyro) || !RudderSubtypes.Contains(fb.BlockDefinition.SubtypeId)) continue;
+                if (t == null) continue;
+                bool screw = fb is IMyThrust && ScrewSubtypes.Contains(fb.BlockDefinition.SubtypeId);
+                if (!screw && !(fb is IMyGyro && RudderSubtypes.Contains(fb.BlockDefinition.SubtypeId))) continue;
                 Rudder r;
                 if (!byBlock.TryGetValue(t.EntityId, out r))
                 {
-                    r = new Rudder { Block = t };
+                    r = new Rudder { Block = t, Screw = screw, SwitchedOffByUs = offIds.Contains(t.EntityId) };
                     byBlock[t.EntityId] = r;
                     t.AppendingCustomInfo += AppendInfo;
                 }
@@ -143,7 +167,9 @@ namespace WW2WitM.RudderPlacement
             {
                 string problem = null;
                 var block = r.Block;
-                if (helm != null && !helm.Closed && block.IsFunctional)
+                // A thruster's Forward is its wash: a propeller pushes the ship forward when that points astern.
+                bool applies = !r.Screw || Base6Directions.GetIntVector(block.Orientation.Forward) == -f;
+                if (applies && helm != null && !helm.Closed && block.IsFunctional)
                 {
                     int ra = Vector3I.Dot(block.Min, f), rb = Vector3I.Dot(block.Max, f);
                     double aft = (System.Math.Min(ra, rb) - lo + 0.5) / len; // 0 = stern, 1 = bow
@@ -159,8 +185,13 @@ namespace WW2WitM.RudderPlacement
                 }
                 if (!isServer) continue;
                 var fb = (IMyFunctionalBlock)block;
-                if (problem != null && fb.Enabled) { fb.Enabled = false; r.SwitchedOffByUs = true; }
-                else if (problem == null && r.SwitchedOffByUs) { if (!fb.Enabled) fb.Enabled = true; r.SwitchedOffByUs = false; }
+                if (problem != null && fb.Enabled) { fb.Enabled = false; r.SwitchedOffByUs = true; offChanged |= offIds.Add(block.EntityId); }
+                else if (problem == null && r.SwitchedOffByUs)
+                {
+                    if (!fb.Enabled) fb.Enabled = true;
+                    r.SwitchedOffByUs = false;
+                    offChanged |= offIds.Remove(block.EntityId);
+                }
             }
         }
 
@@ -190,8 +221,10 @@ namespace WW2WitM.RudderPlacement
         {
             Rudder r;
             if (!byBlock.TryGetValue(block.EntityId, out r)) return;
-            if (r.Problem == null) sb.Append("\nRudder placement: OK\n");
-            else sb.Append("\nRudder switched off: ").Append(r.Problem).Append(".\n").Append(Rule).Append('\n');
+            var name = r.Screw ? "Propeller" : "Rudder";
+            if (r.Problem == null) sb.Append('\n').Append(name).Append(" placement: OK\n");
+            else sb.Append('\n').Append(name).Append(" switched off: ").Append(r.Problem).Append(".\n")
+                .Append(r.Screw ? "Forward propellers" : "Rudders").Append(Where).Append('\n');
         }
 
         protected override void UnloadData()
