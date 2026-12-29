@@ -262,6 +262,12 @@ namespace WW2WitM.WarMenu
                 instance.screen.ShowTab(tab);
         }
 
+        // The full-screen window is open on its Map tab: FriendsMap asks the server only then.
+        public static bool MapShowing
+        {
+            get { return instance != null && instance.screen != null && instance.screen.IsOpen && instance.screen.OnMapTab; }
+        }
+
         public override void UpdateAfterSimulation()
         {
             if (screen != null && screen.IsOpen && (DateTime.UtcNow - screenAsked).TotalSeconds >= ScreenRefreshSeconds)
@@ -666,7 +672,7 @@ namespace WW2WitM.WarMenu
             // Stronger than the LCD colours, which are too close to white on the terrain.
             // Gray: true neutral gray. Own: Sun Gold.
             return side == "Gray" ? new Color(170, 172, 170) : side == "Green" ? new Color(140, 215, 105)
-                : side == "Own" ? new Color(242, 177, 56) : Color.White;
+                : side == "Own" ? new Color(242, 177, 56) : side == "Friend" ? new Color(120, 180, 255) : Color.White;
         }
     }
 
@@ -702,6 +708,9 @@ namespace WW2WitM.WarMenu
         // The tabs in the title bar: 0 Map, 1 Contracts, 2 War Score, 3 Settings, 4 Start Here.
         private readonly RectangleF[] tabRects = new RectangleF[5];
         private int tab;
+        public bool OnMapTab { get { return tab == 0; } }
+        private static readonly Color Friend = new Color(50, 130, 255);
+        private static readonly MyStringId DotTexture = MyStringId.GetOrCompute("Circle");
         // The map's rectangle on screen (pixels), set in OnDraw. The view: zoom, and the map position (0..1) at its top left;
         // X wraps around the planet.
         private Vector2 mapCorner, mapSize;
@@ -967,6 +976,7 @@ namespace WW2WitM.WarMenu
                 if (OnScreen(at, icon * 4))
                     Icon(m, at, icon, alpha);
             }
+            Friends(PlaceMarker, icon, alpha);
             Names(icon, text, alpha);
             if (body == null)
                 return;
@@ -1147,6 +1157,9 @@ namespace WW2WitM.WarMenu
             foreach (var m in WarMap.Markers)
                 if (WarPlanet.Shows(m) && WarMap.ProjectPole(new Vector3D(m.X, m.Y, m.Z), north, out p))
                     Icon(m, at + new Vector2((float)p.X, (float)p.Y) * box, icon, alpha);
+            foreach (var m in FriendsMap.Shown)
+                if (WarMap.ProjectPole(new Vector3D(m.X, m.Y, m.Z), north, out p) && WarPlanet.Holds(new Vector3D(m.X, m.Y, m.Z)))
+                    FriendMark(m, at + new Vector2((float)p.X, (float)p.Y) * box, icon, alpha);
             Names(icon, text, alpha);
             if (!WarMap.ProjectPole(pos, north, out p))
                 return;
@@ -1171,6 +1184,46 @@ namespace WW2WitM.WarMenu
             Sprite(Icon(m.Kind), at, new Vector2(icon), WarMap.SideColor(m.Side) * alpha, 0);
         }
 
+        // Friendly bases, then friendly players over them. Unlike icons they are never moved aside: a dot is where the player is.
+        private void Friends(Func<Vector2D, Vector2> place, float icon, float alpha)
+        {
+            foreach (var kind in new[] { "Base", "Player" })
+                foreach (var m in FriendsMap.Shown)
+                {
+                    var world = new Vector3D(m.X, m.Y, m.Z);
+                    if (m.Kind != kind || !WarPlanet.Holds(world))
+                        continue;
+                    var at = place(WarMap.Project(world));
+                    if (OnScreen(at, icon * 4))
+                        FriendMark(m, at, icon, alpha);
+                }
+        }
+
+        // A player is a blue dot, a base a hollow blue square.
+        private void FriendMark(MapMarker m, Vector2 at, float icon, float alpha)
+        {
+            if (m.Kind == "Player")
+                Dot(at, icon, alpha);
+            else
+                BaseMark(at, icon, alpha);
+            taken.Add(new RectangleF(at.X - icon * 0.35f, at.Y - icon * 0.35f, icon * 0.7f, icon * 0.7f));
+            shown.Add(m);
+            spots.Add(at);
+        }
+
+        private static void Dot(Vector2 at, float icon, float alpha)
+        {
+            Sprite(DotTexture, at, new Vector2(icon * 0.6f), Color.White * alpha, 0);
+            Sprite(DotTexture, at, new Vector2(icon * 0.44f), Friend * alpha, 0);
+        }
+
+        private static void BaseMark(Vector2 at, float icon, float alpha)
+        {
+            Sprite(StripTexture, at, new Vector2(icon * 0.82f), Color.White * alpha, 0);
+            Sprite(StripTexture, at, new Vector2(icon * 0.68f), Friend * alpha, 0);
+            Sprite(StripTexture, at, new Vector2(icon * 0.3f), Ink * alpha, 0);
+        }
+
         private void Names(float icon, float text, float alpha)
         {
             for (int i = 0; i < shown.Count; i++)
@@ -1184,7 +1237,7 @@ namespace WW2WitM.WarMenu
                     continue;
                 measure.Clear().Append(m.Name);
                 var at = WarMap.PlaceName(taken, spots[i], icon, MyScreenSpaceText.MeasurePixels(Font, measure, text));
-                Text(m.Name, at, text, (m.Side == "Own" ? WarMap.SideColor(m.Side) : Color.White) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
+                Text(m.Name, at, text, (m.Side == "Own" || m.Side == "Friend" ? WarMap.SideColor(m.Side) : Color.White) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
             }
         }
 
@@ -1207,16 +1260,22 @@ namespace WW2WitM.WarMenu
             Text("You", at + new Vector2(icon, 0), text, white, left);
 
             at = corner + new Vector2(icon, size.Y * 0.74f);
+            // The side names are short: they take less than a column, which leaves room for the friends.
             foreach (var side in Encounters.Linked ? new[] { "Gray", "Green", "" } : new string[0])
             {
                 Text(side == "" ? "Neutral" : side == "Gray" ? "Italy" : "France", at, text, WarMap.SideColor(side) * alpha, left);
-                at.X += column;
+                at.X += column * 0.55f;
             }
             if (WarMap.Spain.Count > 0 && WarMap.TerritoriesOn)
             {
                 Text("Spain (neutral)", at, text, WarMap.SpainTerritory * alpha, left);
                 at.X += column;
             }
+            Dot(at, icon, alpha);
+            Text("Friendly player", at + new Vector2(icon, 0), text, white, left);
+            at.X += column;
+            BaseMark(at, icon, alpha);
+            Text("Friendly base", at + new Vector2(icon, 0), text, white, left);
             CloseHint("Wheel zooms, drag pans. " + WarMap.KeyName() + " or Esc closes the map", corner, size, icon, text, alpha);
         }
 
