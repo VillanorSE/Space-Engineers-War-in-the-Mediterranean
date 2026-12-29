@@ -13,13 +13,17 @@ namespace WW2WitM.WarMenu
     public class MapMarker
     {
         [ProtoMember(1)] public string Name = "";
-        // Port, Airfield, Depot, Installation, NavalCore or StaticCore: the icon is WitM_Map{Kind}.
+        // Port, Airfield, Depot, Installation, AirCore, NavalCore, StaticCore or GroundCore: the icon is WitM_Map{Kind}. Or Player: an arrow.
         [ProtoMember(2)] public string Kind = "";
-        // "Gray", "Green", "" for neutral, or "Own" for the viewer's faction's cores.
+        // "Gray", "Green", "" for neutral, "Own" for the viewer's faction's cores, or "Friend" for a Buddy Up ally's.
         [ProtoMember(3)] public string Side = "";
         [ProtoMember(4)] public double X;
         [ProtoMember(5)] public double Y;
         [ProtoMember(6)] public double Z;
+        // Kind "Player" only: a point ahead of the player, for the way their arrow points.
+        [ProtoMember(7)] public double AheadX;
+        [ProtoMember(8)] public double AheadY;
+        [ProtoMember(9)] public double AheadZ;
     }
 
     // A territory zone: centre in world coordinates and the radius it has now.
