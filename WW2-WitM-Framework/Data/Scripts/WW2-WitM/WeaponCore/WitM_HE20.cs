@@ -7,8 +7,10 @@ namespace Scripts
 {
     partial class Parts
     {
-        // The 20 mm HE round against KONTAKT tank armor. WeaponCore counts those plates as ordinary blocks, so they are named here.
-        private const float HE20TankArmor = 0.25f;
+        // The 20 mm HE round against KONTAKT tank parts. WeaponCore counts them as ordinary blocks, so they are named here.
+        // The thin sheets (4 mm and the like) that planes use stay out by their integrity.
+        private const float HE20TankArmor = 0.15f;
+        private const float HE20ThinSheet = 100f;
         private static CustomScalesDef _he20Scales;
 
         private CustomScalesDef WitM_HE20Scales
@@ -25,7 +27,8 @@ namespace Scripts
                 foreach (var def in MyDefinitionManager.Static.GetAllDefinitions())
                 {
                     var name = def.Id.SubtypeName;
-                    if (def is MyCubeBlockDefinition && name.StartsWith("KGS_Armour") && names.Add(name))
+                    var block = def as MyCubeBlockDefinition;
+                    if (block != null && name.StartsWith("KGS_") && block.MaxIntegrity >= HE20ThinSheet && names.Add(name))
                         types.Add(new CustomBlocksDef { SubTypeId = name, Modifier = HE20TankArmor });
                 }
                 _he20Scales = new CustomScalesDef { IgnoreAllOthers = false, Types = types.ToArray() };

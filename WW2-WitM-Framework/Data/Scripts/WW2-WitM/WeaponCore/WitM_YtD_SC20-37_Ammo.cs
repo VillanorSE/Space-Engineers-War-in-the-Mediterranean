@@ -727,7 +727,7 @@ namespace Scripts
 				{
 					Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
 					Light = -1f, // Multiplier for damage against light armor.
-					Heavy = 0.25f, // Multiplier for damage against heavy armor.
+					Heavy = 0.15f, // Multiplier for damage against heavy armor.
 					NonArmor = -1f, // Multiplier for damage against every else.
 				},
 				Shields = new ShieldDef
@@ -773,7 +773,7 @@ namespace Scripts
 					Enable = true,
 					Radius = 1f, // Radius of AOE effect, in meters.
 					Damage = 30f,
-					Depth = 0.9f, // Max depth of AOE effect, in meters. 0=disabled, and AOE effect will reach to a depth of the radius value
+					Depth = 0.4f, // Under half a small block: the burst stays in the layer it hits and never reaches behind a plate.
 					MaxAbsorb = 0f, // Soft cutoff for damage, except for pooled falloff.  If pooled falloff, limits max damage per block.
 					Falloff = Linear, //.NoFalloff applies the same damage to all blocks in radius
 					//.Linear drops evenly by distance from center out to max radius
