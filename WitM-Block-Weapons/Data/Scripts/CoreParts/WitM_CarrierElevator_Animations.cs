@@ -36,6 +36,14 @@ namespace Scripts
                         LiftSet("Counterweights", LiftCycle(0, _lift.Drop / 2, 0)), // starboard pair
                         LiftSet("Counterweights2", LiftCycle(0, _lift.Drop / 2, 0)), // port pair
                         LiftSet("Rams", LiftCycle(0, 0, _lift.Drop / 4)),
+                        LiftSet("Axles", LiftCycle(0, _lift.Drop / 2, 0)), // carry the counterweights' wheels, which cannot ride and turn by themselves
+                        WheelSet("HeadWheels", -_lift.Drop, 0.5), // each wheel is a pair across the ship: the bow's, then the stern's
+                        WheelSet("HeadWheels2", _lift.Drop, 0.5),
+                        WheelSet("Drums", _lift.Drop / 2, 0.3),
+                        WheelSet("Drums2", -_lift.Drop / 2, 0.3),
+                        WheelSet("WeightWheels", _lift.Drop / 2, 0.3),
+                        WheelSet("WeightWheels2", -_lift.Drop / 2, 0.3),
+                        WheelSet("RamWheels", _lift.Drop / 4, 0.4),
                         PlaneSet("Plane"), // the parked aircraft all move alike: the script lets only the loaded one be seen (Hangar in Effects.cs)
                         PropellerSet("PlaneProp"),
                         PlaneSet("V156"),
@@ -170,6 +178,29 @@ namespace Scripts
             moves.Add(LiftWait(Delay, LiftWaitTicks));
             moves.AddRange(LiftTravel(-x, -y, -z, LiftUpTicks));
             return moves.ToArray();
+        }
+
+        // Turns a wheel as far as its rope runs over it while the platform goes down, and back on the way up.
+        private PartAnimationSetDef WheelSet(string part, double rope, double radius)
+        {
+            var angle = rope / radius * 180 / Math.PI;
+            var moves = WheelTurn(angle, LiftDownTicks);
+            moves.Add(LiftWait(Delay, LiftWaitTicks));
+            moves.AddRange(WheelTurn(-angle, LiftUpTicks));
+            return LiftSet(part, moves.ToArray());
+        }
+
+        // A move for every tick: WeaponCore leaves a longer turn standing still for its first tick.
+        private List<RelMove> WheelTurn(double angle, int ticks)
+        {
+            var moves = new List<RelMove>();
+            for (var t = 0; t < ticks; t++)
+            {
+                var turn = LiftRelMove(Linear, 1, new XYZ[0]);
+                turn.Rotation = Transformation(angle * (LiftEase(t + 1, ticks) - LiftEase(t, ticks)), 0, 0);
+                moves.Add(turn);
+            }
+            return moves;
         }
 
         private List<RelMove> LiftTravel(double x, double y, double z, int ticks)
