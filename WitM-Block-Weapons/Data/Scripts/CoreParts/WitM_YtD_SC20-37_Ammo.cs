@@ -1,5 +1,5 @@
 // WitM copy (owner 2026-11-04, D-068) of YtD 3431829641 YtD_SC20-37_Ammo.cs, used by the WitM SC20-37 override and the Breda 20/65 (D-082).
-// Changed: AP 20mm BaseDamage 136 -> 60 and Heavy armor x1.5 (owner 2026-11-11); HE 20mm is an anti-aircraft round with a small burst (owner 2026-12-29). Otherwise as YtD.
+// Changed: AP 20mm BaseDamage 136 -> 60 (owner 2026-11-11), a tenth of that from 75 mm plate on (owner 2026-12-29); HE 20mm is an anti-aircraft round with a small burst (owner 2026-12-29). Otherwise as YtD.
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EjectionDef;
@@ -131,7 +131,7 @@ namespace Scripts
 				{
 					Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
 					Light = -1f, // Multiplier for damage against light armor.
-					Heavy = 1.5f, // WitM (owner 2026-11-11): 90 against heavy armor. Multiplier for damage against heavy armor.
+					Heavy = 1.5f, // Not used: NoGridOrArmorScaling is on, so AP does 60 against heavy armor (owner 2026-12-29). Multiplier for damage against heavy armor.
 					NonArmor = -1f, // Multiplier for damage against every else.
 				},
 				Shields = new ShieldDef
@@ -152,7 +152,7 @@ namespace Scripts
 					DeformType = HitBlock,
 					DeformDelay = 30,
 				},
-				Custom = KineticModifer,
+				Custom = WitM_AP20Scales,
 			},
 			AreaOfDamage = new AreaOfDamageDef // Note AOE is only applied to the Player/Grid it hit (and nearby projectiles) not nearby grids/players.
 			{
@@ -524,7 +524,7 @@ namespace Scripts
             AmmoRound = "HE 20mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
-            BaseDamage = 20, // Direct damage; one steel plate is worth 100. The burst (EndOfLife) adds 40.
+            BaseDamage = 14, // Direct damage; one steel plate is worth 100. The burst (EndOfLife) adds 34, and 17 on the four blocks beside.
             Mass = 0.3f, // In kilograms; how much force the impact will apply to the target.
             Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
             BackKickForce = 450f, // Recoil.
@@ -551,8 +551,9 @@ namespace Scripts
 			},
 			ObjectsHit = new ObjectsHitDef
 			{
-				MaxObjectsHit = 0, // Limits the number of grids or projectiles that damage can be applied to, useful to limit overpenetration; 0 = unlimited.
-				CountBlocks = false, // Counts individual blocks, not just entities hit.
+				MaxObjectsHit = 1, // The round always bursts on the first block. Without this a rounding remainder of BaseDamage after the multipliers can swallow the burst.
+				CountBlocks = true, // Counts individual blocks, not just entities hit.
+				SkipBlocksForAOE = true, // The burst itself is not limited to one block.
 			},
 			Fragment = new FragmentDef // Formerly known as Shrapnel. Spawns specified ammo fragments on projectile death (via hit or detonation).
 			{
@@ -591,7 +592,7 @@ namespace Scripts
 				SelfDamage = false, // Whether to damage the weapon's own grid.
 				HealthHitModifier = 1, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
 				VoxelHitModifier = 1, // Voxel damage multiplier; defaults to 1 if zero or less.
-				Characters = 10, // Character damage multiplier; defaults to 1 if zero or less.
+				Characters = 14.3f, // Character damage multiplier; defaults to 1 if zero or less.
 				// For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
 				FallOff = new FallOffDef
 				{
@@ -608,7 +609,7 @@ namespace Scripts
 					Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
 					Light = -1f, // Multiplier for damage against light armor.
 					Heavy = 0.15f, // Multiplier for damage against heavy armor.
-					NonArmor = -1f, // Multiplier for damage against every else.
+					NonArmor = HE20NonArmor, // Multiplier for damage against every else.
 				},
 				Shields = new ShieldDef
 				{
@@ -652,7 +653,7 @@ namespace Scripts
 				{
 					Enable = true,
 					Radius = 0.5f, // One small block: the block hit and the four touching it. Each further block is one more damage call for the server.
-					Damage = 40f,
+					Damage = 34f,
 					Depth = 0.4f, // Under half a small block: the burst stays in the layer it hits and never reaches behind a plate.
 					MaxAbsorb = 0f, // Soft cutoff for damage, except for pooled falloff.  If pooled falloff, limits max damage per block.
 					Falloff = Linear, //.NoFalloff applies the same damage to all blocks in radius
