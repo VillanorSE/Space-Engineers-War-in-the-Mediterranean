@@ -5331,6 +5331,9 @@ returnToRestPosition = True
 /// Whip's Mouse-Aimed Rotor Turret Script 
 */
 
+// War in the Mediterranean copy (2026/12/29): the script is Whiplash141's and behaves as his 38.1.0.
+// Only addition: Prepare() and the empty RotorTurret constructor it uses.
+
 //=============================================================
 //DO NOT CHANGE VARIABLES HERE!
 //CHANGE THEM IN THE CUSTOM DATA OF THIS PROGRAM THEN RECOMPILE!
@@ -5390,8 +5393,37 @@ Program()
 {
     BuildConfig();
     config.ParseCustomData();
+    Prepare();
 
     Runtime.UpdateFrequency = UpdateFrequency.Update1;
+}
+
+// The game turns each part of a script into machine code the first time it runs, long enough for a server's
+// script limiter to switch the block off. So every part is called once here. The stand-in turret has no blocks,
+// so nothing can be moved, and most calls end in an error that is ignored on purpose.
+void Prepare()
+{
+    try { GrabBlockGroups(); } catch { }
+    rotorTurretList.Clear();
+    ControlTurrets();
+
+    var t = new RotorTurret(this);
+    var gyroList = new List&lt;IMyGyro&gt;();
+    var toolList = new List&lt;IMyTerminalBlock&gt;();
+    var v = Vector3D.Forward;
+    var m = MatrixD.Identity;
+    try { t.GrabBlocks(); } catch { }
+    try { t.IsWeaponOrTool(null); } catch { }
+    try { t.Control(); } catch { }
+    try { t.TurretControl(); } catch { }
+    try { t.ApplyGyroOverride(0, 0, 0, gyroList, m); } catch { }
+    try { t.GetListBlocksOnGrid(null, gyroList, gyroList); } catch { }
+    try { t.CalculateRotorDeviationAngle(v, m); } catch { }
+    try { t.VectorProjection(v, v); t.VectorRejection(v, v); t.VectorAngleBetween(v, v); } catch { }
+    try { t.ControlWeapons(toolList, false); } catch { }
+    try { t.IsValid(null); t.StopRotorMovement(null); } catch { }
+    try { t.GetControlledShipController(new List&lt;IMyShipController&gt;()); } catch { }
+    try { t.GoToRest(); t.ReturnToEquilibrium(); t.MoveRotorToEquilibrium(null); } catch { }
 }
 
 void Main(string arg, UpdateType updateType)
@@ -5516,6 +5548,8 @@ public class RotorTurret
     bool shouldStabilizeEl;
     bool returnToRestPosition;
     bool _commandRest = false;
+
+    public RotorTurret(Program program) { thisProgram = program; }
 
     public RotorTurret(IMyBlockGroup group, bool shouldStabilizeAz, bool shouldStabilizeEl, string azimuthRotorNameTag, string elevationRotorNameTag, double azimuthSpeedModifier, double elevationSpeedModifier, bool fireWeaponsOnCrouch, bool controlSeatRelativeMouseControl, bool returnToRestPosition, double timeInterval, Program program)
     {
@@ -5658,7 +5692,7 @@ public class RotorTurret
         IsSetup = noErrors;
     }
 
-    private bool IsWeaponOrTool(IMyTerminalBlock block)
+    public bool IsWeaponOrTool(IMyTerminalBlock block)
     {
         if (block is IMyUserControllableGun &amp;&amp; !(block is IMyLargeTurretBase))
         {
@@ -5709,7 +5743,7 @@ public class RotorTurret
         thisProgram.Echo(_setupOutput.ToString());
     }
 
-    private bool TurretControl()
+    public bool TurretControl()
     {
         var turretController = GetControlledShipController(shipControllers);
 
@@ -5918,7 +5952,7 @@ public class RotorTurret
     }
 
     //Whip's ApplyGyroOverride Method v10 - 8/19/17
-    void ApplyGyroOverride(double pitch_speed, double yaw_speed, double roll_speed, List&lt;IMyGyro&gt; gyro_list, MatrixD shipMatrix)
+    public void ApplyGyroOverride(double pitch_speed, double yaw_speed, double roll_speed, List&lt;IMyGyro&gt; gyro_list, MatrixD shipMatrix)
     {
         var rotationVec = new Vector3D(-pitch_speed, yaw_speed, roll_speed); //because keen does some weird stuff with signs 
         var relativeRotationVec = Vector3D.TransformNormal(rotationVec, shipMatrix);
@@ -5934,7 +5968,7 @@ public class RotorTurret
         }
     }
 
-    void GetListBlocksOnGrid&lt;T&gt;(IMyCubeGrid grid, List&lt;T&gt; list, List&lt;T&gt; result) where T : class, IMyTerminalBlock
+    public void GetListBlocksOnGrid&lt;T&gt;(IMyCubeGrid grid, List&lt;T&gt; list, List&lt;T&gt; result) where T : class, IMyTerminalBlock
     {
         result.Clear();
         foreach (var block in list)
@@ -5944,18 +5978,18 @@ public class RotorTurret
         }
     }
 
-    private double CalculateRotorDeviationAngle(Vector3D forwardVector, MatrixD lastOrientation)
+    public double CalculateRotorDeviationAngle(Vector3D forwardVector, MatrixD lastOrientation)
     {
         var flattenedForwardVector = VectorRejection(forwardVector, lastOrientation.Up);
         return VectorAngleBetween(flattenedForwardVector, lastOrientation.Forward) * Math.Sign(flattenedForwardVector.Dot(lastOrientation.Left));
     }
 
-    private Vector3D VectorProjection(Vector3D a, Vector3D b)
+    public Vector3D VectorProjection(Vector3D a, Vector3D b)
     {
         return a.Dot(b) / b.LengthSquared() * b;
     }
 
-    private Vector3D VectorRejection(Vector3D a, Vector3D b) //reject a on b    
+    public Vector3D VectorRejection(Vector3D a, Vector3D b) //reject a on b    
     {
         if (Vector3D.IsZero(b))
             return Vector3D.Zero;
@@ -5963,7 +5997,7 @@ public class RotorTurret
         return a - a.Dot(b) / b.LengthSquared() * b;
     }
 
-    private double VectorAngleBetween(Vector3D a, Vector3D b) //returns radians 
+    public double VectorAngleBetween(Vector3D a, Vector3D b) //returns radians 
     {
         if (Vector3D.IsZero(a) || Vector3D.IsZero(b))
             return 0;
@@ -5971,7 +6005,7 @@ public class RotorTurret
             return Math.Acos(MathHelper.Clamp(a.Dot(b) / Math.Sqrt(a.LengthSquared() * b.LengthSquared()), -1, 1));
     }
 
-    private void ControlWeapons(List&lt;IMyTerminalBlock&gt; weaponsAndTools, bool shouldEnable)
+    public void ControlWeapons(List&lt;IMyTerminalBlock&gt; weaponsAndTools, bool shouldEnable)
     {
         if (shouldEnable == weaponsEnabled)
             return;
@@ -5988,12 +6022,12 @@ public class RotorTurret
         }
     }
 
-    bool IsValid(IMyTerminalBlock b)
+    public bool IsValid(IMyTerminalBlock b)
     {
         return b != null &amp;&amp; thisProgram.GridTerminalSystem.GetBlockWithId(b.EntityId) != null;
     }
 
-    private void StopRotorMovement(IMyBlockGroup thisGroup)
+    public void StopRotorMovement(IMyBlockGroup thisGroup)
     {
         if (IsValid(azimuthRotor))
             azimuthRotor.TargetVelocityRPM = 0f;
@@ -6011,7 +6045,7 @@ public class RotorTurret
         ControlWeapons(weaponsAndTools, false);
     }
 
-    private IMyShipController GetControlledShipController(List&lt;IMyShipController&gt; SCs)
+    public IMyShipController GetControlledShipController(List&lt;IMyShipController&gt; SCs)
     {
         foreach (IMyShipController thisController in SCs)
         {
@@ -6027,7 +6061,7 @@ public class RotorTurret
         _commandRest = true;
     }
 
-    bool ReturnToEquilibrium()
+    public bool ReturnToEquilibrium()
     {
         bool done = true;
         done &amp;= MoveRotorToEquilibrium(azimuthRotor);
@@ -6040,7 +6074,7 @@ public class RotorTurret
         return done;
     }
 
-    bool MoveRotorToEquilibrium(IMyMotorStator rotor)
+    public bool MoveRotorToEquilibrium(IMyMotorStator rotor)
     {
         if (rotor == null)
             return true;
@@ -6439,8 +6473,8 @@ Arguments:
   record    record the ride height again the next time the tank sits still
 */
 
-const string VERSION = "1.13";
-const string DATE = "2026/10/28";
+const string VERSION = "1.14";
+const string DATE = "2026/12/29";
 const string SECTION = "WitM Tank Drive";
 
 // Custom Data settings (defaults)
@@ -6457,6 +6491,11 @@ static readonly char[] STORE_CHARS = { '|', ';', '=' };
 const string STORE_V2 = "v2";
 const int CYCLE = 6;               // control runs on 1 tick of every 6 (10 per second)
 const double DT = 1.0 / 60.0;      // spin is measured over one tick
+const int SLOW = 10;               // control runs between looks at slow things (gravity, centre of mass, other seats): one second
+const int LEARN = 5;               // control runs between lessons about the wheel radius: half a second
+const double LEARN_SHARE = 0.226;  // how far one lesson moves it (0.05 a run, five runs)
+// The runtime readout's average and fading peak: what is kept per control cycle, and per run while parked.
+static readonly double KEEP = Math.Pow(0.995, CYCLE), KEEP10 = Math.Pow(0.995, 10), FADE = Math.Pow(0.9995, CYCLE), FADE10 = Math.Pow(0.9995, 10);
 const double MIN_EXCESS = 0.7;     // m/s of rim speed ahead of the ground always allowed
 const double GAIN_MIN = 0.1, GAIN_CUT = 0.6, GAIN_RECOVER = 0.08;
 const double STEER_P = 3, STEER_I = 3;   // side split per rad/s of turn-rate error, and per rad of its integral
@@ -6464,31 +6503,60 @@ const double PIVOT_MAX_SPEED = 2;       // m/s: below this, A/D alone pivot at f
 const double STRAIGHT_MAX = 0.5;         // most a straight-line correction slows one side
 const double HEADING_GAIN = 2;           // rad/s of correction per rad of heading drift
 
+// 1.14: reading a block costs far more than the arithmetic. A control run reads only what moves (each wheel's
+// rotation, the hull's motion); places on the hull are kept, and settings are looked at again a few wheels at a time.
+
+// One way the suspensions sit on a grid (usually two: left side and right side).
+class Frame {
+  public IMyCubeGrid Grid;
+  public Vector3D RightL, BackL, Right, Back;   // the block's axes on the grid, and in the world as of this run
+}
+
+// One wheel model: its rolling radius, and this run's measurements of it.
+class Kind {
+  public string Name;
+  public double R;
+  public readonly List&lt;double&gt; Ratios = new List&lt;double&gt;();
+}
+
 class Wheel {
   public IMyMotorSuspension S;
-  public bool Left, Driven;
+  public IMyAttachableTopBlock Top;    // the wheel itself, null when it is off
+  public Frame F; public Kind K;
+  public Vector3D Place;               // on the hull
+  public bool Left, Driven, OnHull;
   public double Sign, CmdSign, Geo, Gain = 1, GainSum, Omega;
   public int GainN, FlipVotes;
   public bool UseRight, HavePrev, Flipped;
-  public Vector3D Prev;
+  public double PrevX, PrevZ, LastRatio = double.NaN;
+  public float Power;                  // the block's Power, 0 to 1
   public float LastOverride = float.NaN, LastFriction = float.NaN;
   public float RollBase = float.NaN;   // Strength before anti-roll changed it (NaN = not changed)
-  public string Type;
+  public float Now;                    // Strength as last read or written during anti-roll
+}
+
+class Gyro {
+  public IMyGyro G;
+  public Vector3D Up;                  // the seat's Up seen from the gyro: what one unit of yaw is in Pitch, Yaw, Roll
+  public float Pitch, Yaw, Roll, Power; public bool On;   // as last read or written
 }
 
 readonly MyIni ini = new MyIni();
 readonly List&lt;Wheel&gt; wheels = new List&lt;Wheel&gt;();
-readonly List&lt;IMyGyro&gt; gyros = new List&lt;IMyGyro&gt;();
+readonly List&lt;IMyGyro&gt; tmpGyros = new List&lt;IMyGyro&gt;();
+readonly List&lt;Gyro&gt; gyros = new List&lt;Gyro&gt;();
+readonly List&lt;Frame&gt; frames = new List&lt;Frame&gt;();
 readonly List&lt;IMyShipController&gt; seats = new List&lt;IMyShipController&gt;();
 readonly List&lt;IMyMotorSuspension&gt; tmpSusp = new List&lt;IMyMotorSuspension&gt;();
-readonly Dictionary&lt;string, double&gt; radius = new Dictionary&lt;string, double&gt;();
+readonly Dictionary&lt;string, Kind&gt; radius = new Dictionary&lt;string, Kind&gt;();
+readonly List&lt;Kind&gt; kinds = new List&lt;Kind&gt;();   // the wheel models on this vehicle
 readonly Dictionary&lt;long, float&gt; origStrength = new Dictionary&lt;long, float&gt;();
-readonly Dictionary&lt;string, List&lt;double&gt;&gt; ratios = new Dictionary&lt;string, List&lt;double&gt;&gt;();
 readonly List&lt;Wheel&gt; light = new List&lt;Wheel&gt;(), loaded = new List&lt;Wheel&gt;();
 readonly StringBuilder echo = new StringBuilder();
 string statusText = "Starting", lastCustomData;
 bool rescan;
-IMyShipController ctrl, geoCtrl;
+IMyShipController ctrl, geoCtrl, geoFor;
+Vector3D geoCenter; int geoAt;
 IMyCubeGrid hull;
 long tick;
 int steps, idleSteps, lbSteps, lbStreak;
@@ -6497,12 +6565,31 @@ double steerI, yawTarget; bool wasTurning, holdValid; Vector3D holdFwd;
 double turnRatio, turnTime, rideBase = double.NaN, elevSum, parkSum; int elevN, parkN;
 bool rollActive;
 readonly Dictionary&lt;long, float&gt; pendingRoll = new Dictionary&lt;long, float&gt;();
-double avgMs, maxMs; string lbLast = "-";
+double avgMs, maxMs, cycleMs; string lbLast = "-";
+Vector3D seatRight, seatUp, seatBack;   // the seat's axes on the hull
+int slowIn, turnOf, gyroOf; double gravity; Vector3D comPlace; Vector3 move; string state = "";
 
 public Program() {
+  Prepare();
   LoadStorage();
   Setup();
   Runtime.UpdateFrequency = UpdateFrequency.Update1;
+}
+
+// The game turns each part of a script into machine code the first time it runs, up to 10 ms at a time: at the first
+// drive-off that is a run long enough for a server's script limiter to switch the block off. So every part runs once here,
+// while the lists are still empty and nothing can be moved, and everything it touched is put back.
+void Prepare() {
+  string stored = Storage;
+  var w = new Wheel { LastOverride = 0, LastFriction = 0 };
+  origStrength[0] = 1; radius["-"] = new Kind(); rideBase = 1; Save();
+  Reset(); AntiRoll(0); Release(); Snapshot(); Geometry(); Refresh(w); LoadBalance(true); LoadBalance(false);
+  SetOverride(w, 0); SetFriction(w, 0); RollRestore(w); Nudge(w, 0); Control(); Status();
+  var m = MatrixD.Identity; Turn(ref m);
+  Storage = stored;
+  origStrength.Clear(); radius.Clear();
+  rideBase = double.NaN; geoCtrl = null; lbLast = "-"; statusText = "Starting"; state = "";
+  steps = idleSteps = lbSteps = lbStreak = slowIn = 0; idle = lbWasStraight = rescan = false; wasActive = true;
 }
 
 public void Save() {
@@ -6514,7 +6601,7 @@ public void Save() {
   foreach (var kv in origStrength) sb.Append(kv.Key).Append('=').Append(Fixed(kv.Value)).Append(';');
   sb.Append('|');
   foreach (var kv in radius)
-    if (kv.Key.IndexOfAny(STORE_CHARS) &lt; 0) sb.Append(kv.Key).Append('=').Append(Fixed(kv.Value)).Append(';');
+    if (kv.Key.IndexOfAny(STORE_CHARS) &lt; 0) sb.Append(kv.Key).Append('=').Append(Fixed(kv.Value.R)).Append(';');
   sb.Append('|');
   // Mid-turn the anti-roll has changed the Strengths: keep the real ones so a reload puts them back.
   foreach (var w in wheels) if (!float.IsNaN(w.RollBase)) sb.Append(w.S.EntityId).Append('=').Append(Fixed(w.RollBase)).Append(';');
@@ -6541,7 +6628,7 @@ void LoadStorage() {
     if (parts.Length &gt; 3)
       foreach (var item in parts[3].Split(';')) {
         var kv = item.Split('=');
-        if (kv.Length == 2 &amp;&amp; Unfixed(kv[1], out d) &amp;&amp; d &gt; 0) radius[kv[0]] = d; }
+        if (kv.Length == 2 &amp;&amp; Unfixed(kv[1], out d) &amp;&amp; d &gt; 0) radius[kv[0]] = new Kind { Name = kv[0], R = d }; }
     if (parts.Length &gt; 4)
       foreach (var item in parts[4].Split(';')) {
         var kv = item.Split('='); long id;
@@ -6619,19 +6706,20 @@ void Setup() {
   ReadIni();
   var old = new Dictionary&lt;long, Wheel&gt;();
   foreach (var w in wheels) old[w.S.EntityId] = w;
-  wheels.Clear(); gyros.Clear(); seats.Clear(); tmpSusp.Clear();
+  wheels.Clear(); gyros.Clear(); tmpGyros.Clear(); seats.Clear(); tmpSusp.Clear();
   var g = GridTerminalSystem.GetBlockGroupWithName(groupName);
   if (g != null) {
     g.GetBlocksOfType(tmpSusp);
-    g.GetBlocksOfType(gyros);
+    g.GetBlocksOfType(tmpGyros);
     g.GetBlocksOfType(seats, x =&gt; x.CanControlShip);
   }
   if (tmpSusp.Count == 0) GridTerminalSystem.GetBlocksOfType(tmpSusp, x =&gt; x.IsSameConstructAs(Me));
   // The hull is the grid the suspensions sit on. Turret gyros would turn the turret, and turret or
   // gunner seats would steal the drive: only hull gyros, and hull seats that control wheels.
   hull = tmpSusp.Count &gt; 0 ? tmpSusp[0].CubeGrid : Me.CubeGrid;
-  if (g == null) GridTerminalSystem.GetBlocksOfType(gyros, x =&gt; x.CubeGrid == hull);
-  else gyros.RemoveAll(x =&gt; x.CubeGrid != hull);
+  if (g == null) GridTerminalSystem.GetBlocksOfType(tmpGyros, x =&gt; x.CubeGrid == hull);
+  else tmpGyros.RemoveAll(x =&gt; x.CubeGrid != hull);
+  foreach (var x in tmpGyros) gyros.Add(ReadGyro(new Gyro { G = x }));
   seats.RemoveAll(x =&gt; x.CubeGrid != hull || !x.ControlWheels);
   if (seats.Count == 0) GridTerminalSystem.GetBlocksOfType(seats, x =&gt; x.CubeGrid == hull &amp;&amp; x.CanControlShip &amp;&amp; x.ControlWheels);
   if (seats.Count == 0) GridTerminalSystem.GetBlocksOfType(seats, x =&gt; x.CubeGrid == hull &amp;&amp; x.CanControlShip);
@@ -6642,74 +6730,117 @@ void Setup() {
     if (!origStrength.ContainsKey(s.EntityId)) origStrength[s.EntityId] = s.Strength;
     wheels.Add(w); }
   pendingRoll.Clear();
-  geoCtrl = null;
+  geoCtrl = geoFor = null;
 }
 
-// Wheel geometry depends on which seat is in use (left/right, forward direction).
+// Wheel geometry depends on which seat is in use (left/right, forward direction). Four wheels a run, to keep every run
+// short: geoCtrl is the seat once all of them are done.
 void Geometry() {
-  geoCtrl = ctrl;
+  if (ctrl == null) return;
   var m = ctrl.WorldMatrix;
   var inv = MatrixD.Transpose(m);
-  Vector3D center = Vector3D.Zero; int n = 0;
-  foreach (var w in wheels) if (w.S.IsAttached) { center += w.S.GetPosition(); n++; }
-  if (n &gt; 0) center /= n;
+  var hm = hull.WorldMatrix; var toHull = MatrixD.Transpose(hm);
+  seatRight = Vector3D.TransformNormal(m.Right, toHull); seatUp = Vector3D.TransformNormal(m.Up, toHull); seatBack = Vector3D.TransformNormal(m.Backward, toHull);
+  if (geoFor != ctrl) {
+    geoFor = ctrl; geoAt = 0;
+    foreach (var g in gyros) g.Up = Vector3D.TransformNormal(m.Up, MatrixD.Transpose(g.G.WorldMatrix));
+    Vector3D center = Vector3D.Zero; int n = 0;
+    foreach (var w in wheels) if (w.S.IsAttached) { center += w.S.GetPosition(); n++; }
+    geoCenter = n &gt; 0 ? Vector3D.TransformNormal(center / n - hm.Translation, toHull) : Vector3D.Zero;   // on the hull
+    frames.Clear(); kinds.Clear();
+    return; }
   double cosMax = Math.Cos(MathHelper.ToRadians(MathHelper.Clamp(adaptiveAngleDeg, 0, 90)));
-  foreach (var w in wheels) {
-    var rel = w.S.GetPosition() - center;
-    w.Left = Vector3D.TransformNormal(w.S.GetPosition() - ctrl.GetPosition(), inv).X &lt; 0;
-    w.Sign = Math.Sign(Vector3D.Dot(w.S.WorldMatrix.Up, m.Left));
+  for (int end = Math.Min(geoAt + 4, wheels.Count); geoAt &lt; end; geoAt++) {
+    var w = wheels[geoAt];
+    var pos = w.S.GetPosition(); var sm = w.S.WorldMatrix; var grid = w.S.CubeGrid;
+    w.Place = Vector3D.TransformNormal(pos - hm.Translation, toHull);
+    var rel = Vector3D.TransformNormal(w.Place - geoCenter, hm);
+    w.Left = Vector3D.TransformNormal(pos - ctrl.GetPosition(), inv).X &lt; 0;
+    w.Sign = Math.Sign(Vector3D.Dot(sm.Up, m.Left));
     if (w.Sign == 0) w.Sign = 1;
     w.CmdSign = w.Flipped ? -w.Sign : w.Sign;
-    double geo = rel.LengthSquared() &gt; 1e-4 ? Math.Abs(Vector3D.Dot(Vector3D.Normalize(rel), w.S.WorldMatrix.Up)) : 1;
+    double geo = rel.LengthSquared() &gt; 1e-4 ? Math.Abs(Vector3D.Dot(Vector3D.Normalize(rel), sm.Up)) : 1;
     w.Geo = geo &lt; cosMax ? 0 : geo;
-    w.HavePrev = false;
-    var top = w.S.Top;
-    if (top != null) {
-      w.Type = top.BlockDefinition.SubtypeId;
-      var invS = MatrixD.Transpose(w.S.WorldMatrix);
-      var f = Vector3D.TransformNormal(top.WorldMatrix.Forward, invS);
-      var r = Vector3D.TransformNormal(top.WorldMatrix.Right, invS);
-      w.UseRight = Math.Abs(r.Y) &lt; Math.Abs(f.Y);
-      if (!radius.ContainsKey(w.Type)) {
+    w.HavePrev = false; w.LastRatio = double.NaN;
+    w.OnHull = grid == hull;
+    // Blocks sit in whole grid directions, so the rounded axes never drift.
+    var toGrid = MatrixD.Transpose(grid.WorldMatrix);
+    var right = Vector3D.Round(Vector3D.TransformNormal(sm.Right, toGrid), 0);
+    var back = Vector3D.Round(Vector3D.TransformNormal(sm.Backward, toGrid), 0);
+    w.F = null;
+    foreach (var f in frames) if (f.Grid == grid &amp;&amp; f.RightL == right &amp;&amp; f.BackL == back) { w.F = f; break; }
+    if (w.F == null) { w.F = new Frame { Grid = grid, RightL = right, BackL = back }; frames.Add(w.F); }
+    w.Top = w.S.Top; w.K = null;
+    if (w.Top != null) {
+      var top = w.Top; var tm = top.WorldMatrix;
+      string type = top.BlockDefinition.SubtypeId;
+      w.UseRight = Math.Abs(Vector3D.Dot(tm.Right, sm.Up)) &lt; Math.Abs(Vector3D.Dot(tm.Forward, sm.Up));
+      if (!radius.TryGetValue(type, out w.K)) {
         var size = top.Max - top.Min + Vector3I.One;
-        radius[w.Type] = 0.75 * Math.Max(size.X, Math.Max(size.Y, size.Z)) * top.CubeGrid.GridSize * 0.5; } } }
+        radius[type] = w.K = new Kind { Name = type, R = 0.75 * Math.Max(size.X, Math.Max(size.Y, size.Z)) * top.CubeGrid.GridSize * 0.5 }; }
+      if (!kinds.Contains(w.K)) kinds.Add(w.K); }
+    Refresh(w); }
+  if (geoAt &gt;= wheels.Count) { geoCtrl = ctrl; geoFor = null; }
 }
 
-// A vector fixed on the wheel, in the suspension's frame (X = Right, Z = Backward), flattened onto
-// the plane of rotation (the axle is the suspension's Up).
-Vector3D WheelVector(Wheel w) {
-  var tm = w.S.Top.WorldMatrix;
-  var v = w.UseRight ? tm.Right : tm.Forward;
-  var sm = w.S.WorldMatrix;
-  return new Vector3D(Vector3D.Dot(v, sm.Right), 0, Vector3D.Dot(v, sm.Backward));
+// The settings of one wheel that a player can change, and whether its wheel is still on.
+void Refresh(Wheel w) {
+  var s = w.S;
+  if (s == null || s.Closed || s.CubeGrid != w.F.Grid) { rescan = true; return; }
+  var top = s.Top;
+  if (top == null) { w.Top = null; w.HavePrev = false; return; }
+  if (top != w.Top) { geoCtrl = null; return; }      // a new wheel: work out its size again
+  if (s.Steering) s.Steering = false;   // skid steering: no vanilla wheel steering angles
+  w.Driven = s.Propulsion;
+  if (!w.Driven) { w.HavePrev = false; return; }
+  if (s.InvertPropulsion) s.InvertPropulsion = false;   // the script handles each wheel's direction
+  w.Power = s.Power * 0.01f;
+}
+
+// Turns the kept block axes with their grids, for this run's wheel rotations.
+void Turn(ref MatrixD hm) {
+  foreach (var f in frames) {
+    if (f.Grid == hull) { Vector3D.TransformNormal(ref f.RightL, ref hm, out f.Right); Vector3D.TransformNormal(ref f.BackL, ref hm, out f.Back); }
+    else { var gm = f.Grid.WorldMatrix; Vector3D.TransformNormal(ref f.RightL, ref gm, out f.Right); Vector3D.TransformNormal(ref f.BackL, ref gm, out f.Back); } }
 }
 
 public void Main(string arg, UpdateType src) {
   try {
-    if (arg == "reset") Reset();
-    if (arg == "record") { rideBase = double.NaN; parkN = 0; parkSum = 0; statusText = "Ride height will be recorded when the tank sits still."; }
+    if (!string.IsNullOrEmpty(arg)) {
+      if (arg == "reset") Reset();
+      if (arg == "record") { rideBase = double.NaN; parkN = 0; parkSum = 0; statusText = "Ride height will be recorded when the tank sits still."; }
+      if (arg == "reset" || arg == "record") { Echo(statusText); return; } }
+    // The same text every run: a run without an Echo blanks the info panel.
     Echo(statusText);
-    if (arg == "reset" || arg == "record") return;
     // LastRunTimeMs is the previous run. Skip the start-up runs (compile, first scan); the peak
     // fades (half-life about 20 s) so it shows recent spikes, not the all-time record.
-    // The average is per game tick: a run every 10 ticks (parked) spreads its cost over those ticks.
-    if (tick &gt; 10) {
-      double ms = Runtime.LastRunTimeMs;
-      int k = Math.Max(1, (int)Math.Round(Runtime.TimeSinceLastRun.TotalMilliseconds * 0.06));
-      double keep = Math.Pow(0.995, k);
-      avgMs = avgMs * keep + ms / k * (1 - keep);
-      maxMs = Math.Max(ms, maxMs * Math.Pow(0.9995, k)); }
+    // The average is per game tick: a run every 10 ticks (parked) spreads its cost over those ticks, and of the
+    // four runs of a cycle that do nothing one is measured for all.
     tick++;
-    long phase = tick % CYCLE;
-    if (!idle &amp;&amp; phase == CYCLE - 1) { Snapshot(); return; }
-    if (!idle &amp;&amp; phase != 0) return;
-    if (rescan) { rescan = false; Setup(); }
+    if (!idle) {
+      long phase = tick % CYCLE;
+      if (phase == 2) { if (state != "") Status(); return; }   // the readout is made between two control runs
+      if (phase == 3) return;
+      double ms = Runtime.LastRunTimeMs;
+      if (phase == 1) { cycleMs = ms; if (tick &gt; 10) maxMs = Math.Max(ms, maxMs * FADE); return; }
+      if (phase == 4) { cycleMs += 4 * ms; return; }
+      if (phase == 5) { Snapshot(); return; }
+      if (tick &gt; 10) avgMs = avgMs * KEEP + (cycleMs + ms) / CYCLE * (1 - KEEP); }
+    else if (tick &gt; 10) {
+      double ms = Runtime.LastRunTimeMs;
+      avgMs = avgMs * KEEP10 + ms * 0.1 * (1 - KEEP10); maxMs = Math.Max(ms, maxMs * FADE10); }
+    if (rescan) { rescan = false; Setup(); return; }   // on a run of its own, to keep every run short
     Control();
+    if (idle &amp;&amp; state != "") Status();
   } catch (Exception e) { statusText = "Error: " + e.Message; Echo(statusText); }
 }
 
 // The driver: a seat giving movement input, else the main cockpit, else the last driver, else any.
 IMyShipController PickSeat() {
+  // The driver at the controls keeps them; the other seats are looked at once a second.
+  if (slowIn &gt; 1 &amp;&amp; ctrl != null &amp;&amp; ctrl.IsUnderControl) {
+    move = ctrl.MoveIndicator;
+    if (move.LengthSquared() &gt; 1e-4) return ctrl; }
   IMyShipController main = null, any = null;
   foreach (var s in seats) {
     if (!s.IsFunctional || !s.IsUnderControl) continue;
@@ -6721,27 +6852,40 @@ IMyShipController PickSeat() {
   return any;
 }
 
+// A vector fixed on each wheel, in its suspension's frame (X = Right, Z = Backward), flattened onto the plane of
+// rotation (the axle is the suspension's Up). One tick later the control run sees how far it has turned.
 void Snapshot() {
   if (ctrl == null || geoCtrl != ctrl) return;
+  var hm = hull.WorldMatrix; Turn(ref hm);
   foreach (var w in wheels) {
-    if (w.S.Closed || !w.S.Propulsion || !w.S.IsAttached || w.S.Top == null) { w.HavePrev = false; continue; }
-    w.Prev = WheelVector(w); w.HavePrev = true; }
+    if (!w.Driven || w.Top == null) { w.HavePrev = false; continue; }
+    var tm = w.Top.WorldMatrix; var v = w.UseRight ? tm.Right : tm.Forward;
+    w.PrevX = Vector3D.Dot(v, w.F.Right); w.PrevZ = Vector3D.Dot(v, w.F.Back); w.HavePrev = true; }
 }
 
 void Control() {
   var seat = PickSeat();
+  if (--slowIn &lt;= 0) {
+    slowIn = SLOW;
+    if (seat != null) {
+      gravity = seat.GetNaturalGravity().Length();
+      var hw = hull.WorldMatrix;
+      comPlace = Vector3D.TransformNormal(seat.CenterOfMass - hw.Translation, MatrixD.Transpose(hw));
+      if (seat.CubeGrid != hull) rescan = true; } }
   if (seat == null) {
     if (wasActive) Release();
     wasActive = false; idleSteps = 0;
     SetIdle(true, UpdateFrequency.Update10);   // check the seats 6 times a second
-    Status("No driver"); return; }
+    Say("No driver"); return; }
   if (seat != ctrl) { ctrl = seat; }
-  if (geoCtrl != ctrl) Geometry();
+  if (geoCtrl != ctrl) { Geometry(); return; }   // on runs of its own too: driving starts a few tenths of a second after sitting down
 
   var vel = ctrl.GetShipVelocities();
-  var m = ctrl.WorldMatrix;
-  var com = ctrl.CenterOfMass;
-  var move = ctrl.MoveIndicator;
+  var hm = hull.WorldMatrix;
+  Vector3D right_, up_, forward_;      // the seat's axes in the world
+  Vector3D.TransformNormal(ref seatRight, ref hm, out right_); Vector3D.TransformNormal(ref seatUp, ref hm, out up_);
+  Vector3D.TransformNormal(ref seatBack, ref hm, out forward_); forward_ = -forward_;
+  move = ctrl.MoveIndicator;
   double speed = vel.LinearVelocity.Length();
   bool turning = Math.Abs(move.X) &gt; 1e-3;
   double fwd = -Math.Sign(move.Z), turn = Math.Sign(move.X);
@@ -6751,25 +6895,26 @@ void Control() {
   if (!active) {
     if (wasActive) Release();
     idleSteps++;
-    double e; if (ctrl.TryGetPlanetElevation(MyPlanetElevation.Surface, out e) &amp;&amp; speed &lt; 0.3) {
+    // Finding the ground's height is slow: only while the ride height is still to be recorded.
+    double e; if (double.IsNaN(rideBase) &amp;&amp; speed &lt; 0.3 &amp;&amp; ctrl.TryGetPlanetElevation(MyPlanetElevation.Surface, out e)) {
       parkSum += e; parkN++;
-      if (double.IsNaN(rideBase) &amp;&amp; parkN &gt;= 10) { rideBase = parkSum / parkN; Save(); } }
+      if (parkN &gt;= 10) { rideBase = parkSum / parkN; Save(); } }
     if (idleSteps &gt; 30) SetIdle(true, UpdateFrequency.Update10);
     wasActive = false;
     if (idleSteps % 60 == 0) Setup();   // about every 10 s while parked
-    Status("Parked");
+    Say("Parked");
     return; }
   idleSteps = 0; parkSum = 0; parkN = 0; wasActive = true;
-  if (idle) { SetIdle(false, UpdateFrequency.Update1); foreach (var w in wheels) w.HavePrev = false; }
+  if (idle) { SetIdle(false, UpdateFrequency.Update1); foreach (var w in wheels) { w.HavePrev = false; Refresh(w); } }
 
   // Skid steering by turn rate. Yaw is measured about the seat's Up (negative = nose turning right).
   // A/D ask for the set turn rate, moving or pivoting; W/S alone hold the heading they started on.
   // The side split c &gt; 0 puts the left side ahead of the right side (nose right).
-  double yawRate = Vector3D.Dot(vel.AngularVelocity, m.Up);
+  double yawRate = Vector3D.Dot(vel.AngularVelocity, up_);
   if (turning != wasTurning) { steerI = 0; holdValid = false; wasTurning = turning; }
   // A/D alone never drives the tank forward: the sides only work against each other. Nearly
   // stopped that is a full-power pivot; rolling it is a turn at the set (speed-capped) rate.
-  double vFwd = Math.Abs(Vector3D.Dot(vel.LinearVelocity, m.Forward));
+  double vFwd = Math.Abs(Vector3D.Dot(vel.LinearVelocity, forward_));
   bool pivoting = turning &amp;&amp; fwd == 0 &amp;&amp; vFwd &lt; PIVOT_MAX_SPEED;
   bool fullPivot = pivoting &amp;&amp; pivotRateDeg &lt;= 0;
   turnTime = turning ? turnTime + CYCLE / 60.0 : 0;
@@ -6785,12 +6930,12 @@ void Control() {
     yawTarget = -dir * MathHelper.ToRadians(full); }
   else if (fwd != 0 &amp;&amp; straightHold) {
     // Take the heading once the last turn has stopped, then steer back to it.
-    if (!holdValid &amp;&amp; Math.Abs(yawRate) &lt; 0.03) { holdFwd = m.Forward; holdValid = true; }
-    yawTarget = holdValid ? -HEADING_GAIN * Math.Atan2(Vector3D.Dot(Vector3D.Cross(holdFwd, m.Forward), m.Up), Vector3D.Dot(holdFwd, m.Forward)) : 0; }
+    if (!holdValid &amp;&amp; Math.Abs(yawRate) &lt; 0.03) { holdFwd = forward_; holdValid = true; }
+    yawTarget = holdValid ? -HEADING_GAIN * Math.Atan2(Vector3D.Dot(Vector3D.Cross(holdFwd, forward_), up_), Vector3D.Dot(holdFwd, forward_)) : 0; }
   else { yawTarget = 0; holdValid = false; }
   double c = 0;
   if (fullPivot) { c = 2 * turn; steerI = 0; }   // both sides full power, opposite ways
-  else if ((turning || fwd != 0) &amp;&amp; !ctrl.HandBrake) {
+  else if ((turning || fwd != 0) &amp;&amp; (speed &gt; 3 || !ctrl.HandBrake)) {   // the handbrake only holds a tank that has slowed down
     double err = yawRate - yawTarget;
     double cMax = turning ? 2 : STRAIGHT_MAX;   // turning: up to 2, so the inner side can reverse
     double raw = steerGain * STEER_P * err + steerI;
@@ -6818,41 +6963,48 @@ void Control() {
   turnRatio = turning ? 1 : Math.Max(0, turnRatio - rampStep);
 
   bool straight = !turning &amp;&amp; fwd != 0 &amp;&amp; speed &gt; 3;
-  bool learn = !turning &amp;&amp; fwd != 0 &amp;&amp; speed &gt; 1 &amp;&amp; radiusSetting &lt;= 0;
-  foreach (var kv in ratios) kv.Value.Clear();
+  bool learn = !turning &amp;&amp; fwd != 0 &amp;&amp; speed &gt; 1 &amp;&amp; radiusSetting &lt;= 0 &amp;&amp; steps % LEARN == 0;
+  if (learn) foreach (var k in kinds) k.Ratios.Clear();
+
+  // Five wheels a second have their settings looked at again, in turns.
+  if (steps % 2 == 0 &amp;&amp; wheels.Count &gt; 0) {
+    if (++turnOf &gt;= wheels.Count) turnOf = 0;
+    Refresh(wheels[turnOf]); }
+
+  // Ground speed under a wheel: (v + w x (place - com)) . forward, with everything that is the same for all wheels
+  // worked out once.
+  Vector3D linear = vel.LinearVelocity, angular = vel.AngularVelocity, lever, leverHull;
+  Vector3D.Cross(ref forward_, ref angular, out lever);
+  leverHull = new Vector3D(Vector3D.Dot(lever, hm.Right), Vector3D.Dot(lever, hm.Up), Vector3D.Dot(lever, hm.Backward));
+  double vCom = Vector3D.Dot(linear, forward_), vBase = vCom - Vector3D.Dot(comPlace, leverHull);
+  Turn(ref hm);
+  double slip = allowedSlip / 100.0;
 
   foreach (var w in wheels) {
-    var s = w.S;
-    if (s.Closed) { rescan = true; continue; }
-    if (!s.IsAttached || s.Top == null) continue;
-    if (w.Type == null) { geoCtrl = null; continue; }
-    double turnF = adaptiveFriction ? w.Geo * turnFriction : turnFriction;
-    SetFriction(w, (float)(driveFriction + (turnF - driveFriction) * turnRatio));
-    if (s.Steering) s.Steering = false;   // skid steering: no vanilla wheel steering angles
-    w.Driven = s.Propulsion;
+    if (w.Top == null || w.K == null) continue;
+    if (turnRatio != w.LastRatio) {
+      w.LastRatio = turnRatio;
+      double turnF = adaptiveFriction ? w.Geo * turnFriction : turnFriction;
+      SetFriction(w, (float)(driveFriction + (turnF - driveFriction) * turnRatio)); }
     if (!w.Driven) continue;
-    if (s.InvertPropulsion) s.InvertPropulsion = false;   // the script handles each wheel's direction
 
     double u = w.Left ? left : right;
     double d = Math.Sign(u);
-    var pos = s.GetPosition();
-    var vAt = vel.LinearVelocity + Vector3D.Cross(vel.AngularVelocity, pos - com);
-    double vF = Vector3D.Dot(vAt, m.Forward);
+    double vF = w.OnHull ? vBase + Vector3D.Dot(w.Place, leverHull) : vBase + Vector3D.Dot(w.S.GetPosition() - hm.Translation, lever);
 
     // Spin over the last tick, forward-rolling positive.
     bool spin = false;
     if (w.HavePrev) {
-      var cur = WheelVector(w);
-      double cy = w.Prev.Z * cur.X - w.Prev.X * cur.Z;
-      double dot = Vector3D.Dot(w.Prev, cur);
-      if (w.Prev.LengthSquared() &gt; 1e-6 &amp;&amp; cur.LengthSquared() &gt; 1e-6) {
-        w.Omega = w.Sign * Math.Atan2(cy, dot) / DT; spin = true; } }
+      var tm = w.Top.WorldMatrix; var v = w.UseRight ? tm.Right : tm.Forward;
+      double x = Vector3D.Dot(v, w.F.Right), z = Vector3D.Dot(v, w.F.Back);
+      if (w.PrevX * w.PrevX + w.PrevZ * w.PrevZ &gt; 1e-6 &amp;&amp; x * x + z * z &gt; 1e-6) {
+        w.Omega = w.Sign * Math.Atan2(w.PrevZ * x - w.PrevX * z, w.PrevX * x + w.PrevZ * z) / DT; spin = true; } }
     w.HavePrev = false;
 
-    double R = radiusSetting &gt; 0 ? radiusSetting : radius[w.Type];
+    double R = radiusSetting &gt; 0 ? radiusSetting : w.K.R;
     if (spin &amp;&amp; d != 0) {
       double excess = d * (w.Omega * R - vF);
-      if (tractionControl &amp;&amp; excess &gt; Math.Max(allowedSlip / 100.0 * Math.Abs(vF), MIN_EXCESS))
+      if (tractionControl &amp;&amp; excess &gt; Math.Max(slip * Math.Abs(vF), MIN_EXCESS))
         w.Gain = Math.Max(GAIN_MIN, w.Gain * GAIN_CUT);
       else w.Gain = Math.Min(1, w.Gain + GAIN_RECOVER);
       // Rim running backwards against the ground for a second while driving straight from slow:
@@ -6864,31 +7016,29 @@ void Control() {
       // airborne wheel is left out on its own instead of skewing the rest).
       if (learn &amp;&amp; w.Omega * d &gt; 1) {
         double ratio = vF / w.Omega;
-        if (ratio &gt; 0.5 * R &amp;&amp; ratio &lt; 2 * R) {
-          List&lt;double&gt; list;
-          if (!ratios.TryGetValue(w.Type, out list)) ratios[w.Type] = list = new List&lt;double&gt;();
-          list.Add(ratio); } }
+        if (ratio &gt; 0.5 * R &amp;&amp; ratio &lt; 2 * R) w.K.Ratios.Add(ratio); }
     }
     else if (d == 0) w.Gain = 1;
     if (straight) { w.GainSum += w.Gain; w.GainN++; }
 
-    SetOverride(w, (float)(w.CmdSign * u * (tractionControl ? w.Gain : 1) * s.Power * 0.01));
+    // Small changes stay unwritten (SetOverride looks at the rest).
+    float power = (float)(w.CmdSign * u * (tractionControl ? w.Gain : 1) * w.Power), change = power - w.LastOverride;
+    if (!(change &gt; -0.01f &amp;&amp; change &lt; 0.01f &amp;&amp; power != 0)) SetOverride(w, power);
   }
 
   // Learn the rolling radius per wheel type from its least-slipping wheels: the upper quartile of
   // the plausible ratios (slipping wheels read low), eased in slowly; saved with the world.
-  foreach (var kv in ratios) {
-    var list = kv.Value;
+  if (learn) foreach (var k in kinds) {
+    var list = k.Ratios;
     if (list.Count &lt; 2) continue;
     list.Sort();
     double q = list[(list.Count * 3) / 4];
-    radius[kv.Key] = radius[kv.Key] + 0.05 * (q - radius[kv.Key]);
-    }
+    k.R += LEARN_SHARE * (q - k.R); }
 
   Gyros(turning);
-  AntiRoll(vel, m);
+  AntiRoll(Vector3D.Dot(Vector3D.Cross(angular, linear), right_));
   if (loadBalancing) LoadBalance(straight &amp;&amp; !rollActive);
-  Status(turning ? "Turning" : fwd != 0 ? "Driving" : "Coasting");
+  Say(turning ? "Turning" : fwd != 0 ? "Driving" : "Coasting");
 }
 
 // Gyros stay on override all the time, as in Whip's script: an override ignores the seat's mouse
@@ -6897,17 +7047,26 @@ void Control() {
 // damping (0% = no effect). Gyro yaw override: positive = nose right.
 void Gyros(bool turning) {
   if (gyros.Count == 0) return;
-  double yaw = ctrl == null ? 0 : -yawTarget;
-  var world = yaw == 0 ? Vector3D.Zero : Vector3D.TransformNormal(new Vector3D(0, yaw, 0), ctrl.WorldMatrix);
+  double yaw = -yawTarget;
   float power = (float)((turning ? gyroTurnPower : gyroDrivePower) * 0.01);
+  if (steps % 10 == 5) { if (++gyroOf &gt;= gyros.Count) gyroOf = 0; if (!gyros[gyroOf].G.Closed) ReadGyro(gyros[gyroOf]); }
   foreach (var g in gyros) {
-    if (g.Closed) { rescan = true; continue; }
-    var l = Vector3D.TransformNormal(world, MatrixD.Transpose(g.WorldMatrix));
-    if (Math.Abs(g.Pitch - l.X) &gt; 1e-3) g.Pitch = (float)l.X;
-    if (Math.Abs(g.Yaw - l.Y) &gt; 1e-3) g.Yaw = (float)l.Y;
-    if (Math.Abs(g.Roll - l.Z) &gt; 1e-3) g.Roll = (float)l.Z;
-    if (Math.Abs(g.GyroPower - power) &gt; 1e-3f) g.GyroPower = power;
-    if (!g.GyroOverride) g.GyroOverride = true; }
+    double x = yaw * g.Up.X, y = yaw * g.Up.Y, z = yaw * g.Up.Z;
+    bool p = Math.Abs(g.Pitch - x) &gt; 1e-3, q = Math.Abs(g.Yaw - y) &gt; 1e-3, s = Math.Abs(g.Roll - z) &gt; 1e-3, f = Math.Abs(g.Power - power) &gt; 1e-3f;
+    if (!p &amp;&amp; !q &amp;&amp; !s &amp;&amp; !f &amp;&amp; g.On) continue;
+    var b = g.G;
+    if (b.Closed) { rescan = true; continue; }
+    if (p) b.Pitch = g.Pitch = (float)x;
+    if (q) b.Yaw = g.Yaw = (float)y;
+    if (s) b.Roll = g.Roll = (float)z;
+    if (f) b.GyroPower = g.Power = power;
+    if (!g.On) b.GyroOverride = g.On = true; }
+}
+
+Gyro ReadGyro(Gyro g) {
+  var b = g.G;
+  g.Pitch = b.Pitch; g.Yaw = b.Yaw; g.Roll = b.Roll; g.Power = b.GyroPower; g.On = b.GyroOverride;
+  return g;
 }
 
 // Anti-roll bar: in a turn the sideways pull moves weight from the inner wheels to the outer ones.
@@ -6915,25 +7074,25 @@ void Gyros(bool turning) {
 // stays level. Load moved = sideways pull / gravity x (centre-of-mass height / half the track width);
 // 100% takes that ratio as 1. Stiffness is (Strength/100) squared (decompiled MyMotorSuspension,
 // 2026-10-24), so Strength scales with the square root. Load balancing waits while this is active.
-void AntiRoll(MyShipVelocities vel, MatrixD m) {
-  double share = 0, aLat = 0;
-  double g = ctrl.GetNaturalGravity().Length();
-  if (rollStiffPct &gt; 0 &amp;&amp; g &gt; 0.1) {
-    aLat = Vector3D.Dot(Vector3D.Cross(vel.AngularVelocity, vel.LinearVelocity), m.Right);
-    share = MathHelper.Clamp(rollStiffPct / 100.0 * Math.Abs(aLat) / g, 0, 0.8);
+void AntiRoll(double aLat) {
+  double share = 0;
+  if (rollStiffPct &gt; 0 &amp;&amp; gravity &gt; 0.1) {
+    share = MathHelper.Clamp(rollStiffPct / 100.0 * Math.Abs(aLat) / gravity, 0, 0.8);
     if (share &lt; 0.03) share = 0; }
+  if (share == 0) {
+    if (rollActive) foreach (var w in wheels) RollRestore(w);
+    rollActive = false;
+    return; }
   // Centripetal acceleration to the right means a right turn, so the left wheels are on the outside.
   bool leftOuter = aLat &gt; 0;
-  rollActive = false;
+  double outer = Math.Sqrt(1 + share), inner = Math.Sqrt(1 - share);
   foreach (var w in wheels) {
-    var s = w.S;
-    if (s.Closed || !s.IsAttached) continue;
-    if (share == 0) { RollRestore(w); continue; }
-    if (float.IsNaN(w.RollBase)) w.RollBase = s.Strength;
-    float target = MathHelper.Clamp((float)(w.RollBase * Math.Sqrt(1 + (w.Left == leftOuter ? share : -share))), 1f, 100f);
+    if (w.Top == null) continue;
+    rollActive = true;
+    if (float.IsNaN(w.RollBase)) w.RollBase = w.Now = w.S.Strength;
+    float target = MathHelper.Clamp((float)(w.RollBase * (w.Left == leftOuter ? outer : inner)), 1f, 100f);
     // Every Strength change is synced over the network, so small changes are left unwritten.
-    if (Math.Abs(target - s.Strength) &gt;= Math.Max(0.2f, 0.02f * s.Strength)) s.Strength = target;
-    rollActive = true; }
+    if (Math.Abs(target - w.Now) &gt;= Math.Max(0.2f, 0.02f * w.Now) &amp;&amp; !w.S.Closed) w.S.Strength = w.Now = target; }
 }
 
 void RollRestore(Wheel w) {
@@ -6953,7 +7112,9 @@ void LoadBalance(bool straight) {
     lbWasStraight = false;
     return; }
   lbWasStraight = true;
-  double e; if (ctrl.TryGetPlanetElevation(MyPlanetElevation.Surface, out e)) { elevSum += e; elevN++; }
+  // The hull's drop only counts from the third second of the same slipping on, and finding the ground's height is
+  // slow: measured from the second before that, twice a second.
+  double e; if (lbStreak &gt;= 2 &amp;&amp; lbSteps % 5 == 2 &amp;&amp; !double.IsNaN(rideBase) &amp;&amp; ctrl.TryGetPlanetElevation(MyPlanetElevation.Surface, out e)) { elevSum += e; elevN++; }
   if (++lbSteps &lt; 10) return;
   lbSteps = 0;
   light.Clear(); loaded.Clear();
@@ -6990,6 +7151,7 @@ void LoadBalance(bool straight) {
 }
 
 int Nudge(Wheel w, float step) {
+  if (w.S == null) return 0;
   float cur = w.S.Strength, next = MathHelper.Clamp(cur + step, lbMinStrength, lbMaxStrength);
   if (Math.Abs(next - cur) &lt; 0.01f) return 0;
   w.S.Strength = next; return 1;
@@ -6999,16 +7161,18 @@ void SetOverride(Wheel w, float v) {
   // Skip tiny changes, but always write an exact 0: a wheel left on a small override loses its
   // rolling friction.
   if (!float.IsNaN(w.LastOverride) &amp;&amp; Math.Abs(v - w.LastOverride) &lt; 0.01f &amp;&amp; (v != 0 || w.LastOverride == 0)) return;
+  if (w.S.Closed) { rescan = true; return; }
   w.S.PropulsionOverride = v; w.LastOverride = v;
 }
 
 void SetFriction(Wheel w, float v) {
   if (!float.IsNaN(w.LastFriction) &amp;&amp; Math.Abs(v - w.LastFriction) &lt; 0.5f) return;
+  if (w.S.Closed) { rescan = true; return; }
   w.S.Friction = v; w.LastFriction = v;
 }
 
 void Release() {
-  foreach (var w in wheels) { if (w.Driven || w.S.PropulsionOverride != 0) SetOverride(w, 0); w.Gain = 1; RollRestore(w); }
+  foreach (var w in wheels) { if (w.Driven || !w.S.Closed &amp;&amp; w.S.PropulsionOverride != 0) SetOverride(w, 0); w.Gain = 1; RollRestore(w); }
   rollActive = false; yawTarget = 0;
   Gyros(false);
 }
@@ -7027,19 +7191,21 @@ void Reset() {
   statusText = "Reset: strengths restored, radius and ride height forgotten.\nPark on level ground to record the ride height.";
 }
 
-void Status(string state) {
-  if (steps++ % 10 != 0) return;
+// Once in 10 control runs the readout is made anew.
+void Say(string now) { if (steps++ % 10 == 0) state = now; }
+
+void Status() {
   echo.Clear();
   echo.Append("WitM Tank Drive v").Append(VERSION).Append(" (").Append(DATE).Append(")\n");
   echo.Append(state).Append(" | ").Append(wheels.Count).Append(" wheels, ").Append(gyros.Count).Append(" gyros\n");
   if (ctrl != null) echo.Append("Seat: ").Append(ctrl.CustomName).Append('\n');
   echo.Append("Ride height: ").Append(double.IsNaN(rideBase) ? "not recorded (park on level ground)" : rideBase.ToString("0.00") + " m").Append('\n');
-  foreach (var kv in radius) echo.Append("Radius ").Append(kv.Key).Append(": ").Append(kv.Value.ToString("0.000")).Append(" m\n");
+  foreach (var kv in radius) echo.Append("Radius ").Append(kv.Key).Append(": ").Append(kv.Value.R.ToString("0.000")).Append(" m\n");
   int cut = 0; foreach (var w in wheels) if (w.Driven &amp;&amp; w.Gain &lt; 0.95) cut++;
   echo.Append("Traction: ").Append(tractionControl ? cut + " wheels held back" : "off").Append('\n');
   echo.Append("Load balancing: ").Append(loadBalancing ? lbLast : "off").Append('\n');
   echo.Append("Runtime per tick: avg ").Append(avgMs.ToString("0.0000")).Append(" ms, recent peak ").Append(maxMs.ToString("0.000")).Append(" ms\n");
-  statusText = echo.ToString();
+  statusText = echo.ToString(); state = "";
 }
 </Program>
               <Storage />
