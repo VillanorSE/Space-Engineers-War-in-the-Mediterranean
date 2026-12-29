@@ -47,6 +47,7 @@ namespace WW2WitM.Supply
             public string Group;
             public Vector3D BowLocal;
             public readonly List<Vector3D> Route = new List<Vector3D>();
+            public int Next = -1;           // the waypoint MES steers for
             public int Phase;
             public HelmMode Mode;
             public Vector3D Course;
@@ -63,7 +64,7 @@ namespace WW2WitM.Supply
             public Vector3D Velocity;
         }
 
-        private static readonly double[] Turns = { 0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90 };
+        private static readonly double[] Turns = { 0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 85, -85 }; // past 90 MES cuts the engines
 
         private static GoloHelm instance;
         private readonly Dictionary<long, Ship> ships = new Dictionary<long, Ship>();
@@ -248,8 +249,8 @@ namespace WW2WitM.Supply
                 return;
             }
             toLast = Math.Max(toLast, Vector3D.Distance(last, center) - 100);
-            var want = Flat(NextWaypoint(ship.Route, ship.Remote.GetPosition()) - center, up);
             var bow = Bow(ship, up);
+            var want = Flat(ship.Route[Next(ship, bow, center, up)] - center, up);
             if (want.LengthSquared() < 1 || bow == Vector3D.Zero)
                 return;
             want.Normalize();
@@ -269,6 +270,14 @@ namespace WW2WitM.Supply
             bool ahead = Clear(ship, center, want, up, planet, halfLength, reach, need);
             if (ahead && ship.Mode == HelmMode.Mes && Vector3D.Dot(bow, want) < 0.87)
                 ahead = Clear(ship, center, bow, up, planet, halfLength, Math.Min(reach, halfLength + 200), need);
+            // Having turned for a ship that is still coming, keep the turn until she is past. If both turned back as soon as
+            // the other gave way, they would meet after all.
+            if (ahead && ship.Mode == HelmMode.Steering && ship.LastSide != 0 && ShipComing(ship, center, want, up)
+                && Clear(ship, center, ship.Course, up, planet, halfLength, reach, need))
+            {
+                ship.ClearChecks = 0;
+                return;
+            }
             if (ahead)
             {
                 if (ship.Mode == HelmMode.Mes)
@@ -315,8 +324,33 @@ namespace WW2WitM.Supply
                 ship.LastSide = side;
         }
 
-        // The nearest leg decides, so this needs no memory and survives a reload.
-        public static Vector3D NextWaypoint(List<Vector3D> route, Vector3D position)
+        // While MES steers, the waypoint dead ahead is the one it steers for. While this steers, a waypoint counts as
+        // reached where MES counts it (212 m), so both move on together.
+        private static int Next(Ship ship, Vector3D bow, Vector3D center, Vector3D up)
+        {
+            var route = ship.Route;
+            if (ship.Mode == HelmMode.Mes)
+            {
+                double best = 0.985; // 10 degrees
+                for (int i = 0; i < route.Count; i++)
+                {
+                    var way = Flat(route[i] - center, up);
+                    double ahead = way.LengthSquared() < 1 ? 0 : Vector3D.Dot(Vector3D.Normalize(way), bow);
+                    if (ahead <= best)
+                        continue;
+                    best = ahead;
+                    ship.Next = i;
+                }
+            }
+            if (ship.Next < 0)
+                ship.Next = NearestLeg(route, ship.Remote.GetPosition());
+            while (ship.Next < route.Count - 1 && Vector3D.Distance(route[ship.Next], ship.Remote.GetPosition()) < 215)
+                ship.Next++;
+            return ship.Next;
+        }
+
+        // First guess, for a ship met in the middle of a turn: the end of the nearest leg.
+        private static int NearestLeg(List<Vector3D> route, Vector3D position)
         {
             int next = 0;
             double best = double.MaxValue;
@@ -335,9 +369,7 @@ namespace WW2WitM.Supply
                     next = t <= 0 && i == 1 ? 0 : i;
                 }
             }
-            while (next < route.Count - 1 && Vector3D.Distance(route[next], position) < 215)
-                next++;
-            return route[next];
+            return next;
         }
 
         private void FindObstacles(Ship ship, Vector3D center, Vector3D up)
@@ -372,6 +404,20 @@ namespace WW2WitM.Supply
             foreach (var o in obstacles)
                 if (ships.ContainsKey(o.Grid.EntityId) && o.Velocity.Length() < 2 && Flat(o.Grid.WorldAABB.Center - berth, up).Length() < ArrivalRange)
                     return true;
+            return false;
+        }
+
+        private bool ShipComing(Ship ship, Vector3D center, Vector3D want, Vector3D up)
+        {
+            double speed = Math.Max(10, Flat(ship.Grid.Physics.LinearVelocity, up).Length());
+            foreach (var o in obstacles)
+            {
+                if (o.Grid.IsStatic || o.Velocity.Length() < 2)
+                    continue;
+                var to = Vector3D.Normalize(Flat(o.Box.Center - center, up));
+                if (Vector3D.Dot(to, want) > 0.5 && Vector3D.Dot(want * speed - o.Velocity, to) > 3)
+                    return true;
+            }
             return false;
         }
 
