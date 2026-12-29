@@ -66,6 +66,7 @@ namespace WW2WitM.WarMenu
         [ProtoMember(5)] public int Km;
         [ProtoMember(6)] public string Time = "";
         [ProtoMember(7)] public string Job = "";
+        [ProtoMember(8)] public string Full = "";   // the Contract block's text; "" from an older Encounters mod
     }
 
     [ProtoContract]

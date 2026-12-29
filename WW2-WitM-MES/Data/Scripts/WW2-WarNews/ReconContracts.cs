@@ -1206,7 +1206,7 @@ namespace WW2WitM.Supply
             foreach (var r in State.Recons)
             {
                 if (r.Player == identity)
-                    mine.Add(new ContractRow { Order = 1, Type = "Recon", Number = r.Number, Pay = r.Pay, Job = DescribeRecon(r),
+                    mine.Add(new ContractRow { Order = 1, Type = "Recon", Number = r.Number, Pay = r.Pay, Job = DescribeRecon(r), Full = BriefRecon(r),
                         Time = Math.Max(0, (int)((r.AcceptedSeconds + ReconMinutes * 60 - now) / 60)) + " min" });
                 var block = Block(r.Site);
                 if (r.Player != 0 || r.Side != side || block == null)
@@ -1216,7 +1216,7 @@ namespace WW2WitM.Supply
                     Log("recon " + r.Number + " (" + r.Type + ") has no distance: place '" + r.Place + "', target site '" + r.TargetSite + "'");
                 rows.Add(new ContractRow { Order = 1, Type = "Recon", Number = r.Number, Pay = r.Pay,
                     Distance = away,
-                    Job = DescribeRecon(r) + ", issued by " + CargoGoods.SiteName(r.Site) + ", " + ReconMinutes + " min" });
+                    Job = DescribeRecon(r) + ", issued by " + CargoGoods.SiteName(r.Site) + ", " + ReconMinutes + " min", Full = BriefRecon(r) });
             }
         }
     }

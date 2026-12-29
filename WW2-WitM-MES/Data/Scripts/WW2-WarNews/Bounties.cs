@@ -701,14 +701,14 @@ namespace WW2WitM.Supply
             foreach (var b in State.Bounties)
             {
                 if (b.Player == identity)
-                    mine.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay, Job = Order(b),
+                    mine.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay, Job = Order(b), Full = Brief(b),
                         Time = Math.Max(0, (int)((b.AcceptedSeconds + BountyMinutes * 60 - now) / 60)) + " min" });
                 var block = Block(b.Site);
                 if (b.Player != 0 || b.Side != side || block == null)
                     continue;
                 rows.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay,
                     Distance = WarNewsPlaces.DistanceTo(b.Place, from),
-                    Job = Order(b) + ", issued by " + CargoGoods.SiteName(b.Site) + ", " + BountyMinutes + " min" });
+                    Job = Order(b) + ", issued by " + CargoGoods.SiteName(b.Site) + ", " + BountyMinutes + " min", Full = Brief(b) });
             }
         }
 

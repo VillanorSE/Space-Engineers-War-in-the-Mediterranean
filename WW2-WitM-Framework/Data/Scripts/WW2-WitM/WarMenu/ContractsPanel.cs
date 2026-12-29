@@ -45,7 +45,10 @@ namespace WW2WitM.WarMenu
         private DateTime noticeAt = DateTime.MinValue, askedAt = DateTime.MinValue;
         private float textScale, widthsScale;
         // Set in OnDraw, read when the mouse is used (pixels).
-        private RectangleF listRect, acceptRect, closeRect;
+        private RectangleF listRect, detailRect, acceptRect, closeRect;
+        // The text under the list: the contract it shows, and how far it is scrolled (pixels).
+        private int detailNumber = -1;
+        private float detailScroll, detailMax, detailLine;
         private float rowHeight;
         private bool loaded;
         // Shown above the list while the player has no side; "" otherwise.
@@ -57,6 +60,7 @@ namespace WW2WitM.WarMenu
             items.Clear();
             selected = -1;
             scroll = 0;
+            detailNumber = -1;
             notice = SideNotice = "";
             askedAt = DateTime.MinValue;
         }
@@ -116,6 +120,8 @@ namespace WW2WitM.WarMenu
             int notches = input.DeltaMouseScrollWheelValue() / 120;
             if (notches != 0 && Inside(listRect, mouse))
                 scroll = MathHelper.Clamp(scroll - notches * rowHeight * 2, 0, Math.Max(0, listHeight - viewHeight));
+            else if (notches != 0 && Inside(detailRect, mouse))
+                detailScroll = MathHelper.Clamp(detailScroll - notches * detailLine * 2, 0, detailMax);
             if (!input.IsNewLeftMousePressed())
                 return false;
             if (Inside(closeRect, mouse))
@@ -166,7 +172,7 @@ namespace WW2WitM.WarMenu
             float lineH = Math.Max(8f, MyScreenSpaceText.MeasurePixels(Font, new StringBuilder("Ag"), textScale).Y);
             rowHeight = (float)Math.Round(lineH * 1.7f);
             float edge = (float)Math.Round(rowHeight * 0.35f), line = Math.Max(2f, (float)Math.Round(rowHeight * 0.07f));
-            float detail = lineH * 4.6f, footer = rowHeight * 1.7f;
+            float detail = lineH * 8.4f, footer = rowHeight * 1.7f;
             float innerW = area.Width - 2 * edge;
             Box(new Vector2(area.X, area.Y), new Vector2(area.Width, area.Height), Navy * alpha);
 
@@ -284,8 +290,9 @@ namespace WW2WitM.WarMenu
             // Details of the row under the mouse, or of the chosen one.
             var shown = hover ?? Selected();
             var dAt = new Vector2(listRect.X, listRect.Y + listH + line);
+            detailRect = new RectangleF(dAt.X, dAt.Y, innerW, detail - line);
             Box(dAt, new Vector2(innerW, detail - line), Ink * alpha);
-            DrawDetail(shown, dAt + new Vector2(pad, pad * 0.5f), innerW - 2 * pad, lineH, alpha);
+            DrawDetail(shown, dAt + new Vector2(pad, pad * 0.5f), innerW - 2 * pad, detail - line - pad, lineH, scrollBar, alpha);
 
             // Footer: Close, the notice, Accept.
             var fAt = new Vector2(listRect.X, dAt.Y + detail - line + edge * 0.5f);
@@ -305,20 +312,53 @@ namespace WW2WitM.WarMenu
                 Text("Click a contract to choose it", new Vector2(closeRect.X + closeRect.Width + pad, fAt.Y + bh * 0.5f), textScale, Steel * (0.7f * alpha), MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
         }
 
-        private void DrawDetail(Item it, Vector2 at, float width, float lineH, float alpha)
+        // The heading stays; under it the summary and the Contract block's text, wrapped, scrolled with the wheel when too long.
+        private void DrawDetail(Item it, Vector2 at, float width, float height, float lineH, float scrollBar, float alpha)
         {
+            detailLine = lineH;
+            detailMax = 0;
+            var left = MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER;
             if (it == null)
             {
-                Text("Point at a contract to read all of it.", at + new Vector2(0, lineH * 0.5f), textScale, Steel * (0.7f * alpha), MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
+                Text("Point at a contract to read all of it.", at + new Vector2(0, lineH * 0.5f), textScale, Steel * (0.7f * alpha), left);
                 return;
             }
             var l = it.L;
+            if (detailNumber != l.Number)
+            {
+                detailNumber = l.Number;
+                detailScroll = 0;
+            }
             string head = "No. " + l.Number + ", " + l.Type + ", " + Money(l.Pay)
                 + (it.Open ? (l.Km >= 0 ? ", about " + l.Km + " km away" : "") : (l.Time.Length > 0 ? ", " + l.Time + " left" : ""));
-            Text(head, at + new Vector2(0, lineH * 0.5f), textScale, Amber * alpha, MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
-            var lines = Wrap(l.Job, width, 3);
-            for (int i = 0; i < lines.Count; i++)
-                Text(lines[i], at + new Vector2(0, lineH * (1.5f + i * 1.0f)), textScale, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
+            Text(head, at + new Vector2(0, lineH * 0.5f), textScale, Amber * alpha, left);
+
+            var top = at + new Vector2(0, lineH * 1.15f);
+            float room = height - lineH * 1.15f, textWidth = width - scrollBar;
+            var lines = Wrap(l.Job, textWidth, int.MaxValue);
+            int summary = lines.Count;
+            if (!string.IsNullOrEmpty(l.Full))
+                foreach (var paragraph in l.Full.Split('\n'))
+                    lines.AddRange(Wrap(paragraph, textWidth, int.MaxValue));
+            detailMax = Math.Max(0, lines.Count * lineH - room);
+            detailScroll = MathHelper.Clamp(detailScroll, 0, detailMax);
+
+            var clip = new Rectangle((int)top.X, (int)top.Y, (int)width, (int)room);
+            using (MyScreenSpace.UsingScissorRectanglePixels(clip))
+            {
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    float y = top.Y + i * lineH - detailScroll;
+                    if (y + lineH >= top.Y && y <= top.Y + room)
+                        Text(lines[i], new Vector2(top.X, y + lineH * 0.5f), textScale, (i < summary && lines.Count > summary ? Steel : Salt) * alpha, left);
+                }
+            }
+            if (detailMax > 0)
+            {
+                float barX = top.X + width - scrollBar * 0.4f, thumb = Math.Max(lineH, room * room / (lines.Count * lineH));
+                Box(new Vector2(barX, top.Y), new Vector2(scrollBar * 0.4f, room), Navy * alpha);
+                Box(new Vector2(barX, top.Y + (room - thumb) * (detailScroll / detailMax)), new Vector2(scrollBar * 0.4f, thumb), Steel * alpha);
+            }
         }
 
         private void Button(RectangleF r, string label, bool enabled, bool hot, float line, float alpha)

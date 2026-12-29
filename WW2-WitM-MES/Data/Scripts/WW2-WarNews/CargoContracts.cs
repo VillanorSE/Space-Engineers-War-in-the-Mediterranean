@@ -352,13 +352,19 @@ namespace WW2WitM.Supply
             var result = MyAPIGateway.ContractSystem.AddContract(new MyContractCustom(
                 MyDefinitionId.Parse("MyObjectBuilder_ContractTypeDefinition/" + ContractType), start.EntityId, 0, 0, DeliverMinutes,
                 Money(c.Pay) + ": " + CargoGoods.Describe(c) + " to " + where,
-                "Bring " + CargoGoods.Describe(c) + " to " + where + ". Pay on delivery: " + Money(c.Pay)
-                + ". Park at the site, then finish the contract at its Contract block or type /deliver in chat.",
+                BriefCargo(c),
                 Reputation, 0, end.EntityId));
             if (result.Success)
                 c.Copies.Add(new CargoCopy { Block = start.EntityId, GameId = result.ContractId });
             else
                 Log("the game refused a contract for " + c.Site);
+        }
+
+        // The contract's text in the Contract block; the /contracts window shows the same.
+        private static string BriefCargo(CargoContract c)
+        {
+            return "Bring " + CargoGoods.Describe(c) + " to " + CargoGoods.SiteName(c.Site) + ". Pay on delivery: " + Money(c.Pay)
+                + ". Park at the site, then finish the contract at its Contract block or type /deliver in chat.";
         }
 
         // ---------------- accepting ----------------
@@ -495,6 +501,7 @@ namespace WW2WitM.Supply
             public double Distance;
             public string Time = "";
             public string Job;
+            public string Full = "";   // the Contract block's text
         }
 
         // Distance: metres from the player to the drop-off; -1 when the place is not known before the contract is taken.
@@ -512,12 +519,12 @@ namespace WW2WitM.Supply
             foreach (var c in State.Contracts)
             {
                 if (c.Player == identity)
-                    mine.Add(new ContractRow { Order = 0, Type = "Cargo", Number = c.Number, Pay = c.Pay, Job = Goods(c) });
+                    mine.Add(new ContractRow { Order = 0, Type = "Cargo", Number = c.Number, Pay = c.Pay, Job = Goods(c), Full = BriefCargo(c) });
                 var block = Block(c.Site);
                 if (c.Player != 0 || c.Side != side || block == null)
                     continue;
                 rows.Add(new ContractRow { Order = 0, Type = "Cargo", Number = c.Number, Pay = c.Pay,
-                    Distance = Vector3D.Distance(from, block.GetPosition()), Job = Goods(c) });
+                    Distance = Vector3D.Distance(from, block.GetPosition()), Job = Goods(c), Full = BriefCargo(c) });
             }
             ListBounties(identity, side, from, mine, rows);
             ListRecons(identity, side, from, mine, rows);

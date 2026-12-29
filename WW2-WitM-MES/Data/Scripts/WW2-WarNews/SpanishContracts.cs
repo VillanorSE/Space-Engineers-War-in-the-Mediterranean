@@ -781,7 +781,7 @@ namespace WW2WitM.Supply
             foreach (var c in State.Spains)
             {
                 if (c.Player == identity)
-                    mine.Add(new ContractRow { Order = 3, Type = "Spain", Number = c.Number, Pay = c.Pay, Job = DescribeSpain(c),
+                    mine.Add(new ContractRow { Order = 3, Type = "Spain", Number = c.Number, Pay = c.Pay, Job = DescribeSpain(c), Full = BriefSpain(c),
                         Time = Math.Max(0, (int)((c.AcceptedSeconds + SpainMinutes(c.Kind) * 60 - now) / 60)) + " min" });
                 if (c.Player != 0 || c.Copies.Count == 0)
                     continue;
@@ -790,7 +790,7 @@ namespace WW2WitM.Supply
                 rows.Add(new ContractRow { Order = 3, Type = "Spain", Number = c.Number, Pay = SpainPay(c.BasePay, rep),
                     Distance = !IsMail(c.Kind) ? Vector3D.Distance(from, SpainSpot(c)) : pickup != null ? Vector3D.Distance(from, pickup.GetPosition()) : -1,
                     Job = DescribeSpain(c) + (IsMail(c.Kind) ? "" : ". Cut your way in and take the " + ItemName(c.Kind) + " from its cargo to Cartagena")
-                        + ". " + SpainMinutes(c.Kind) + " min, open to all" });
+                        + ". " + SpainMinutes(c.Kind) + " min, open to all", Full = BriefSpain(c) });
             }
         }
 
