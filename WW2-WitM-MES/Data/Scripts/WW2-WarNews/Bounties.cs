@@ -280,6 +280,8 @@ namespace WW2WitM.Supply
                 MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
                 if (!group.Contains(grid))
                     group.Add(grid);
+                if (PlayerHeld(group))
+                    continue;   // captured: it is the player's now
                 foreach (var g in group)
                     if (!g.MarkedForClose)
                         g.Close();

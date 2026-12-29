@@ -829,7 +829,7 @@ namespace WW2WitM.Supply
                 }
             if (holder == null)
             {
-                reply = "You don't have the " + ItemName(c.Kind) + ": it must be on you or in a vehicle you own at " + where + ".";
+                reply = "You don't have the " + ItemName(c.Kind) + ": it must be on you, in a vehicle you own, or in a faction vehicle you are in or beside, at " + where + ".";
                 return false;
             }
             holder.RemoveItemsOfType(1, id);

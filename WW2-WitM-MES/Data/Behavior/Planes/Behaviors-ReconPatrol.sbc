@@ -200,7 +200,7 @@
 			</Description>
 		</EntityComponent>
 
-<!-- Gray recon cooldown: the spawned plane sets it; an event clears it 20-30 minutes later. -->
+<!-- Gray recon cooldown: the spawned plane sets it; an event clears it 40-60 minutes later. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -241,8 +241,8 @@
 			[UseEvent:true]
 			[UniqueEvent:false]
 			[StartsReady:false]
-			[MinCooldownMs:1200000]
-			[MaxCooldownMs:1800000]
+			[MinCooldownMs:2400000]
+			[MaxCooldownMs:3600000]
 			[OnFailResetCooldown:true]
 			[ConditionIds:WW2-EventCondition-ReconPatrol-Cooldown-Gray]
 			[ActionIds:WW2-EventAction-ReconPatrol-CooldownEnd-Gray]
@@ -369,8 +369,8 @@
 			[UseEvent:true]
 			[UniqueEvent:false]
 			[StartsReady:false]
-			[MinCooldownMs:1200000]
-			[MaxCooldownMs:1800000]
+			[MinCooldownMs:2400000]
+			[MaxCooldownMs:3600000]
 			[OnFailResetCooldown:true]
 			[ConditionIds:WW2-EventCondition-ReconPatrol-Cooldown-Green]
 			[ActionIds:WW2-EventAction-ReconPatrol-CooldownEnd-Green]
