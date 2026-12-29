@@ -4,7 +4,8 @@
 
 <!-- Placed player vehicles in factories, hangars, garages and depot bays switch their programmable blocks off once right after spawn,
      so idle display vehicles do not carry script load on the server. Store purchases and respawn vehicles do not use these behaviors
-     and keep their scripts on. -->
+     and keep their scripts on. The Framework (Scripts/WW2-WitM/ParkedScripts) switches them back on when a player takes the driver's
+     or pilot's seat; it repeats the names below. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
                 <TypeId>Inventory</TypeId>
