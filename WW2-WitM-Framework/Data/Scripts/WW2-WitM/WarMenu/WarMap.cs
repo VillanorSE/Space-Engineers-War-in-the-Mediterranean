@@ -643,7 +643,7 @@ namespace WW2WitM.WarMenu
         private readonly List<Vector2> spots = new List<Vector2>();
         private readonly StringBuilder measure = new StringBuilder();
         private readonly DateTime opened = DateTime.UtcNow;
-        // The Territories button in the title bar (pixels), set in OnDraw and read when the mouse is clicked.
+        // The Territories and Core names buttons below the map (pixels), set in OnDraw and read when the mouse is clicked.
         private RectangleF button, namesButton;
         // Names left out while core names are off, with where their icons are: HoverNames shows the ones under the mouse.
         private readonly List<MapMarker> hidden = new List<MapMarker>();
@@ -818,7 +818,11 @@ namespace WW2WitM.WarMenu
             namesButton = new RectangleF();
             var view = MyAPIGateway.Session.Camera.ViewportSize;
             float edge = (float)Math.Round(view.Y * 0.012f), line = Math.Max(2f, (float)Math.Round(view.Y * 0.0025f));
-            float title = view.Y * 0.045f, legend = view.Y * 0.085f;
+            float title = view.Y * 0.045f, rows = view.Y * 0.085f;
+            // The two buttons sit at the bottom right beside the legend; on a narrow screen (4:3, 5:4) there is no room beside it,
+            // so they get a row of their own under it.
+            bool narrow = view.X < view.Y * 1.5f;
+            float legend = rows + (narrow ? title * 0.9f : 0);
             float width = Math.Min(view.X * 0.96f - 2 * edge, (view.Y * 0.95f - title - legend - edge) * WarMap.Aspect);
             var size = new Vector2(width, width / WarMap.Aspect);
             // The window: title bar, map and legend inside a steel-edged navy frame.
@@ -838,17 +842,14 @@ namespace WW2WitM.WarMenu
             Box(frame - new Vector2(line * 2), window + new Vector2(line * 4), Ink * alpha);
             Box(frame - new Vector2(line), window + new Vector2(line * 2), Steel * alpha);
             Box(frame, window, Navy * alpha);
-            // The name sits in the middle of the title bar with Start Here after it. Where the bar is narrow, both move left so
-            // Start Here stays clear of the Territories button, but never into the tabs at the left end.
+            // The name sits in the middle of the title bar with Start Here after it. Where the bar is narrow, both move right of
+            // the tabs at the left end.
             measure.Clear().Append("WAR IN THE MEDITERRANEAN");
             float half = MyScreenSpaceText.MeasurePixels(Font, measure, text * 1.6f).X * 0.5f, gap = title * 0.6f;
             float tabsEnd = title * (0.4f + 4 * 2.4f + 3 * 0.25f);
-            float buttonsStart = window.X - title * (0.4f + 3.6f + (Encounters.Linked ? 3.6f + 0.25f : 0));
-            float nameAt = frame.X + Math.Max(tabsEnd + gap + half, Math.Min(window.X * 0.5f, buttonsStart - 2 * gap - title * 2.4f - half));
-            bool roomForName = tabsEnd + 2 * half + title * 2.4f + 3 * gap <= buttonsStart;
-            Tabs(frame, roomForName ? nameAt + half + gap : frame.X + tabsEnd + gap, title, line, text, alpha);
-            if (roomForName)
-                Text("WAR IN THE MEDITERRANEAN", new Vector2(nameAt, frame.Y + title * 0.5f), text * 1.6f, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
+            float nameAt = frame.X + Math.Max(tabsEnd + gap + half, Math.Min(window.X * 0.5f, window.X - title * (0.4f + 2.4f) - gap - half));
+            Tabs(frame, nameAt + half + gap, title, line, text, alpha);
+            Text("WAR IN THE MEDITERRANEAN", new Vector2(nameAt, frame.Y + title * 0.5f), text * 1.6f, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
             if (tab == 1)
             {
                 button = new RectangleF();
@@ -880,19 +881,11 @@ namespace WW2WitM.WarMenu
                 button = new RectangleF();
                 Box(corner, size, Ink * alpha);
                 Text(WarPlanet.Missing, corner + size * 0.5f, text * 1.2f, Dim * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
-                CloseHint(WarMap.KeyName() + " or Esc closes the window", corner + new Vector2(0, size.Y + line), new Vector2(size.X, legend - line), icon, text, alpha);
+                CloseHint(WarMap.KeyName() + " or Esc closes the window", corner + new Vector2(0, size.Y + line), new Vector2(size.X, rows - line), icon, text, alpha);
                 return;
             }
-            float right = frame.X + window.X - title * 0.4f;
-            if (Encounters.Linked)
-            {
-                button = TitleButton(frame, right, title, line, "Territories: " + (WarMap.TerritoriesOn ? "on" : "off") + " (T)", WarMap.TerritoriesOn, text, alpha);
-                right = button.X - title * 0.25f;
-            }
-            else
-                button = new RectangleF();
-            namesButton = TitleButton(frame, right, title, line, "Core names: " + (WarMap.CoreNamesOn ? "on" : "off") + (WarMap.Key == MyKeys.N ? "" : " (N)"), WarMap.CoreNamesOn, text, alpha);
-            Legend(corner + new Vector2(0, size.Y + line), new Vector2(size.X, legend - line), icon, text, alpha);
+            Buttons(corner + new Vector2(size.X, size.Y), rows, edge, narrow, title, line, text, alpha);
+            Legend(corner + new Vector2(0, size.Y + line), new Vector2(size.X - (narrow ? 0 : title * ButtonWidth), rows - line), icon, text, alpha);
             var clip = new Rectangle((int)Math.Round(corner.X), (int)Math.Round(corner.Y), (int)Math.Round(size.X), (int)Math.Round(size.Y));
             using (MyScreenSpace.UsingScissorRectanglePixels(clip))
             {
@@ -1009,11 +1002,30 @@ namespace WW2WitM.WarMenu
             }
         }
 
-        // A steel-edged box in the title bar's right end, lit while what it names is shown.
-        private RectangleF TitleButton(Vector2 frame, float right, float title, float line, string words, bool lit, float text, float alpha)
+        private const float ButtonWidth = 3.6f, ButtonHeight = 0.7f;   // in title bar heights
+
+        // Core names and, with the Encounters mod, Territories, below the map's bottom right corner: stacked beside the
+        // legend, or side by side in their own row on a narrow screen.
+        private void Buttons(Vector2 mapEnd, float rows, float edge, bool narrow, float title, float line, float text, float alpha)
         {
-            var size = new Vector2(title * 3.6f, title * 0.7f);
-            var at = new Vector2(right - size.X, frame.Y + (title - size.Y) * 0.5f);
+            float step = title * (ButtonHeight + 0.12f), count = Encounters.Linked ? 2 : 1;
+            var at = narrow
+                ? new Vector2(mapEnd.X - title * ButtonWidth, mapEnd.Y + rows + title * (0.9f - ButtonHeight) * 0.5f)
+                : new Vector2(mapEnd.X - title * ButtonWidth, mapEnd.Y + (rows + edge - count * step + title * 0.12f) * 0.5f);
+            var next = narrow ? new Vector2(-title * (ButtonWidth + 0.25f), 0) : new Vector2(0, step);
+            var names = "Core names: " + (WarMap.CoreNamesOn ? "on" : "off") + (WarMap.Key == MyKeys.N ? "" : " (N)");
+            var territories = "Territories: " + (WarMap.TerritoriesOn ? "on" : "off") + " (T)";
+            // Side by side, Territories keeps the corner; stacked, it is the lower one.
+            button = new RectangleF();
+            if (Encounters.Linked)
+                button = Button(narrow ? at : at + next, title, line, territories, WarMap.TerritoriesOn, text, alpha);
+            namesButton = Button(narrow && Encounters.Linked ? at + next : at, title, line, names, WarMap.CoreNamesOn, text, alpha);
+        }
+
+        // A steel-edged box, lit while what it names is shown.
+        private RectangleF Button(Vector2 at, float title, float line, string words, bool lit, float text, float alpha)
+        {
+            var size = new Vector2(title * ButtonWidth, title * ButtonHeight);
             Box(at - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
             Box(at, size, (lit ? Pine : Ink) * alpha);
             Text(words, at + size * 0.5f, text, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
