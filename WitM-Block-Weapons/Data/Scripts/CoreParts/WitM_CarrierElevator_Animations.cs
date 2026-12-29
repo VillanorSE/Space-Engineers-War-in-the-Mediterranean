@@ -61,12 +61,12 @@ namespace Scripts
         {
             return new EventParticle
             {
-                EmptyNames = new[] { "subpart_PlaneProp" }, // the exhausts are 1.9 m behind the propeller, at its height; the V-156's propeller is within 0.3 m of it
+                EmptyNames = new[] { "muzzle_projectile_1" }, // on the block, where every parked plane stands: smoke on a part of a plane is gone when another plane is loaded
                 MuzzleNames = new[] { "Any" },
                 Particle = new ParticleDef
                 {
                     Name = "WitM_CarrierElevator_EngineStartSmoke",
-                    Offset = Vector(0, 0, 1.9),
+                    Offset = Vector(0, 1.66, -0.45), // the exhausts, 1.9 m behind the propeller. The planes differ by 0.15 m
                     Extras = new ParticleOptionDef { Scale = 1, MaxDistance = 1500, MaxDuration = EngineStartTicks, Restart = true },
                 },
             };

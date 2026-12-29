@@ -109,7 +109,7 @@ namespace Scripts
                 },
                 Approaches = LandingStages(plane),
             },
-            AmmoGraphics = PlaneGraphics(plane.Empty, LandingLights),
+            AmmoGraphics = PlaneGraphics(plane.Empty, plane.LandingLights),
             AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineFlying" },
         };
 

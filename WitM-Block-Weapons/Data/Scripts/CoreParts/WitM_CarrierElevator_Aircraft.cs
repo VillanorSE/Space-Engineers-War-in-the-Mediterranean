@@ -63,6 +63,8 @@ namespace Scripts
             public string Flying; // wheels up
             public string Empty, RollingEmpty; // the same with the bomb gone
             public string Landed; // looks like RollingEmpty; Effects.cs fades it by its file name
+            // Red on the left wing tip, green on the right, white on the tail. With the wheels down also a white lamp under the left wing.
+            public string Lights, LandingLights;
             public string Airborne { get { return Name + " Airborne"; } }
         }
 
@@ -73,6 +75,7 @@ namespace Scripts
             Name = "Re.2001 Fighter", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001", ParkedSlope = ParkedPitchSlope, Speed = LevelSpeed, Sortie = SortieTicks, Earliest = NothingLeft + 800,
             Rolling = PlaneModels + "Plane_Roll.mwm", Flying = PlaneModels + "Plane_Flight.mwm",
             Empty = PlaneModels + "Plane_Flight.mwm", RollingEmpty = PlaneModels + "Plane_Roll.mwm", Landed = PlaneModels + "Plane_Landed.mwm",
+            Lights = "WitM_CarrierElevator_PlaneLights", LandingLights = "WitM_CarrierElevator_PlaneLandingLights",
         };
 
         private static readonly PlaneKind V156 = new PlaneKind
@@ -80,6 +83,7 @@ namespace Scripts
             Name = "V-156 Dive Bomber", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber", ParkedSlope = 0.15964, Speed = BomberSpeed, Sortie = BomberSortie, Earliest = 1200, // 9.07 degrees
             Rolling = PlaneModels + "V156_Roll.mwm", Flying = PlaneModels + "V156_Flight.mwm",
             Empty = PlaneModels + "V156_Empty.mwm", RollingEmpty = PlaneModels + "V156_Return.mwm", Landed = PlaneModels + "V156_Landed.mwm",
+            Lights = "WitM_CarrierElevator_V156Lights", LandingLights = "WitM_CarrierElevator_V156LandingLights",
         };
 
         private AmmoDef TakeOff(PlaneKind plane)
@@ -130,7 +134,7 @@ namespace Scripts
                         With(plane.Flying, ClimbOut(30, 20)), With(plane.Flying, FaceTarget),
                     },
                 },
-                AmmoGraphics = PlaneGraphics(plane.Rolling, LandingLights),
+                AmmoGraphics = PlaneGraphics(plane.Rolling, plane.LandingLights),
                 AmmoAudio = new AmmoAudioDef { TravelSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineFlying" },
             };
         }
@@ -151,11 +155,7 @@ namespace Scripts
 
         // In a round with stages every stage has to pick one. WeaponCore puts the model of a round that is shot down or ends in a stage
         // among the round's own (ModelName), where the next plane would find it: wheels up on the deck, or fading all the way home.
-        // Red on the left wing tip, green on the right, white on the tail. The landing round adds a white lamp under the left wing.
-        const string FlyingLights = "WitM_CarrierElevator_PlaneLights";
-        const string LandingLights = "WitM_CarrierElevator_PlaneLandingLights";
-
-        private static GraphicDef PlaneGraphics(string model, string lights = FlyingLights)
+        private static GraphicDef PlaneGraphics(string model, string lights)
         {
             return new GraphicDef
             {
