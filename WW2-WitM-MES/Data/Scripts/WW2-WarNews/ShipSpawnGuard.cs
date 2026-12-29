@@ -51,13 +51,13 @@ namespace WW2WitM.Supply
         private static readonly Dictionary<string, Vector3D> RouteFirstWaypoints = new Dictionary<string, Vector3D>(StringComparer.Ordinal)
         {
             { "WW2-CargoShip-LaSpezia-Tripoli", new Vector3D(12915, -23289, 14025) },
-            { "WW2-CargoShip-Tripoli-LaSpezia", new Vector3D(401, 15384, 25866) },
+            { "WW2-CargoShip-Tripoli-LaSpezia", new Vector3D(-135, 15152, 26005) },
             { "WW2-CargoShip-LaSpezia-Civitavecchia", new Vector3D(12915, -23289, 14025) },
-            { "WW2-CargoShip-Civitavecchia-LaSpezia", new Vector3D(11256, -21407, 17913) },
+            { "WW2-CargoShip-Civitavecchia-LaSpezia", new Vector3D(11024, -21677, 17731) },
             { "WW2-CargoShip-Oran-Toulon", new Vector3D(22118, 7537, -18976) },
             { "WW2-CargoShip-Toulon-Oran", new Vector3D(20252, -19317, 11074) },
             { "WW2-CargoShip-Toulon-Alexandria", new Vector3D(20252, -19317, 11074) },
-            { "WW2-CargoShip-Alexandria-Toulon", new Vector3D(-20738, 20338, -7894) },
+            { "WW2-CargoShip-Alexandria-Toulon", new Vector3D(-20977, 19939, -8272) },
         };
 
         private static readonly string[] ShipHullNames =
