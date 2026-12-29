@@ -245,7 +245,7 @@ namespace WW2WitM.Supply
                 Send(p);
             SupplyHooks.MarkLost(p.Grid);
             ShutDown(p.Grid);
-            DownedBeacon.Apply(p.Grid, "plane");
+            DownedBeacon.RemoveNpcBeacons(p.Grid);
         }
 
         private void Setup(Plane p)
