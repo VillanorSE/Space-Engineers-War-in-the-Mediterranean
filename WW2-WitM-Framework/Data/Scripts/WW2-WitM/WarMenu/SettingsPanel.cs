@@ -227,7 +227,7 @@ namespace WW2WitM.WarMenu
             Option(bx, y, bw, buttonH, "Mouse aim", "mouse", "0", mouse == 0 && !freeMouse, steer, line, mousePos, alpha);
             Option(bx + bw + gap, y, bw, buttonH, "Virtual stick", "mouse", "1", mouse == 1 && !freeMouse, steer, line, mousePos, alpha);
             Check(x + pad, y + buttonH, labelW - pad - gap, checkH, "Free look only", "freemouse", freeMouse, on, line, mousePos, alpha);
-            Hint(bx, y + buttonH, lineH, freeMouse ? "The mouse never steers, it only looks around. Fly with W/S, A/D, Q/E and the throttle."
+            Hint(bx, y + buttonH, lineH, freeMouse ? "The mouse never steers, it only looks around. Keys fly; let go and the wings level."
                 : mouse == 0 ? "Move the mouse to place a dot. The plane turns to the dot and holds there. X puts the dot back on the nose."
                 : "The mouse moves a stick that stays where you leave it. Move it back, or press X, to stop turning.", on, alpha);
             y += checkRowStep;

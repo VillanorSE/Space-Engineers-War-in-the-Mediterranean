@@ -100,6 +100,10 @@ namespace WW2WitM.FlightAssist
         // Virtual stick (as before mouse aim, 2026-12-11): a held stick asks for a bank, up to this at full turn, and leaves
         // the bank alone once the plane is past this much (on its side or inverted).
         const double StickBankDeg = 80.0, StickBankIgnoreDeg = 120.0;
+        // Keyboard-only return to level (owner 2026-12-29): not below this speed or height over the terrain (taxi, take-off,
+        // flare), and not with the nose far up or down (there the bank angle means little): full to 60 deg, none from 75.
+        const double LevelMinSpeed = 30.0, LevelMinHeight = 15.0;
+        const double SteepStartWeight = 0.5, SteepEndWeight = 0.26;
 
         public IMyCubeGrid Grid;
         public IMyShipController Controller;
@@ -275,7 +279,7 @@ namespace WW2WitM.FlightAssist
             // What the turn rates are made from: the stick, or with mouse aim its damped copy (below).
             double ratePitch = smoothedPitch, rateYaw = smoothedYaw;
 
-            // Keyboard-only: no automatic bank and no return to level, so a bank from Q/E stays for the pull.
+            // Keyboard-only: no automatic bank, and no return to level while a key is held, so a bank from Q/E stays for the pull.
             double turnRoll = playerWantsAssist && !keysOnly ? s.TurnRoll * smoothedYaw : 0.0;
             double yawScale = 1.0, pitchScale = 1.0;
             bool pilotRolling = Math.Abs(rollInput) > 0.01;
@@ -306,7 +310,20 @@ namespace WW2WitM.FlightAssist
             }
             else if (vstick)
                 turnRoll = 0.0;
-            if (keys)
+            if (keysOnly)
+            {
+                // With no pitch, yaw or roll key held the wings roll back to level, from any bank (inverted too: there is no
+                // mouse to nudge it upright), by mouse aim's own leveling. The pitch is left alone.
+                if (!keys && !pilotRolling && hasDown && speed >= LevelMinSpeed && ClearOfGround(c))
+                {
+                    double flat = MathHelper.Clamp((weight - SteepEndWeight) / (SteepStartWeight - SteepEndWeight), 0.0, 1.0);
+                    turn.Step(0, 0, 0, 0, true, bankDeg, weight * flat, false, s.TurnRoll, s.Level, s.LevelDeadZoneDeg, 180.0, Dt);
+                    turnRoll = turn.Roll;
+                }
+                else
+                    turn.Reset();
+            }
+            else if (keys)
             {
                 turnRoll = 0;
                 // Mouse aim takes over again from the roll the pilot is giving now.
@@ -411,6 +428,13 @@ namespace WW2WitM.FlightAssist
                 if (Math.Abs(gyro.Roll - rollRate) > WriteEpsilon) gyro.Roll = rollRate;
             }
             return true;
+        }
+
+        // Height of the cockpit over the planet's ground (or sea floor); true away from any planet.
+        static bool ClearOfGround(IMyShipController c)
+        {
+            double height;
+            return !c.TryGetPlanetElevation(Sandbox.ModAPI.Ingame.MyPlanetElevation.Surface, out height) || height > LevelMinHeight;
         }
 
         // Makes the flight path follow the nose: most planes' fins are far too weak for their weight, so a yaw turned the
