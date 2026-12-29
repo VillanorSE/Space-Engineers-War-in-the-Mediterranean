@@ -26,6 +26,7 @@ namespace WW2WitM.Supply
         public const double LaneHalfWidth = 25.0;       // m, for land and stations
         public const double ShipMargin = 50.0;          // m around other ships
         public const double ArrivalRange = 260.0;       // m from the last waypoint; MES docks from here (it arrives at 212 m)
+        public const double BerthRange = 550.0;         // m from the last waypoint; the current carries an unloading ship up to 400 m
         public const double MinObstacleRadius = 8.0;    // m; smaller boats, planes and debris are ignored
         public const double MaxYaw = 0.04;              // rad/s, about 2.3 degrees a second
         public const double YawAccel = 0.02;            // rad/s2
@@ -402,7 +403,7 @@ namespace WW2WitM.Supply
         private bool BerthTaken(Vector3D berth, Vector3D up)
         {
             foreach (var o in obstacles)
-                if (ships.ContainsKey(o.Grid.EntityId) && o.Velocity.Length() < 2 && Flat(o.Grid.WorldAABB.Center - berth, up).Length() < ArrivalRange)
+                if (ships.ContainsKey(o.Grid.EntityId) && o.Velocity.Length() < 2 && Flat(o.Grid.WorldAABB.Center - berth, up).Length() < BerthRange)
                     return true;
             return false;
         }
