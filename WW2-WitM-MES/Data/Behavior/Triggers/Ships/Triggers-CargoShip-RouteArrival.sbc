@@ -297,37 +297,6 @@
 
 			</Description>
 		</EntityComponent>
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-			<Id>
-				<TypeId>Inventory</TypeId>
-				<SubtypeId>WW2-Territory-Trigger-CargoShip-MaxVoyage</SubtypeId>
-			</Id>
-			<Description>
-
-			[RivalAI Trigger]
-			[UseTrigger:true]
-			[Type:Timer]
-			[MinCooldownMs:12600000]
-			[MaxCooldownMs:12600001]
-			[StartsReady:false]
-			[MaxActions:1]
-			[Actions:WW2-Territory-Action-CargoShip-MaxVoyage]
-
-			</Description>
-		</EntityComponent>
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-			<Id>
-				<TypeId>Inventory</TypeId>
-				<SubtypeId>WW2-Territory-Action-CargoShip-MaxVoyage</SubtypeId>
-			</Id>
-			<Description>
-
-			[RivalAI Action]
-			[SetBooleansTrue:Retired]
-			[Retreat:true]
-
-			</Description>
-		</EntityComponent>
 	<!-- End Cargo Ship Route Arrival -->
 
 	</EntityComponents>
