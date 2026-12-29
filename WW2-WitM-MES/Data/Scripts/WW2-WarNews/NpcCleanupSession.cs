@@ -30,9 +30,12 @@ namespace WW2WitM.Supply
         [ProtoMember(12)] public bool PlayerTouched;      // a player owned part of it once: never removed again
         [ProtoMember(13)] public bool Disabled;           // PlaneCrash or GroundDisable said so (GroundDisable forgets at a restart)
         [ProtoMember(14)] public long Parent;             // the grid it broke off
+        [ProtoMember(15)] public double HelmGoneSince = -1;   // a Golo without Remote Control or gyros
+        [ProtoMember(16)] public double LastPlayerHit;    // a player last damaged it
 
         public string Group, Prefab;                      // not saved
-        public double LastPass;                           // not saved
+        public double LastPass, LeaveSent;                // not saved
+        public bool GoingHome;                            // not saved
     }
 
     [ProtoContract]
@@ -41,7 +44,8 @@ namespace WW2WitM.Supply
         [ProtoMember(1)] public List<NpcCleanupEntry> Entries = new List<NpcCleanupEntry>();
     }
 
-    // Removes dead, unowned, broken-off and outstayed NPC grids that MES 2.77.02 leaves behind. Server only.
+    // Removes dead, unowned, broken-off and outstayed NPC grids that MES 2.77.02 leaves behind, and sends warships and combat planes
+    // home once no player has damaged them for a while. Server only.
     // The unit judged and removed is a whole vehicle: every grid joined by rotors, hinges, pistons or wheels. MES can write its
     // spawn data to each of them (a Golo and a truck are 5 grids), so one wheel must never be judged by itself.
     // A unit is only ever removed when an NPC faction was seen owning it, and it is left alone when
@@ -70,6 +74,10 @@ namespace WW2WitM.Supply
         public const double SeaRadius = 1.02862;                  // WW2-WitM-Planet WaterConfig.xml
         public const double SunkDepth = 4.75;                     // Triggers-Sinking.sbc
         public const double GoloStuckSeconds = 900, GoloStuckMove = 15;          // unloading takes 6 min
+        public const double GoloMaxVoyageSeconds = 12600;         // 3.5 h; she keeps her route and goes once nobody is near
+        public const double GoloHelmGoneSeconds = 60;             // then her beacon goes, so the server's own cleanup can take her too
+        public const double PlaneUndamagedSeconds = 900;          // 15 min without damage by a player: goes home (owner 2026-12-29)
+        public const double WarshipUndamagedSeconds = 1800;       // 30 min
         public const double InstallationCrippledDelaySeconds = 900, InstallationClearRange = 2500;
         public const double HangarMaxAgeSeconds = 10800;          // 3 h
         public const double FactoryMaxAgeSeconds = 14400;         // 4 h
@@ -79,6 +87,9 @@ namespace WW2WitM.Supply
 
         private const int ConcealedFlag = 4;                      // set on hidden grids by the Concealment plugin (ConcealGroup.cs)
         private const string IgnoreTag = "[NPC-IGNORE]";          // as in MES
+        private const string LeaveTag = "[Triggers:WW2-Trigger-LeaveUndamaged";  // Triggers-LeaveUndamaged.sbc, all three
+        private const double LeaveRepeatSeconds = 60;
+        private static readonly List<string> LeaveCommand = new List<string> { "WW2-Command-LeaveUndamaged" };
 
         // Tests move the clock with this instead of waiting.
         public static double TestTimeOffsetSeconds;
@@ -145,7 +156,15 @@ namespace WW2WitM.Supply
             double now = Now();
             return "seen " + (now - e.FirstSeen).ToString("0") + " s ago, dead for " + (e.DeadSince < 0 ? "-" : (now - e.DeadSince).ToString("0"))
                 + ", quiet for " + (now - e.LastNear).ToString("0") + ", still for " + (now - e.MoveTime).ToString("0") + ", npc=" + e.NpcSeen
-                + " player=" + e.PlayerTouched + " disabled=" + e.Disabled + " parent=" + e.Parent + " group=" + e.Group + " prefab=" + e.Prefab;
+                + " player=" + e.PlayerTouched + " home=" + e.GoingHome + " disabled=" + e.Disabled + " parent=" + e.Parent + " group=" + e.Group + " prefab=" + e.Prefab;
+        }
+
+        // Server: a player's weapon hit this grid (Scoreboard).
+        public static void PlayerHit(long gridId)
+        {
+            NpcCleanupEntry e;
+            if (instance != null && instance.entries.TryGetValue(gridId, out e))
+                e.LastPlayerHit = Now();
         }
 
         public override void LoadData()
@@ -343,6 +362,10 @@ namespace WW2WitM.Supply
             double range;
             var why = Evaluate(main, entry, kind, now, concealed, out range);
             entry.LastPass = now;
+            if (kind == NpcKind.Golo)
+                DropGoloBeacon(entry, why, now);
+            else if (why == null && entry.DeadSince < 0 && !concealed && (kind == NpcKind.Plane || kind == NpcKind.Warship))
+                SendHome(main, entry, kind == NpcKind.Plane ? PlaneUndamagedSeconds : WarshipUndamagedSeconds, now);
             if (PlayerNear(Box(unit), range))
                 entry.LastNear = now;
             if (why == null || now - entry.LastNear < QuietSeconds || now - startedAt < StartGraceSeconds)
@@ -362,6 +385,60 @@ namespace WW2WitM.Supply
             }
             reason = why;
             return main;
+        }
+
+        // MES's own beacon triggers stop with the Remote Control, so the beacon of a Golo that can't steer goes here: soon when the Remote
+        // Control or every gyro is destroyed, only with the "dead" timer when they merely have no power.
+        private void DropGoloBeacon(NpcCleanupEntry entry, string why, double now)
+        {
+            bool remote = false, gyro = false;
+            var beacons = new List<IMySlimBlock>();
+            foreach (var g in unit)
+                foreach (var b in ((MyCubeGrid)g).GetFatBlocks())
+                {
+                    remote |= b is IMyRemoteControl && b.IsFunctional;
+                    gyro |= b is IMyGyro && b.IsFunctional;
+                    if (b is IMyBeacon && b.BlockDefinition.Id.SubtypeName.StartsWith("WitM_NpcBeacon", StringComparison.Ordinal))
+                        beacons.Add(((IMyCubeBlock)b).SlimBlock);
+                }
+            if (remote && gyro)
+                entry.HelmGoneSince = -1;
+            else if (entry.HelmGoneSince < 0)
+                entry.HelmGoneSince = now;
+            bool gone = entry.HelmGoneSince >= 0 && now - entry.HelmGoneSince >= GoloHelmGoneSeconds
+                || why != null && entry.DeadSince >= 0 && now - startedAt >= StartGraceSeconds;
+            if (!gone || beacons.Count == 0 || HasPlayerBlock(unit) || PlayerSeated(joined))
+                return;
+            foreach (var b in beacons)
+                b.CubeGrid.RazeBlock(b.Position);
+            SupplySession.Log("[cleanup] " + entry.Group + " can't steer any more: beacon removed");
+        }
+
+        // From spawn, and again from every hit by a player (guns or grinder; not ramming, not other NPCs).
+        private void SendHome(IMyCubeGrid main, NpcCleanupEntry entry, double period, double now)
+        {
+            if (Scoreboard.IsGround(main))
+                entry.LastPlayerHit = now;
+            double since = entry.FirstSeen;
+            foreach (var g in unit)
+                since = Math.Max(since, entries[g.EntityId].LastPlayerHit);
+            if (now - since < period || entry.LeaveSent > 0 && now - entry.LeaveSent < LeaveRepeatSeconds)
+                return;
+            foreach (var g in unit)
+                foreach (var b in ((MyCubeGrid)g).GetFatBlocks())
+                {
+                    var remote = b as IMyRemoteControl;
+                    if (remote == null || remote.CustomData == null || !remote.CustomData.Contains(LeaveTag))
+                        continue;
+                    if (!entry.GoingHome)
+                        SupplySession.Log("[cleanup] " + Label(main) + " goes home: no damage by a player for " + (int)(period / 60) + " min");
+                    entry.GoingHome = true;
+                    entry.LeaveSent = now;   // repeated: a hidden or busy NPC can miss it, and it acts on it only once
+                    var news = WarNewsSession.Instance;
+                    if (news != null && news.Mes != null && news.Mes.Ready)
+                        news.Mes.SendBehaviorCommand(LeaveCommand, remote.GetPosition(), "", -1, remote.OwnerId);
+                    return;
+                }
         }
 
         private NpcCleanupEntry EntryFor(IMyCubeGrid grid, double now)
@@ -498,7 +575,9 @@ namespace WW2WitM.Supply
                 case NpcKind.Warship:
                     range = ShipClearRange;
                     delay = ShipDeadDelaySeconds;
-                    fault = Sunk(unit) ? "sunk" : !owned ? "unowned" : BlockFault(concealed, true, true, entry);
+                    fault = Sunk(unit) ? "sunk" : !owned ? "unowned" : BlockFault(concealed, true, true, entry, kind == NpcKind.Golo);
+                    if (kind == NpcKind.Golo)
+                        maxAge = GoloMaxVoyageSeconds;
                     if (fault == null && kind == NpcKind.Golo && StoodStill(main, entry, now, concealed, GoloStuckMove, GoloStuckSeconds))
                         return "cargo ship stuck";
                     break;
@@ -535,15 +614,17 @@ namespace WW2WitM.Supply
 
         // A lost Remote Control, no power or no propellers anywhere in the unit. A hidden grid is judged by damage only: its blocks
         // do not run, so "not working" says nothing.
-        private string BlockFault(bool concealed, bool needPower, bool needThrust, NpcCleanupEntry entry)
+        private string BlockFault(bool concealed, bool needPower, bool needThrust, NpcCleanupEntry entry, bool needGyro = false)
         {
-            bool rc = false, power = false, anyThrust = false, thrust = false;
+            bool rc = false, power = false, anyThrust = false, thrust = false, gyro = false;
             foreach (var g in unit)
                 foreach (var b in ((MyCubeGrid)g).GetFatBlocks())
                 {
                     bool ok = b.IsFunctional && (concealed || b.IsWorking);
                     if (b is IMyRemoteControl)
                         rc |= ok;
+                    else if (b is IMyGyro)
+                        gyro |= ok;
                     else if (b is IMyThrust)
                     {
                         anyThrust = true;
@@ -560,6 +641,8 @@ namespace WW2WitM.Supply
                 return "no remote control";
             if (needPower && !power)
                 return "no power";
+            if (needGyro && !gyro)
+                return "no gyros";
             return needThrust && entry.HadThrusters && !thrust ? "no propulsion" : null;
         }
 

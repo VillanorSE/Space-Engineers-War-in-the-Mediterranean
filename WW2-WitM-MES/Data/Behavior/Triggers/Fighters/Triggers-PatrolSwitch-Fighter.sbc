@@ -37,7 +37,6 @@
 			[DisableTriggerNames:WW2-Trigger-FighterRunStart]
 			[DisableTriggerNames:WW2-Trigger-FighterRunEnd]
 			[DisableTriggerNames:WW2-Trigger-FighterTargetLost-Gray]
-			[DisableTriggerNames:WW2-Trigger-FighterGiveUp]
 			[EnableTriggers:true]
 			[EnableTriggerNames:WW2-Trigger-FighterSwitch-Fighter-Gray]
 			</Description>
@@ -121,7 +120,6 @@
 			[DisableTriggerNames:WW2-Trigger-FighterRunStart]
 			[DisableTriggerNames:WW2-Trigger-FighterRunEnd]
 			[DisableTriggerNames:WW2-Trigger-FighterTargetLost-Green]
-			[DisableTriggerNames:WW2-Trigger-FighterGiveUp]
 			[EnableTriggers:true]
 			[EnableTriggerNames:WW2-Trigger-FighterSwitch-Fighter-Green]
 			</Description>
@@ -195,23 +193,7 @@
 			</Description>
         </EntityComponent>
 <!-- End Trigger to switch to patrol -->
-	<!-- Give up (owner 2026-12-26: a Re2000 attacked a wreck for an hour): 15 minutes after a fighter starts a fight without returning to patrol, it goes home. The timer restarts with each new fight. Same length as the strike planes' WW2-Trigger-StrikeOrbitLeave. -->
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-			<Id>
-				<TypeId>Inventory</TypeId>
-				<SubtypeId>WW2-Trigger-FighterGiveUp</SubtypeId>
-			</Id>
-			<Description>
-			[RivalAI Trigger]
-			[UseTrigger:false]
-			[Type:Timer]
-			[MinCooldownMs:900000]
-			[MaxCooldownMs:900001]
-			[StartsReady:false]
-			[MaxActions:1]
-			[Actions:WW2-Action-FighterGiveUp]
-			</Description>
-		</EntityComponent>
+	<!-- Going home: run by WW2-Trigger-LeaveUndamaged-Fighter (Triggers-LeaveUndamaged.sbc). -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -240,22 +222,6 @@
 			[DisableTriggerNames:WW2-Trigger-FormationSwitch]
 			[DisableTriggerNames:WW2-Trigger-FormationTargetLost]
 			[DisableTriggerNames:WW2-Trigger-FlightJoin]
-			</Description>
-		</EntityComponent>
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-			<Id>
-				<TypeId>Inventory</TypeId>
-				<SubtypeId>WW2-Trigger-FlightWingMaxSortie</SubtypeId>
-			</Id>
-			<Description>
-			[RivalAI Trigger]
-			[UseTrigger:true]
-			[Type:Timer]
-			[MinCooldownMs:1320000]
-			[MaxCooldownMs:1320001]
-			[StartsReady:false]
-			[MaxActions:1]
-			[Actions:WW2-Action-FighterGiveUp]
 			</Description>
 		</EntityComponent>
 	</EntityComponents>

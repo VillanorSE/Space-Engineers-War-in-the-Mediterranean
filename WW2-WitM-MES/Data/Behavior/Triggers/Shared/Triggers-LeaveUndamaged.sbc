@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+
+<!-- Warships and combat planes go home once no player has damaged them for a while (owner 2026-12-29). MES can't tell a player's
+     damage from an NPC's, so Scripts/WW2-WarNews/NpcCleanupSession.cs keeps the time (PlaneUndamagedSeconds,
+     WarshipUndamagedSeconds) and sends the command. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Command-LeaveUndamaged</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Command]
+			[CommandCode:WW2_Leave_Undamaged]
+			[MatchSenderReceiverOwners:true]
+			[IgnoreAntennaRequirement:true]
+			[IgnoreReceiverAntennaRequirement:true]
+			[Radius:3]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-LeaveUndamaged</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_Leave_Undamaged]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Action-LeaveUndamaged]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-LeaveUndamaged-Fighter</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_Leave_Undamaged]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Action-FighterGiveUp]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-LeaveUndamaged-Strike</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:CommandReceived]
+			[CommandReceiveCode:WW2_Leave_Undamaged]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Action-StrikeOrbitLeave]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-LeaveUndamaged</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Action]
+			[Retreat:true]
+			</Description>
+		</EntityComponent>
+
+	</EntityComponents>
+</Definitions>
