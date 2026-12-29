@@ -46,6 +46,7 @@ namespace WW2WitM.FlightAssist
         int errors;
         MouseAimClient stickClient;
         VirtualStickClient vstickClient;
+        KeysOnlyClient keysClient;
         // Client: what the server last said (stick in use, keys fly the plane, this plane takes the throttle keys).
         bool stickOn, stickKeys, planeThrottle, gripOn;
         int readoutTick;
@@ -78,6 +79,7 @@ namespace WW2WitM.FlightAssist
                 chatHooked = true;
                 stickClient = new MouseAimClient();
                 vstickClient = new VirtualStickClient();
+                keysClient = new KeysOnlyClient();
                 PilotPrefsClient.Load();
                 PilotPrefsClient.Changed += ApplyStickChoice;
             }
@@ -117,7 +119,8 @@ namespace WW2WitM.FlightAssist
                 try
                 {
                     SendPrefs();
-                    var packet = PilotPrefsClient.Current.Mouse == PilotPrefs.VirtualStickMode ? vstickClient.Update(isServer) : stickClient.Update(isServer);
+                    var packet = PilotPrefsClient.Current.FreeMouse ? keysClient.Update(isServer)
+                        : PilotPrefsClient.Current.Mouse == PilotPrefs.VirtualStickMode ? vstickClient.Update(isServer) : stickClient.Update(isServer);
                     if (packet != null)
                     {
                         if (isServer)
@@ -132,6 +135,7 @@ namespace WW2WitM.FlightAssist
                         Log("stick: " + e);
                     stickClient.Active = false;
                     vstickClient.Active = false;
+                    keysClient.Active = false;
                 }
                 try
                 {
@@ -184,7 +188,7 @@ namespace WW2WitM.FlightAssist
                     if (!p.Tick(allowed, allowed && p.Prefs.AssistOn, allowed && LimitsWithAssistOff, logOn.Contains(p.PilotSteamId)))
                         DropAt(i);
                     else
-                        SyncStickShown(p, p.Engaged && p.Settings.MouseAim && p.Prefs.AssistOn, true, p.Eligible && allowed && p.Controls.ScrollThrottle, p.Engaged);
+                        SyncStickShown(p, p.Engaged && (p.Settings.MouseAim || p.Prefs.FreeMouse) && p.Prefs.AssistOn, true, p.Eligible && allowed && p.Controls.ScrollThrottle, p.Engaged && p.Flying);
                 }
             }
             catch (Exception e)
@@ -408,9 +412,11 @@ namespace WW2WitM.FlightAssist
         {
             if (stickClient == null)
                 return;
+            bool free = PilotPrefsClient.Current.FreeMouse;
             bool v = PilotPrefsClient.Current.Mouse == PilotPrefs.VirtualStickMode;
-            stickClient.SetActive(stickOn && !v, stickKeys);
-            vstickClient.SetActive(stickOn && v, stickKeys);
+            stickClient.SetActive(stickOn && !free && !v, stickKeys);
+            vstickClient.SetActive(stickOn && !free && v, stickKeys);
+            keysClient.Active = stickOn && free;
         }
 
         // Aim packet (MouseAimClient) or virtual stick packet (VirtualStickClient) from the pilot's client.
@@ -761,9 +767,9 @@ namespace WW2WitM.FlightAssist
                     sb.Append(" Throttle (wheel, Shift/Ctrl) ").Append(ctl.ScrollThrottle ? "on (" + (p.Throttle.Level * 100).ToString("0") + "%)" : "off")
                         .Append(p.Core != null ? " (the core's Custom Data)." : " (the cockpit's Custom Data).")
                         .Append(" Your settings: assist ").Append(pr.AssistOn ? "on" : "off")
-                        .Append(", W/S ").Append(pr.Ws == PilotPrefs.WsPitch ? (ctl.WNoseDown ? "pitch (W nose down)" : "pitch (W nose up)") : pr.Ws == PilotPrefs.WsThrottle ? "throttle" : "game thrust")
+                        .Append(", W/S ").Append(pr.PitchKeys == PilotPrefs.WsPitch ? (ctl.WNoseDown != pr.InvertPitch ? "pitch (W nose down)" : "pitch (W nose up)") : pr.PitchKeys == PilotPrefs.WsThrottle ? "throttle" : "game thrust")
                         .Append(", A/D ").Append(pr.Ad == PilotPrefs.AdRoll ? "roll (Q/E yaw)" : "yaw")
-                        .Append(", ").Append(pr.Mouse == PilotPrefs.VirtualStickMode ? "virtual stick" : "mouse aim")
+                        .Append(", ").Append(pr.FreeMouse ? "mouse only looks around" : pr.Mouse == PilotPrefs.VirtualStickMode ? "virtual stick" : "mouse aim")
                         .Append(" (War Map, Settings tab).");
                 }
                 if (cmd == CmdStatus)

@@ -26,7 +26,7 @@ namespace WW2WitM.WarMenu
             Pine = new Color(47, 93, 58), Forest = new Color(46, 58, 47), Hot = new Color(66, 120, 80);
 
         // The settings as Flight Assist last sent them; known false until it answers.
-        private bool known, assist = true, wheel = true, shipWs = true, shipAd = true;
+        private bool known, assist = true, wheel = true, shipWs = true, shipAd = true, invert, freeMouse;
         private bool showHints = true;
         private int ws, ad, mouse;
         private float sens = 1f;
@@ -84,6 +84,8 @@ namespace WW2WitM.WarMenu
                 else if (key == "wheel") wheel = value == "1";
                 else if (key == "shipws") shipWs = value == "1";
                 else if (key == "shipad") shipAd = value == "1";
+                else if (key == "invert") invert = value == "1";
+                else if (key == "freemouse") freeMouse = value == "1";
                 else if (key == "sens" && !dragging && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out f)) sens = f;
             }
             known = true;
@@ -127,7 +129,7 @@ namespace WW2WitM.WarMenu
                     Send(c.Key, c.Value);
                     return false;
                 }
-            if (!assist)
+            if (!assist || freeMouse)
                 return false;
             if (Inside(minusRect, mouse) || Inside(plusRect, mouse))
             {
@@ -187,6 +189,8 @@ namespace WW2WitM.WarMenu
             showHints = avail >= rowStep * 8;
             if (!showHints)
                 rowStep = Math.Max(buttonH + line * 3, avail / 8f);
+            // The W/S and Mouse rows carry a checkbox under their label, so they never close up further than that.
+            float checkH = lineH * 1.3f, checkRowStep = Math.Max(rowStep, buttonH + checkH + line * 2);
 
             // 1. Flight assist on/off.
             Row(x, y, "Flight assist", buttonH, pad, alpha, true);
@@ -197,13 +201,17 @@ namespace WW2WitM.WarMenu
 
             bool on = assist;
             // 2. W/S.
+            // Keyboard-only flight needs W/S for pitch: the other two choices wait until the mouse steers again.
+            int wsShown = freeMouse ? 0 : ws;
+            bool wsOn = on && !freeMouse;
             Row(x, y, "W / S keys", buttonH, pad, alpha, on);
-            Option(bx, y, bw, buttonH, "Nose up / down", "ws", "0", ws == 0, on, line, mousePos, alpha);
-            Option(bx + bw + gap, y, bw, buttonH, "Throttle", "ws", "1", ws == 1, on, line, mousePos, alpha);
-            Option(bx + 2 * (bw + gap), y, bw, buttonH, "Game default", "ws", "2", ws == 2, on, line, mousePos, alpha);
-            Hint(bx, y + buttonH, lineH, ws == 0 ? "W and S tip the nose down and up." : ws == 1 ? "W raises the throttle, S lowers it."
-                : "W and S fire the engines forward and back, as in any ship.", on, alpha);
-            y += rowStep;
+            Option(bx, y, bw, buttonH, "Nose up / down", "ws", "0", wsShown == 0, wsOn, line, mousePos, alpha);
+            Option(bx + bw + gap, y, bw, buttonH, "Throttle", "ws", "1", wsShown == 1, wsOn, line, mousePos, alpha);
+            Option(bx + 2 * (bw + gap), y, bw, buttonH, "Game default", "ws", "2", wsShown == 2, wsOn, line, mousePos, alpha);
+            Check(x + pad, y + buttonH, labelW - pad - gap, checkH, "Invert W / S", "invert", invert, on && wsShown == 0, line, mousePos, alpha);
+            Hint(bx, y + buttonH, lineH, wsShown == 0 ? (invert ? "Inverted: W and S tip the nose the other way round." : "W and S tip the nose down and up.")
+                : wsShown == 1 ? "W raises the throttle, S lowers it." : "W and S fire the engines forward and back, as in any ship.", on, alpha);
+            y += checkRowStep;
 
             // 3. A/D.
             Row(x, y, "A / D keys", buttonH, pad, alpha, on);
@@ -215,13 +223,17 @@ namespace WW2WitM.WarMenu
 
             // 4. Mouse.
             Row(x, y, "Mouse", buttonH, pad, alpha, on);
-            Option(bx, y, bw, buttonH, "Mouse aim", "mouse", "0", mouse == 0, on, line, mousePos, alpha);
-            Option(bx + bw + gap, y, bw, buttonH, "Virtual stick", "mouse", "1", mouse == 1, on, line, mousePos, alpha);
-            Hint(bx, y + buttonH, lineH, mouse == 0 ? "Move the mouse to place a dot. The plane turns to the dot and holds there. X puts the dot back on the nose."
+            bool steer = on && !freeMouse;
+            Option(bx, y, bw, buttonH, "Mouse aim", "mouse", "0", mouse == 0 && !freeMouse, steer, line, mousePos, alpha);
+            Option(bx + bw + gap, y, bw, buttonH, "Virtual stick", "mouse", "1", mouse == 1 && !freeMouse, steer, line, mousePos, alpha);
+            Check(x + pad, y + buttonH, labelW - pad - gap, checkH, "Free look only", "freemouse", freeMouse, on, line, mousePos, alpha);
+            Hint(bx, y + buttonH, lineH, freeMouse ? "The mouse never steers, it only looks around. Fly with W/S, A/D, Q/E and the throttle."
+                : mouse == 0 ? "Move the mouse to place a dot. The plane turns to the dot and holds there. X puts the dot back on the nose."
                 : "The mouse moves a stick that stays where you leave it. Move it back, or press X, to stop turning.", on, alpha);
-            y += rowStep;
+            y += checkRowStep;
 
-            // 5. Sensitivity.
+            // 5. Sensitivity (of the dot or stick; free look uses the game's own mouse sensitivity).
+            on = steer;
             Row(x, y, "Mouse sensitivity", buttonH, pad, alpha, on);
             float small = buttonH;
             minusRect = new RectangleF(bx, y, small, buttonH);
@@ -295,6 +307,21 @@ namespace WW2WitM.WarMenu
             if (!showHints)
                 return;
             Text(text, new Vector2(x, y + lineH * 0.75f), textScale * 0.9f, (on ? Steel : Edge) * (0.85f * alpha), MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
+        }
+
+        // A checkbox with its label; a click anywhere on either flips the setting.
+        private void Check(float x, float y, float w, float h, string label, string key, bool ticked, bool enabled, float line, Vector2 mousePos, float alpha)
+        {
+            var r = new RectangleF(x, y, w, h);
+            if (enabled)
+                choices.Add(new Choice { Rect = r, Key = key, Value = ticked ? "0" : "1" });
+            float size = (float)Math.Round(h * 0.8f);
+            var at = new Vector2(x, y + (h - size) * 0.5f);
+            Box(at - new Vector2(line), new Vector2(size + line * 2), (enabled ? (ticked ? Amber : Salt) : Edge) * alpha);
+            Box(at, new Vector2(size), (enabled && Inside(r, mousePos) ? Hot : Ink) * alpha);
+            if (ticked)
+                Box(at + new Vector2(size * 0.22f), new Vector2(size * 0.56f), (enabled ? Amber : Edge) * alpha);
+            Text(label, new Vector2(x + size + line * 4, y + h * 0.5f), textScale, (enabled ? Salt : Edge) * alpha, MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
         }
 
         // One choice button: lit (Pine, gold edge) when chosen; clickable only while enabled.
