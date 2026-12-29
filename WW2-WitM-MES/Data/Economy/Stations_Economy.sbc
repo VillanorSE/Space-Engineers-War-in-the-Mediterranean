@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-<!-- Overrides vanilla's Stations_Economy.sbc (same 3 Ids: OrbitalStations, Outposts,
-     SpaceStations). <StationNames> is emptied so vanilla's world-gen auto-spawn pass has
-     nothing to place - everything WW2-WitM sells/trades goes through hand-placed installations
-     via MES StaticEncounter instead of vanilla's own station generator.
-     <StationPrefabsFactionTypes> is kept at vanilla's own full values (not emptied): this data
-     is used independently of world-gen spawning, and leaving it empty caused every Store Block
-     in the world - including ones with no connection to any WW2-WitM content - to crash on
-     interact (NullReferenceException in MyMarketWatchViewModel). -->
+<!-- Overrides vanilla's Stations_Economy.sbc (same 3 Ids) with <StationNames> emptied.
+     This only blanks station names: the game still generates its own trade stations in a new world,
+     and they appear if the world's economy is on. Keep <StationPrefabsFactionTypes> full: emptying it
+     crashed every Store Block on interact (NullReferenceException in MyMarketWatchViewModel). -->
 
     <Definition xsi:type="MyObjectBuilder_StationsListDefinition">
         <Id Type="MyObjectBuilder_StationsListDefinition" Subtype="OrbitalStations" />
