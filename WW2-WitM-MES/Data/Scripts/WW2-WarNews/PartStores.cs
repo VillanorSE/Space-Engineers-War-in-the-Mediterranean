@@ -277,7 +277,7 @@ namespace WW2WitM.Supply
             putPending = false;
         }
 
-        // For /witm supply parts and tests: each store with components, its stock and minutes to its restock.
+        // For /witm supply parts and tests: each store selling components, its stock and minutes to its restock.
         public static string Describe()
         {
             var sb = new System.Text.StringBuilder();
@@ -285,7 +285,7 @@ namespace WW2WitM.Supply
             foreach (var s in stores)
             {
                 int band;
-                if (!s.Opened || ShelfOf(s.Block, out band) == null)
+                if (!s.Opened || !Sells(s.Block.OwnerId) || ShelfOf(s.Block, out band) == null)
                     continue;
                 items.Clear();
                 s.Block.GetStoreItems(items);
@@ -299,8 +299,7 @@ namespace WW2WitM.Supply
                 items.Clear();
                 sb.Append(s.Block.CubeGrid.CustomName).Append(" (").Append(SupplySites.BandName(band)).Append("): ")
                     .Append(stock[0]).Append(" Industrial, ").Append(stock[1]).Append(" Military, ").Append(stock[2]).Append(" Advanced, restock in ")
-                    .Append(Math.Max(0, (int)Math.Ceiling((s.Next - now) / 60))).Append(" min")
-                    .Append(Sells(s.Block.OwnerId) ? "" : ", closed (owner)").Append('\n');
+                    .Append(Math.Max(0, (int)Math.Ceiling((s.Next - now) / 60))).Append(" min\n");
             }
             return sb.Length > 0 ? sb.ToString() : "No store sells components yet.";
         }
