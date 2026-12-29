@@ -12,20 +12,27 @@ using WW2WitM.WarNewsSystem;
 
 namespace WW2WitM.Supply
 {
+    // One grid that is, or was, part of an NPC. Kept in the world save.
     [ProtoContract]
     public class NpcCleanupEntry
     {
         [ProtoMember(1)] public long EntityId;
         [ProtoMember(2)] public double FirstSeen;
         [ProtoMember(3)] public double DeadSince = -1;
-        [ProtoMember(4)] public double StillSince = -1;
+        [ProtoMember(4)] public double LastNear;          // a player was last in range, docked or parked on it
         [ProtoMember(5)] public double MoveTime;
         [ProtoMember(6)] public double MoveX;
         [ProtoMember(7)] public double MoveY;
         [ProtoMember(8)] public double MoveZ;
         [ProtoMember(9)] public bool HadThrusters;
         [ProtoMember(10)] public bool HadHangarPlane;
-        [ProtoMember(11)] public bool IsFragment;
+        [ProtoMember(11)] public bool NpcSeen;            // an NPC faction owned it, or the NPC it was part of
+        [ProtoMember(12)] public bool PlayerTouched;      // a player owned part of it once: never removed again
+        [ProtoMember(13)] public bool Disabled;           // PlaneCrash or GroundDisable said so (GroundDisable forgets at a restart)
+        [ProtoMember(14)] public long Parent;             // the grid it broke off
+
+        public string Group, Prefab;                      // not saved
+        public double LastPass;                           // not saved
     }
 
     [ProtoContract]
@@ -34,48 +41,46 @@ namespace WW2WitM.Supply
         [ProtoMember(1)] public List<NpcCleanupEntry> Entries = new List<NpcCleanupEntry>();
     }
 
-    // Server-side safety sweeper for NPC grids that MES v2.77.02 cannot clean reliably:
-    // - downed/terminated planes and disabled/dead-RC ground vehicles (including on an empty server);
-    // - dead-in-the-water, sunk, unowned, or no-RC warships and stuck Golos;
-    // - broken-off NPC hull pieces (CreateGridForSplit drops ModStorageComponent, so MES OnlyCleanNpcsFromMes skips them);
-    // - crippled, emptied, or aged dynamic installations (avoids MES's inverted CleanupUnpoweredOverride bug,
-    //   empty-server timer reset bug, and DespawnGrid ForceRemove bypassing ownership on docked player grids).
-    // Never removes any grid (or physically linked group) with a human owner, partial owner, seated human player,
-    // permanent static site, or active Bounty / Recon / Spain contract target.
+    // Removes dead, unowned, broken-off and outstayed NPC grids that MES 2.77.02 leaves behind. Server only.
+    // The unit judged and removed is a whole vehicle: every grid joined by rotors, hinges, pistons or wheels. MES can write its
+    // spawn data to each of them (a Golo and a truck are 5 grids), so one wheel must never be judged by itself.
+    // A unit is only ever removed when an NPC faction was seen owning it, and it is left alone when
+    //   - a player owns, once owned, or built any block of it (also after the player lost it or logged off);
+    //   - it is joined to a player's grid (connector, landing gear), or a player's grid stands in or on it;
+    //   - a player sits in it, or was in range within the last QuietSeconds;
+    //   - it is a permanent site, an active contract target, or named [NPC-IGNORE];
+    //   - the world loaded less than StartGraceSeconds ago (landing gear and power settle, players log back in).
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
     public class NpcCleanupSession : MySessionComponentBase
     {
         public const string StateVariable = "WW2-NpcCleanup-State";
         public const int ScanIntervalTicks = 600;                 // 10 s
+        public const int MaxRemovalsPerPass = 3;
+        public const double StartGraceSeconds = 600;
+        public const double QuietSeconds = 300;
+        public const double TouchMargin = 5;                      // m around the unit's box
+        public const double TakenDistance = 50;                   // a parked vehicle this far from its place was taken
 
-        public const double FragmentDelaySeconds = 180;           // 3 min
-        public const double FragmentClearRange = 1000;            // 1 km
-
-        public const double PlaneDeadDelaySeconds = 300;          // 5 min
-        public const double PlaneClearRange = 2000;               // 2 km
-        public const double PlaneStillSeconds = 60;               // 1 min lying still -> dead
-        public const double PlaneStillSpeed = 3.0;                // m/s
-
-        public const double GroundDeadDelaySeconds = 300;         // 5 min
-        public const double GroundClearRange = 1500;              // 1.5 km
-        public const double DepotGarageDeadDelaySeconds = 600;    // 10 min
-
-        public const double ShipDeadDelaySeconds = 600;           // 10 min
-        public const double ShipClearRange = 2500;                // 2.5 km
+        public const double FragmentDelaySeconds = 180, FragmentClearRange = 1000;
+        public const double PlaneDeadDelaySeconds = 300, PlaneClearRange = 2000;
+        public const double PlaneStillSeconds = 60, PlaneStillMove = 15;
+        public const double GroundDeadDelaySeconds = 300, GroundClearRange = 1500;
+        public const double DepotGarageDeadDelaySeconds = 600;
+        public const double ShipDeadDelaySeconds = 600, ShipClearRange = 4000;   // naval guns aim to 4 km
         public const double SeaRadius = 1.02862;                  // WW2-WitM-Planet WaterConfig.xml
-        public const double SunkDepth = 4.75;                     // matches Triggers-Sinking.sbc
-        public const double GoloStuckSeconds = 900;               // 15 min (> 6 min port unload)
-        public const double GoloStuckMove = 15.0;                 // m
+        public const double SunkDepth = 4.75;                     // Triggers-Sinking.sbc
+        public const double GoloStuckSeconds = 900, GoloStuckMove = 15;          // unloading takes 6 min
+        public const double InstallationCrippledDelaySeconds = 900, InstallationClearRange = 2500;
+        public const double HangarMaxAgeSeconds = 10800;          // 3 h
+        public const double FactoryMaxAgeSeconds = 14400;         // 4 h
+        public const double WreckMaxAgeSeconds = 7200;            // 2 h
+        public const double OrphanContractDelaySeconds = 1800;
+        public const double HangarPlaneRadius = 150;
 
-        public const double InstallationCrippledDelaySeconds = 900;   // 15 min
-        public const double InstallationClearRange = 2500;            // 2.5 km
-        public const double HangarMaxAgeSeconds = 10800;              // 3 h
-        public const double FactoryMaxAgeSeconds = 14400;             // 4 h
-        public const double WreckMaxAgeSeconds = 7200;                // 2 h
-        public const double OrphanContractDelaySeconds = 1800;        // 30 min
-        public const double HangarPlaneRadius = 150.0;                // m
+        private const int ConcealedFlag = 4;                      // set on hidden grids by the Concealment plugin (ConcealGroup.cs)
+        private const string IgnoreTag = "[NPC-IGNORE]";          // as in MES
 
-        // Test hook: 0 during normal play. Tests advance this instead of waiting real minutes.
+        // Tests move the clock with this instead of waiting.
         public static double TestTimeOffsetSeconds;
 
         private static readonly string[] WarshipTokens =
@@ -87,51 +92,66 @@ namespace WW2WitM.Supply
 
         private enum NpcKind
         {
-            None,
-            Fragment,
-            HangarGarageAmmo,
-            FactoryManufactory,
-            AmbientWreck,
-            DepotGarageBay,
-            OrphanContract,
-            Golo,
-            Warship,
-            GroundVehicle,
-            Plane,
+            None, Fragment, HangarGarageAmmo, FactoryManufactory, AmbientWreck, DepotGarageBay, OrphanContract, Golo, Warship,
+            GroundVehicle, Plane,
         }
+
+        private enum Owner { Nobody, Npc, Player }
 
         private static NpcCleanupSession instance;
         private readonly Dictionary<long, NpcCleanupEntry> entries = new Dictionary<long, NpcCleanupEntry>();
-        private readonly HashSet<long> splitHooked = new HashSet<long>();
-        private readonly HashSet<long> activeContractIds = new HashSet<long>();
+        private readonly Dictionary<long, IMyCubeGrid> splitHooked = new Dictionary<long, IMyCubeGrid>();
+        private readonly Dictionary<long, Owner> owners = new Dictionary<long, Owner>();   // one pass
+        private readonly HashSet<long> contractIds = new HashSet<long>();
         private readonly HashSet<long> leftoverIds = new HashSet<long>();
         private readonly HashSet<string> siteNames = new HashSet<string>();
+        private readonly HashSet<long> visited = new HashSet<long>();
         private readonly HashSet<IMyEntity> entityBuf = new HashSet<IMyEntity>();
-        private readonly List<IMyCubeGrid> gridBuf = new List<IMyCubeGrid>();
-        private readonly List<IMyCubeGrid> physBuf = new List<IMyCubeGrid>();
+        private readonly List<IMyCubeGrid> grids = new List<IMyCubeGrid>();
+        private readonly List<IMyCubeGrid> unit = new List<IMyCubeGrid>();
+        private readonly List<IMyCubeGrid> joined = new List<IMyCubeGrid>();
         private readonly List<IMySlimBlock> blockBuf = new List<IMySlimBlock>();
         private readonly List<IMyPlayer> playerBuf = new List<IMyPlayer>();
+        private readonly List<Vector3D> playerSpots = new List<Vector3D>();
         private readonly List<long> dropBuf = new List<long>();
         private bool isServer;
-        private bool addHooked;
         private int tick;
+        private double startedAt;
 
         private static double Now()
         {
             return WarNewsSession.Now() + TestTimeOffsetSeconds;
         }
 
-        // Runs one full scan and cleanup pass immediately (for automated tests). Returns grids closed.
+        // One full pass now, for tests. Returns the number of grids closed.
         public static int RunPassNow()
         {
-            if (instance == null || !instance.isServer)
-                return 0;
-            return instance.RunPass();
+            return instance != null && instance.isServer ? instance.RunPass(int.MaxValue) : 0;
+        }
+
+        // Tests: as if the world had loaded just now.
+        public static void TestRestart()
+        {
+            if (instance != null)
+                instance.startedAt = Now();
+        }
+
+        // Tests: the record of one grid, times relative to now.
+        public static string TestDescribe(long id)
+        {
+            NpcCleanupEntry e;
+            if (instance == null || !instance.entries.TryGetValue(id, out e))
+                return "no record";
+            double now = Now();
+            return "seen " + (now - e.FirstSeen).ToString("0") + " s ago, dead for " + (e.DeadSince < 0 ? "-" : (now - e.DeadSince).ToString("0"))
+                + ", quiet for " + (now - e.LastNear).ToString("0") + ", still for " + (now - e.MoveTime).ToString("0") + ", npc=" + e.NpcSeen
+                + " player=" + e.PlayerTouched + " disabled=" + e.Disabled + " parent=" + e.Parent + " group=" + e.Group + " prefab=" + e.Prefab;
         }
 
         public override void LoadData()
         {
             instance = this;
+            TestTimeOffsetSeconds = 0;
             isServer = MyAPIGateway.Multiplayer != null && MyAPIGateway.Multiplayer.IsServer;
             siteNames.Clear();
             foreach (var s in RefreshSites.All)
@@ -146,52 +166,32 @@ namespace WW2WitM.Supply
         {
             if (!isServer)
                 return;
+            startedAt = Now();
             LoadState();
-            MyAPIGateway.Entities.OnEntityAdd += OnEntityAdd;
-            addHooked = true;
         }
 
         public override void SaveData()
         {
-            if (!isServer)
-                return;
-            SaveState();
+            if (isServer)
+                SaveState();
         }
 
         protected override void UnloadData()
         {
-            if (addHooked && MyAPIGateway.Entities != null)
-                MyAPIGateway.Entities.OnEntityAdd -= OnEntityAdd;
-            addHooked = false;
-            foreach (var id in splitHooked)
-            {
-                var g = MyAPIGateway.Entities != null ? MyAPIGateway.Entities.GetEntityById(id) as IMyCubeGrid : null;
-                if (g != null)
-                    g.OnGridSplit -= OnGridSplit;
-            }
+            foreach (var kv in splitHooked)
+                kv.Value.OnGridSplit -= OnGridSplit;
             splitHooked.Clear();
             entries.Clear();
-            activeContractIds.Clear();
-            leftoverIds.Clear();
-            entityBuf.Clear();
-            gridBuf.Clear();
-            physBuf.Clear();
-            blockBuf.Clear();
-            playerBuf.Clear();
-            dropBuf.Clear();
             instance = null;
         }
 
         public override void UpdateAfterSimulation()
         {
-            if (!isServer)
-                return;
-            tick++;
-            if (tick % ScanIntervalTicks != 0)
+            if (!isServer || ++tick % ScanIntervalTicks != 0)
                 return;
             try
             {
-                RunPass();
+                RunPass(MaxRemovalsPerPass);
             }
             catch (Exception e)
             {
@@ -199,59 +199,203 @@ namespace WW2WitM.Supply
             }
         }
 
-        private void OnEntityAdd(IMyEntity entity)
+        // ---------------- one pass ----------------
+
+        private int RunPass(int maxRemovals)
         {
-            var grid = entity as IMyCubeGrid;
-            if (grid == null || grid.MarkedForClose || grid.Closed)
-                return;
-            TryHookSplit(grid);
+            double now = Now();
+            int removedGrids = 0, removedUnits = 0;
+            owners.Clear();
+            visited.Clear();
+            RefreshContractIds();
+            RefreshPlayers();
+
+            grids.Clear();
+            entityBuf.Clear();
+            MyAPIGateway.Entities.GetEntities(entityBuf, e => e is IMyCubeGrid);
+            foreach (var e in entityBuf)
+                if (Alive((IMyCubeGrid)e))
+                    grids.Add((IMyCubeGrid)e);
+            entityBuf.Clear();
+
+            for (int i = 0; i < grids.Count && removedUnits < maxRemovals; i++)
+            {
+                if (!Alive(grids[i]) || visited.Contains(grids[i].EntityId))
+                    continue;
+                FillGroup(grids[i], GridLinkTypeEnum.Mechanical, unit);
+                foreach (var g in unit)
+                    visited.Add(g.EntityId);
+                string reason;
+                NpcKind kind;
+                var main = Judge(now, out kind, out reason);
+                if (main == null || reason == null)
+                    continue;
+
+                SupplySession.Log("[cleanup] removing " + kind + " " + Label(main) + " (" + reason + "), " + unit.Count + " grids");
+                foreach (var g in unit)
+                    if (Alive(g))
+                    {
+                        g.Close();
+                        removedGrids++;
+                    }
+                removedUnits++;
+            }
+
+            dropBuf.Clear();
+            foreach (var kv in entries)
+                if (!Exists(kv.Key))
+                    dropBuf.Add(kv.Key);
+            foreach (var id in dropBuf)
+            {
+                entries.Remove(id);
+                splitHooked.Remove(id);
+            }
+            grids.Clear();
+            unit.Clear();
+            joined.Clear();
+            playerBuf.Clear();
+            return removedGrids;
         }
 
-        private void TryHookSplit(IMyCubeGrid grid)
+        // Updates the records of the unit and returns its main grid, with a reason once it may be removed now; null if it is not ours.
+        private IMyCubeGrid Judge(double now, out NpcKind kind, out string reason)
         {
-            if (grid == null || splitHooked.Contains(grid.EntityId) || grid.MarkedForClose || grid.Closed)
-                return;
-            string group = SupplySites.SpawnGroupOf(grid);
-            string prefab = SupplySites.PrefabOf(grid);
-            if (!IsTrackedNpcCandidate(grid, group, prefab))
-                return;
-            if (IsPermanentSite(grid, group))
-                return;
-            if (HasAnyHumanOwner(grid))
-                return;
-            grid.OnGridSplit += OnGridSplit;
-            splitHooked.Add(grid.EntityId);
+            kind = NpcKind.None;
+            reason = null;
+
+            // The main grid: the biggest with MES spawn data, else the biggest known piece.
+            IMyCubeGrid main = null;
+            bool mainHasData = false;
+            foreach (var g in unit)
+            {
+                if (g.Physics == null)
+                    return null;   // still loading, or a projection
+                string group, prefab;
+                Identify(g, out group, out prefab);
+                bool data = !string.IsNullOrEmpty(group) || !string.IsNullOrEmpty(prefab);
+                NpcCleanupEntry known;
+                if (!data && !(entries.TryGetValue(g.EntityId, out known) && known.NpcSeen))
+                    continue;
+                if (main == null || data && !mainHasData || data == mainHasData && Size(g) > Size(main))
+                {
+                    main = g;
+                    mainHasData = data;
+                }
+            }
+            if (main == null)
+                return null;
+            foreach (var g in unit)
+            {
+                string group, prefab;
+                Identify(g, out group, out prefab);
+                if (IsPermanentSite(g, group) || g.CustomName != null && g.CustomName.Contains(IgnoreTag))
+                    return null;
+            }
+
+            bool npc = false, player = false;
+            foreach (var g in unit)
+            {
+                var o = OwnerOf(g);
+                npc |= o == Owner.Npc;
+                player |= o == Owner.Player || Touched(g);
+            }
+            foreach (var g in unit)
+            {
+                var e = EntryFor(g, now);
+                e.NpcSeen |= npc;
+                e.PlayerTouched |= player;
+                string group, prefab;
+                Identify(g, out group, out prefab);   // a new record has no names yet
+            }
+            var entry = entries[main.EntityId];
+            if (entry.PlayerTouched || !entry.NpcSeen)
+                return main;
+
+            kind = Classify(main, entry);
+            if (kind == NpcKind.None)
+                return main;
+
+            if (StartsWith(entry.Prefab, "Player-WW2-") && TakenByPlayer(main, entry))
+            {
+                foreach (var g in unit)
+                    entries[g.EntityId].PlayerTouched = true;
+                return main;
+            }
+
+            FillGroup(main, GridLinkTypeEnum.Physical, joined);
+            foreach (var g in joined)
+            {
+                if (contractIds.Contains(g.EntityId))
+                {
+                    entry.DeadSince = -1;
+                    return main;
+                }
+                if (OwnerOf(g) == Owner.Player || Touched(g))
+                {
+                    entry.LastNear = now;
+                    return main;
+                }
+            }
+            if (entry.Parent != 0 && contractIds.Contains(entry.Parent))
+                return main;
+
+            bool concealed = ((int)main.Flags & ConcealedFlag) != 0;
+            double range;
+            var why = Evaluate(main, entry, kind, now, concealed, out range);
+            entry.LastPass = now;
+            if (PlayerNear(Box(unit), range))
+                entry.LastNear = now;
+            if (why == null || now - entry.LastNear < QuietSeconds || now - startedAt < StartGraceSeconds)
+                return main;
+
+            // The slow checks, only for a unit about to go.
+            if (HasPlayerBlock(unit))
+            {
+                foreach (var g in unit)
+                    entries[g.EntityId].PlayerTouched = true;
+                return main;
+            }
+            if (PlayerSeated(joined) || PlayerGridTouches(unit))
+            {
+                entry.LastNear = now;
+                return main;
+            }
+            reason = why;
+            return main;
+        }
+
+        private NpcCleanupEntry EntryFor(IMyCubeGrid grid, double now)
+        {
+            NpcCleanupEntry e;
+            if (!entries.TryGetValue(grid.EntityId, out e))
+            {
+                e = new NpcCleanupEntry { EntityId = grid.EntityId, FirstSeen = now, LastNear = now };
+                SetSpot(e, grid, now);
+                entries[grid.EntityId] = e;
+            }
+            if (!splitHooked.ContainsKey(grid.EntityId))
+            {
+                grid.OnGridSplit += OnGridSplit;
+                splitHooked[grid.EntityId] = grid;
+            }
+            return e;
         }
 
         private void OnGridSplit(IMyCubeGrid original, IMyCubeGrid split)
         {
             try
             {
-                if (!isServer || original == null || split == null || split.MarkedForClose || split.Closed)
+                NpcCleanupEntry from;
+                if (!isServer || original == null || split == null || !Alive(split) || entries.ContainsKey(split.EntityId)
+                    || !entries.TryGetValue(original.EntityId, out from) || !from.NpcSeen || from.PlayerTouched)
                     return;
-                string origGroup = SupplySites.SpawnGroupOf(original);
-                string origPrefab = SupplySites.PrefabOf(original);
-                if (!IsTrackedNpcCandidate(original, origGroup, origPrefab))
+                owners.Clear();
+                if (OwnerOf(original) == Owner.Player || OwnerOf(split) == Owner.Player)
                     return;
-                if (IsPermanentSite(original, origGroup) || HasAnyHumanOwner(original))
-                    return;
-                if (HasAnyHumanOwner(split) || IsPermanentSite(split, SupplySites.SpawnGroupOf(split)))
-                    return;
-                if (entries.ContainsKey(split.EntityId))
-                    return;
-                double now = Now();
-                var pos = split.GetPosition();
-                entries[split.EntityId] = new NpcCleanupEntry
-                {
-                    EntityId = split.EntityId,
-                    FirstSeen = now,
-                    DeadSince = now,
-                    MoveTime = now,
-                    MoveX = pos.X,
-                    MoveY = pos.Y,
-                    MoveZ = pos.Z,
-                    IsFragment = true,
-                };
+                var e = EntryFor(split, Now());
+                e.NpcSeen = true;
+                e.DeadSince = e.FirstSeen;
+                e.Parent = from.Parent != 0 ? from.Parent : original.EntityId;
             }
             catch (Exception e)
             {
@@ -259,400 +403,345 @@ namespace WW2WitM.Supply
             }
         }
 
-        private int RunPass()
+        // ---------------- what is it, and is it finished ----------------
+
+        private NpcKind Classify(IMyCubeGrid grid, NpcCleanupEntry entry)
         {
-            double now = Now();
-            int removed = 0;
-            RefreshContractIds();
-            playerBuf.Clear();
-            MyAPIGateway.Players.GetPlayers(playerBuf, p => p != null && !p.IsBot);
-
-            gridBuf.Clear();
-            entityBuf.Clear();
-            MyAPIGateway.Entities.GetEntities(entityBuf, e => e is IMyCubeGrid);
-            foreach (var e in entityBuf)
-            {
-                var g = e as IMyCubeGrid;
-                if (g != null && !g.MarkedForClose && !g.Closed)
-                    gridBuf.Add(g);
-            }
-            entityBuf.Clear();
-
-            for (int i = 0; i < gridBuf.Count; i++)
-            {
-                var grid = gridBuf[i];
-                if (grid == null || grid.MarkedForClose || grid.Closed)
-                    continue;
-                TryHookSplit(grid);
-
-                NpcCleanupEntry existing;
-                entries.TryGetValue(grid.EntityId, out existing);
-                string group = SupplySites.SpawnGroupOf(grid);
-                string prefab = SupplySites.PrefabOf(grid);
-                bool isFragment = existing != null && existing.IsFragment && string.IsNullOrEmpty(group);
-
-                NpcKind kind = isFragment ? NpcKind.Fragment : Classify(grid, group, prefab);
-                if (kind == NpcKind.None)
-                    continue;
-
-                if (existing == null)
-                {
-                    var pos = grid.GetPosition();
-                    existing = new NpcCleanupEntry
-                    {
-                        EntityId = grid.EntityId,
-                        FirstSeen = now,
-                        MoveTime = now,
-                        MoveX = pos.X,
-                        MoveY = pos.Y,
-                        MoveZ = pos.Z,
-                    };
-                    entries[grid.EntityId] = existing;
-                }
-
-                physBuf.Clear();
-                MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Physical, physBuf);
-                if (!physBuf.Contains(grid))
-                    physBuf.Add(grid);
-
-                if (IsProtected(physBuf, group))
-                {
-                    existing.DeadSince = -1;
-                    continue;
-                }
-
-                double clearRange;
-                string reason = Evaluate(grid, physBuf, existing, kind, group, prefab, now, out clearRange);
-                if (reason == null)
-                    continue;
-                if (HasHumanPlayerNear(grid.GetPosition(), clearRange))
-                    continue;
-
-                SupplySession.Log("[cleanup] removing " + kind + " " + (group ?? prefab ?? grid.CustomName ?? grid.EntityId.ToString()) + " (" + reason + ")");
-                for (int j = 0; j < physBuf.Count; j++)
-                {
-                    var part = physBuf[j];
-                    if (part != null && !part.MarkedForClose && !part.Closed)
-                    {
-                        part.Close();
-                        removed++;
-                    }
-                }
-                entries.Remove(grid.EntityId);
-            }
-
-            // Prune entries and split hooks for grids that no longer exist.
-            dropBuf.Clear();
-            foreach (var kv in entries)
-            {
-                var e = MyAPIGateway.Entities.GetEntityById(kv.Key);
-                if (e == null || e.MarkedForClose || e.Closed)
-                    dropBuf.Add(kv.Key);
-            }
-            for (int i = 0; i < dropBuf.Count; i++)
-                entries.Remove(dropBuf[i]);
-
-            dropBuf.Clear();
-            foreach (var id in splitHooked)
-            {
-                var e = MyAPIGateway.Entities.GetEntityById(id);
-                if (e == null || e.MarkedForClose || e.Closed)
-                    dropBuf.Add(id);
-            }
-            for (int i = 0; i < dropBuf.Count; i++)
-                splitHooked.Remove(dropBuf[i]);
-
-            gridBuf.Clear();
-            physBuf.Clear();
-            blockBuf.Clear();
-            playerBuf.Clear();
-            dropBuf.Clear();
-            return removed;
-        }
-
-        private string Evaluate(IMyCubeGrid grid, List<IMyCubeGrid> physGroup, NpcCleanupEntry entry, NpcKind kind, string group, string prefab, double now, out double clearRange)
-        {
-            clearRange = InstallationClearRange;
-
-            if (kind == NpcKind.Fragment)
-            {
-                clearRange = FragmentClearRange;
-                if (entry.DeadSince < 0)
-                    entry.DeadSince = now;
-                return now - entry.DeadSince >= FragmentDelaySeconds ? "split fragment" : null;
-            }
-
-            if (kind == NpcKind.HangarGarageAmmo)
-            {
-                clearRange = InstallationClearRange;
-                bool isMainBuilding = StartsWith(prefab, "NPC-WW2-Hangar")
-                    || StartsWith(prefab, "NPC-WW2-Garage")
-                    || StartsWith(prefab, "NPC-WW2-Ammo");
-                bool isHangarBuilding = StartsWith(prefab, "NPC-WW2-Hangar");
-                if (isHangarBuilding && !string.IsNullOrEmpty(group))
-                {
-                    bool hasPlane = HasUncapturedHangarPlaneNear(grid.GetPosition(), group);
-                    if (hasPlane)
-                        entry.HadHangarPlane = true;
-                    else if (entry.HadHangarPlane)
-                        return MarkAndCheckDead(entry, now, InstallationCrippledDelaySeconds, "hangar emptied");
-                }
-                if (isMainBuilding)
-                {
-                    string fault = null;
-                    if (!HasWorkingPower(physGroup))
-                        fault = "no power";
-                    else if (!HasWorkingRc(grid))
-                        fault = "no remote control";
-                    else if (grid.BigOwners.Count == 0)
-                        fault = "unowned";
-                    if (fault != null)
-                        return MarkAndCheckDead(entry, now, InstallationCrippledDelaySeconds, fault);
-                    entry.DeadSince = -1;
-                }
-                else
-                {
-                    if (grid.BigOwners.Count == 0)
-                        return MarkAndCheckDead(entry, now, InstallationCrippledDelaySeconds, "unowned");
-                    entry.DeadSince = -1;
-                }
-                return now - entry.FirstSeen >= HangarMaxAgeSeconds ? "max age" : null;
-            }
-
-            if (kind == NpcKind.FactoryManufactory)
-            {
-                clearRange = InstallationClearRange;
-                bool isMainBuilding = StartsWith(prefab, "NPC-WW2-Factory") || StartsWith(prefab, "NPC-WW2-Manufactory");
-                if (isMainBuilding)
-                {
-                    string fault = null;
-                    if (!HasWorkingPower(physGroup))
-                        fault = "no power";
-                    else if (!HasWorkingRc(grid))
-                        fault = "no remote control";
-                    else if (grid.BigOwners.Count == 0)
-                        fault = "unowned";
-                    if (fault != null)
-                        return MarkAndCheckDead(entry, now, InstallationCrippledDelaySeconds, fault);
-                    entry.DeadSince = -1;
-                }
-                else
-                {
-                    if (grid.BigOwners.Count == 0)
-                        return MarkAndCheckDead(entry, now, InstallationCrippledDelaySeconds, "unowned");
-                    entry.DeadSince = -1;
-                }
-                return now - entry.FirstSeen >= FactoryMaxAgeSeconds ? "max age" : null;
-            }
-
-            if (kind == NpcKind.AmbientWreck)
-            {
-                clearRange = InstallationClearRange;
-                return now - entry.FirstSeen >= WreckMaxAgeSeconds ? "wreck max age" : null;
-            }
-
-            if (kind == NpcKind.DepotGarageBay)
-            {
-                clearRange = GroundClearRange;
-                string fault = null;
-                if (GroundDisable.IsDisabled(grid.EntityId))
-                    fault = "disabled";
-                else if (!HasWorkingRc(grid))
-                    fault = "no remote control";
-                else if (grid.BigOwners.Count == 0)
-                    fault = "unowned";
-                if (fault != null)
-                    return MarkAndCheckDead(entry, now, DepotGarageDeadDelaySeconds, fault);
-                entry.DeadSince = -1;
-                return null;
-            }
-
-            if (kind == NpcKind.OrphanContract)
-            {
-                clearRange = InstallationClearRange;
-                if (activeContractIds.Contains(grid.EntityId) || leftoverIds.Contains(grid.EntityId))
-                {
-                    entry.DeadSince = -1;
-                    return null;
-                }
-                return MarkAndCheckDead(entry, now, OrphanContractDelaySeconds, "orphan contract grid");
-            }
-
-            if (kind == NpcKind.Golo || kind == NpcKind.Warship)
-            {
-                clearRange = ShipClearRange;
-                int totalThrusters, workingThrusters;
-                CountThrusters(physGroup, out totalThrusters, out workingThrusters);
-                if (totalThrusters > 0)
-                    entry.HadThrusters = true;
-
-                string fault = null;
-                if (IsUnderwater(grid, SunkDepth))
-                    fault = "sunk";
-                else if (!HasWorkingRc(grid))
-                    fault = "no remote control";
-                else if (grid.BigOwners.Count == 0)
-                    fault = "unowned";
-                else if (!HasWorkingPower(physGroup))
-                    fault = "no power";
-                else if (entry.HadThrusters && workingThrusters == 0)
-                    fault = "no propulsion";
-                if (fault != null)
-                    return MarkAndCheckDead(entry, now, ShipDeadDelaySeconds, fault);
-                entry.DeadSince = -1;
-
-                if (kind == NpcKind.Golo)
-                {
-                    var pos = grid.GetPosition();
-                    var prev = new Vector3D(entry.MoveX, entry.MoveY, entry.MoveZ);
-                    if (Vector3D.DistanceSquared(pos, prev) >= GoloStuckMove * GoloStuckMove)
-                    {
-                        entry.MoveTime = now;
-                        entry.MoveX = pos.X;
-                        entry.MoveY = pos.Y;
-                        entry.MoveZ = pos.Z;
-                    }
-                    else if (now - entry.MoveTime >= GoloStuckSeconds)
-                    {
-                        return "cargo ship stuck";
-                    }
-                }
-                return null;
-            }
-
-            if (kind == NpcKind.GroundVehicle)
-            {
-                clearRange = GroundClearRange;
-                string fault = null;
-                if (GroundDisable.IsDisabled(grid.EntityId))
-                    fault = "disabled";
-                else if (!HasWorkingRc(grid))
-                    fault = "no remote control";
-                else if (grid.BigOwners.Count == 0)
-                    fault = "unowned";
-                else if (!HasWorkingPower(physGroup))
-                    fault = "no power";
-                if (fault != null)
-                    return MarkAndCheckDead(entry, now, GroundDeadDelaySeconds, fault);
-                entry.DeadSince = -1;
-                return null;
-            }
-
-            if (kind == NpcKind.Plane)
-            {
-                clearRange = PlaneClearRange;
-                bool still = false;
-                if (!grid.IsStatic && grid.Physics != null)
-                {
-                    double speed = grid.Physics.LinearVelocity.Length();
-                    if (speed < PlaneStillSpeed)
-                    {
-                        if (entry.StillSince < 0)
-                            entry.StillSince = now;
-                        if (now - entry.StillSince >= PlaneStillSeconds)
-                            still = true;
-                    }
-                    else
-                    {
-                        entry.StillSince = -1;
-                    }
-                }
-
-                string fault = null;
-                if (PlaneCrash.IsDown(grid.EntityId))
-                    fault = "downed plane";
-                else if (!HasWorkingRc(grid))
-                    fault = "no remote control";
-                else if (grid.BigOwners.Count == 0)
-                    fault = "unowned";
-                else if (still)
-                    fault = "crashed/stationary";
-                if (fault != null)
-                    return MarkAndCheckDead(entry, now, PlaneDeadDelaySeconds, fault);
-                entry.DeadSince = -1;
-                return null;
-            }
-
-            return null;
-        }
-
-        private static string MarkAndCheckDead(NpcCleanupEntry entry, double now, double delay, string reason)
-        {
-            if (entry.DeadSince < 0)
-                entry.DeadSince = now;
-            return now - entry.DeadSince >= delay ? reason : null;
-        }
-
-        private static bool IsTrackedNpcCandidate(IMyCubeGrid grid, string group, string prefab)
-        {
+            string group = entry.Group, prefab = entry.Prefab;
             if (PlaneCrash.IsDown(grid.EntityId) || GroundDisable.IsDisabled(grid.EntityId))
-                return true;
-            return !string.IsNullOrEmpty(group) || !string.IsNullOrEmpty(prefab);
-        }
-
-        private static NpcKind Classify(IMyCubeGrid grid, string group, string prefab)
-        {
-            if (!IsTrackedNpcCandidate(grid, group, prefab))
-                return NpcKind.None;
+                entry.Disabled = true;
+            if (string.IsNullOrEmpty(group) && string.IsNullOrEmpty(prefab))
+                return NpcKind.Fragment;
 
             if (StartsWith(group, "WW2-Port-") || StartsWith(group, "WW2-Airfield-") || StartsWith(group, "WW2-Depot-")
                 || group == CargoContracts.CartagenaGroup)
                 return NpcKind.None;
-
             if (StartsWith(group, "WW2-Bounty-") || StartsWith(group, "WW2-Recon-") || StartsWith(group, "WW2-Spain-")
                 || StartsWith(group, "WW2-Emplacement-"))
                 return NpcKind.OrphanContract;
-
-            if (EndsWith(group, "-Wreck") || EndsWith(group, "-Wreck-Gray") || EndsWith(group, "-Wreck-Green")
-                || Contains(prefab, "-Wreck"))
+            if (Contains(group, "-Wreck") || Contains(prefab, "-Wreck"))
                 return NpcKind.AmbientWreck;
-
-            if (StartsWith(group, "WW2-Hangar-") || StartsWith(group, "WW2-Garage")
-                || StartsWith(group, "NPC-WW2-Ammo-Depot")
-                || StartsWith(prefab, "NPC-WW2-Hangar") || StartsWith(prefab, "NPC-WW2-Garage") || StartsWith(prefab, "NPC-WW2-Ammo"))
+            if (StartsWith(group, "WW2-Hangar-") || StartsWith(group, "WW2-Garage") || StartsWith(group, "NPC-WW2-Ammo-Depot"))
                 return NpcKind.HangarGarageAmmo;
-
-            if (StartsWith(group, "WW2-Factory") || StartsWith(group, "WW2-Manufactory-")
-                || StartsWith(group, "NPC-WW2-Factory") || StartsWith(group, "NPC-WW2-Manufactory")
-                || StartsWith(prefab, "NPC-WW2-Factory") || StartsWith(prefab, "NPC-WW2-Manufactory"))
+            if (StartsWith(group, "WW2-Factory") || StartsWith(group, "WW2-Manufactory-"))
                 return NpcKind.FactoryManufactory;
-
             if (StartsWith(group, "WW2-DepotGarageBay-"))
                 return NpcKind.DepotGarageBay;
-
-            if (StartsWith(group, "WW2-CargoShip-") || StartsWith(prefab, "NPC-WW2-Golo"))
+            if (StartsWith(group, "WW2-CargoShip-"))
                 return NpcKind.Golo;
-
-            if (IsWarship(group, prefab))
-                return NpcKind.Warship;
-
-            if (GroundDisable.IsDisabled(grid.EntityId)
-                || StartsWith(group, "WW2-Convoy-") || StartsWith(group, "WW2-DepotUnit-") || StartsWith(group, "WW2-CargoRaid-"))
+            foreach (var t in WarshipTokens)
+                if (Contains(group, t) || Contains(prefab, t))
+                    return NpcKind.Warship;
+            if (StartsWith(group, "WW2-Convoy-") || StartsWith(group, "WW2-DepotUnit-") || StartsWith(group, "WW2-CargoRaid-"))
                 return NpcKind.GroundVehicle;
-
-            if (PlaneCrash.IsDown(grid.EntityId))
-                return NpcKind.Plane;
-
-            if (StartsWith(prefab, "NPC-WW2-"))
-                return NpcKind.Plane;
-
-            return NpcKind.None;
+            // Everything else MES spawns from an NPC prefab flies (SpawnGroups-Planes-*, strikes, air cargo).
+            return StartsWith(prefab, "NPC-WW2-") ? NpcKind.Plane : NpcKind.None;
         }
 
-        private static bool IsWarship(string group, string prefab)
+        // Why the unit is finished, or null. Keeps the timers of its entry.
+        private string Evaluate(IMyCubeGrid main, NpcCleanupEntry entry, NpcKind kind, double now, bool concealed, out double range)
         {
-            for (int i = 0; i < WarshipTokens.Length; i++)
+            range = InstallationClearRange;
+            string prefab = entry.Prefab;
+            double delay = InstallationCrippledDelaySeconds, maxAge = 0;
+            string fault = null;
+            bool owned = false;
+            foreach (var g in unit)
+                owned |= OwnerOf(g) != Owner.Nobody;
+
+            switch (kind)
             {
-                string t = WarshipTokens[i];
-                if (Contains(group, t) || Contains(prefab, t))
+                case NpcKind.Fragment:
+                    range = FragmentClearRange;
+                    delay = FragmentDelaySeconds;
+                    fault = "broken off";
+                    break;
+
+                case NpcKind.HangarGarageAmmo:
+                case NpcKind.FactoryManufactory:
+                    maxAge = kind == NpcKind.FactoryManufactory ? FactoryMaxAgeSeconds : HangarMaxAgeSeconds;
+                    if (!owned)
+                        fault = "unowned";
+                    else if (StartsWith(prefab, "NPC-WW2-"))   // the building; the vehicles in it are Player-WW2-*
+                        fault = BlockFault(concealed, true, false, entry);
+                    if (fault == null && StartsWith(prefab, "NPC-WW2-Hangar"))
+                    {
+                        if (HangarPlaneNear(main, entry.Group))
+                            entry.HadHangarPlane = true;
+                        else if (entry.HadHangarPlane)
+                            fault = "hangar emptied";
+                    }
+                    break;
+
+                case NpcKind.AmbientWreck:
+                    maxAge = WreckMaxAgeSeconds;
+                    break;
+
+                case NpcKind.OrphanContract:
+                    delay = OrphanContractDelaySeconds;
+                    foreach (var g in unit)
+                        if (leftoverIds.Contains(g.EntityId))
+                        {
+                            entry.DeadSince = -1;   // ReconContracts.ClearLeftovers removes it
+                            return null;
+                        }
+                    fault = "contract over";
+                    break;
+
+                case NpcKind.DepotGarageBay:
+                    range = GroundClearRange;
+                    delay = DepotGarageDeadDelaySeconds;
+                    fault = entry.Disabled ? "disabled" : !owned ? "unowned" : BlockFault(concealed, false, false, entry);
+                    break;
+
+                case NpcKind.Golo:
+                case NpcKind.Warship:
+                    range = ShipClearRange;
+                    delay = ShipDeadDelaySeconds;
+                    fault = Sunk(unit) ? "sunk" : !owned ? "unowned" : BlockFault(concealed, true, true, entry);
+                    if (fault == null && kind == NpcKind.Golo && StoodStill(main, entry, now, concealed, GoloStuckMove, GoloStuckSeconds))
+                        return "cargo ship stuck";
+                    break;
+
+                case NpcKind.GroundVehicle:
+                    range = GroundClearRange;
+                    delay = GroundDeadDelaySeconds;
+                    fault = entry.Disabled ? "disabled" : !owned ? "unowned" : BlockFault(concealed, true, false, entry);
+                    break;
+
+                case NpcKind.Plane:
+                    range = PlaneClearRange;
+                    delay = PlaneDeadDelaySeconds;
+                    bool still = StoodStill(main, entry, now, concealed, PlaneStillMove, PlaneStillSeconds);
+                    fault = entry.Disabled ? "downed" : !owned ? "unowned" : BlockFault(concealed, false, false, entry);
+                    if (fault == null && still)
+                        fault = "crashed, lying still";
+                    break;
+            }
+
+            if (fault != null)
+            {
+                if (entry.DeadSince < 0)
+                    entry.DeadSince = now;
+                if (now - entry.DeadSince >= delay)
+                    return fault;
+            }
+            else if (!concealed)
+                entry.DeadSince = -1;
+            else if (entry.DeadSince >= 0 && entry.LastPass > 0)
+                entry.DeadSince += now - entry.LastPass;   // hidden: its blocks do not run, so the timer waits
+            return maxAge > 0 && now - entry.FirstSeen >= maxAge ? "outstayed" : null;
+        }
+
+        // A lost Remote Control, no power or no propellers anywhere in the unit. A hidden grid is judged by damage only: its blocks
+        // do not run, so "not working" says nothing.
+        private string BlockFault(bool concealed, bool needPower, bool needThrust, NpcCleanupEntry entry)
+        {
+            bool rc = false, power = false, anyThrust = false, thrust = false;
+            foreach (var g in unit)
+                foreach (var b in ((MyCubeGrid)g).GetFatBlocks())
+                {
+                    bool ok = b.IsFunctional && (concealed || b.IsWorking);
+                    if (b is IMyRemoteControl)
+                        rc |= ok;
+                    else if (b is IMyThrust)
+                    {
+                        anyThrust = true;
+                        thrust |= ok;
+                    }
+                    else if (b is IMyPowerProducer)
+                    {
+                        var battery = b as IMyBatteryBlock;
+                        power |= ok && (battery == null || concealed || battery.CurrentStoredPower > 0f);
+                    }
+                }
+            entry.HadThrusters |= anyThrust;
+            if (!rc)
+                return "no remote control";
+            if (needPower && !power)
+                return "no power";
+            return needThrust && entry.HadThrusters && !thrust ? "no propulsion" : null;
+        }
+
+        // Not more than move metres from one spot for that long. Distance, not speed: a wreck rocking in the waves or hit by a
+        // shell has speed, and a single reading must not restart the clock.
+        private static bool StoodStill(IMyCubeGrid grid, NpcCleanupEntry entry, double now, bool concealed, double move, double seconds)
+        {
+            if (concealed || Vector3D.DistanceSquared(grid.GetPosition(), new Vector3D(entry.MoveX, entry.MoveY, entry.MoveZ)) > move * move)
+                SetSpot(entry, grid, now);
+            return now - entry.MoveTime >= seconds;
+        }
+
+        private static void SetSpot(NpcCleanupEntry entry, IMyCubeGrid grid, double now)
+        {
+            var p = grid.GetPosition();
+            entry.MoveTime = now;
+            entry.MoveX = p.X;
+            entry.MoveY = p.Y;
+            entry.MoveZ = p.Z;
+        }
+
+        // By the middle of the unit: a big ship's grid origin can be her keel, metres below the sea while she floats.
+        private static bool Sunk(List<IMyCubeGrid> list)
+        {
+            var centre = Box(list).Center;
+            var planet = MyGamePruningStructure.GetClosestPlanet(centre);
+            return planet != null
+                && Vector3D.Distance(centre, planet.PositionComp.WorldAABB.Center) <= planet.MinimumRadius * SeaRadius - SunkDepth;
+        }
+
+        private bool HangarPlaneNear(IMyCubeGrid hangar, string group)
+        {
+            foreach (var g in grids)
+            {
+                if (!Alive(g) || Vector3D.DistanceSquared(g.GetPosition(), hangar.GetPosition()) > HangarPlaneRadius * HangarPlaneRadius)
+                    continue;
+                string otherGroup, prefab;
+                Identify(g, out otherGroup, out prefab);
+                if (otherGroup == group && StartsWith(prefab, "Player-WW2-") && OwnerOf(g) != Owner.Player && !Touched(g))
                     return true;
             }
             return false;
         }
 
+        // ---------------- players ----------------
+
+        // For the contract scripts too: a player owns, once owned or built part of the vehicle, is joined to it, sits in it, or has a
+        // grid standing in or on it.
+        public static bool PlayerHolds(IMyCubeGrid grid)
+        {
+            if (instance == null || grid == null)
+                return true;
+            var s = instance;
+            var list = new List<IMyCubeGrid>();
+            s.owners.Clear();
+            FillGroup(grid, GridLinkTypeEnum.Physical, list);
+            foreach (var g in list)
+                if (s.OwnerOf(g) == Owner.Player || s.Touched(g))
+                    return true;
+            if (s.PlayerSeated(list))
+                return true;
+            FillGroup(grid, GridLinkTypeEnum.Mechanical, list);
+            return s.HasPlayerBlock(list) || s.PlayerGridTouches(list);
+        }
+
+        private bool Touched(IMyCubeGrid grid)
+        {
+            NpcCleanupEntry e;
+            return entries.TryGetValue(grid.EntityId, out e) && e.PlayerTouched;
+        }
+
+        // Player if anyone but an NPC faction's member owns any block of the grid (a deleted player's blocks count too).
+        private Owner OwnerOf(IMyCubeGrid grid)
+        {
+            Owner result;
+            if (owners.TryGetValue(grid.EntityId, out result))
+                return result;
+            result = Owner.Nobody;
+            foreach (var id in grid.BigOwners)
+                result = Worst(result, KindOf(id));
+            foreach (var id in grid.SmallOwners)
+                result = Worst(result, KindOf(id));
+            owners[grid.EntityId] = result;
+            return result;
+        }
+
+        private static Owner Worst(Owner a, Owner b)
+        {
+            return a > b ? a : b;
+        }
+
+        private static Owner KindOf(long identity)
+        {
+            if (identity == 0)
+                return Owner.Nobody;
+            if (MyAPIGateway.Players.TryGetSteamId(identity) != 0)
+                return Owner.Player;
+            var faction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(identity);
+            return faction != null && !faction.AcceptHumans ? Owner.Npc : Owner.Player;
+        }
+
+        // Block by block: armour has no owner, so a player's repairs only show in who built it, and the grid's own list of owners can
+        // miss a block (npc_cleanup_players.txt, 'mixed').
+        private bool HasPlayerBlock(List<IMyCubeGrid> list)
+        {
+            bool found = false;
+            foreach (var g in list)
+            {
+                blockBuf.Clear();
+                g.GetBlocks(blockBuf, b =>
+                {
+                    found = found || KindOf(b.OwnerId) == Owner.Player
+                        || b.BuiltBy != 0 && MyAPIGateway.Players.TryGetSteamId(b.BuiltBy) != 0;
+                    return false;
+                });
+                if (found)
+                    return true;
+            }
+            return false;
+        }
+
+        // The vehicles standing in hangars, garages, factories and depot bays are there to be taken: one a player sits in, or that is
+        // no longer where it was put, is the player's, whoever owns its blocks.
+        private bool TakenByPlayer(IMyCubeGrid grid, NpcCleanupEntry entry)
+        {
+            var spot = new Vector3D(entry.MoveX, entry.MoveY, entry.MoveZ);
+            return Vector3D.DistanceSquared(grid.GetPosition(), spot) > TakenDistance * TakenDistance
+                || PlayerNear(Box(unit), TakenDistance) && PlayerSeated(unit);
+        }
+
+        // Also a player who logged off in the seat.
+        private bool PlayerSeated(List<IMyCubeGrid> list)
+        {
+            foreach (var g in list)
+                foreach (var b in ((MyCubeGrid)g).GetFatBlocks())
+                {
+                    var seat = b as IMyCockpit;
+                    if (seat != null && seat.Pilot != null && seat.Pilot.IsPlayer)
+                        return true;
+                }
+            return false;
+        }
+
+        private bool PlayerGridTouches(List<IMyCubeGrid> list)
+        {
+            var box = Box(list).Inflate(TouchMargin);
+            foreach (var e in MyAPIGateway.Entities.GetTopMostEntitiesInBox(ref box))
+            {
+                var g = e as IMyCubeGrid;
+                if (g != null && Alive(g) && !list.Contains(g) && (OwnerOf(g) == Owner.Player || Touched(g)))
+                    return true;
+            }
+            return false;
+        }
+
+        // Where players are: what they control (a drone, a seat) and their body. A dead player has no place: QuietSeconds covers that.
+        private void RefreshPlayers()
+        {
+            playerSpots.Clear();
+            playerBuf.Clear();
+            MyAPIGateway.Players.GetPlayers(playerBuf, p => p != null && !p.IsBot);
+            foreach (var p in playerBuf)
+            {
+                playerSpots.Add(p.GetPosition());
+                if (p.Character != null)
+                    playerSpots.Add(p.Character.GetPosition());
+            }
+        }
+
+        private bool PlayerNear(BoundingBoxD box, double range)
+        {
+            foreach (var p in playerSpots)
+                if (box.DistanceSquared(p) < range * range)
+                    return true;
+            return false;
+        }
+
+        // ---------------- helpers ----------------
+
         private void RefreshContractIds()
         {
-            activeContractIds.Clear();
+            contractIds.Clear();
             leftoverIds.Clear();
             var state = CargoContracts.State;
             if (state == null)
@@ -660,195 +749,79 @@ namespace WW2WitM.Supply
             foreach (var b in state.Bounties)
                 if (b.Player != 0)
                     foreach (var id in b.Grids)
-                        activeContractIds.Add(id);
+                        contractIds.Add(id);
             foreach (var r in state.Recons)
                 if (r.Player != 0)
                     foreach (var id in r.Grids)
-                        activeContractIds.Add(id);
+                        contractIds.Add(id);
             foreach (var c in state.Spains)
                 if (c.Player != 0)
                     foreach (var id in c.Grids)
-                        activeContractIds.Add(id);
+                        contractIds.Add(id);
             foreach (var l in state.ReconLeftovers)
                 leftoverIds.Add(l.Grid);
         }
 
-        private bool IsProtected(List<IMyCubeGrid> physGroup, string mainGroup)
+        // Spawn group and prefab of a grid; remembered, because MES can blank its record (SupplySites.SpawnGroupOf).
+        private void Identify(IMyCubeGrid grid, out string group, out string prefab)
         {
-            for (int i = 0; i < physGroup.Count; i++)
+            NpcCleanupEntry e;
+            if (entries.TryGetValue(grid.EntityId, out e) && !string.IsNullOrEmpty(e.Group) && !string.IsNullOrEmpty(e.Prefab))
             {
-                var g = physGroup[i];
-                if (g == null)
-                    continue;
-                if (HasAnyHumanOwner(g))
-                    return true;
-                if (activeContractIds.Contains(g.EntityId))
-                    return true;
-                string grp = i == 0 ? mainGroup : SupplySites.SpawnGroupOf(g);
-                if (IsPermanentSite(g, grp))
-                    return true;
-                var ctrl = MyAPIGateway.Players.GetPlayerControllingEntity(g);
-                if (ctrl != null && !ctrl.IsBot)
-                    return true;
-                if (playerBuf.Count > 0)
-                {
-                    blockBuf.Clear();
-                    g.GetBlocks(blockBuf, b => b.FatBlock is IMyCockpit);
-                    for (int k = 0; k < blockBuf.Count; k++)
-                    {
-                        var cockpit = (IMyCockpit)blockBuf[k].FatBlock;
-                        if (cockpit.Pilot == null)
-                            continue;
-                        long pilotId = cockpit.Pilot.EntityId;
-                        for (int p = 0; p < playerBuf.Count; p++)
-                        {
-                            var pl = playerBuf[p];
-                            if (pl.Character != null && pl.Character.EntityId == pilotId)
-                            {
-                                blockBuf.Clear();
-                                return true;
-                            }
-                        }
-                    }
-                    blockBuf.Clear();
-                }
+                group = e.Group;
+                prefab = e.Prefab;
+                return;
             }
-            return false;
+            group = SupplySites.SpawnGroupOf(grid);
+            prefab = SupplySites.PrefabOf(grid);
+            if (e != null)
+            {
+                e.Group = group;
+                e.Prefab = prefab;
+            }
         }
 
         private bool IsPermanentSite(IMyCubeGrid grid, string group)
         {
-            if (!string.IsNullOrEmpty(group))
-            {
-                if (RefreshSites.Find(group) != null || group == CargoContracts.CartagenaGroup)
-                    return true;
-            }
-            if (SupplySites.SiteOf(grid).Length > 0)
-                return true;
-            if (grid.IsStatic && !string.IsNullOrEmpty(grid.CustomName) && siteNames.Contains(grid.CustomName))
-                return true;
-            return false;
+            return !string.IsNullOrEmpty(group) && (RefreshSites.Find(group) != null || group == CargoContracts.CartagenaGroup)
+                || SupplySites.SiteOf(grid).Length > 0
+                || grid.IsStatic && !string.IsNullOrEmpty(grid.CustomName) && siteNames.Contains(grid.CustomName);
         }
 
-        private static bool HasAnyHumanOwner(IMyCubeGrid g)
+        private static void FillGroup(IMyCubeGrid grid, GridLinkTypeEnum link, List<IMyCubeGrid> into)
         {
-            foreach (var o in g.BigOwners)
-                if (o != 0 && MyAPIGateway.Players.TryGetSteamId(o) != 0)
-                    return true;
-            foreach (var o in g.SmallOwners)
-                if (o != 0 && MyAPIGateway.Players.TryGetSteamId(o) != 0)
-                    return true;
-            return false;
+            into.Clear();
+            MyAPIGateway.GridGroups.GetGroup(grid, link, into);
+            if (!into.Contains(grid))
+                into.Add(grid);
         }
 
-        private bool HasHumanPlayerNear(Vector3D pos, double range)
+        private static BoundingBoxD Box(List<IMyCubeGrid> list)
         {
-            double rangeSq = range * range;
-            for (int i = 0; i < playerBuf.Count; i++)
-                if (Vector3D.DistanceSquared(playerBuf[i].GetPosition(), pos) < rangeSq)
-                    return true;
-            return false;
+            var box = list[0].WorldAABB;
+            foreach (var g in list)
+                box.Include(g.WorldAABB);
+            return box;
         }
 
-        private bool HasUncapturedHangarPlaneNear(Vector3D pos, string hangarGroup)
+        private static int Size(IMyCubeGrid grid)
         {
-            double rangeSq = HangarPlaneRadius * HangarPlaneRadius;
-            for (int i = 0; i < gridBuf.Count; i++)
-            {
-                var other = gridBuf[i];
-                if (other == null || other.MarkedForClose || other.Closed)
-                    continue;
-                if (Vector3D.DistanceSquared(other.GetPosition(), pos) > rangeSq)
-                    continue;
-                if (SupplySites.SpawnGroupOf(other) != hangarGroup)
-                    continue;
-                if (!StartsWith(SupplySites.PrefabOf(other), "Player-WW2-"))
-                    continue;
-                if (!HasAnyHumanOwner(other))
-                    return true;
-            }
-            return false;
+            return ((MyCubeGrid)grid).BlocksCount;
         }
 
-        private bool HasWorkingRc(IMyCubeGrid grid)
+        private static string Label(IMyCubeGrid grid)
         {
-            blockBuf.Clear();
-            grid.GetBlocks(blockBuf, b => b.FatBlock is IMyRemoteControl);
-            bool working = false;
-            for (int i = 0; i < blockBuf.Count; i++)
-            {
-                var rc = blockBuf[i].FatBlock as IMyRemoteControl;
-                if (rc != null && rc.IsWorking && rc.IsFunctional)
-                {
-                    working = true;
-                    break;
-                }
-            }
-            blockBuf.Clear();
-            return working;
+            return SupplySites.SpawnGroupOf(grid) ?? SupplySites.PrefabOf(grid) ?? grid.CustomName ?? grid.EntityId.ToString();
         }
 
-        private bool HasWorkingPower(List<IMyCubeGrid> physGroup)
+        private static bool Alive(IMyCubeGrid grid)
         {
-            for (int g = 0; g < physGroup.Count; g++)
-            {
-                blockBuf.Clear();
-                physGroup[g].GetBlocks(blockBuf, b => b.FatBlock is IMyPowerProducer);
-                for (int i = 0; i < blockBuf.Count; i++)
-                {
-                    var fat = blockBuf[i].FatBlock;
-                    var bat = fat as IMyBatteryBlock;
-                    if (bat != null)
-                    {
-                        if (bat.IsWorking && bat.CurrentStoredPower > 0f)
-                        {
-                            blockBuf.Clear();
-                            return true;
-                        }
-                        continue;
-                    }
-                    var p = fat as IMyPowerProducer;
-                    if (p != null && p.IsWorking)
-                    {
-                        blockBuf.Clear();
-                        return true;
-                    }
-                }
-            }
-            blockBuf.Clear();
-            return false;
+            return grid != null && !grid.MarkedForClose && !grid.Closed;
         }
 
-        private void CountThrusters(List<IMyCubeGrid> physGroup, out int total, out int working)
+        private static bool Exists(long id)
         {
-            total = 0;
-            working = 0;
-            for (int g = 0; g < physGroup.Count; g++)
-            {
-                blockBuf.Clear();
-                physGroup[g].GetBlocks(blockBuf, b => b.FatBlock is IMyThrust);
-                for (int i = 0; i < blockBuf.Count; i++)
-                {
-                    var t = blockBuf[i].FatBlock as IMyThrust;
-                    if (t == null)
-                        continue;
-                    total++;
-                    if (t.IsWorking && t.IsFunctional)
-                        working++;
-                }
-            }
-            blockBuf.Clear();
-        }
-
-        private static bool IsUnderwater(IMyCubeGrid grid, double depth)
-        {
-            var pos = grid.GetPosition();
-            var planet = MyGamePruningStructure.GetClosestPlanet(pos);
-            if (planet == null)
-                return false;
-            double seaLevel = planet.MinimumRadius * SeaRadius;
-            double dist = Vector3D.Distance(pos, planet.PositionComp.WorldAABB.Center);
-            return dist <= seaLevel - depth;
+            return Alive(MyAPIGateway.Entities.GetEntityById(id) as IMyCubeGrid);
         }
 
         private void LoadState()
@@ -878,13 +851,9 @@ namespace WW2WitM.Supply
             {
                 var state = new NpcCleanupState();
                 foreach (var kv in entries)
-                {
-                    var ent = MyAPIGateway.Entities.GetEntityById(kv.Key);
-                    if (ent != null && !ent.MarkedForClose && !ent.Closed)
+                    if (Exists(kv.Key))
                         state.Entries.Add(kv.Value);
-                }
-                var bytes = MyAPIGateway.Utilities.SerializeToBinary(state);
-                MyAPIGateway.Utilities.SetVariable(StateVariable, Convert.ToBase64String(bytes));
+                MyAPIGateway.Utilities.SetVariable(StateVariable, Convert.ToBase64String(MyAPIGateway.Utilities.SerializeToBinary(state)));
             }
             catch (Exception e)
             {
@@ -895,11 +864,6 @@ namespace WW2WitM.Supply
         private static bool StartsWith(string s, string prefix)
         {
             return s != null && s.StartsWith(prefix, StringComparison.Ordinal);
-        }
-
-        private static bool EndsWith(string s, string suffix)
-        {
-            return s != null && s.EndsWith(suffix, StringComparison.Ordinal);
         }
 
         private static bool Contains(string s, string token)

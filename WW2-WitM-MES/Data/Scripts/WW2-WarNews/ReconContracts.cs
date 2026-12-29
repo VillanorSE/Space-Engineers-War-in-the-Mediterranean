@@ -242,56 +242,19 @@ namespace WW2WitM.Supply
             }
         }
 
-        // A vehicle a player took over, partially owns, docks to, or sits in is never removed (owner 2026-12-26).
-        private static bool PlayerHeld(List<IMyCubeGrid> group)
-        {
-            var online = new List<IMyPlayer>();
-            MyAPIGateway.Players.GetPlayers(online, p => p != null && !p.IsBot);
-            var blocks = new List<IMySlimBlock>();
-            foreach (var g in group)
-            {
-                foreach (var o in g.BigOwners)
-                    if (o != 0 && MyAPIGateway.Players.TryGetSteamId(o) != 0)
-                        return true;
-                foreach (var o in g.SmallOwners)
-                    if (o != 0 && MyAPIGateway.Players.TryGetSteamId(o) != 0)
-                        return true;
-                var ctrl = MyAPIGateway.Players.GetPlayerControllingEntity(g);
-                if (ctrl != null && !ctrl.IsBot)
-                    return true;
-                if (online.Count > 0)
-                {
-                    blocks.Clear();
-                    g.GetBlocks(blocks, b => b.FatBlock is IMyCockpit);
-                    foreach (var b in blocks)
-                    {
-                        var cockpit = (IMyCockpit)b.FatBlock;
-                        if (cockpit.Pilot == null)
-                            continue;
-                        long pilotId = cockpit.Pilot.EntityId;
-                        foreach (var p in online)
-                            if (p.Character != null && p.Character.EntityId == pilotId)
-                                return true;
-                    }
-                }
-            }
-            return false;
-        }
-
+        // Closes each vehicle, not what is docked to it. One a player holds in any way (NpcCleanupSession.PlayerHolds) is left alone.
         private static void CloseGrids(List<long> ids)
         {
             var group = new List<IMyCubeGrid>();
             foreach (var id in ids)
             {
                 var grid = MyAPIGateway.Entities.GetEntityById(id) as IMyCubeGrid;
-                if (grid == null || grid.MarkedForClose)
+                if (grid == null || grid.MarkedForClose || NpcCleanupSession.PlayerHolds(grid))
                     continue;
                 group.Clear();
-                MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Physical, group);
+                MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
                 if (!group.Contains(grid))
                     group.Add(grid);
-                if (PlayerHeld(group))
-                    continue;   // captured, docked to a player grid, or occupied: leave it alone
                 foreach (var g in group)
                     if (!g.MarkedForClose)
                         g.Close();
