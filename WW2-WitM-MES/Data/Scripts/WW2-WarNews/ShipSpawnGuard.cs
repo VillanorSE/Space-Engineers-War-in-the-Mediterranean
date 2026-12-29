@@ -89,6 +89,7 @@ namespace WW2WitM.Supply
 
         public static void Register(MesApiLite mes)
         {
+            DepotBayGuard.Register(mes);
             if (registered || mes == null || !mes.HasCustomSpawnConditions)
                 return;
             callback = CheckSpawnClear;
@@ -99,6 +100,7 @@ namespace WW2WitM.Supply
 
         public static void Unregister(MesApiLite mes)
         {
+            DepotBayGuard.Unregister(mes);
             if (!registered)
                 return;
             if (mes != null && mes.HasCustomSpawnConditions)
