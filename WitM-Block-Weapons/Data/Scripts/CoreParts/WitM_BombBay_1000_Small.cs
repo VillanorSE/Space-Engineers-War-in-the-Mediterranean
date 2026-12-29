@@ -1,5 +1,5 @@
 // Small Bomb Bay - 1,000lbs: WitM_BombBay_1000_Small (1x3x6 ConveyorSorter, ShipCore SpecialWeapons weight 4).
-// Holds 3x WitM_Ammo_Bomb1000 (switchable HE / AP Anti-Ship, HE default), 120 s reload (7200 ticks), 0.5 s between drops so a quick click drops one bomb.
+// Holds 3x WitM_Ammo_Bomb1000 (switchable HE / AP Anti-Ship, HE default), 150 s reload (9000 ticks), 0.5 s between drops so a quick click drops one bomb.
 // The doors have their own switch; bombs drop only while they are fully open (BombBayDoors.cs, BayBomb). Loading does not need open doors.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;

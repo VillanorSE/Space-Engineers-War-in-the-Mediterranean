@@ -1,5 +1,5 @@
 // 250 lb Dual Bomb Rack: WitM_BombRack_250 (1x1x3 top-mounted ConveyorSorter, ShipCore SpecialWeapons weight 1).
-// Holds 2x WitM_Ammo_Bomb (HE only), 30 s reload (1800 ticks), 0.5 s spacing between drops so a quick click drops one bomb.
+// Holds 2x WitM_Ammo_Bomb (HE only), 60 s reload (3600 ticks), 0.5 s spacing between drops so a quick click drops one bomb.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
