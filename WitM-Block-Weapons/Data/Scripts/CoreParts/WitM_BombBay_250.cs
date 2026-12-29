@@ -116,7 +116,7 @@ namespace Scripts
                     HomeElevation = 0,
                     InventorySize = 1.8f,
                     FixedInventorySize = true,
-                    IdlePower = 0.002f,
+                    IdlePower = 0.001f,
                     FixedOffset = false,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
