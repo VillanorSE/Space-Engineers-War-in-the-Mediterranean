@@ -524,7 +524,7 @@ namespace Scripts
             AmmoRound = "HE 20mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
-            BaseDamage = 20, // Direct damage; one steel plate is worth 100. The burst (EndOfLife) adds 30.
+            BaseDamage = 20, // Direct damage; one steel plate is worth 100. The burst (EndOfLife) adds 40.
             Mass = 0.3f, // In kilograms; how much force the impact will apply to the target.
             Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
             BackKickForce = 450f, // Recoil.
@@ -625,7 +625,7 @@ namespace Scripts
 				},
 				Deform = new DeformDef
 				{
-					DeformType = HitBlock,
+					DeformType = NoDeform, // denting cost the server more than the burst itself
 					DeformDelay = 30,
 				},
 				Custom = WitM_HE20Scales,
@@ -651,8 +651,8 @@ namespace Scripts
 				EndOfLife = new EndOfLifeDef
 				{
 					Enable = true,
-					Radius = 1f, // Radius of AOE effect, in meters.
-					Damage = 30f,
+					Radius = 0.5f, // One small block: the block hit and the four touching it. Each further block is one more damage call for the server.
+					Damage = 40f,
 					Depth = 0.4f, // Under half a small block: the burst stays in the layer it hits and never reaches behind a plate.
 					MaxAbsorb = 0f, // Soft cutoff for damage, except for pooled falloff.  If pooled falloff, limits max damage per block.
 					Falloff = Linear, //.NoFalloff applies the same damage to all blocks in radius
