@@ -1,5 +1,5 @@
 // WitM copy (owner 2026-11-04, D-068) of YtD 3431829641 YtD_SC20-37_Ammo.cs, used by the WitM SC20-37 override and the Breda 20/65 (D-082).
-// Changed: AP 20mm BaseDamage 136 -> 60 and Heavy armor x1.5 (owner 2026-11-11). Otherwise as YtD.
+// Changed: AP 20mm BaseDamage 136 -> 60 and Heavy armor x1.5 (owner 2026-11-11); HE 20mm is an anti-aircraft round with a small burst (owner 2026-12-29). Otherwise as YtD.
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EjectionDef;
@@ -632,7 +632,7 @@ namespace Scripts
             AmmoRound = "HE 20mm", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
             HybridRound = false, // Use both a physical ammo magazine and energy per shot.
             EnergyCost = 0f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
-            BaseDamage = 4, // Direct damage; one steel plate is worth 100.
+            BaseDamage = 20, // Direct damage; one steel plate is worth 100. The burst (EndOfLife) adds 30.
             Mass = 0.3f, // In kilograms; how much force the impact will apply to the target.
             Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
             BackKickForce = 450f, // Recoil.
@@ -645,7 +645,7 @@ namespace Scripts
 			IgnoreVoxels = false, // Whether the projectile should be able to penetrate voxels.
 			HeatModifier = -1f, // Allows this ammo to modify the amount of heat the weapon produces per shot.
 			NpcSafe = false, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
-			NoGridOrArmorScaling = true, // If you enable this you can remove the damagescale section entirely.
+			NoGridOrArmorScaling = false, // If you enable this you can remove the damagescale section entirely.
             Sync = new SynchronizeDef
 			{
 				Full = false, // Be careful, do not use on high fire rate weapons or ammos with many simultaneous fragments. This will send position updates twice per second per projectile/fragment and sync target (grid/block) changes.
@@ -664,8 +664,8 @@ namespace Scripts
 			},
 			Fragment = new FragmentDef // Formerly known as Shrapnel. Spawns specified ammo fragments on projectile death (via hit or detonation).
 			{
-				AmmoRound = "30mm Fragmentation", // AmmoRound field of the ammo to spawn.
-				Fragments = 30, // Number of projectiles to spawn.
+				AmmoRound = "", // AmmoRound field of the ammo to spawn.
+				Fragments = 0, // Number of projectiles to spawn.
 				Degrees = 360, // Cone in which to randomise direction of spawned projectiles.
 				Reverse = false, // Spawn projectiles backward instead of forward.
 				//RandomizeDir = false, // Randomize between forward and backward directions.
@@ -678,7 +678,7 @@ namespace Scripts
 				AdvOffset = Vector(x: 0, y: 0, z: 0), // advanced offsets the fragment by xyz coordinates relative to parent, value is read from fragment ammo type.
 				TimedSpawns = new TimedSpawnDef // disables FragOnEnd in favor of info specified below, unless ArmWhenHit or Eol ArmOnlyOnHit is set to true then both kinds of frags are active
 				{
-					Enable = true, // Enables TimedSpawns mechanism
+					Enable = false, // Enables TimedSpawns mechanism
 					Interval = 0, // Time between spawning fragments, in ticks, 0 means every tick, 1 means every other
 					StartTime = 0, // Time delay to start spawning fragments, in ticks, of total projectile life
 					MaxSpawns = 1, // Max number of fragment children to spawn
@@ -711,7 +711,7 @@ namespace Scripts
 				SelfDamage = false, // Whether to damage the weapon's own grid.
 				HealthHitModifier = 1, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
 				VoxelHitModifier = 1, // Voxel damage multiplier; defaults to 1 if zero or less.
-				Characters = 50, // Character damage multiplier; defaults to 1 if zero or less.
+				Characters = 10, // Character damage multiplier; defaults to 1 if zero or less.
 				// For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
 				FallOff = new FallOffDef
 				{
@@ -720,14 +720,14 @@ namespace Scripts
 				},
 				Grids = new GridSizeDef
 				{
-					Large = -1f, // Multiplier for damage against large grids.
-					Small = -1f, // Multiplier for damage against small grids.
+					Large = 0.3f, // Multiplier for damage against large grids.
+					Small = 1f, // Multiplier for damage against small grids.
 				},
 				Armor = new ArmorDef
 				{
 					Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
 					Light = -1f, // Multiplier for damage against light armor.
-					Heavy = -1f, // Multiplier for damage against heavy armor.
+					Heavy = 0.25f, // Multiplier for damage against heavy armor.
 					NonArmor = -1f, // Multiplier for damage against every else.
 				},
 				Shields = new ShieldDef
@@ -748,7 +748,7 @@ namespace Scripts
 					DeformType = HitBlock,
 					DeformDelay = 30,
 				},
-				Custom = KineticModifer,
+				Custom = WitM_HE20Scales,
 			},
 			AreaOfDamage = new AreaOfDamageDef // Note AOE is only applied to the Player/Grid it hit (and nearby projectiles) not nearby grids/players.
 			{
@@ -772,8 +772,8 @@ namespace Scripts
 				{
 					Enable = true,
 					Radius = 1f, // Radius of AOE effect, in meters.
-					Damage = 10f,
-					Depth = 1f, // Max depth of AOE effect, in meters. 0=disabled, and AOE effect will reach to a depth of the radius value
+					Damage = 30f,
+					Depth = 0.9f, // Max depth of AOE effect, in meters. 0=disabled, and AOE effect will reach to a depth of the radius value
 					MaxAbsorb = 0f, // Soft cutoff for damage, except for pooled falloff.  If pooled falloff, limits max damage per block.
 					Falloff = Linear, //.NoFalloff applies the same damage to all blocks in radius
 					//.Linear drops evenly by distance from center out to max radius
@@ -782,14 +782,14 @@ namespace Scripts
 					//.Squeeze does little damage to the middle, but rapidly increases damage toward max radius
 					//.Pooled damage behaves in a pooled manner that once exhausted damage ceases.
 					//.Exponential drops off exponentially.  Does not scale to max radius
-					ArmOnlyOnHit = false, // Detonation only is available, After it hits something, when this is true. IE, if shot down, it won't explode.
-					MinArmingTime = 100, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
+					ArmOnlyOnHit = true, // Detonation only is available, After it hits something, when this is true. IE, if shot down, it won't explode.
+					MinArmingTime = 0, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
 					NoVisuals = false,
 					NoSound = true,
 					ParticleScale = 1,
 					CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
 					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
-					Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
+					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
 			Beams = new BeamDef
