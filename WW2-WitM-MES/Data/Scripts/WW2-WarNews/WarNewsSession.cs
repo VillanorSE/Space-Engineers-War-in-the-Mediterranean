@@ -72,6 +72,7 @@ namespace WW2WitM.WarNewsSystem
         private const int MarkerUpdateTicks = 600;
         private const int ScoreUpdateTicks = 600;
         private const int RunsUpdateTicks = 600;
+        private const int HistoryFirstTicks = 3600;
         private const double RetiredKeepSeconds = 48 * 3600;
         private const double DuplicateWindowSeconds = 60;
         private const int ClockVersion = 2;
@@ -102,6 +103,7 @@ namespace WW2WitM.WarNewsSystem
         private string lastText = "";
         private double lastTextTime = -1000;
         private double mutedUntil = -1;
+        private DateTime nextHistory;
 
         public override void LoadData()
         {
@@ -189,6 +191,13 @@ namespace WW2WitM.WarNewsSystem
 
                 if (tick % RunsUpdateTicks == 0)
                     UpdateRuns();
+
+                // First a minute after loading, when MES and the site owners are in; then every real hour, whatever the sim speed.
+                if (tick >= HistoryFirstTicks && tick % ScoreUpdateTicks == 0 && DateTime.UtcNow >= nextHistory)
+                {
+                    nextHistory = DateTime.UtcNow.AddHours(1);
+                    WarHistory.Write();
+                }
             }
             catch (Exception e)
             {
