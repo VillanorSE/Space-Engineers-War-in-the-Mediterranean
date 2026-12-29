@@ -1105,6 +1105,10 @@ namespace WW2WitM.WarMenu
         // A friendly player: the viewer's own arrow, smaller and blue. Never moved aside: it is where the player is.
         private void Arrow(MapMarker m, Vector2 at, float turn, float icon, float alpha)
         {
+            // A black edge, to stand out on sea: the same triangle nudged each way.
+            float edge = Math.Max(1f, icon * 0.07f);
+            foreach (var nudge in new[] { new Vector2(edge, 0), new Vector2(-edge, 0), new Vector2(0, edge), new Vector2(0, -edge) })
+                Sprite(PlayerTexture, at + nudge, new Vector2(icon * 0.7f, icon) * 0.6f, Color.Black * alpha, turn);
             Sprite(PlayerTexture, at, new Vector2(icon * 0.7f, icon) * 0.6f, WarMap.ScreenColor("Friend") * alpha, turn);
             taken.Add(new RectangleF(at.X - icon * 0.25f, at.Y - icon * 0.25f, icon * 0.5f, icon * 0.5f));
             shown.Add(m);
@@ -1132,7 +1136,8 @@ namespace WW2WitM.WarMenu
                 if (said)
                     continue;
                 measure.Clear().Append(m.Name);
-                var at = WarMap.PlaceName(taken, spots[i], icon, MyScreenSpaceText.MeasurePixels(Font, measure, text));
+                // The extra width keeps two names side by side from reading as one.
+                var at = WarMap.PlaceName(taken, spots[i], icon, MyScreenSpaceText.MeasurePixels(Font, measure, text) + new Vector2(text * 20, 0));
                 Text(m.Name, at, text, (m.Side == "Own" || m.Side == "Friend" ? WarMap.ScreenColor(m.Side) : Color.White) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
             }
         }
