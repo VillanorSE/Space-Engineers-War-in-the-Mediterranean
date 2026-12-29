@@ -35,6 +35,19 @@ namespace Scripts
                         LiftSet("Platform", LiftCycle(0, -_lift.Drop, 0)),
                         LiftSet("Counterweights", LiftCycle(0, _lift.Drop / 2, 0)), // starboard pair
                         LiftSet("Counterweights2", LiftCycle(0, _lift.Drop / 2, 0)), // port pair
+                        // The ropes are drawn out like a telescope: each piece goes one step further than the one above it.
+                        LiftSet("Rope", LiftCycle(0, -_lift.Drop * 1 / 8, 0)), // to the platform
+                        LiftSet("Rope2", LiftCycle(0, -_lift.Drop * 2 / 8, 0)),
+                        LiftSet("Rope3", LiftCycle(0, -_lift.Drop * 3 / 8, 0)),
+                        LiftSet("Rope4", LiftCycle(0, -_lift.Drop * 4 / 8, 0)),
+                        LiftSet("Rope5", LiftCycle(0, -_lift.Drop * 5 / 8, 0)),
+                        LiftSet("Rope6", LiftCycle(0, -_lift.Drop * 6 / 8, 0)),
+                        LiftSet("Rope7", LiftCycle(0, -_lift.Drop * 7 / 8, 0)),
+                        LiftSet("Hoist", LiftCycle(0, _lift.Drop * 1 / 10, 0)), // to the counterweights
+                        LiftSet("Hoist2", LiftCycle(0, _lift.Drop * 2 / 10, 0)),
+                        LiftSet("Hoist3", LiftCycle(0, _lift.Drop * 3 / 10, 0)),
+                        LiftSet("Hoist4", LiftCycle(0, _lift.Drop * 4 / 10, 0)),
+                        LiftSet("Haul", LiftCycle(0, _lift.Drop * 0.3, 0)), // from the counterweights down to the drums
                         LiftSet("Rams", LiftCycle(0, 0, _lift.Drop / 4)),
                         LiftSet("Axles", LiftCycle(0, _lift.Drop / 2, 0)), // carry the counterweights' wheels, which cannot ride and turn by themselves
                         WheelSet("HeadWheels", -_lift.Drop, 0.5), // each wheel is a pair across the ship: the bow's, then the stern's
