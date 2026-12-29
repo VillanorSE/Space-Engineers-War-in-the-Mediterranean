@@ -74,7 +74,7 @@ namespace WW2WitM.Supply
         public const double SeaRadius = 1.02862;                  // WW2-WitM-Planet WaterConfig.xml
         public const double SunkDepth = 4.75;                     // Triggers-Sinking.sbc
         public const double GoloStuckSeconds = 900, GoloStuckMove = 15;          // unloading takes 6 min
-        public const double GoloMaxVoyageSeconds = 12600;         // 3.5 h; she keeps her route and goes once nobody is near
+        public const double GoloMaxVoyageSeconds = 14400;         // 4 h; she keeps her route and goes once nobody is near
         public const double GoloHelmGoneSeconds = 60;             // then her beacon goes, so the server's own cleanup can take her too
         public const double PlaneUndamagedSeconds = 900;          // 15 min without damage by a player: goes home (owner 2026-12-29)
         public const double WarshipUndamagedSeconds = 1800;       // 30 min
