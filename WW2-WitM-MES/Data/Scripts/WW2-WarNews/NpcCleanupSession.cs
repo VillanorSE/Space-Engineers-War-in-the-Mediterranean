@@ -608,7 +608,12 @@ namespace WW2WitM.Supply
             else if (!concealed)
                 entry.DeadSince = -1;
             else if (entry.DeadSince >= 0 && entry.LastPass > 0)
-                entry.DeadSince += now - entry.LastPass;   // hidden: its blocks do not run, so the timer waits
+            {
+                // Hidden: its blocks do not run, so the timer waits. One that had run out before stays run out.
+                if (entry.LastPass - entry.DeadSince >= delay)
+                    return "dead before it was hidden";
+                entry.DeadSince += now - entry.LastPass;
+            }
             return maxAge > 0 && now - entry.FirstSeen >= maxAge ? "outstayed" : null;
         }
 
