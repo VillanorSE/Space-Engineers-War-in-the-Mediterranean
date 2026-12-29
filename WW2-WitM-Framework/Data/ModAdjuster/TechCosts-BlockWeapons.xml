@@ -6,6 +6,18 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <CubeBlocks>
     <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_RocketRack_B" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="PrototechFrame" Count="2" />
+        <Component Subtype="Construction" Count="4" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Computer" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
       <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_130Quad_Mle1932" />
       <Components>
         <Component Subtype="SteelPlate" Count="10" />

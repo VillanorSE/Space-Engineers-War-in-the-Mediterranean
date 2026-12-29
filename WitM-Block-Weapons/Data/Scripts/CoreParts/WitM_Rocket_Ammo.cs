@@ -1,4 +1,4 @@
-// Rocket for the Fletcher Armaments 4-rocket rack: about half a 250 lb bomb (WitM_Bombs_Ammo.cs in WitM-Block-Weapons) per rocket.
+// 127 mm rocket for the rocket racks (WitM_RocketRack.cs): about half a 250 lb bomb (WitM_Bombs_Ammo.cs) per rocket.
 // Same splash method as the bombs: an EndOfLife blast on a hit grid, plus shrapnel for the ground. Change both together.
 // Grids Small is under half of the bomb's 0.3 on purpose: at 0.15 a truck loses almost as many blocks as to the bomb, at 0.1 none.
 // Measured with tools/rockets/real in se-mod-production.
@@ -24,7 +24,7 @@ namespace Scripts
 {
     partial class Parts
     {
-        private AmmoDef WitM_FA_Rocket_HE => new AmmoDef
+        private AmmoDef WitM_Rocket_HE => new AmmoDef
         {
             AmmoMagazine = "WitM_Ammo_Rocket",
             AmmoRound = "WitM_Rocket_HE",
@@ -203,7 +203,7 @@ namespace Scripts
             },
         };
 
-        private AmmoDef WitM_FA_Rocket_Frag => new AmmoDef
+        private AmmoDef WitM_Rocket_Frag => new AmmoDef
         {
             AmmoMagazine = "Energy",
             AmmoRound = "WitM_Rocket_Frag",

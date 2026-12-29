@@ -1,5 +1,5 @@
-// Joins split rocket stacks in the 4-rocket rack. WeaponCore loads four rockets but takes them from one stack only,
-// so split stacks gave free shots (same fix as BombRackStacks.cs in WitM-Block-Weapons).
+// Joins split rocket stacks in the 4-rocket racks. WeaponCore loads four rockets but takes them from one stack only,
+// so split stacks gave free shots (same fix as BombRackStacks.cs).
 using Sandbox.Common.ObjectBuilders;
 using VRage.Game.Components;
 using VRage.Game.Entity;
@@ -10,7 +10,7 @@ using Sandbox.ModAPI;
 
 namespace WitM.RocketRack
 {
-    [MyEntityComponentDescriptor(typeof(MyObjectBuilder_ConveyorSorter), false, "127HvarMain")]
+    [MyEntityComponentDescriptor(typeof(MyObjectBuilder_ConveyorSorter), false, "127HvarMain", "WitM_RocketRack_A", "WitM_RocketRack_B")]
     public class RocketRackStacks : MyGameLogicComponent
     {
         private MyInventoryBase _inventory;

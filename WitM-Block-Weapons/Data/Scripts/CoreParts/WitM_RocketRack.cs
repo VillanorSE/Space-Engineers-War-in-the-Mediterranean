@@ -1,5 +1,6 @@
-// Fletcher Armaments 4-rocket rack (Workshop 2844434226), WitM override: 4 rockets, one per click or a 0.4 s ripple when held,
-// 45 s reload (1.5 x the 250 lb rack). Counts 1 in SpecialWeapons. Keeps the original PartName, so this one wins by priority.
+// The 127 mm rocket racks: WitM_RocketRack_A (3x1x4), WitM_RocketRack_B (2x1x4, two ports) and the Fletcher Armaments rack
+// (Workshop 2844434226, 127HvarMain), which keeps its original PartName and wins over Fletcher's part by priority.
+// All three: 4 rockets, one per click or a 0.4 s ripple when held, 45 s reload. One builder, so they cannot drift apart.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.ModelAssignmentsDef;
@@ -14,7 +15,12 @@ namespace Scripts
 {
     partial class Parts
     {
-        WeaponDefinition WitM_FA_RocketRack => new WeaponDefinition
+        // Fletcher's launch sound only exists with that mod loaded, so our own racks use the game's missile sound.
+        WeaponDefinition WitM_FA_RocketRack => RocketRack("127HvarMain", "Hvar Rack Remodel", "127mmHVARLaunch", 10);
+        WeaponDefinition WitM_RocketRack_A => RocketRack("WitM_RocketRack_A", "127 mm Quad Rocket Rack", "WepShipSmallMissileShot", 0);
+        WeaponDefinition WitM_RocketRack_B => RocketRack("WitM_RocketRack_B", "127 mm Dense Rocket Rack", "WepShipSmallMissileShot", 0);
+
+        private WeaponDefinition RocketRack(string subtype, string partName, string firingSound, int priority) => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
             {
@@ -22,7 +28,7 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
-                        SubtypeId = "127HvarMain",
+                        SubtypeId = subtype,
                         SpinPartId = "None",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
@@ -63,14 +69,14 @@ namespace Scripts
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Hvar Rack Remodel",
+                PartName = partName,
                 DeviateShotAngle = 0.1f,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Accurate,
                 DelayCeaseFire = 0,
                 AddToleranceToTracking = false,
                 CanShootSubmerged = false,
-                DefinitionPriority = 10,
+                DefinitionPriority = priority,
 
                 Ui = new UiDef
                 {
@@ -146,7 +152,7 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "127mmHVARLaunch",
+                    FiringSound = firingSound,
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
@@ -175,10 +181,10 @@ namespace Scripts
             },
             Ammos = new[]
             {
-                WitM_FA_Rocket_HE,
-                WitM_FA_Rocket_Frag,
+                WitM_Rocket_HE,
+                WitM_Rocket_Frag,
             },
-            Animations = WitM_FA_RocketRack_Anim,
+            Animations = WitM_RocketRack_Anim,
         };
     }
 }
