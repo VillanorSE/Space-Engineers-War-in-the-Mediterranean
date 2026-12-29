@@ -167,7 +167,7 @@ namespace WW2WitM.VehicleDeeds
             problem = null;
             var held = new List<Vehicle>();
             foreach (var v in DeedTables.Vehicles)
-                if (HasDeed(character, v)) held.Add(v);
+                if (HeldDeed(character, v) != null) held.Add(v);
             if (held.Count == 0)
             {
                 problem = "You aren't carrying a deed. Ports sell ship deeds, and plane factories sell some plane deeds.";
@@ -212,16 +212,17 @@ namespace WW2WitM.VehicleDeeds
             return sb.ToString();
         }
 
-        static MyDefinitionId DeedId(Vehicle v)
-        {
-            // Aircraft deeds are ammo, for the carrier elevator (WitM-Block-Weapons); the other deeds are components.
-            return new MyDefinitionId(v.Item.StartsWith("WitM_Ammo_") ? typeof(MyObjectBuilder_AmmoMagazine) : typeof(MyObjectBuilder_Component), v.Item);
-        }
-
-        static bool HasDeed(IMyCharacter character, Vehicle v)
+        // The deed the player carries for this vehicle, or null. Aircraft deeds are ammo, for the carrier elevator (WitM-Block-Weapons);
+        // the others are components, and so are aircraft deeds bought before that change. An old one is used up first: the elevator can't take it.
+        static MyDefinitionId? HeldDeed(IMyCharacter character, Vehicle v)
         {
             var inventory = character.GetInventory();
-            return inventory != null && inventory.GetItemAmount(DeedId(v)) >= 1;
+            if (inventory == null) return null;
+            var component = new MyDefinitionId(typeof(MyObjectBuilder_Component), v.Item.Replace("WitM_Ammo_", "WitM_Deed_"));
+            if (inventory.GetItemAmount(component) >= 1) return component;
+            var ammo = new MyDefinitionId(typeof(MyObjectBuilder_AmmoMagazine), v.Item);
+            if (inventory.GetItemAmount(ammo) >= 1) return ammo;
+            return null;
         }
 
         // ---- The installation ----
@@ -451,14 +452,15 @@ namespace WW2WitM.VehicleDeeds
             // Take the deed now; if it was dropped or handed over in the meantime, the vehicle goes instead.
             var player = FindPlayer(steamId);
             var character = player != null ? player.Character : null;
-            if (character == null || !HasDeed(character, v))
+            var deed = character != null ? HeldDeed(character, v) : null;
+            if (deed == null)
             {
                 foreach (var g in grids) g.Close();
                 Log(v.Prefab + " removed again: " + owner + " no longer holds the deed");
                 Say(owner, "You no longer have the deed, so the " + v.Name + " was not launched.");
                 return;
             }
-            character.GetInventory().RemoveItemsOfType(1, DeedId(v));
+            character.GetInventory().RemoveItemsOfType(1, deed.Value);
             var at = Vector3D.Transform((v.Min + v.Max) * 0.5, matrix);
             MyAPIGateway.Session.GPS.AddGps(owner, MyAPIGateway.Session.GPS.Create(v.Name, "Launched from a deed", at, true));
             Say(owner, "The " + v.Name + " is ready. It is marked on your GPS.");
