@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retired (owner, item 229): the Consty torpedo and its hardpoint version, and the Terran Titans Mark 13. Our Torpedo
+     Rack and torpedo replace them. WitM_RetiredPart can't be made or found, so none can be welded or crafted; blocks
+     already built keep working. The block lists repeat the source mods' parts with the retired part first. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+    <!-- Source: workshop 2881339118, Data/CubeBlocks/CAP_AirDropTorpedo.sbc -->
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="CAP_AirDropTorpedo" />
+      <Public>false</Public>
+      <Components>
+        <Component Subtype="WitM_RetiredPart" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="SmallTube" Count="2" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+    </Definition>
+    <!-- Source: workshop 2881339118, Data/CubeBlocks/CAP_ComponentBased Hardpoints.sbc -->
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="CAP_AirDropTorpedo_ComponentType" />
+      <Public>false</Public>
+      <Components>
+        <Component Subtype="WitM_RetiredPart" Count="1" />
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="SmallTube" Count="2" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="CAP_Torpedo_Component" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="CAP_Torpedo_Component" Index="0" />
+    </Definition>
+    <!-- Source: workshop 3043566172, Data/Aircraft/TTPYLONMK13.sbc -->
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="TTPYLONMK13" />
+      <Public>false</Public>
+      <Components>
+        <Component Subtype="WitM_RetiredPart" Count="1" />
+        <Component Subtype="SteelPlate" Count="5" />
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="LargeTube" Count="2" />
+        <Component Subtype="Computer" Count="5" />
+        <Component Subtype="SteelPlate" Count="5" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+    </Definition>
+  </CubeBlocks>
+  <Blueprints>
+    <Blueprint xsi:type="BlueprintDefinition">
+      <Id Type="BlueprintDefinition" Subtype="CAP_AirTorpedoBP" />
+      <Public>false</Public>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_RetiredPart" />
+      </Prerequisites>
+    </Blueprint>
+    <Blueprint xsi:type="BlueprintDefinition">
+      <Id Type="BlueprintDefinition" Subtype="CAP_AirTorpedo_Component_BP" />
+      <Public>false</Public>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_RetiredPart" />
+      </Prerequisites>
+    </Blueprint>
+    <Blueprint xsi:type="BlueprintDefinition">
+      <Id Type="BlueprintDefinition" Subtype="TTMK13Torpedo" />
+      <Public>false</Public>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_RetiredPart" />
+      </Prerequisites>
+    </Blueprint>
+  </Blueprints>
+</Definitions>

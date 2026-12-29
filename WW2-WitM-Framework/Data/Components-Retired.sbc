@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <!-- Has no recipe, loot or store entry on purpose. ModAdjuster/Retired-Torpedoes.xml requires it, which is what
+       makes a retired block or round impossible to weld or craft. Grids already built keep working. -->
+  <Components>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_RetiredPart</SubtypeId>
+      </Id>
+      <DisplayName>Retired Part (cannot be made)</DisplayName>
+      <Icon>Textures\GUI\Icons\component\construction_components_component.dds</Icon>
+      <Public>false</Public>
+      <Size>
+        <X>0.1</X>
+        <Y>0.1</Y>
+        <Z>0.1</Z>
+      </Size>
+      <Mass>0.01</Mass>
+      <Volume>0.01</Volume>
+      <Model>Models\Components\construction_components_component.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <DropProbability>0</DropProbability>
+      <Health>1</Health>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+  </Components>
+</Definitions>
