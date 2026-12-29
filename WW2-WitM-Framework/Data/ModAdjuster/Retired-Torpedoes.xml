@@ -70,5 +70,13 @@
         <Item Amount="1" TypeId="Component" SubtypeId="WitM_RetiredPart" />
       </Prerequisites>
     </Blueprint>
+    <!-- Terran Titans' Mark 15 item: the Mk 15 tubes fire our torpedo, so nothing loads it. -->
+    <Blueprint xsi:type="BlueprintDefinition">
+      <Id Type="BlueprintDefinition" Subtype="TTMK15Torpedo" />
+      <Public>false</Public>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_RetiredPart" />
+      </Prerequisites>
+    </Blueprint>
   </Blueprints>
 </Definitions>
