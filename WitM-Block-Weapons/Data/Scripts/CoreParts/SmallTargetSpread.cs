@@ -3,7 +3,7 @@
 // Small grid versions of the same guns scatter wider at small grid targets only.
 // The big guns' shells also get their arc and their look here (NavalShells.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
-// Four Fletcher guns get a sound name of their own (Sounds).
+// Some Fletcher guns get a sound name of their own (Sounds), and the 105 to 127 mm twins one sound for both barrels (Salvos).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -148,7 +148,25 @@ namespace Scripts
             { "57 mm/60 1950", "WitM_FA57mm60_Fire" }, // the Bofors guns' AAGenericHeavyShot is ours
             { "90 mm/50 OTO Model 1939", "WitM_OTO90_Fire" }, // XtraSmallShot is also the 76 to 100 mm guns'
             { "90 mm/50 OTO Model 1939 Twin Mount", "WitM_OTO90_Fire" },
+            { "10.7cm SK C33", "WitM_FA105mmTwin_Fire" },
+            { "4.5 Inch Mark 12 Remodel", "WitM_FA120mmTwin_Fire" }, // GenSmallShot is the 127 mm singles'
+            { "4.7 Inch Mark 12 Remodel", "WitM_FA120mmTwin_Fire" },
+            { "12cm45TwinRNN", "WitM_FA120mmTwin_Fire" },
+            { "12.8cm SK C34 Remodel", "WitM_FA127mmTwin_Fire" },
+            { "5-Inch Mark 12", "WitM_FA127mmTwin_Fire" }, // the twin Mark 32; the single Mark 12 has the same name and keeps GenSmallShot
+            { "5-Inch54Twin", "WitM_FA127mmTwin_Fire" },
+            { "5-Inch MLE 1948", "WitM_FA127mmTwin_Fire" },
+            { "138.6mm 40 MLE 1927 Remodel", "WitM_FA138mm_Fire" },
         };
+
+        // Sounds for both barrels of a twin, played once a salvo. Two files picked at random, one a barrel, would jump in loudness.
+        private static readonly HashSet<string> Salvos = new HashSet<string>
+        {
+            "WitM_FA105mmTwin_Fire",
+            "WitM_FA120mmTwin_Fire",
+            "WitM_FA127mmTwin_Fire",
+        };
+        private const uint SalvoGap = 10; // ticks before the next salvo can come: the sound is stopped then
 
         // Small grid blocks that share a gun's name.
         private static readonly HashSet<string> SmallBlocks = new HashSet<string>
@@ -260,10 +278,18 @@ namespace Scripts
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
                     string sound = null;
                     var named = gun.HardPoint.PartName != null && Sounds.TryGetValue(gun.HardPoint.PartName, out sound);
+                    var salvo = named && Salvos.Contains(sound);
+                    if (salvo && gun.HardPoint.Loading.BarrelsPerShot < 2)
+                        named = salvo = false;
                     if (!spread && !power && !tube && !named)
                         continue;
                     if (named)
                         gun.HardPoint.Audio.FiringSound = sound;
+                    if (salvo)
+                    {
+                        gun.HardPoint.Audio.FiringSoundPerShot = false;
+                        gun.HardPoint.Audio.FireSoundEndDelay = (uint)gun.HardPoint.Loading.ReloadTime - SalvoGap;
+                    }
                     if (tube)
                         Parts.ChangeShipTube(gun, ModContext.ModPath);
                     if (spread)
