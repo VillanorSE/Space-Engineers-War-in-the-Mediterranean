@@ -140,7 +140,12 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                HitSound = "WitM_Hit_Bullet",
+                HitSound = "WitM_Hit_BulletMetal",
+                ShieldHitSound = "WitM_Hit_Bullet",
+                PlayerHitSound = "WitM_Hit_Bullet",
+                VoxelHitSound = "WitM_Hit_BulletDirt",
+                FloatingHitSound = "WitM_Hit_Bullet",
+                WaterHitSound = "WitM_Hit_Bullet",
                 HitPlayChance = 0.5f,
                 HitPlayShield = true,
             },
