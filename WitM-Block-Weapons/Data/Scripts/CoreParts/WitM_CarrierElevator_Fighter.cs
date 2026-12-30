@@ -184,7 +184,7 @@ namespace Scripts
 
         // The last part of a plane's health is the wreck's: from there on it is shot down, and falls burning. Hits on the
         // wreck use that part up too, and then it vanishes.
-        const float WreckHealth = 10f;
+        const float WreckHealth = global::WitM_CarrierElevator.PlaneRecall.WreckHealth;
 
         // Metres to the target.
         static readonly Step[] DiveIns = { Until(970, 122), Until(835, 125), Until(GunRange - 10, 128) };
@@ -457,10 +457,6 @@ namespace Scripts
                     AmmoRound = plane.Landing, // follows when the time is up; what the plane fires or drops is in its Pattern
                     ArmWhenHit = true, // with timed spawns, WeaponCore sends the round above only with this on
                     Fragments = 1,
-                },
-                AreaOfDamage = new AreaOfDamageDef
-                {
-                    EndOfLife = new EndOfLifeDef { MinArmingTime = plane.Earliest }, // shot down before this: no landing. After it, see HandOver
                 },
                 Trajectory = new TrajectoryDef
                 {
@@ -1425,8 +1421,8 @@ namespace Scripts
             return WhenShotDown(Branch(stage, Go(HandOverId, 1)), 3);
         }
 
-        // The landing round takes over. WeaponCore also sends that round after a plane that is shot down once it is old enough (Earliest), so
-        // the last third of a second is flown slower than anything else in the air, and Effects.cs ends a landing round that starts faster.
+        // The landing round takes over. WeaponCore also sends that round after a plane that is shot down, so the last
+        // third of a second is flown slower than anything else in the air, and Effects.cs ends a landing round that starts faster.
         private ApproachDef HandOver
         {
             get

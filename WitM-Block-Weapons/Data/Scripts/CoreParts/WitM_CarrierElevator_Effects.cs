@@ -27,12 +27,13 @@ namespace WitM_CarrierElevator
         public Vector3? Paint; // for models of the game's paintable metal. As the game stores it: hue, saturation - 0.8, value - 0.45
     }
 
-    // The elevators' one script: what WeaponCore cannot do. It moves nothing and sends nothing. On the server:
+    // The elevators' one script: what WeaponCore cannot do. It moves no parts. On the server:
     // - Deeds: a plane that has landed goes back into its lift. One that was shot down is lost. A plane that was out when the world was last
     //   saved is back in its lift when the world loads again, see Deeds.cs.
     // - Targets: a lift with a bomber on it aims at ships and bases, not at planes.
     // On the server and each player's PC:
     // - No landing follows a plane that was shot down.
+    // - Recall: the button that sends a lift's planes home, see Recall.cs.
     // On each player's own PC:
     // - Lift: only the aircraft that is loaded stands on it. WeaponCore moves, shows and hides all of them alike.
     // - Planes: their paint, and the fade-out of a landed one.
@@ -77,6 +78,8 @@ namespace WitM_CarrierElevator
         static readonly Dictionary<long, LiftDeeds> Deeds = new Dictionary<long, LiftDeeds>(); // on the server, by the lift's id
         static readonly Dictionary<MyEntity, Aircraft> AimsFor = new Dictionary<MyEntity, Aircraft>(); // what was loaded when its targets were last set
 
+        static PlaneRecall Recall;
+
         readonly List<EnginePlane> _planes = new List<EnginePlane>();
         readonly Stack<EnginePlane> _spare = new Stack<EnginePlane>();
         GunSounds _guns;
@@ -95,6 +98,7 @@ namespace WitM_CarrierElevator
             if (Lifts.Contains(lift))
                 return;
             Lifts.Add(lift);
+            Recall?.AddControls();
             if (MyAPIGateway.Session.IsServer)
                 Deeds[lift.EntityId] = new LiftDeeds(lift);
         }
@@ -125,6 +129,7 @@ namespace WitM_CarrierElevator
                 Engines[Hangar[i].TakeOff] = Engines[Hangar[i].Fight] = Engines[Hangar[i].Landing] = Hangar[i].Engine;
             }
             _onRound = OnRound;
+            Recall = new PlaneRecall();
             if (_player)
             {
                 _guns = new GunSounds();
@@ -139,6 +144,8 @@ namespace WitM_CarrierElevator
             if (_player)
                 MyAPIGateway.Entities.OnEntityAdd -= OnEntityAdd;
             MyAPIGateway.Utilities.UnregisterMessageHandler(WeaponCoreChannel, OnWeaponCore);
+            Recall?.Close();
+            Recall = null;
             _server = _player = _sound = false;
             SilenceAll();
             _spare.Clear();
@@ -183,6 +190,7 @@ namespace WitM_CarrierElevator
             {
                 if (!started)
                 {
+                    Recall.Ended(id);
                     if (_server)
                     {
                         TakeBack(lift, id);
@@ -207,6 +215,10 @@ namespace WitM_CarrierElevator
                 }
                 if (_server && plane)
                     DeedsOf(lift)?.Started(id, DeedOf(state.Item6));
+                if (plane && leg == TakeOff)
+                    Recall.TookOff(lift, id);
+                else if (plane && leg == Fight)
+                    Recall.ClimbedOut(lift, id);
                 if (!_sound)
                     return;
                 if (!plane)
@@ -309,6 +321,9 @@ namespace WitM_CarrierElevator
                 return;
             if (_server)
                 KeepDeeds();
+            if (_tick % LiftTicks == 0)
+                Recall.Check(_getState);
+            Recall.Update(_getState, _setState);
             try
             {
                 // WeaponCore forgets who listens when it rebuilds a lift (a grid splits or merges), so sign up again.
