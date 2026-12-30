@@ -1,0 +1,620 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aircraft deeds bought or handed out before they became ammo items (Ammo_WitM_PlaneDeeds.sbc). Nothing gives them out any more, but the game
+     deletes a stored item that has no definition, so they stay. /launch takes them as they are; any assembler swaps one for the new deed.
+     IgnoreEfficiencyMultiplier is a must: with assembler efficiency x3 one old deed made three new ones. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Components>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_Ba65</SubtypeId>
+      </Id>
+      <DisplayName>Ba.65 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new Ba.65 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Ba65.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_Ba88</SubtypeId>
+      </Id>
+      <DisplayName>Ba.88 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new Ba.88 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Ba88.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_D520</SubtypeId>
+      </Id>
+      <DisplayName>D.520 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new D.520 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_D520.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_F222</SubtypeId>
+      </Id>
+      <DisplayName>F.222 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new F.222 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_F222.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_FC20</SubtypeId>
+      </Id>
+      <DisplayName>FC.20 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new FC.20 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_FC20.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_Ju52</SubtypeId>
+      </Id>
+      <DisplayName>Ju 52 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new Ju 52 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Ju52.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_Loire130</SubtypeId>
+      </Id>
+      <DisplayName>Loire 130 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new Loire 130 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Loire130.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_MS406</SubtypeId>
+      </Id>
+      <DisplayName>M.S.406 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new M.S.406 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_MS406.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_Potez630</SubtypeId>
+      </Id>
+      <DisplayName>Potez 630 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new Potez 630 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Potez630.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_Re2000</SubtypeId>
+      </Id>
+      <DisplayName>Re.2000 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new Re.2000 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Re2000.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_Re2001</SubtypeId>
+      </Id>
+      <DisplayName>Re.2001 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new Re.2001 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Re2001.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_Ro43</SubtypeId>
+      </Id>
+      <DisplayName>Ro.43 (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new Ro.43 deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Ro43.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_SM79Bomber</SubtypeId>
+      </Id>
+      <DisplayName>SM.79 Bomber (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new SM.79 Bomber deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_SM79Bomber.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_SM79Torpedo</SubtypeId>
+      </Id>
+      <DisplayName>SM.79 Torpedo (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new SM.79 Torpedo deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_SM79Torpedo.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_V156FBomber</SubtypeId>
+      </Id>
+      <DisplayName>V-156-F Bomber (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new V-156-F Bomber deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_V156FBomber.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_Deed_V156FTorpedo</SubtypeId>
+      </Id>
+      <DisplayName>V-156-F Torpedo (old deed)</DisplayName>
+      <Description>An old deed. Put it in an assembler and make the new V-156-F Torpedo deed from it, free of charge.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_V156FTorpedo.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MaxIntegrity>1</MaxIntegrity>
+      <Health>1</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+  </Components>
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_Ba65</SubtypeId>
+      </Id>
+      <DisplayName>Ba.65 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Ba65.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Ba65" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Ba65" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_Ba88</SubtypeId>
+      </Id>
+      <DisplayName>Ba.88 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Ba88.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Ba88" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Ba88" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_D520</SubtypeId>
+      </Id>
+      <DisplayName>D.520 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_D520.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_D520" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_D520" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_F222</SubtypeId>
+      </Id>
+      <DisplayName>F.222 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_F222.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_F222" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_F222" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_FC20</SubtypeId>
+      </Id>
+      <DisplayName>FC.20 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_FC20.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_FC20" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_FC20" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_Ju52</SubtypeId>
+      </Id>
+      <DisplayName>Ju 52 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Ju52.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Ju52" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Ju52" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_Loire130</SubtypeId>
+      </Id>
+      <DisplayName>Loire 130 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Loire130.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Loire130" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Loire130" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_MS406</SubtypeId>
+      </Id>
+      <DisplayName>M.S.406 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_MS406.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_MS406" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_MS406" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_Potez630</SubtypeId>
+      </Id>
+      <DisplayName>Potez 630 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Potez630.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Potez630" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Potez630" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_Re2000</SubtypeId>
+      </Id>
+      <DisplayName>Re.2000 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Re2000.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Re2000" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Re2000" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_Re2001</SubtypeId>
+      </Id>
+      <DisplayName>Re.2001 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Re2001.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Re2001" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Re2001" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_Ro43</SubtypeId>
+      </Id>
+      <DisplayName>Ro.43 (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Ro43.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Ro43" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Ro43" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_SM79Bomber</SubtypeId>
+      </Id>
+      <DisplayName>SM.79 Bomber (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_SM79Bomber.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_SM79Bomber" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_SM79Bomber" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_SM79Torpedo</SubtypeId>
+      </Id>
+      <DisplayName>SM.79 Torpedo (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_SM79Torpedo.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_SM79Torpedo" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_SM79Torpedo" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_V156FBomber</SubtypeId>
+      </Id>
+      <DisplayName>V-156-F Bomber (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_V156FBomber.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_V156FBomber" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_V156FBomber" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_OldDeed_V156FTorpedo</SubtypeId>
+      </Id>
+      <DisplayName>V-156-F Torpedo (swap old deed)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_V156FTorpedo.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_V156FTorpedo" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_V156FTorpedo" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+  </Blueprints>
+  <BlueprintClassEntries>
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_Ba65" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_Ba65" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_Ba88" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_Ba88" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_D520" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_D520" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_F222" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_F222" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_FC20" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_FC20" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_Ju52" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_Ju52" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_Loire130" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_Loire130" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_MS406" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_MS406" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_Potez630" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_Potez630" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_Re2000" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_Re2000" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_Re2001" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_Re2001" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_Ro43" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_Ro43" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_SM79Bomber" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_SM79Bomber" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_SM79Torpedo" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_SM79Torpedo" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_V156FBomber" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_V156FBomber" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_OldDeed_V156FTorpedo" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_OldDeed_V156FTorpedo" />
+  </BlueprintClassEntries>
+</Definitions>

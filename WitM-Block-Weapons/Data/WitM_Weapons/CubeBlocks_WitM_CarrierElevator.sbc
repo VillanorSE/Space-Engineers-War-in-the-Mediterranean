@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Carrier elevators, large grid 7 x 5 x 6 and 7 x 4 x 6. WeaponCore parts WitM_CarrierElevator and WitM_CarrierElevator_Short; their ammo: Ammo_WitM_CarrierPlanes.sbc. -->
+<!-- Carrier elevators, large grid 7 x 5 x 6 and 7 x 4 x 6. WeaponCore parts WitM_CarrierElevator and WitM_CarrierElevator_Short; their ammo is an aircraft's deed (Ammo_WitM_PlaneDeeds.sbc). -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <CubeBlocks>
     <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
@@ -8,7 +8,7 @@
         <SubtypeId>WitM_CarrierElevator</SubtypeId>
       </Id>
       <DisplayName>Carrier Elevator</DisplayName>
-      <Description>Brings a fighter or dive bomber up from the hangar, four blocks below the flight deck, and launches it toward the block's front. Load it with a Re.2001 or V-156-F Bomber (carrier plane), which any assembler makes from the plane's deed. It comes back when the plane lands.</Description>
+      <Description>Brings a fighter or dive bomber up from the hangar, four blocks below the flight deck, and launches it toward the block's front. Load it with a Re.2001 or V-156-F Bomber deed; the deed comes back when the plane lands.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_CarrierElevator.dds</Icon>
       <CubeSize>Large</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -61,7 +61,7 @@
         <SubtypeId>WitM_CarrierElevator_Short</SubtypeId>
       </Id>
       <DisplayName>Carrier Elevator, Short</DisplayName>
-      <Description>Brings a fighter or dive bomber up from the hangar, three blocks below the flight deck, and launches it toward the block's front. Load it with a Re.2001 or V-156-F Bomber (carrier plane), which any assembler makes from the plane's deed. It comes back when the plane lands.</Description>
+      <Description>Brings a fighter or dive bomber up from the hangar, three blocks below the flight deck, and launches it toward the block's front. Load it with a Re.2001 or V-156-F Bomber deed; the deed comes back when the plane lands.</Description>
       <Icon>Textures\GUI\Icons\WitM\WitM_CarrierElevator_Short.dds</Icon>
       <CubeSize>Large</CubeSize>
       <BlockTopology>TriangleMesh</BlockTopology>
