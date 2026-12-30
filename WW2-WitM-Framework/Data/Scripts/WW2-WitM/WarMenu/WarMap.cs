@@ -609,10 +609,24 @@ namespace WW2WitM.WarMenu
                 : side == "Own" ? new Color(242, 177, 56) : Color.White;
         }
 
-        // The full-screen map: own cores orange, Buddy Up allies' blue (the LCD keeps SideColor).
+        // The map and the map LCDs: own cores orange, Buddy Up allies' blue.
         public static Color ScreenColor(string side)
         {
             return side == "Own" ? new Color(255, 140, 26) : side == "Friend" ? new Color(70, 160, 255) : SideColor(side);
+        }
+
+        // Allies' names are a lighter blue than their icons, to read over deep water.
+        public static Color NameColor(string side)
+        {
+            return side == "Friend" ? new Color(155, 210, 255) : side == "Own" ? ScreenColor(side) : Color.White;
+        }
+
+        // Which way an arrow points on the screen: from one map position (0..1) towards another; size is the map's in pixels.
+        public static float Heading(Vector2D from, Vector2D to, Vector2 size)
+        {
+            double dx = to.X - from.X;
+            dx -= Math.Round(dx);   // across the left and right edges
+            return (float)Math.Atan2(dx * size.X, -(to.Y - from.Y) * size.Y);
         }
     }
 
@@ -946,7 +960,7 @@ namespace WW2WitM.WarMenu
                 var from = WarMap.Project(world);
                 var at = PlaceMarker(from);
                 if (OnScreen(at, icon * 4))
-                    Arrow(m, at, Heading(from, WarMap.Project(new Vector3D(m.AheadX, m.AheadY, m.AheadZ)), size), icon, alpha);
+                    Arrow(m, at, WarMap.Heading(from, WarMap.Project(new Vector3D(m.AheadX, m.AheadY, m.AheadZ)), size), icon, alpha);
             }
             Names(icon, text, alpha);
             if (body == null)
@@ -954,7 +968,7 @@ namespace WW2WitM.WarMenu
 
             var ahead = pos + body.WorldMatrix.Forward * 100;
             var next = WarMap.Project(ahead);
-            float turn = Heading(here, next, size);
+            float turn = WarMap.Heading(here, next, size);
             Sprite(PlayerTexture, mine, new Vector2(icon * 0.7f, icon), Crimson * alpha, turn);
 
             bool north;
@@ -1175,14 +1189,6 @@ namespace WW2WitM.WarMenu
             spots.Clear();
         }
 
-        // Which way an arrow points on the screen: from one map position (0..1) towards another.
-        private static float Heading(Vector2D from, Vector2D to, Vector2 size)
-        {
-            double dx = to.X - from.X;
-            dx -= Math.Round(dx);   // across the left and right edges
-            return (float)Math.Atan2(dx * size.X, -(to.Y - from.Y) * size.Y);
-        }
-
         // A friendly player: the viewer's own arrow, smaller and blue. Never moved aside: it is where the player is.
         private void Arrow(MapMarker m, Vector2 at, float turn, float icon, float alpha)
         {
@@ -1225,14 +1231,8 @@ namespace WW2WitM.WarMenu
                 measure.Clear().Append(m.Name);
                 // The extra width keeps two names side by side from reading as one.
                 var at = WarMap.PlaceName(taken, spots[i], icon, MyScreenSpaceText.MeasurePixels(Font, measure, text) + new Vector2(text * 20, 0));
-                Text(m.Name, at, text, NameColor(m.Side) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
+                Text(m.Name, at, text, WarMap.NameColor(m.Side) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
             }
-        }
-
-        // Allies' names are a lighter blue than their icons, to read over deep water.
-        private static Color NameColor(string side)
-        {
-            return side == "Friend" ? new Color(155, 210, 255) : side == "Own" ? WarMap.ScreenColor(side) : Color.White;
         }
 
         // With core names off: the names of the icon under the mouse, one under the other with those of any icons stacked
@@ -1273,7 +1273,7 @@ namespace WW2WitM.WarMenu
             var at = new Vector2(MathHelper.Clamp(x - panel.X * 0.5f, corner.X, corner.X + size.X - panel.X), y);
             Box(at, panel, Navy * alpha);
             for (int k = 0; k < found.Count; k++)
-                Text(hidden[found[k]].Name, at + new Vector2(panel.X * 0.5f, text * 4 + high * k), text, NameColor(hidden[found[k]].Side) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
+                Text(hidden[found[k]].Name, at + new Vector2(panel.X * 0.5f, text * 4 + high * k), text, WarMap.NameColor(hidden[found[k]].Side) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
         }
 
         // Two rows, each entry as wide as its words. Above: what the icons are. Below: whose colour is whose.

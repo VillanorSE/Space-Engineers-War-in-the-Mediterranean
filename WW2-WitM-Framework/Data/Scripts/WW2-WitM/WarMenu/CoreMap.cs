@@ -19,14 +19,15 @@ namespace WW2WitM.WarMenu
     // enough.
     // A client knows only the grids near it, so it asks the server, every few seconds and only while the Map tab is open.
     // The server answers each asker with what that player may see, so no enemy position ever leaves the server.
-    // The map LCDs, which anyone can read, do not use this: they keep the own static and naval cores (WarMap.Load).
+    // The map LCDs ask the same way (MapLcd.cs), less often and only while one is being drawn. Every client draws its own
+    // screens from its own answer, so someone else looking at a screen sees only what they may see themselves.
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
     public class CoreMap : MySessionComponentBase
     {
         private const ushort NetChannel = 47270;
-        private const double AskSeconds = 5, AnswerSeconds = 4;
+        private const double AskSeconds = 5, LcdAskSeconds = 15, AnswerSeconds = 4;
         // An answer older than this is no longer drawn.
-        private const double KeepSeconds = 15;
+        private const double KeepSeconds = 15, LcdKeepSeconds = 45;
         // Server: the list of core blocks is built again at most this often, and only when someone asks. Positions are read
         // at each answer, so moving ships and planes are where they are.
         private const double ScanSeconds = 60;
@@ -37,13 +38,18 @@ namespace WW2WitM.WarMenu
 
         private static readonly List<MapMarker> received = new List<MapMarker>();
         private static DateTime receivedAt;
+        // The map LCDs' own answer, kept apart so that neither clock upsets the other.
+        private static readonly List<MapMarker> lcdReceived = new List<MapMarker>();
+        private static DateTime lcdReceivedAt, lcdAsked;
 
         private readonly List<IMyCubeBlock> cores = new List<IMyCubeBlock>();
-        private readonly Dictionary<ulong, DateTime> answered = new Dictionary<ulong, DateTime>();
+        private readonly Dictionary<ulong, DateTime> answered = new Dictionary<ulong, DateTime>(), lcdAnswered = new Dictionary<ulong, DateTime>();
+        private static CoreMap instance;
         private DateTime scanned, asked;
 
         public override void LoadData()
         {
+            instance = this;
             MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(NetChannel, OnMessage);
         }
 
@@ -52,7 +58,32 @@ namespace WW2WitM.WarMenu
             MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
             received.Clear();
             receivedAt = DateTime.MinValue;
+            lcdReceived.Clear();
+            lcdReceivedAt = lcdAsked = DateTime.MinValue;
             cores.Clear();
+            instance = null;
+        }
+
+        // Called by every map LCD this client is drawing; however many there are, one request in LcdAskSeconds.
+        public static void AskForLcd()
+        {
+            if (instance == null || MyAPIGateway.Session.Player == null || (DateTime.UtcNow - lcdAsked).TotalSeconds < LcdAskSeconds)
+                return;
+            lcdAsked = DateTime.UtcNow;
+            if (!MyAPIGateway.Multiplayer.IsServer)
+                MyAPIGateway.Multiplayer.SendMessageToServer(NetChannel, new byte[] { 1 });
+            else
+                Receive(instance.For(MyAPIGateway.Session.Player.IdentityId, true), true);
+        }
+
+        // In a map LCD's markers, puts the cores and friendly players in place of the own cores the Encounters mod sent. Until
+        // the first answer the Encounters mod's stay.
+        public static void MergeLcd(List<MapMarker> markers)
+        {
+            if ((DateTime.UtcNow - lcdReceivedAt).TotalSeconds >= LcdKeepSeconds)
+                return;
+            markers.RemoveAll(m => m.Side == "Own" || m.Side == "Friend");
+            markers.AddRange(lcdReceived);
         }
 
         // Puts the cores into the full-screen map's markers, in place of any it holds (the Encounters mod's answer has the
@@ -72,11 +103,19 @@ namespace WW2WitM.WarMenu
             if (!MyAPIGateway.Multiplayer.IsServer)
                 MyAPIGateway.Multiplayer.SendMessageToServer(NetChannel, new byte[] { 0 });
             else if (MyAPIGateway.Session.Player != null)
-                Receive(For(MyAPIGateway.Session.Player.IdentityId));
+                Receive(For(MyAPIGateway.Session.Player.IdentityId, false), false);
         }
 
-        private static void Receive(List<MapMarker> markers)
+        private static void Receive(List<MapMarker> markers, bool lcd)
         {
+            if (lcd)
+            {
+                lcdReceived.Clear();
+                if (markers != null)
+                    lcdReceived.AddRange(markers);
+                lcdReceivedAt = DateTime.UtcNow;
+                return;
+            }
             received.Clear();
             if (markers != null)
                 received.AddRange(markers);
@@ -90,21 +129,25 @@ namespace WW2WitM.WarMenu
                 if (MyAPIGateway.Multiplayer.IsServer)
                 {
                     DateTime last;
-                    if (data == null || data.Length != 1 || (answered.TryGetValue(sender, out last) && (DateTime.UtcNow - last).TotalSeconds < AnswerSeconds))
+                    if (data == null || data.Length != 1)
                         return;
-                    answered[sender] = DateTime.UtcNow;
+                    bool lcd = data[0] == 1;
+                    var times = lcd ? lcdAnswered : answered;
+                    if (times.TryGetValue(sender, out last) && (DateTime.UtcNow - last).TotalSeconds < AnswerSeconds)
+                        return;
+                    times[sender] = DateTime.UtcNow;
                     var players = new List<IMyPlayer>();
                     MyAPIGateway.Players.GetPlayers(players, p => p.SteamUserId == sender && !p.IsBot);
                     if (players.Count == 0)
                         return;
-                    var packet = new MapPacket { Markers = For(players[0].IdentityId) };
+                    var packet = new MapPacket { Markers = For(players[0].IdentityId, lcd), Lcd = lcd };
                     MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, MyAPIGateway.Utilities.SerializeToBinary(packet), sender);
                 }
                 else if (fromServer)
                 {
                     var packet = MyAPIGateway.Utilities.SerializeFromBinary<MapPacket>(data);
                     if (packet != null)
-                        Receive(packet.Markers);
+                        Receive(packet.Markers, packet.Lcd);
                 }
             }
             catch (Exception e)
@@ -127,8 +170,9 @@ namespace WW2WitM.WarMenu
             return faction.Tag != "GRAY" && faction.Tag != "GREEN" && !faction.IsEveryoneNpc();
         }
 
-        // Server: every core and every friendly player this player may see.
-        private List<MapMarker> For(long viewer)
+        // Server: every core and every friendly player this player may see. For a map LCD, the viewer's and their faction's
+        // static and naval cores show even when switched off, as the screens always have.
+        private List<MapMarker> For(long viewer, bool lcd)
         {
             var list = new List<MapMarker>();
             if ((DateTime.UtcNow - scanned).TotalSeconds >= ScanSeconds)
@@ -140,7 +184,7 @@ namespace WW2WitM.WarMenu
             foreach (var core in cores)
             {
                 // Working: built far enough and switched on.
-                if (core.MarkedForClose || core.CubeGrid == null || core.CubeGrid.MarkedForClose || !core.IsWorking)
+                if (core.MarkedForClose || core.CubeGrid == null || core.CubeGrid.MarkedForClose)
                     continue;
                 long owner = core.OwnerId;
                 if (owner == 0 || MyAPIGateway.Players.TryGetSteamId(owner) == 0)
@@ -150,9 +194,12 @@ namespace WW2WitM.WarMenu
                 if (!mine && (own == null || faction == null || !BuddyUp(own, faction)))
                     continue;
                 var subtype = core.BlockDefinition.SubtypeId;
+                var kind = Kind(subtype);
+                if (!core.IsWorking && !(lcd && mine && (kind == "StaticCore" || kind == "NavalCore")))
+                    continue;
                 var at = core.GetPosition();
                 list.Add(new MapMarker { Name = Label(core.CubeGrid.CustomName, subtype, faction == null ? "" : faction.Tag),
-                    Kind = Kind(subtype), Side = mine ? "Own" : "Friend", X = at.X, Y = at.Y, Z = at.Z });
+                    Kind = kind, Side = mine ? "Own" : "Friend", X = at.X, Y = at.Y, Z = at.Z, Grid = core.CubeGrid.EntityId });
                 group.Clear();
                 MyAPIGateway.GridGroups.GetGroup(core.CubeGrid, GridLinkTypeEnum.Mechanical, group);
                 shownGrids.AddRange(group);
