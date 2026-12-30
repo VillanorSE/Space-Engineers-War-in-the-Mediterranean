@@ -51,18 +51,20 @@ namespace Scripts
         // "Behind" is metres behind the lift's centre, "height" is metres of the main wheels above the deck.
         double GoneBehind => _lift.GoneBehind; // where the wheels are when it is gone
         double GlideFoot => GoneBehind + _lift.FootBehind; // behind: where the glide path meets the deck
-        double WireCatches => GoneBehind + 25.5; // behind: 44 to 16 m/s in 16 m, 5.4 g; the Bearn has no deck for more
+        double WireCatches => GoneBehind + 25.5; // behind: 60 to 25 m/s in 13 m, 12 g; the Bearn has no deck for more
         double LastLook => GoneBehind + 97.5; // behind: too far off the centre line here, it goes around
-        double SlowFrom => GoneBehind + 257.5; // behind: the last stretch at approach speed
+        double SlowFrom => GoneBehind + 200; // behind: the last stretch at approach speed
         const double GlideSlope = 0.09;
-        const double ApproachSpeed = global::WitM_CarrierElevator.EnginePlane.ApproachSpeed; // m/s; 80 is full speed in the circuit
+        const double ApproachSpeed = global::WitM_CarrierElevator.EnginePlane.ApproachSpeed; // m/s
+        const double CircuitSpeed = 100; // m/s, until it brakes; the closer to the approach speed, the longer it takes to catch up with a ship
         const float AlignSpeed = 0.9f;
-        const double CircuitRadius = 1100, CircuitHeight = 150; // WeaponCore adds the ship's own radius
-        double BrakeFrom => GoneBehind + 937.5; // behind: from full speed
-        double BrakeTo => GoneBehind + 387.5; // to approach speed
+        const double CircuitRadius = 700, CircuitHeight = 150; // WeaponCore adds the ship's own radius
+        const double TurnsIn = 1050, TurnsInRange = 900; // behind: it leaves the circuit for the glide path at 600 to 1500 m
+        double BrakeFrom => GoneBehind + 520; // behind: from full speed
+        double BrakeTo => GoneBehind + 250; // to approach speed
         const double RollSpeed = global::WitM_CarrierElevator.EnginePlane.RollSpeed; // m/s on deck as it fades out
         const int FadeTicks = global::WitM_CarrierElevator.Effects.FadeTicks;
-        const double SpeedStep = 3; // m/s from one braking stage to the next
+        const double SpeedStep = 3, WireStep = 5; // m/s from one braking stage to the next
         const double FarAhead = 1e7; // so far that neither the plane's place nor an enemy's speed changes the direction
         const int LandingTicks = 18000;
 
@@ -75,7 +77,8 @@ namespace Scripts
         const int BehindShipId = 6;
         const int CircuitOnId = 7;
         const int ClimbHomeId = 8;
-        const int LineUpId = 9;
+        const int OvershootId = 9;
+        const int LineUpId = 10;
 
         private AmmoDef Landing(PlaneKind plane) => new AmmoDef
         {
@@ -94,7 +97,7 @@ namespace Scripts
                 Guidance = Smart,
                 MaxLifeTime = LandingTicks,
                 AccelPerSec = 15f,
-                DesiredSpeed = 80,
+                DesiredSpeed = (float)CircuitSpeed,
                 MaxTrajectory = 40000f,
                 GravityMultiplier = 0.001f, // lets the model bank against gravity; the plane itself does not sink
                 Smarts = new SmartsDef
@@ -123,16 +126,16 @@ namespace Scripts
 
         private ApproachDef[] LandingStages(PlaneKind plane)
         {
-            var stages = new List<ApproachDef> { MarkStart, MarkStern, MarkLevel, MarkBow, MarkAttitude(plane.ParkedSlope), Circuit, BehindShip, CircuitOn, ClimbHome };
-            stages.Add(Glide(BrakeFrom, 80, 300));
+            var stages = new List<ApproachDef> { MarkStart, MarkStern, MarkLevel, MarkBow, MarkAttitude(plane.ParkedSlope), Circuit, BehindShip, CircuitOn, ClimbHome, Overshoot };
+            stages.Add(Glide(BrakeFrom, CircuitSpeed, 300));
             var wheelsDown = stages.Count; // from the first braking step on
 
             // Down the glide path, slowing in small steps: WeaponCore can only cut the speed at once.
-            var steps = (int)((80 - ApproachSpeed) / SpeedStep);
+            var steps = (int)((CircuitSpeed - ApproachSpeed) / SpeedStep);
             for (int i = 1; i <= steps; i++)
             {
-                var speed = 80 - (80 - ApproachSpeed) * i / steps;
-                stages.Add(Glide(BehindAt(speed, ApproachSpeed, 80, BrakeTo, BrakeFrom), speed, 100 + (speed - ApproachSpeed) * 4));
+                var speed = CircuitSpeed - (CircuitSpeed - ApproachSpeed) * i / steps;
+                stages.Add(Glide(BehindAt(speed, ApproachSpeed, CircuitSpeed, BrakeTo, BrakeFrom), speed, 100 + (speed - ApproachSpeed) * 4));
             }
             stages.Add(Glide(SlowFrom, ApproachSpeed, 60));
             stages.Add(Flare(Glide(LastLook, ApproachSpeed, 40)));
@@ -141,7 +144,7 @@ namespace Scripts
             stages.Add(OnDeck(WireCatches, ApproachSpeed));
 
             // The arrestor wire.
-            steps = (int)((ApproachSpeed - RollSpeed) / SpeedStep);
+            steps = (int)((ApproachSpeed - RollSpeed) / WireStep);
             var fade = stages.Count + steps;
             for (int i = 1; i <= steps; i++)
             {
@@ -188,13 +191,13 @@ namespace Scripts
         private ApproachDef Glide(double until, double speed, double lookAhead)
         {
             var stage = BehindLift(until - lookAhead, GlideHeight(until - lookAhead));
-            stage.SpeedCapMulti = (float)(speed / 80);
-            stage.AccelMulti = speed > 79 ? 3 : 12;
+            stage.SpeedCapMulti = (float)(speed / CircuitSpeed);
+            stage.AccelMulti = speed > CircuitSpeed - 1 ? 4 : 12;
             stage.EndCondition1 = DesiredElevation; // measured along the deck, from the lift
             stage.End1Value = until / 2;
             stage.ElevationTolerance = until / 2 - 1;
-            stage.ModelUp = speed > 79 ? ModelAcceleration : ModelRelativeToGravity;
-            stage.ModelMaximumAngleToRotate = speed > 79 ? 100 : 30;
+            stage.ModelUp = speed > CircuitSpeed - 1 ? ModelAcceleration : ModelRelativeToGravity;
+            stage.ModelMaximumAngleToRotate = speed > CircuitSpeed - 1 ? 100 : 30;
             return stage;
         }
 
@@ -310,7 +313,7 @@ namespace Scripts
             {
                 var stage = FlyCircuit();
                 stage.EndCondition1 = DistanceFromPositionC; // from the centre line, at the height of the circuit
-                stage.End1Value = 250;
+                stage.End1Value = 420;
                 return Branch(stage, Go(ClimbHomeId, end5: Forced), Go(BehindShipId, 1));
             }
         }
@@ -320,11 +323,11 @@ namespace Scripts
         {
             get
             {
-                var stage = BehindLift(1500, CircuitHeight);
+                var stage = BehindLift(TurnsIn, CircuitHeight);
                 stage.LeadRotateElevatePositionB = true;
-                stage.EndCondition1 = DesiredElevation; // measured along the deck, from 1500 m behind
-                stage.End1Value = 300; // WeaponCore squares both limits, so the lower one has to come out at nothing
-                stage.ElevationTolerance = 299;
+                stage.EndCondition1 = DesiredElevation; // measured along the deck, from there
+                stage.End1Value = TurnsInRange / 2; // WeaponCore squares both limits, so the lower one has to come out at nothing
+                stage.ElevationTolerance = TurnsInRange / 2 - 1;
                 stage.EndCondition2 = RelativeLifetime;
                 stage.End2Value = 0;
                 return Branch(stage, Go(LineUpId, end1: Forced), Go(CircuitOnId, 1));
@@ -348,7 +351,7 @@ namespace Scripts
             stage.Orbit = true;
             stage.OrbitRadius = CircuitRadius;
             stage.AccelMulti = 3;
-            PullUpBelow(ref stage, 60);
+            PullUpBelow(ref stage, 80);
             return stage;
         }
 
@@ -365,16 +368,29 @@ namespace Scripts
             }
         }
 
+        // Straight on over the ship in a climb, then back into the circuit.
+        private ApproachDef Overshoot
+        {
+            get
+            {
+                var stage = BehindLift(-400, CircuitHeight);
+                stage.AccelMulti = 3;
+                stage.EndCondition1 = RelativeLifetime;
+                stage.End1Value = 240;
+                return Branch(stage, Go(CircuitId, 1));
+            }
+        }
+
         // One tick: too far off the centre line, it goes around.
         private ApproachDef GoAround(double behind, double tooFar, int next)
         {
             var stage = BehindLift(behind, GlideHeight(behind));
-            stage.SpeedCapMulti = (float)(ApproachSpeed / 80);
+            stage.SpeedCapMulti = (float)(ApproachSpeed / CircuitSpeed);
             stage.EndCondition1 = DistanceToPositionC; // off the glide path, sideways or up and down
             stage.End1Value = tooFar;
             stage.EndCondition2 = RelativeLifetime;
             stage.End2Value = 0;
-            return Branch(stage, Go(CircuitId, end1: Forced), Go(next, 1));
+            return Branch(stage, Go(OvershootId, end1: Forced), Go(next, 1));
         }
 
         // Rolls on while it fades out, see Effects.cs. The stage goes on to itself: past the last one, WeaponCore shows the round's own

@@ -46,7 +46,7 @@ namespace WitM_CarrierElevator
 
         const long WeaponCoreChannel = 67549756549;
         const int LiftTicks = 60; // how often the lifts are looked at
-        public const int FadeTicks = 36; // how long the last landing stage takes
+        public const int FadeTicks = 30; // how long the last landing stage takes
         const string LandedModel = "_Landed.mwm"; // only that stage may use the file
 
         static readonly Aircraft[] Hangar =

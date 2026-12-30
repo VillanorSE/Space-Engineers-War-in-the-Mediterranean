@@ -81,12 +81,12 @@ namespace WitM_CarrierElevator
         // Distant planes share the loudness of so many, or a dozen would sound like a beehive.
         const float CrowdOf = 2f;
         // A pass is heard within PassDistance (loudest within a third of it), above PassSpeed, once in PassPause ticks.
-        const double PassDistance = 80, PassSpeed = 55;
+        const double PassDistance = 80, PassSpeed = 65;
         const double PassPeak = 0.45; // seconds from the start of a pass sound to its loudest moment (engine_sounds.py)
         const int PassPause = 300, PassTicks = 204;
 
         public const int Landing = 2;
-        public const double ApproachSpeed = 44, RollSpeed = 16; // m/s: only a plane in the wire is slower than the approach
+        public const double ApproachSpeed = 60, RollSpeed = 25; // m/s: only a plane in the wire is slower than the approach
         public const double HandOverSpeed = 66; // m/s: only a plane about to land is this slow in the air
 
         public ulong Id;
