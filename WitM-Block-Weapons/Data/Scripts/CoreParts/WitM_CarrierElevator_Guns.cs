@@ -153,7 +153,7 @@ namespace Scripts
             IgnoreVoxels = false,
             HeatModifier = -1f,
             NpcSafe = false,
-            NoGridOrArmorScaling = true,
+            NoGridOrArmorScaling = false, // off, or MgHeavy would not count
             Sync = new SynchronizeDef
             {
                 Full = false,
@@ -192,7 +192,7 @@ namespace Scripts
                 {
                     Armor = -1f,
                     Light = -1f,
-                    Heavy = -1f,
+                    Heavy = MgHeavy, // tank plates: as the aircraft turrets, without the list of WitM_MG_Plates.cs, which costs loading time
                     NonArmor = -1f,
                 },
                 Shields = new ShieldDef
@@ -295,7 +295,7 @@ namespace Scripts
                 {
                     Armor = -1f,
                     Light = -1f,
-                    Heavy = 1.25f,
+                    Heavy = 0.5f,
                     NonArmor = -1f,
                 },
                 Shields = new ShieldDef
