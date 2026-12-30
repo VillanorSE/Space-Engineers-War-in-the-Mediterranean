@@ -199,10 +199,9 @@ namespace Scripts
                     },
                 },
             },
-            Ammos = new[]
-            {
-                WitM_HMG127_Ammo, WitM_HMG127_Ball, WitM_HMG127_Tracers, WitM_HMG127_Incendiary,
-            },
+            Ammos = WitM_WithoutPlates(
+                WitM_HMG127_Ammo, WitM_HMG127_Ball, WitM_HMG127_Tracers, WitM_HMG127_Incendiary
+            ),
         };
     }
 }
