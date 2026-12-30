@@ -2,7 +2,8 @@
 // Takes the definitions the gun packs send to WeaponCore, raises DeviateShotAngle and sends them on with a higher priority.
 // Small grid versions of the same guns scatter wider at small grid targets only.
 // The big guns' shells also get their arc and their look here (NavalShells.cs).
-// Fletcher Armaments' 5-inch guns load the WitM Heavy Shell instead of that pack's own shells.
+// Fletcher Armaments' 5-inch guns load the WitM Heavy Shell instead of that pack's own shells,
+// and its 20 mm Oerlikons fire the WitM 20 mm rounds (WitM_Oerlikon.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
@@ -274,7 +275,11 @@ namespace Scripts
                         && _factors.TryGetValue(gun.HardPoint.PartName, out factor);
                     var power = gun.HardPoint.HardWare.IdlePower > TokenPower && FiresRealAmmo(gun);
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
-                    var load = UseOurMagazine(gun);
+                    OldAmmoSwap.Remember(gun);
+                    var oerlikon = Parts.IsOerlikon(gun);
+                    if (oerlikon)
+                        Parts.ChangeOerlikon(gun);
+                    var load = UseOurMagazine(gun) || oerlikon;
                     if (!spread && !power && !tube && !load)
                         continue;
                     if (load)
@@ -298,6 +303,7 @@ namespace Scripts
                         _power++;
                     }
                     gun.HardPoint.DefinitionPriority++;
+                    OldAmmoSwap.Remember(gun);
                     guns.Add(gun);
                 }
                 return guns.Count == 0 ? null : MyAPIGateway.Utilities.SerializeToBinary(new ContainerDefinition { WeaponDefs = guns.ToArray() });
