@@ -76,7 +76,7 @@ namespace WitM.BombRack
                 _want = Entity.Storage != null && Entity.Storage.TryGetValue(SavedState, out saved) && saved == "open";
                 _open = _want ? 1f : 0f;
                 _block.AppendingCustomInfo += AddInfo;
-                BombBaySession.AddControls();
+                BombBaySession.AddControls(_block);
                 if (!MyAPIGateway.Session.IsServer)
                     BombBaySession.Ask(_block);
                 NeedsUpdate |= MyEntityUpdateEnum.EACH_FRAME | MyEntityUpdateEnum.EACH_10TH_FRAME;
@@ -136,6 +136,7 @@ namespace WitM.BombRack
 
         public override void UpdateBeforeSimulation10()
         {
+            BombBaySession.AddControls(_block);
             if (MyAPIGateway.Session.IsServer)
             {
                 Guard();
@@ -459,10 +460,11 @@ namespace WitM.BombRack
                 MyAPIGateway.Multiplayer.SendMessageToServer(Channel, Packet(open ? WishOpen : WishClosed, block.EntityId), true);
         }
 
-        // called by the first bay: the game makes a block type's own controls with its first block, and only if there are none yet
-        public static void AddControls()
+        // Done once, by the first bay that finds WeaponCore's own controls. All its sorter weapons share one list, and whatever WeaponCore
+        // finds there before it adds its own, it takes from every weapon and leaves on plain conveyor sorters.
+        public static void AddControls(IMyTerminalBlock bay)
         {
-            if (_me == null || _me._switch != null)
+            if (_me == null || _me._switch != null || bay.GetProperty("WC_Shoot") == null)
                 return;
             var c = MyAPIGateway.TerminalControls.CreateControl<IMyTerminalControlOnOffSwitch, IMyConveyorSorter>("BayDoors");
             c.Title = MyStringId.GetOrCompute("Bay doors");
@@ -500,12 +502,11 @@ namespace WitM.BombRack
             MyAPIGateway.TerminalControls.AddAction<IMyConveyorSorter>(a);
         }
 
-        // WeaponCore hides every control it does not know on its blocks; ours goes right below the block's On/Off switch
+        // right below the block's On/Off switch
         private void ShowSwitch(IMyTerminalBlock block, List<IMyTerminalControl> controls)
         {
             if (!IsBay(block))
                 return;
-            _switch.Visible = IsBay;
             controls.Remove(_switch);
             controls.Insert(controls.FindIndex(c => c.Id == "OnOff") + 1, _switch);
         }
