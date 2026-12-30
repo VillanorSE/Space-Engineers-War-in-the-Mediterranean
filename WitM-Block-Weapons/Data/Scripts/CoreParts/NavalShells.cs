@@ -1,4 +1,4 @@
-// Naval shells, 57 mm and up: how fast they fly, how they arc and how they look. MG and AA tracers are in WitM_Tracers.cs.
+// Naval shells, 57 mm and up: how fast they fly, how they arc, how they look and how the big ones sound when they land. MG and AA tracers are in WitM_Tracers.cs.
 // SmallTargetSpread.cs applies this to the Workshop's ship guns; the 130 mm quad uses it in its own ammo files.
 using System.Collections.Generic;
 using VRageMath;
@@ -59,6 +59,12 @@ namespace Scripts
         private static readonly int[] SmokeTicks = { 15, 15, 20, 35 };       // 1/60 s of flight; each tick is one more line to draw
         // ===========================
 
+        // ===== HITS =====
+        // What a shell sounds like when it lands, by size as above: this name on a ship, with Ground and Water behind it elsewhere. null: as in its own mod.
+        // Loudness and range: Audio_WitM_Hits.sbc.
+        private static readonly string[] HitSounds = { null, "WitM_Blast_155mm", null, null };
+        // ================
+
         internal const int Dual = 0, Medium = 1, Heavy = 2, Battleship = 3;
 
         private static readonly HashSet<string> HeavyParts = new HashSet<string>
@@ -111,6 +117,9 @@ namespace Scripts
             var size = Size(gun.HardPoint.PartName, dual);
             var speed = Speed(gun.HardPoint.PartName, size);
             var count = 0;
+            if (HitSounds[size] != null)
+                foreach (var ammo in gun.Ammos)
+                    SetHit(ammo, splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" ? "" : HitSounds[size]);
             foreach (var ammo in gun.Ammos)
             {
                 if (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy")
@@ -124,6 +133,23 @@ namespace Scripts
                 count++;
             }
             return count;
+        }
+
+        // The explosion is the hit sound: heard even off screen, as the end of life sound is not. The picture of the explosion stays. No sound: silent splinters.
+        private static void SetHit(AmmoDef ammo, string sound)
+        {
+            var silent = sound == "";
+            ammo.AmmoAudio.HitSound = sound;
+            ammo.AmmoAudio.VoxelHitSound = silent ? "" : sound + "Ground";
+            ammo.AmmoAudio.WaterHitSound = silent ? "" : sound + "Water";
+            ammo.AmmoAudio.ShieldHitSound = ""; // these three play the ship's
+            ammo.AmmoAudio.PlayerHitSound = "";
+            ammo.AmmoAudio.FloatingHitSound = "";
+            ammo.AmmoAudio.HitPlayChance = 1f;
+            ammo.AmmoAudio.HitPlayShield = true;
+            ammo.AreaOfDamage.EndOfLife.NoSound = true;
+            if (!silent)
+                ammo.AmmoGraphics.VisualProbability = 1f; // a shell that isn't drawn is silent
         }
 
         private static float Speed(string part, int size)
