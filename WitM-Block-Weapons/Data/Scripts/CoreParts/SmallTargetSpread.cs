@@ -3,7 +3,7 @@
 // Small grid versions of the same guns scatter wider at small grid targets only.
 // The big guns' shells also get their arc and their look here (NavalShells.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
-// Two Fletcher guns get a sound name of their own (Sounds).
+// Four Fletcher guns get a sound name of their own (Sounds).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -141,11 +141,13 @@ namespace Scripts
         };
 
         // Guns that share their firing sound with guns of another magazine. The Framework replaces a sound under its name,
-        // for every gun that fires it, so these two get a name of their own. The sounds are in WW2-WitM-Framework.
+        // for every gun that fires it, so these get names of their own. The sounds are in WW2-WitM-Framework.
         private static readonly Dictionary<string, string> Sounds = new Dictionary<string, string>
         {
             { "37mm MLE 1935 ACAD Remodel", "WitM_Mle1935_Fire" }, // 37mmAcadFire is the 37 mm Mle 1933's, our light shell sound
             { "57 mm/60 1950", "WitM_FA57mm60_Fire" }, // the Bofors guns' AAGenericHeavyShot is ours
+            { "90 mm/50 OTO Model 1939", "WitM_OTO90_Fire" }, // XtraSmallShot is also the 76 to 100 mm guns'
+            { "90 mm/50 OTO Model 1939 Twin Mount", "WitM_OTO90_Fire" },
         };
 
         // Small grid blocks that share a gun's name.
