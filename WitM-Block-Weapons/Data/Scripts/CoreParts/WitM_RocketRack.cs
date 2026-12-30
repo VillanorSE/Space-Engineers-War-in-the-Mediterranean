@@ -17,8 +17,8 @@ namespace Scripts
     {
         // Fletcher's launch sound only exists with that mod loaded, so our own racks use the game's missile sound.
         WeaponDefinition WitM_FA_RocketRack => RocketRack("127HvarMain", "Hvar Rack Remodel", "127mmHVARLaunch", 10);
-        WeaponDefinition WitM_RocketRack_A => RocketRack("WitM_RocketRack_A", "127 mm Quad Rocket Rack", "WepShipSmallMissileShot", 0);
-        WeaponDefinition WitM_RocketRack_B => RocketRack("WitM_RocketRack_B", "127 mm Dense Rocket Rack", "WepShipSmallMissileShot", 0);
+        WeaponDefinition WitM_RocketRack_A => RocketRack("WitM_RocketRack_A", "127mm Rocket Rack", "WepShipSmallMissileShot", 0);
+        WeaponDefinition WitM_RocketRack_B => RocketRack("WitM_RocketRack_B", "127mm Compact Rocket Rack", "WepShipSmallMissileShot", 0);
 
         private WeaponDefinition RocketRack(string subtype, string partName, string firingSound, int priority) => new WeaponDefinition
         {
