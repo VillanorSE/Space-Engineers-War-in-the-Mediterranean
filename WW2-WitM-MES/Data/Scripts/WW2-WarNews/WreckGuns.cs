@@ -9,7 +9,7 @@ using VRage.ModAPI;
 
 namespace WW2WitM.Supply
 {
-    // Guns on shipwrecks keep a third of their Military, Advanced and Industrial Components (owner, 2026-12-30), rounded to whole parts.
+    // Guns on shipwrecks keep a third of their Military, Advanced and Industrial Components (owner, 2026-12-30), rounded to whole parts, at least 1.
     // MES sets build levels in whole percents, and all of a gun's special parts lie within 0.2%. So MES leaves these guns just above them
     // (the Guns-Third profiles in Manipulations-Wrecks.sbc), and this takes the rest off once, right after the wreck spawns.
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
@@ -94,7 +94,7 @@ namespace WW2WitM.Supply
             return false;
         }
 
-        // Integrity points with a third of the special parts in, or -1 for a gun without them. They are one group, low in the list.
+        // Integrity points with a third of the special parts in (at least 1), or -1 for a gun without them. They are one group, low in the list.
         private static double Target(MyCubeBlockDefinition gun)
         {
             double below = 0;
@@ -102,7 +102,7 @@ namespace WW2WitM.Supply
             {
                 var name = part.Definition.Id.SubtypeName;
                 if (name == "PrototechFrame" || name == "PrototechCircuitry" || name == "PrototechMachinery")
-                    return below + (Math.Round(part.Count / 3.0) - 0.5) * part.Definition.MaxIntegrity;
+                    return below + (Math.Max(1, Math.Round(part.Count / 3.0)) - 0.5) * part.Definition.MaxIntegrity;
                 below += (double)part.Count * part.Definition.MaxIntegrity;
             }
             return -1;
