@@ -208,7 +208,7 @@ namespace Scripts
         const double DiveFloor = 90; // metres above the ground: lower than this in a dive it lets go and pulls up
         // Dogfights: a burst is 1 to 3 seconds, now and then longer. After every second of it the plane checks its aim, and one time in two it lets go.
         // Then the trigger rests.
-        const int BurstTicks = 60, TriggerRest = 75;
+        const int BurstTicks = 60, TriggerRest = 50;
         const int LookAgainTicks = 120; // so long a plane on its way to a target on the ground flies before it looks for enemy planes again
 
         const int SortieTicks = 10800; // on patrol, or as long as it finds targets

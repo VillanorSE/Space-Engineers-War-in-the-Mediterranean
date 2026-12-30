@@ -560,7 +560,13 @@ namespace WitM_CarrierElevator
     [MyEntityComponentDescriptor(typeof(MyObjectBuilder_ConveyorSorter), false, "WitM_CarrierElevator", "WitM_CarrierElevator_Short")]
     public class EffectsLift : MyGameLogicComponent
     {
+        // The game may load grids on several threads at once; the next frame is on the game's own.
         public override void Init(MyObjectBuilder_EntityBase objectBuilder)
+        {
+            NeedsUpdate |= MyEntityUpdateEnum.BEFORE_NEXT_FRAME;
+        }
+
+        public override void UpdateOnceBeforeFrame()
         {
             Effects.AddLift((MyEntity)Entity);
         }

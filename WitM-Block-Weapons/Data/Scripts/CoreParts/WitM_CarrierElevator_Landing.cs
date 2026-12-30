@@ -51,7 +51,7 @@ namespace Scripts
         // "Behind" is metres behind the lift's centre, "height" is metres of the main wheels above the deck.
         double GoneBehind => _lift.GoneBehind; // where the wheels are when it is gone
         double GlideFoot => GoneBehind + _lift.FootBehind; // behind: where the glide path meets the deck
-        double WireCatches => GoneBehind + 25.5; // behind: 34 to 16 m/s in 16 m, 2.9 g
+        double WireCatches => GoneBehind + 25.5; // behind: 44 to 16 m/s in 16 m, 5.4 g; the Bearn has no deck for more
         double LastLook => GoneBehind + 97.5; // behind: too far off the centre line here, it goes around
         double SlowFrom => GoneBehind + 257.5; // behind: the last stretch at approach speed
         const double GlideSlope = 0.09;

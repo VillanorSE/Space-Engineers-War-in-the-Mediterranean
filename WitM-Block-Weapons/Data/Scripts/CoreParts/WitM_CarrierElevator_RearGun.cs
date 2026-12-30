@@ -48,10 +48,10 @@ namespace Scripts
         // of its own: a new one leaves the plane every quarter of a second, rides along at the gun, looks for the nearest enemies, and fires
         // when it finds one in its field of fire. The bullets lead the target; the spread is what lets it miss.
         const int GunnerTicks = 16; // four shots, 900 rounds a minute
-        const int GunnerBurst = 5, GunnerRest = 45; // so many of them in a row, then ticks without
+        const int GunnerBurst = 5, GunnerRest = 67; // so many of them in a row, then ticks without
         // The field of fire: a ball of that radius, centred so far behind the tail. 90 to 800 m, up to 53 degrees to every side.
         const double GunnerCentre = 445, GunnerRadius = 355;
-        const float GunnerSpread = 2.8f; // degrees, the full cone: 20 m either way at 800 m
+        const float GunnerSpread = 3.5f; // degrees, the full cone: 24 m either way at 800 m
 
         private static string GunnerOf(PlaneKind plane) => plane.Name + " Rear Gunner";
 
