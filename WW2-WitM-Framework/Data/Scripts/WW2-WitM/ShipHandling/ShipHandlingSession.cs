@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Jakaria.API;
+using Sandbox.Definitions;
+using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using VRage.Game;
 using VRage.Game.Components;
@@ -37,6 +39,7 @@ namespace WW2WitM.ShipHandling
         const double MinTau = 0.2, MaxTau = 6; // seconds for the keel to take out about 63 % of the sideways speed
         const double FadeLow = 2, FadeHigh = 5; // m/s: nothing below (docking with side propellers), full above
         const double SlipGain = 2;             // how firmly the slip limit holds, 1/s
+        const double LevelGain = 12, LevelPart = 0.8; // how firmly a held-back turn is leveled, 1/s; share of the gyros' strength
 
         double grip = 1, slipDeg = 15, maxAccel = 10, turnFactor = 1;
         bool off;
@@ -291,9 +294,40 @@ namespace WW2WitM.ShipHandling
                     double held = Math.Sign(yaw) * allowed;
                     grid.Physics.AngularVelocity = (Vector3)(spin - ship.Up * (yaw - held));
                     yaw = held;
+                    KeepLevel(ship, spin);
                 }
             }
             ship.LastYaw = yaw;
+        }
+
+        // The game gives gyro overrides one strength for turning and leveling together. An order far over the limit (the small
+        // ships' script passes the mouse on as it is) would spend it all against the limit, and she would roll over. So while the
+        // limit holds her, leveling gets what the gyros could give it if the turn asked for no more than the limit.
+        static void KeepLevel(Ship ship, Vector3D spin)
+        {
+            Vector3D ask = Vector3D.Zero;
+            double force = 0;
+            foreach (var g in ship.Gyros)
+            {
+                if (g.Closed || !g.GyroOverride || !g.IsWorking) continue;
+                var definition = ((MyCubeBlock)g).BlockDefinition as MyGyroDefinition;
+                if (definition == null) continue;
+                double f = definition.ForceMagnitude * g.GyroPower * g.GyroStrengthMultiplier;
+                ask -= Vector3D.TransformNormal(new Vector3D(g.Pitch, g.Yaw, g.Roll), g.WorldMatrix) * f;
+                force += f;
+            }
+            var grid = ship.Grid as MyCubeGrid;
+            if (force <= 0 || grid == null) return;
+            Vector3D missing = ask / force - spin;
+            Vector3D tilt = missing - ship.Up * Vector3D.Dot(missing, ship.Up);
+            var tensor = MyGridPhysicalGroupData.GetGroupSharedProperties(grid).InertiaTensor;
+            var inertia = new Vector3D(tensor.M11, tensor.M22, tensor.M33);
+            MatrixD toGrid = MatrixD.Transpose(grid.WorldMatrix.GetOrientation());
+            Vector3D whole = Vector3D.TransformNormal(missing, toGrid) * inertia, level = Vector3D.TransformNormal(tilt, toGrid) * inertia;
+            if (level.LengthSquared() < 1 || whole.LengthSquared() < 1) return;
+            double got = force / whole.Length();                              // the leveling's part of the shared strength, 1/s
+            double due = Math.Min(LevelGain, LevelPart * force / level.Length()); // its part without the wasted turn
+            if (due > got) ship.Grid.Physics.AddForce(MyPhysicsForceType.ADD_BODY_FORCE_AND_BODY_TORQUE, null, null, (Vector3)(level * (due - got)));
         }
 
         double LimitNow(Ship ship)
