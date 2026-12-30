@@ -1,4 +1,4 @@
-// Breda 20/65 mod. 35 fixed guns (D-078): WitM_Breda2065_Fixed, _Fixed_Offset and _Fixed_Vehicle. A copy of WitM's CAP 20 mm override
+// Breda 20/65 mod. 35 fixed guns (D-078): WitM_Breda2065_Fixed, _Fixed_Offset, _Fixed_100, _Fixed_100_Offset, and _Fixed_Vehicle as a copy at the end. A copy of WitM's CAP 20 mm override
 // (WitM_CAP_20mmAircraftCannon.cs: Threats + Characters) at 240 rpm, with its own PartName and blocks. Since 2026-11-11 (owner) it fires the
 // SC20-37's rounds from WitM 20 mm Belts, with the SC20-37's spread; own rate and heat.
 using static Scripts.Structure;
@@ -47,15 +47,6 @@ namespace Scripts {
                     },
                     new MountPointDef {
                         SubtypeId = "WitM_Breda2065_Fixed_100_Offset",
-                        SpinPartId = "None",
-                        MuzzlePartId = "None",
-                        AzimuthPartId = "None",
-                        ElevationPartId = "None",
-                        DurabilityMod = 0.25f,
-                        IconName = "TestIcon.dds"
-                    },
-                    new MountPointDef {
-                        SubtypeId = "WitM_Breda2065_Fixed_Vehicle",
                         SpinPartId = "None",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
@@ -129,7 +120,7 @@ namespace Scripts {
                     MaxElevation = 50,
                     HomeAzimuth = 0, // Default resting rotation angle
                     HomeElevation = 15, // Default resting elevation
-                    InventorySize = 0.01f, // 1 20 mm Belt; 100 rounds with the loaded one
+                    InventorySize = 0.03f, // 3 20 mm Belts; 200 rounds with the loaded one
                     IdlePower = 0.001f, // Constant base power draw in MW.
                     FixedOffset = false, // Deprecated.
                     Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
@@ -232,6 +223,22 @@ namespace Scripts {
             //Animations = Weapon75_Animation,
             //Upgrades = UpgradeModules,
         };
+
+        // The [Vehicle] version: the gun above with room for 10 belts. WeaponCore sets the storage per part, so it needs its own part;
+        // everything else comes from the gun above, so change it there.
+        WeaponDefinition WitM_Breda2065_Fixed_Vehicle
+        {
+            get
+            {
+                var gun = WitM_Breda2065_Fixed;
+                var mount = gun.Assignments.MountPoints[0];
+                mount.SubtypeId = "WitM_Breda2065_Fixed_Vehicle";
+                gun.Assignments.MountPoints = new[] { mount };
+                gun.HardPoint.PartName = "Breda 20/65 Cannon [Vehicle]";
+                gun.HardPoint.HardWare.InventorySize = 0.1f; // 10 20 mm Belts; 550 rounds with the loaded one
+                return gun;
+            }
+        }
 
         // Don't edit below this line.
     }
