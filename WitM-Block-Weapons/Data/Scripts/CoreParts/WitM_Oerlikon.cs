@@ -1,6 +1,6 @@
 // Fletcher Armaments' 20 mm Oerlikons (Workshop 2844434226) fire the WitM 20 mm rounds from WitM 20 mm Belts. SmallTargetSpread.cs
 // hands their definitions to ChangeOerlikon, so without that mod nothing here runs.
-// Damage is our rounds'; flight (range, speed, no drop), tracers, sounds and casings stay the pack's.
+// Damage is our rounds', but AP does a quarter to large grids: about what the pack's drum did (owner 2026-12-30). Flight (range, speed, no drop), tracers, sounds and casings stay the pack's.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 
@@ -9,6 +9,8 @@ namespace Scripts
     partial class Parts
     {
         private const string OerlikonDrum = "20mmDrum";
+
+        private const float OerlikonAPLarge = 0.25f; // 60 a hit would make massed AA guns a threat to ships
 
         internal static bool IsOerlikon(WeaponDefinition gun)
         {
@@ -25,7 +27,7 @@ namespace Scripts
             gun.Ammos = new[]
             {
                 InPackLook(parts.YtD_SC20_HE_ammo, he), InPackLook(parts.YtD_SC20_HE_Plain, dark),
-                InPackLook(parts.YtD_SC20_AP_ammo, ap), InPackLook(parts.YtD_SC20_AP_Plain, dark),
+                WeakOnShips(InPackLook(parts.YtD_SC20_AP_ammo, ap)), WeakOnShips(InPackLook(parts.YtD_SC20_AP_Plain, dark)),
             };
         }
 
@@ -35,6 +37,15 @@ namespace Scripts
                 if (ammo.AmmoRound == name)
                     return ammo;
             return gun.Ammos[0];
+        }
+
+        // The round ignores all grid and armor scales until NoGridOrArmorScaling is off; its unused heavy armor scale must not wake up with it.
+        private static AmmoDef WeakOnShips(AmmoDef ap)
+        {
+            ap.NoGridOrArmorScaling = false;
+            ap.DamageScales.Grids.Large = OerlikonAPLarge;
+            ap.DamageScales.Armor.Heavy = -1f;
+            return ap;
         }
 
         private static AmmoDef InPackLook(AmmoDef ours, AmmoDef pack)
