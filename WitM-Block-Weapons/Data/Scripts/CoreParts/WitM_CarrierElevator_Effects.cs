@@ -98,7 +98,6 @@ namespace WitM_CarrierElevator
             if (Lifts.Contains(lift))
                 return;
             Lifts.Add(lift);
-            Recall?.AddControls();
             if (MyAPIGateway.Session.IsServer)
                 Deeds[lift.EntityId] = new LiftDeeds(lift);
         }
@@ -311,6 +310,7 @@ namespace WitM_CarrierElevator
             {
                 for (int i = 0; i < Lifts.Count; i++)
                 {
+                    Recall.AddControls(Lifts[i]);
                     if (_server)
                         PickTargets(Lifts[i]);
                     if (_player)

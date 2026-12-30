@@ -176,10 +176,11 @@ namespace WitM_CarrierElevator
             return up;
         }
 
-        // Called by every lift, done once: the game makes a block type's own controls with its first block, and only if there are none yet.
-        public void AddControls()
+        // Done once, and only after WeaponCore has made its own controls for this block type, which all its weapons share: whatever it finds
+        // there before, it hides on every weapon and shows on plain conveyor sorters.
+        public void AddControls(IMyEntity lift)
         {
-            if (_button != null)
+            if (_button != null || ((IMyTerminalBlock)lift).GetProperty("WC_Projectiles") == null)
                 return;
             var title = "Recall planes";
             var button = MyAPIGateway.TerminalControls.CreateControl<IMyTerminalControlButton, IMyConveyorSorter>(Name);
