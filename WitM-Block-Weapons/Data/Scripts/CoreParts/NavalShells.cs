@@ -70,9 +70,9 @@ namespace Scripts
         // ===========================
 
         // ===== HITS =====
-        // What a shell sounds like when it lands, by size as above, then 250 to 305 mm: this name on a ship, with Ground and Water behind it elsewhere. null: as in its own mod.
+        // What a shell sounds like when it lands, by size as above (the last one 356 mm and up), then 250 to 305 mm: this name on a ship, with Ground and Water behind it elsewhere. null: as in its own mod.
         // Loudness and range: Audio_WitM_Hits.sbc.
-        private static readonly string[] HitSounds = { null, "WitM_Blast_155mm", "WitM_Blast_203mm", null, "WitM_Blast_305mm" };
+        private static readonly string[] HitSounds = { null, "WitM_Blast_155mm", "WitM_Blast_203mm", "WitM_Blast_460mm", "WitM_Blast_305mm" };
         // ================
 
         // Guns that only get the hit sound of a size; the rest of them stays as in their own mod.
