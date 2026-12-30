@@ -3,7 +3,7 @@
 // Small grid versions of the same guns scatter wider at small grid targets only.
 // The big guns' shells also get their arc and their look here (NavalShells.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
-// Some Fletcher guns get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
+// Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -146,9 +146,11 @@ namespace Scripts
         {
             { "37mm MLE 1935 ACAD Remodel", "WitM_Mle1935_Fire" },
             { "37mm MLE 1933 Remodel", "WitM_FA37mmTwin_Fire" }, // our light shell sound
-            { "57 mm/60 1950", "WitM_FA57mm60_Fire" }, // the Bofors guns' AAGenericHeavyShot is ours
             { "90 mm/50 OTO Model 1939", "WitM_OTO90_Fire" }, // XtraSmallShot is also the 76 to 100 mm guns'
             { "90 mm/50 OTO Model 1939 Twin Mount", "WitM_FA90mmTwin_Fire" },
+            { "76.2mm 39K", "WitM_FA76mmTwin_Fire" },
+            { "3 Inch 50 Mk 22", "WitM_FA3inchTwin_Fire" },
+            { "85mm 92K", "WitM_FA85mmTwin_Fire" },
             { "10.7cm SK C33", "WitM_FA105mmTwin_Fire" },
             { "4.5 Inch Mark 12 Remodel", "WitM_FA120mmTwin_Fire" }, // GenSmallShot is the 127 mm singles'
             { "4.7 Inch Mark 12 Remodel", "WitM_FA120mmTwin_Fire" },
@@ -176,6 +178,19 @@ namespace Scripts
             { "20.3 cm 60 C34", "WitM_FA20cmPair_Fire" }, // their second barrels follow after 0.5 s
             { "203mm MLE 1931 Remodel", "WitM_FA203mmPair_Fire" },
             { "203mm MLE 1931 Remodel RF", "WitM_FA203mmPair_Fire" },
+            { "254 mm/45 Bofors", "WitM_FA12inchTwin_Fire" }, // battleship twins: the second barrel follows after 0.17 to 0.3 s. The triples keep their mods' sounds
+            { "12 Inch 35 Mark 3", "WitM_FA12inchTwin_Fire" },
+            { "12 Inch 45 Mark X", "WitM_FA12inchTwin_Fire" },
+            { "12 Inch Mark 5", "WitM_FA12inchTwin_Fire" },
+            { "12 Inch Mark 7", "WitM_FA12inchTwin_Fire" },
+            { "28 cm SK L/50 gun", "WitM_TT28cmTwin_Fire" },
+            { "381mm Dual Cannon", "WitM_FA381mmTwin_Fire" },
+            { "381mm Dual Cannon Grey", "WitM_FA381mmTwin_Fire" },
+            { "381mm Dual Cannon NR", "WitM_FA381mmTwin_Fire" },
+            { "381mm Dual Cannon NR Grey", "WitM_FA381mmTwin_Fire" },
+            { "16 Inch Gun Mk8", "WitM_FA16inchTwin_Fire" },
+            { "420mm German Twin", "WitM_FA420mmTwin_Fire" },
+            { "380mm/45 MLE 1935 Remodel", "WitM_FA380mmQuad_Fire" },
         };
         private const string Twin15 = "WitM_FA15cmTwin_Fire";
         private const string Single15 = "WitM_FA15cm_Fire";
@@ -183,7 +198,10 @@ namespace Scripts
         // Sounds for all barrels of a mount, played once a salvo. Files picked at random, one a barrel, would jump in loudness.
         private static readonly HashSet<string> Salvos = new HashSet<string>
         {
-            Looped,
+            "WitM_FA37mmTwin_Fire",
+            "WitM_FA3inchTwin_Fire",
+            "WitM_FA76mmTwin_Fire",
+            "WitM_FA85mmTwin_Fire",
             "WitM_FA90mmTwin_Fire",
             "WitM_FA105mmTwin_Fire",
             "WitM_FA120mmTwin_Fire",
@@ -195,11 +213,17 @@ namespace Scripts
             "WitM_FA203mmTwin_Fire",
             "WitM_FA203mmPair_Fire",
             "WitM_FA20cmPair_Fire",
+            "WitM_FA12inchTwin_Fire",
+            "WitM_TT28cmTwin_Fire",
+            "WitM_FA381mmTwin_Fire",
+            "WitM_FA16inchTwin_Fire",
+            "WitM_FA420mmTwin_Fire",
+            "WitM_FA380mmQuad_Fire",
         };
         private const uint SalvoGap = 10; // ticks before the next salvo can come: the sound is stopped then
-        // The 37 mm Mle 1933 fires 16 salvos from one magazine, 1.4 s apart: too soon to stop the sound in between. Its sound is a silent loop with the shot as its end:
+        // The 37 mm Mle 1933 and the 3"/50 fire 16 and 5 salvos from one magazine, 1.4 and 1.2 s apart: too soon to stop the sound in between. Their sound is a silent loop with the shot as its end:
         // WeaponCore starts the loop with each salvo and ends it 1 tick later, and the end rings out over the next salvo.
-        private const string Looped = "WitM_FA37mmTwin_Fire";
+        private static readonly HashSet<string> Looped = new HashSet<string> { "WitM_FA37mmTwin_Fire", "WitM_FA3inchTwin_Fire" };
 
         // Small grid blocks that share a gun's name.
         private static readonly HashSet<string> SmallBlocks = new HashSet<string>
@@ -275,14 +299,17 @@ namespace Scripts
 
         // Barrels that fire one after the other, each shot a burst of its own to WeaponCore, may stop halfway, and the sound of the salvo would not play for the rest.
         // Without bursts, FireFull finishes the salvo. The time between the barrels stays as it was.
+        // Bursts of more shots than a magazine holds, the 380 mm quad's two of two, are only a pause to WeaponCore: they stay, and FireFull finishes the salvo.
         private static void WholeSalvos(ref WeaponDefinition.HardPointDef.LoadingDef loading)
         {
-            if (loading.BarrelsPerShot > 1 || loading.ShotsInBurst != 1)
+            if (loading.BarrelsPerShot > 1 || loading.ShotsInBurst < 1)
+                return;
+            loading.FireFull = true;
+            if (loading.ShotsInBurst > 1)
                 return;
             if (loading.DelayAfterBurst * loading.RateOfFire > 3600)
                 loading.RateOfFire = 3600 / loading.DelayAfterBurst;
             loading.ShotsInBurst = 0;
-            loading.FireFull = true;
         }
 
         private void OnDefinitions(object message)
@@ -336,11 +363,18 @@ namespace Scripts
                         gun.HardPoint.Audio.FiringSound = sound;
                     if (salvo)
                     {
-                        WholeSalvos(ref gun.HardPoint.Loading);
                         gun.HardPoint.Audio.FiringSoundPerShot = false;
-                        gun.HardPoint.Audio.FireSoundEndDelay = sound == Looped ? 1 : (uint)gun.HardPoint.Loading.ReloadTime - SalvoGap;
-                        if (sound == Looped)
+                        if (Looped.Contains(sound))
+                        {
+                            gun.HardPoint.Audio.FireSoundEndDelay = 1;
                             gun.HardPoint.Audio.FireSoundNoBurst = false; // each of its salvos is a burst
+                            gun.HardPoint.Loading.ShotsInBurst = 1;
+                        }
+                        else
+                        {
+                            WholeSalvos(ref gun.HardPoint.Loading);
+                            gun.HardPoint.Audio.FireSoundEndDelay = (uint)gun.HardPoint.Loading.ReloadTime - SalvoGap;
+                        }
                     }
                     if (tube)
                         Parts.ChangeShipTube(gun, ModContext.ModPath);

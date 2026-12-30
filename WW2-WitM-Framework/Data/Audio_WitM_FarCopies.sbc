@@ -1,7 +1,6 @@
 <?xml version="1.0"?>
 <!-- Far sounds for guns of other mods, 1 s after the flash. They replace those mods' own under the same names, so
      WW2-WitM-Framework must load after them (above them on the mod screen). All are made from recordings of those mods.
-     The last one is no far sound: it is the close one of a gun that needs a name of its own.
      Built by design/gun-sounds/other-mods/tools in se-mod-production. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
@@ -122,58 +121,6 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM_Far\BBShotFar_5.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <!-- Fletcher Armaments, 2844434226 -->
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>40mmFireDist</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>3000</MaxDistance>
-    <Volume>1.5</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\BoforFireDis.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\BoforFireDis2.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\BoforFireDis3.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\BoforFireDis4.wav</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <!-- Fletcher Armaments, 2844434226: AAGenericHeavyShot -->
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_FA57mm60_Fire</SubtypeId>
-    </Id>
-    <Category>WEP_SHIP</Category>
-    <MaxDistance>500</MaxDistance>
-    <DistantSounds>
-      <DistantSound DistanceCrossfade="25" Distance="200" Sound="40mmFireDist" />
-    </DistantSounds>
-    <PreventSynchronization>0</PreventSynchronization>
-    <Volume>1.4</Volume>
-    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
-    <DynamicMusicAmount>5</DynamicMusicAmount>
-    <Loopable>false</Loopable>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\GenAAHeavyShot1.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\GenAAHeavyShot2.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\GenAAHeavyShot3.xwm</Start>
       </Wave>
     </Waves>
   </Sound>
