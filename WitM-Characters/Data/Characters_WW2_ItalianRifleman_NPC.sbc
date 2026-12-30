@@ -125,68 +125,7 @@
 
             <SuitConsumptionInTemperatureExtreme>2.5</SuitConsumptionInTemperatureExtreme>
 
-            <Jetpack>
-                <Thrusts>
-                    <Thrust>
-                        <ThrustBone>FrontJetpackDummy_01</ThrustBone>
-                        <SideFlameOffset>0.1</SideFlameOffset>
-                        <FrontFlameOffset>0.04</FrontFlameOffset>
-                    </Thrust>
-                    <Thrust>
-                        <ThrustBone>BackJetpackDummy_01</ThrustBone>
-                        <SideFlameOffset>0.1</SideFlameOffset>
-                        <FrontFlameOffset>0.04</FrontFlameOffset>
-                    </Thrust>
-                </Thrusts>
-
-                <ThrustProperties>
-                    <!-- Properties applied once to each direction -->
-                    <ResourceSinkGroup>Thrust</ResourceSinkGroup>
-                    <ForceMagnitude>3200</ForceMagnitude>
-                    <SlowdownFactor>5</SlowdownFactor>
-                    <MinPowerConsumption>0.000000001</MinPowerConsumption>
-                    <MaxPowerConsumption>0.0001</MaxPowerConsumption>
-                    <ConsumptionFactorPerG>250</ConsumptionFactorPerG>
-
-                    <UnlimitedPower>true</UnlimitedPower>
-                    <MinPlanetaryInfluence>0</MinPlanetaryInfluence>
-                    <MaxPlanetaryInfluence>1</MaxPlanetaryInfluence>
-                    <EffectivenessAtMinInfluence>0.67</EffectivenessAtMinInfluence>
-                    <EffectivenessAtMaxInfluence>1</EffectivenessAtMaxInfluence>
-
-                    <FlameLengthScale>1.2</FlameLengthScale>
-                    <!--<FlameIdleColor>
-            <X>0.2745098</X>
-            <Y>0.4090196</Y>
-            <Z>0.6505882</Z>
-            <W>0.75</W>
-          </FlameIdleColor>
-          <FlameFullColor>
-            <X>0.2745098</X>
-            <Y>0.4090196</Y>
-            <Z>0.6505882</Z>
-            <W>0.75</W>
-          </FlameFullColor>-->
-                    <FlameIdleColor>
-                        <X>0.08</X>
-                        <Y>0.47</Y>
-                        <Z>0.94</Z>
-                        <W>0.75</W>
-                    </FlameIdleColor>
-                    <FlameFullColor>
-                        <X>0.08</X>
-                        <Y>0.47</Y>
-                        <Z>0.94</Z>
-                        <W>0.75</W>
-                    </FlameFullColor>
-                    <FlamePointMaterial>JetpackThrustMiddle</FlamePointMaterial>
-                    <FlameLengthMaterial>JetpackThrustMiddle</FlameLengthMaterial>
-                    <FlameGlareMaterial>GlareJetpack</FlameGlareMaterial>
-                    <FlameVisibilityDistance>700</FlameVisibilityDistance>
-                    <FlameGlareSize>0.01</FlameGlareSize>
-                    <FlameGlareQuerySize>3</FlameGlareQuerySize>
-                </ThrustProperties>
-            </Jetpack>
+            <!-- No <Jetpack>: NPC riflemen cannot use one (issue #104). Player characters keep theirs. -->
 
             <!-- Bone sets -->
             <BoneSets>

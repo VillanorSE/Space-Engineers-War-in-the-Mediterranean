@@ -185,7 +185,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Ironsights",
+                        Name = "WitM_HMG_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -194,15 +194,14 @@ namespace Scripts
                             Restart = false,
                             MaxDistance = 1000,
                             MaxDuration = 0,
-                            Scale = 0.85f,
+                            Scale = 1f,
                         },
                     },
                 },
             },
-            Ammos = new[]
-            {
-                WitM_HMG127_Ammo, WitM_HMG127_Ball, WitM_HMG127_Tracers, WitM_HMG127_Incendiary,
-            },
+            Ammos = WitM_WithoutPlates(
+                WitM_HMG127_Ammo, WitM_HMG127_Ball, WitM_HMG127_Tracers, WitM_HMG127_Incendiary
+            ),
         };
     }
 }

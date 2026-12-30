@@ -72,6 +72,7 @@ namespace WW2WitM.WarNewsSystem
         private const int MarkerUpdateTicks = 600;
         private const int ScoreUpdateTicks = 600;
         private const int RunsUpdateTicks = 600;
+        private const int HistoryFirstTicks = 3600;
         private const double RetiredKeepSeconds = 48 * 3600;
         private const double DuplicateWindowSeconds = 60;
         private const int ClockVersion = 2;
@@ -102,6 +103,7 @@ namespace WW2WitM.WarNewsSystem
         private string lastText = "";
         private double lastTextTime = -1000;
         private double mutedUntil = -1;
+        private DateTime nextHistory;
 
         public override void LoadData()
         {
@@ -110,7 +112,10 @@ namespace WW2WitM.WarNewsSystem
             MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(NetChannel, OnMessage);
 
             if (IsServer)
+            {
                 mes = new MesApiLite();
+                mes.OnReady += OnMesReady;
+            }
         }
 
         // State is loaded here rather than in LoadData so the game clock (GameDateTime) has been restored from the save.
@@ -129,7 +134,13 @@ namespace WW2WitM.WarNewsSystem
             {
                 MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
                 if (hooksRegistered) WarNewsHooks.Unregister(mes);
-                if (mes != null) mes.Unload();
+                WW2WitM.Supply.ShipSpawnGuard.Unregister(mes);
+                WW2WitM.Supply.DynamicSpawnGuard.Unregister(mes);
+                if (mes != null)
+                {
+                    mes.OnReady -= OnMesReady;
+                    mes.Unload();
+                }
                 WarNewsPlaces.Clear();
             }
             catch (Exception e)
@@ -164,6 +175,8 @@ namespace WW2WitM.WarNewsSystem
                 if (!hooksRegistered && mes != null && mes.Ready)
                 {
                     WarNewsHooks.Register(mes);
+                    WW2WitM.Supply.ShipSpawnGuard.Register(mes);
+                    WW2WitM.Supply.DynamicSpawnGuard.Register(mes);
                     hooksRegistered = true;
                 }
 
@@ -178,11 +191,24 @@ namespace WW2WitM.WarNewsSystem
 
                 if (tick % RunsUpdateTicks == 0)
                     UpdateRuns();
+
+                // First a minute after loading, when MES and the site owners are in; then every real hour, whatever the sim speed.
+                if (tick >= HistoryFirstTicks && tick % ScoreUpdateTicks == 0 && DateTime.UtcNow >= nextHistory)
+                {
+                    nextHistory = DateTime.UtcNow.AddHours(1);
+                    WarHistory.Write();
+                }
             }
             catch (Exception e)
             {
                 Log("update: " + e);
             }
+        }
+
+        private void OnMesReady()
+        {
+            WW2WitM.Supply.ShipSpawnGuard.Register(mes);
+            WW2WitM.Supply.DynamicSpawnGuard.Register(mes);
         }
 
         // ---------------- supply runs (Supply Runs LCD) ----------------

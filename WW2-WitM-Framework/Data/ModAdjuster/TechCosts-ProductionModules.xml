@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tech-component costs for the vanilla Assembler/Refinery upgrade modules. Original <Components>
-     lists are reproduced in full (verified against Content/Data/CubeBlocks/CubeBlocks_Production.sbc)
-     with the new tech component appended at the END of the array, after the original
-     CriticalComponent entry - this keeps the block's functional threshold unchanged while adding
-     a late-game cost gate. Large-grid only - vanilla has no small-grid variant of either module. -->
+<!-- Industrial Component costs for the vanilla Speed and Yield modules (large grid only), on the full vanilla lists.
+     Tech components sit second in each list, below the functional line (se-mod-production#124; checked by tools/check_component_order.py). -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <CubeBlocks>
 
@@ -12,12 +9,12 @@
       <Id Type="MyObjectBuilder_UpgradeModule" Subtype="LargeProductivityModule" />
       <Components>
         <Component Subtype="SteelPlate" Count="80" />
+        <Component Subtype="PrototechMachinery" Count="4" />
         <Component Subtype="Construction" Count="40" />
         <Component Subtype="SmallTube" Count="20" />
         <Component Subtype="Computer" Count="60" />
         <Component Subtype="Motor" Count="4" />
         <Component Subtype="SteelPlate" Count="20" />
-        <Component Subtype="PrototechMachinery" Count="4" />
       </Components>
       <CriticalComponent Subtype="Motor" Index="0" />
     </Definition>
@@ -27,12 +24,12 @@
       <Id Type="MyObjectBuilder_UpgradeModule" Subtype="LargeEffectivenessModule" />
       <Components>
         <Component Subtype="SteelPlate" Count="80" />
+        <Component Subtype="PrototechMachinery" Count="4" />
         <Component Subtype="Construction" Count="50" />
         <Component Subtype="SmallTube" Count="15" />
         <Component Subtype="Superconductor" Count="20" />
         <Component Subtype="Motor" Count="4" />
         <Component Subtype="SteelPlate" Count="20" />
-        <Component Subtype="PrototechMachinery" Count="4" />
       </Components>
       <CriticalComponent Subtype="Motor" Index="0" />
     </Definition>

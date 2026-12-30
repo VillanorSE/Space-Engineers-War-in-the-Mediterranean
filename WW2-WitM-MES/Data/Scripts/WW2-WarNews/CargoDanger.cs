@@ -63,7 +63,7 @@ namespace WW2WitM.Supply
             }
         }
 
-        // The player's own vehicle with the most of the cargo, if all of it is aboard their vehicles nearby (a trailer counts).
+        // The vehicle with the most of the cargo, if all of it is aboard vehicles nearby that the player may deliver from (a trailer counts).
         private static IMyCubeGrid Carrier(IMyPlayer player, CargoGoods goods, int amount)
         {
             var area = BoundingBoxD.CreateFromSphere(new BoundingSphereD(player.GetPosition(), AboardRange));
@@ -73,7 +73,7 @@ namespace WW2WitM.Supply
             foreach (var e in MyAPIGateway.Entities.GetTopMostEntitiesInBox(ref area))
             {
                 var grid = e as IMyCubeGrid;
-                if (grid == null || grid.IsStatic || grid.Physics == null || !grid.BigOwners.Contains(player.IdentityId))
+                if (grid == null || grid.IsStatic || grid.Physics == null || !MayDeliverFrom(grid, player, player.IdentityId))
                     continue;
                 inventories.Clear();
                 AddInventories(grid, inventories);

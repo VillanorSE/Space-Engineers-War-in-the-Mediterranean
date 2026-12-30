@@ -18,5 +18,22 @@
 			[ForceStaticGrid:true]
 			</Description>
 		</EntityComponent>
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-SpawnConditions-Recon-Anchored-Static</SubtypeId>
+			</Id>
+			<Description>
+			[MES Spawn Conditions]
+			[RivalAiSpawn:true]
+			[RotateFirstCockpitToForward:true]
+			[DisableDampeners:false]
+			[MaxSpawnFromPlanetSurface:5000]
+			[PlanetRequiresAtmo:true]
+			[ForceStaticGrid:true]
+			[//Without the exact position MES puts the same ship up to 9 m higher or lower from spawn to spawn]
+			[ForceExactPositionAndOrientation:true]
+			</Description>
+		</EntityComponent>
 	</EntityComponents>
 </Definitions>

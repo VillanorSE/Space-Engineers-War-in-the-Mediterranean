@@ -137,15 +137,15 @@ namespace Scripts
                 },
                 Graphics = new HardPointParticleDef {
                     Effect1 = new ParticleDef {
-                        Name = "Muzzle_Flash_Ironsights", // YtD
+                        Name = "WitM_MG_Flash",
                         Color = Color(red: 180, green: 160, blue: 100, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0f),
                         Extras = new ParticleOptionDef {
                             Loop = false,
                             Restart = false,
-                            MaxDistance = 300,
-                            MaxDuration = 240,
-                            Scale = 0.75f,
+                            MaxDistance = 600,
+                            MaxDuration = 0,
+                            Scale = 1f,
                         },
                     },
                 },

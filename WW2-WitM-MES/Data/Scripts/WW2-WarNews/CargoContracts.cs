@@ -34,6 +34,7 @@ namespace WW2WitM.Supply
         private const int MaxPerPlayer = 2;
         private const int OfferMinutes = 180, DeliverMinutes = 180, RestMinutes = 60;
         private const double SiteMargin = 50;        // a site without an entry in Areas: this far past its grid's bounding sphere
+        private const double BesideRange = 15;      // m around a faction member's vehicle; reaches a trailer too
         private const double MaxSpeed = 8;           // m/s; a vehicle moving faster doesn't count (owner)
         private const int Reputation = 15;
         private const int ScorePer = 50000;          // SC of pay per scoreboard point
@@ -351,13 +352,19 @@ namespace WW2WitM.Supply
             var result = MyAPIGateway.ContractSystem.AddContract(new MyContractCustom(
                 MyDefinitionId.Parse("MyObjectBuilder_ContractTypeDefinition/" + ContractType), start.EntityId, 0, 0, DeliverMinutes,
                 Money(c.Pay) + ": " + CargoGoods.Describe(c) + " to " + where,
-                "Bring " + CargoGoods.Describe(c) + " to " + where + ". Pay on delivery: " + Money(c.Pay)
-                + ". Park at the site, then finish the contract at its Contract block or type /deliver in chat.",
+                BriefCargo(c),
                 Reputation, 0, end.EntityId));
             if (result.Success)
                 c.Copies.Add(new CargoCopy { Block = start.EntityId, GameId = result.ContractId });
             else
                 Log("the game refused a contract for " + c.Site);
+        }
+
+        // The contract's text in the Contract block; the /contracts window shows the same.
+        private static string BriefCargo(CargoContract c)
+        {
+            return "Bring " + CargoGoods.Describe(c) + " to " + CargoGoods.SiteName(c.Site) + ". Pay on delivery: " + Money(c.Pay)
+                + ". Park at the site, then finish the contract at its Contract block or type /deliver in chat.";
         }
 
         // ---------------- accepting ----------------
@@ -494,6 +501,7 @@ namespace WW2WitM.Supply
             public double Distance;
             public string Time = "";
             public string Job;
+            public string Full = "";   // the Contract block's text
         }
 
         // Distance: metres from the player to the drop-off; -1 when the place is not known before the contract is taken.
@@ -511,12 +519,12 @@ namespace WW2WitM.Supply
             foreach (var c in State.Contracts)
             {
                 if (c.Player == identity)
-                    mine.Add(new ContractRow { Order = 0, Type = "Cargo", Number = c.Number, Pay = c.Pay, Job = Goods(c) });
+                    mine.Add(new ContractRow { Order = 0, Type = "Cargo", Number = c.Number, Pay = c.Pay, Job = Goods(c), Full = BriefCargo(c) });
                 var block = Block(c.Site);
                 if (c.Player != 0 || c.Side != side || block == null)
                     continue;
                 rows.Add(new ContractRow { Order = 0, Type = "Cargo", Number = c.Number, Pay = c.Pay,
-                    Distance = Vector3D.Distance(from, block.GetPosition()), Job = Goods(c) });
+                    Distance = Vector3D.Distance(from, block.GetPosition()), Job = Goods(c), Full = BriefCargo(c) });
             }
             ListBounties(identity, side, from, mine, rows);
             ListRecons(identity, side, from, mine, rows);
@@ -743,7 +751,7 @@ namespace WW2WitM.Supply
             if (total < c.Amount)
             {
                 reply = "Not enough cargo: you have " + ((int)total).ToString("N0") + " of " + CargoGoods.Describe(c)
-                    + ". It must be on you or in a vehicle you own at " + where + ", moving slower than " + MaxSpeed + " m/s.";
+                    + ". It must be on you, in a vehicle you own, or in a faction vehicle you are in or beside, at " + where + ", moving slower than " + MaxSpeed + " m/s.";
                 return false;
             }
             MyFixedPoint left = c.Amount;
@@ -774,19 +782,38 @@ namespace WW2WitM.Supply
             return true;
         }
 
-        // The player's own inventory, then their parked vehicles in the area. Bases don't count, or a warehouse next door would do the trip.
+        // A vehicle the player owns, or a faction member's that they are in or right beside (owner 2026-12-26: a friend drives your truck).
+        // Not any faction vehicle in the area: a delivery must not empty a member's truck parked across the port.
+        private static bool MayDeliverFrom(IMyCubeGrid grid, IMyPlayer player, long identity)
+        {
+            if (grid.BigOwners.Contains(identity))
+                return true;
+            if (player == null || grid.BigOwners.Count == 0)
+                return false;
+            var faction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(identity);
+            if (faction == null || !faction.IsMember(grid.BigOwners[0]))
+                return false;
+            var box = grid.WorldAABB;
+            box.Inflate(BesideRange);
+            return box.Contains(player.GetPosition()) != ContainmentType.Disjoint;
+        }
+
+        // The player's own inventory, then their parked vehicles in the area, then a faction vehicle they are in or beside. Bases don't count,
+        // or a warehouse next door would do the trip.
         private static List<IMyInventory> Cargo(long identity, BoundingSphereD area)
         {
             var result = new List<IMyInventory>();
             var player = PlayerOf(identity);
             if (player != null && player.Character != null && player.Character.GetInventory() != null)
                 result.Add(player.Character.GetInventory());
+            var shared = new List<IMyInventory>();
             foreach (var e in MyAPIGateway.Entities.GetTopMostEntitiesInSphere(ref area))
             {
                 var grid = e as IMyCubeGrid;
-                if (grid != null && !grid.IsStatic && grid.Physics != null && grid.Physics.LinearVelocity.Length() < MaxSpeed && grid.BigOwners.Contains(identity))
-                    AddInventories(grid, result);
+                if (grid != null && !grid.IsStatic && grid.Physics != null && grid.Physics.LinearVelocity.Length() < MaxSpeed && MayDeliverFrom(grid, player, identity))
+                    AddInventories(grid, grid.BigOwners.Contains(identity) ? result : shared);
             }
+            result.AddRange(shared);
             return result;
         }
 

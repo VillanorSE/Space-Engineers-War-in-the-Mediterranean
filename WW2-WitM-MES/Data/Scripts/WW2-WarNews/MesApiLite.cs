@@ -15,10 +15,12 @@ namespace WW2WitM.WarNewsSystem
         private const long MesModId = 1521905890;
 
         public bool Ready;
+        public event Action OnReady;
         public bool HasWatcher { get { return triggerWatcher != null; } }
         public bool HasCustomActions { get { return registerCustomAction != null; } }
         public bool HasRefreshApi { get { return chatCommand != null && processStatics != null && sendBehaviorCommand != null; } }
         public bool HasSpawnApi { get { return registerSpawnAction != null && registerDespawnWatcher != null; } }
+        public bool HasCustomSpawnConditions { get { return registerCustomSpawnCondition != null; } }
         private Action<bool, Action<IMyRemoteControl, string, string, IMyEntity, Vector3D>> triggerWatcher;
         private Action<bool, string, Action<object[]>> registerCustomAction;
         private Action<string, MatrixD, long, ulong> chatCommand;
@@ -27,6 +29,9 @@ namespace WW2WitM.WarNewsSystem
         private Action<Action<IMyCubeGrid>, bool> registerSpawnAction;
         private Func<IMyCubeGrid, Action<IMyCubeGrid, string>, bool> registerDespawnWatcher;
         private Func<List<string>, MatrixD, Vector3, bool, string, string, bool> spawnRequest;
+        private Action<bool, string, Func<string, string, string, Vector3D, bool>> registerCustomSpawnCondition;
+        private Action<IMyRemoteControl, string> registerRemoteControlCode;
+        private bool readyFired;
 
         public MesApiLite()
         {
@@ -87,6 +92,19 @@ namespace WW2WitM.WarNewsSystem
             return spawnRequest != null && spawnRequest(new List<string> { group }, position, Vector3.Zero, false, null, "WitM");
         }
 
+        // Custom spawn condition run by MES SpawnConditions.CheckCommonSpawnConditions ([CustomApiConditions:name]).
+        // MES quirk: registering an existing key removes it, so always guard with a registered flag and unregister on unload.
+        public void RegisterCustomSpawnCondition(bool register, string name, Func<string, string, string, Vector3D, bool> check)
+        {
+            if (registerCustomSpawnCondition != null) registerCustomSpawnCondition(register, name, check);
+        }
+
+        // Registers a Remote Control code in MES NpcManager.RemoteControlCodes (first code per Remote Control wins).
+        public void RegisterRemoteControlCode(IMyRemoteControl remoteControl, string code)
+        {
+            if (registerRemoteControlCode != null) registerRemoteControlCode(remoteControl, code);
+        }
+
         private void OnMessage(object data)
         {
             var dict = data as Dictionary<string, Delegate>;
@@ -111,8 +129,18 @@ namespace WW2WitM.WarNewsSystem
 
             if (dict.TryGetValue("CustomSpawnRequest", out d))
                 spawnRequest = d as Func<List<string>, MatrixD, Vector3, bool, string, string, bool>;
+            if (dict.TryGetValue("RegisterCustomSpawnCondition", out d))
+                registerCustomSpawnCondition = d as Action<bool, string, Func<string, string, string, Vector3D, bool>>;
+            if (dict.TryGetValue("RegisterRemoteControlCode", out d))
+                registerRemoteControlCode = d as Action<IMyRemoteControl, string>;
 
-            Ready = triggerWatcher != null || registerCustomAction != null;
+            Ready = triggerWatcher != null || registerCustomAction != null || registerCustomSpawnCondition != null;
+            if (Ready && !readyFired)
+            {
+                readyFired = true;
+                var handler = OnReady;
+                if (handler != null) handler();
+            }
         }
     }
 }

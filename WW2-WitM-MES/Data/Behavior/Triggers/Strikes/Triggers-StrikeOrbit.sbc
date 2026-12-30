@@ -4,7 +4,7 @@
 
 <!-- Strike orbit (owner 2026-12-12): strike planes (lead and escorts) set their patrol centre on the closest player 1 s
      after spawn (normally the player whose base triggered the strike), patrol 1.5-3 km around it, attack valid targets
-     (outside safe zones) and retreat after 15 min. Fighters keep their own triggers. -->
+     (outside safe zones) and go home when undamaged for 15 min (Triggers-LeaveUndamaged.sbc). Fighters keep their own triggers. -->
 
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
@@ -51,22 +51,6 @@
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
-				<SubtypeId>WW2-Trigger-StrikeOrbitLeave</SubtypeId>
-			</Id>
-			<Description>
-			[RivalAI Trigger]
-			[UseTrigger:true]
-			[Type:Timer]
-			[MinCooldownMs:900000]
-			[MaxCooldownMs:900001]
-			[StartsReady:false]
-			[MaxActions:1]
-			[Actions:WW2-Action-StrikeOrbitLeave]
-			</Description>
-		</EntityComponent>
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-			<Id>
-				<TypeId>Inventory</TypeId>
 				<SubtypeId>WW2-Action-StrikeOrbitLeave</SubtypeId>
 			</Id>
 			<Description>
@@ -87,7 +71,6 @@
 			[DisableTriggerNames:WW2-Trigger-StrikeTargetLost-Green]
 			[DisableTriggerNames:WW2-Trigger-FighterRunStart]
 			[DisableTriggerNames:WW2-Trigger-FighterRunEnd]
-			[DisableTriggerNames:WW2-Trigger-StrikeOrbitLeave]
 			</Description>
 		</EntityComponent>
 

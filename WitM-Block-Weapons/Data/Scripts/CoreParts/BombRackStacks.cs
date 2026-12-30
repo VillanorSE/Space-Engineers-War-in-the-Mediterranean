@@ -1,4 +1,4 @@
-// Joins split bomb stacks in the 250 lb rack. WeaponCore loads two bombs but takes them from one stack only,
+// Joins split bomb stacks in the 250 lb rack and the bomb bays. WeaponCore loads all bombs but takes them from one stack only,
 // so two single bombs in separate slots gave two drops for one bomb.
 using Sandbox.Common.ObjectBuilders;
 using VRage.Game.Components;
@@ -10,7 +10,9 @@ using Sandbox.ModAPI;
 
 namespace WitM.BombRack
 {
-    [MyEntityComponentDescriptor(typeof(MyObjectBuilder_ConveyorSorter), false, "WitM_BombRack_250")]
+    [MyEntityComponentDescriptor(typeof(MyObjectBuilder_ConveyorSorter), false, "WitM_BombRack_250",
+        "WitM_BombBay_250_Small", "WitM_BombBay_250", "WitM_BombBay_500_Small",
+        "WitM_BombBay_500", "WitM_BombBay_1000_Small", "WitM_BombBay_1000")]
     public class BombRackStacks : MyGameLogicComponent
     {
         private MyInventoryBase _inventory;

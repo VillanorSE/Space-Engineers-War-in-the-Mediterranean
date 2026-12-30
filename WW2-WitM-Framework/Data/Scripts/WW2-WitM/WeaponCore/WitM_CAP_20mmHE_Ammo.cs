@@ -188,8 +188,8 @@ namespace Scripts
                     MinArmingTime = 0, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
                     NoVisuals = false,
                     NoSound = false,
-                    ParticleScale = 0.5f,
-                    CustomParticle = "WitM_Explosion_20mm", // Particle SubtypeID, from your Particle SBC
+                    ParticleScale = 1,
+                    CustomParticle = "WitM_20mm_HE_Hit", // Particle SubtypeID, from your Particle SBC
                     CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
@@ -383,20 +383,7 @@ namespace Scripts
                             ColorVariance = Random(start: 0f, end: 0f)
                         }
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = false,
-                        Textures = new[] {
-                            "", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 3, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 0, green: 0, blue: 1, alpha: 1),
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
+                    Trail = WitM_Wisp(WispTicks20mm), // as the plain rounds of the Breda 20/65
                     OffsetEffect = new OffsetEffectDef
                     {
                         MaxOffset = 0,// 0 offset value disables this effect

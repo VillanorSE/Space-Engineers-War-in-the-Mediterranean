@@ -60,7 +60,7 @@ namespace Scripts
 			IgnoreVoxels = false, // Whether the projectile should be able to penetrate voxels.
 			HeatModifier = -1f, // Allows this ammo to modify the amount of heat the weapon produces per shot.
 			NpcSafe = false, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
-			NoGridOrArmorScaling = true, // If you enable this you can remove the damagescale section entirely.
+			NoGridOrArmorScaling = false, // off, or MgHeavy would not count
             Sync = new SynchronizeDef
 			{
 				Full = false, // Be careful, do not use on high fire rate weapons or ammos with many simultaneous fragments. This will send position updates twice per second per projectile/fragment and sync target (grid/block) changes.
@@ -130,9 +130,10 @@ namespace Scripts
 				 {
 					 Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
 					 Light = -1f, // Multiplier for damage against light armor.
-					 Heavy = -1f, // Multiplier for damage against heavy armor.
+					 Heavy = MgHeavy,
 					 NonArmor = -1f, // Multiplier for damage against every else.
 				 },
+				 Custom = WitM_MgPlates,
 				 Shields = new ShieldDef
 				 {
 					 Modifier = 1f, // Multiplier for damage against shields.
@@ -280,8 +281,8 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = WitM_TracerParticles("", "WitM_MG_Hit", 1f, 0.2f, 2000),
-				Lines = WitM_TracerLines(18.25f, 0.1f, 0.008f, Color(red: 21.16f, green: 15.88f, blue: 5.34f, alpha: 1f), WaveAll, 0),
+				Particles = WitM_TracerParticles("WitM_TracerSparksMG", "WitM_MG_Hit", 0.4f, 0.75f, 2000),
+				Lines = WitM_TracerLines(18.25f, 0.1f, MgAmber),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
@@ -297,8 +298,8 @@ namespace Scripts
 			},
 		};
 
-        private AmmoDef WitM_KGS_762_MG_Ball => WitM_Ball(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksGun);
-        private AmmoDef WitM_KGS_762_MG_Incendiary => WitM_Incendiary(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksGun);
+        private AmmoDef WitM_KGS_762_MG_Ball => WitM_Ball(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg);
+        private AmmoDef WitM_KGS_762_MG_Incendiary => WitM_Incendiary(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg, 0.3f);
         private AmmoDef WitM_KGS_762_MG_Tracers => WitM_AllTracer(WitM_KGS_762_MG);
     }
 }

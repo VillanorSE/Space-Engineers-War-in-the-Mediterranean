@@ -143,7 +143,7 @@ namespace Scripts {
                     
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Ironsights", // Smoke_LargeGunShot
+                        Name = "WitM_HMG_Flash",
                         Color = Color(red: 100, green: 150, blue: 100, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -151,9 +151,9 @@ namespace Scripts {
                         {
                             Loop = false,
                             Restart = false,
-                            MaxDistance = 200,
-                            MaxDuration = 3,
-                            Scale = 0.5f,
+                            MaxDistance = 1000,
+                            MaxDuration = 0,
+                            Scale = 1.5f,
                         },
                     },
                     /*Effect2 = new ParticleDef
@@ -176,7 +176,7 @@ namespace Scripts {
             },
             Ammos = new [] {
                 YtD_SC20_AP_ammo,
-				YtD_SC20_HE_ammo, YtD_CC30_Secondary,
+				YtD_SC20_HE_ammo, WitM_20mm_Fragment,
             },
             //Animations =,
             // Don't edit below this line

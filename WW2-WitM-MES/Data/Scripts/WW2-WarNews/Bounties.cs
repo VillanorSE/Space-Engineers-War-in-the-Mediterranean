@@ -270,20 +270,7 @@ namespace WW2WitM.Supply
 
         private static void Despawn(BountyContract b)
         {
-            var group = new List<IMyCubeGrid>();
-            foreach (var id in b.Grids)
-            {
-                var grid = MyAPIGateway.Entities.GetEntityById(id) as IMyCubeGrid;
-                if (grid == null || grid.MarkedForClose)
-                    continue;
-                group.Clear();
-                MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
-                if (!group.Contains(grid))
-                    group.Add(grid);
-                foreach (var g in group)
-                    if (!g.MarkedForClose)
-                        g.Close();
-            }
+            CloseGrids(b.Grids);
         }
 
         // ---------------- the kill ----------------
@@ -335,6 +322,9 @@ namespace WW2WitM.Supply
                 ours += kv.Value;
             }
             State.Bounties.Remove(b);
+            double removeAt = WarNewsSession.Now() + LeftoverMinutes * 60;
+            foreach (var id in b.Grids)
+                State.ReconLeftovers.Add(new ReconLeftover { Grid = id, AfterSeconds = removeAt });
             RemoveSighting(b);
             dirty = true;
             if (ours <= 0 || ours * 3 < total)
@@ -699,14 +689,14 @@ namespace WW2WitM.Supply
             foreach (var b in State.Bounties)
             {
                 if (b.Player == identity)
-                    mine.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay, Job = Order(b),
+                    mine.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay, Job = Order(b), Full = Brief(b),
                         Time = Math.Max(0, (int)((b.AcceptedSeconds + BountyMinutes * 60 - now) / 60)) + " min" });
                 var block = Block(b.Site);
                 if (b.Player != 0 || b.Side != side || block == null)
                     continue;
                 rows.Add(new ContractRow { Order = 2, Type = "Bounty", Number = b.Number, Pay = b.Pay,
                     Distance = WarNewsPlaces.DistanceTo(b.Place, from),
-                    Job = Order(b) + ", issued by " + CargoGoods.SiteName(b.Site) + ", " + BountyMinutes + " min" });
+                    Job = Order(b) + ", issued by " + CargoGoods.SiteName(b.Site) + ", " + BountyMinutes + " min", Full = Brief(b) });
             }
         }
 

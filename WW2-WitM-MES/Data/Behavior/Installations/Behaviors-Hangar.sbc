@@ -20,6 +20,7 @@
 			[Triggers:WW2-KeenCrew-Italian-3-Watch-Trigger]
 			[Triggers:WW2-KeenCrew-Italian-3-Rearm-Trigger]
 			[Triggers:WW2-Store-Trigger-UpdateSales-Hangar-Gray]
+			[Triggers:WW2-Trigger-SmallHangarDoorsShare]
 
 			</Description>
         </EntityComponent>
@@ -43,10 +44,40 @@
 			[Triggers:WW2-KeenCrew-French-3-Watch-Trigger]
 			[Triggers:WW2-KeenCrew-French-3-Rearm-Trigger]
 			[Triggers:WW2-Store-Trigger-UpdateSales-Hangar-Green]
+			[Triggers:WW2-Trigger-SmallHangarDoorsShare]
 
 			</Description>
         </EntityComponent>
 <!-- End Green Hangar/Garage Behaviors -->
 
+<!-- Small hangar doors are usable by everyone (issue #130). After spawn, because MES resets prefab sharing. Only the small hangar (NPC-WW2-Hangar) has these names. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-SmallHangarDoorsShare</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:500]
+			[MaxCooldownMs:501]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Action-SmallHangarDoorsShare]
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-SmallHangarDoorsShare</SubtypeId>
+            </Id>
+            <Description>
+			[RivalAI Action]
+			[ChangeBlocksShareModeAll:true]
+			[BlockNamesShareModeAll:Small Hangar Door 1,Small Hangar Door 2,Small Hangar Door 3,Small Hangar Door 4,Small Hangar Door 5]
+			</Description>
+        </EntityComponent>
 	</EntityComponents>
 </Definitions>

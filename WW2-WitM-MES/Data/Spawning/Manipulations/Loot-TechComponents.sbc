@@ -148,5 +148,90 @@
 			</Description>
 		</EntityComponent>
 
+		<!-- Shipwrecks: Wreck-Salvage then Wreck-Small (Golos, corvettes), or Wreck-Large, first; then Wreck-Basic fills every container they left empty. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Wreck-Salvage</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+
+			[ContainerTypes:WW2-ContainerTypes-Loot-Wreck-Salvage]
+
+			[MinBlocks:1]
+			[MaxBlocks:1]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Wreck-Small</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+
+			[ContainerTypes:WW2-ContainerTypes-Loot-Wreck-Small]
+
+			[MinBlocks:1]
+			[MaxBlocks:3]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Wreck-Large</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+
+			[ContainerTypes:WW2-ContainerTypes-Loot-Wreck-Large]
+
+			[MinBlocks:3]
+			[MaxBlocks:5]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Wreck-Basic</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+
+			[ContainerTypes:WW2-ContainerTypes-Loot-Wreck-Basic]
+
+			[MinBlocks:50]
+			[MaxBlocks:50]
+
+			</Description>
+		</EntityComponent>
+
 	</EntityComponents>
 </Definitions>

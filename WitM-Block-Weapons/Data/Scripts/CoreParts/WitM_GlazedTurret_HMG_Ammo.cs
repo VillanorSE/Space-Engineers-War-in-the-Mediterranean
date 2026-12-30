@@ -1,5 +1,5 @@
 // 12.7 mm Breda-SAFAT ammo definition for Glazed Turret HMG (D-103): uses WitM_Ammo_HMG (100 rounds, 2 L)
-// with new WitM balance numbers (20 dmg, Heavy x1.25, 100 to a player, 760 m/s, 3000 m reach).
+// with new WitM balance numbers (20 dmg, Heavy x0.5, tank plates in WitM_HMG_Plates.cs, 100 to a player, 760 m/s, 3000 m reach).
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef;
@@ -82,9 +82,10 @@ namespace Scripts
                 {
                     Armor = -1f,
                     Light = -1f,
-                    Heavy = 1.25f,
+                    Heavy = 0.5f,
                     NonArmor = -1f,
                 },
+                Custom = WitM_HmgPlates,
                 Shields = new ShieldDef
                 {
                     Modifier = 1f,
@@ -135,8 +136,8 @@ namespace Scripts
                         },
                     },
                 },
-                Particles = WitM_TracerParticles("", "WitM_HMG_Hit", 0.6f, 0.15f, 2000),
-                Lines = WitM_TracerLines(19f, 0.15f, 0.012f, Color(red: 33.79f, green: 10.76f, blue: 4.95f, alpha: 1f), WaveSmall, 0),
+                Particles = WitM_TracerParticles("WitM_TracerSparksHMG", "WitM_HMG_Tracer_Hit", 0.3f, 0.4f, 2000),
+                Lines = WitM_TracerLines(19f, 0.15f, HmgRed),
             },
             AmmoAudio = new AmmoAudioDef
             {

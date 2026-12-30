@@ -220,7 +220,7 @@ namespace WW2WitM.FlightAssist
             {
                 if (input.IsAnyShiftKeyPressed()) dir++;
                 if (input.IsAnyCtrlKeyPressed()) dir--;
-                if (assist && PilotPrefsClient.Current.Ws == PilotPrefs.WsThrottle)
+                if (assist && PilotPrefsClient.Current.PitchKeys == PilotPrefs.WsThrottle)
                 {
                     float z = c.MoveIndicator.Z;
                     if (z < -0.1f) dir++;

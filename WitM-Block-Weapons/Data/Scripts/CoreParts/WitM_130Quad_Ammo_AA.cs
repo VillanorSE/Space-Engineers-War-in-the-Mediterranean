@@ -299,6 +299,7 @@ namespace Scripts
                 VisualProbability = 1f,
                 ShieldHitDraw = true,
                 Lines = NavalShells.Lines(NavalShells.Dual, true, true),
+                AdvancedLines = NavalShells.SmokeTrail(NavalShells.Dual, Path(speed: 840f, reach: 4200f)),
             },
             AmmoAudio = new AmmoAudioDef
             {

@@ -342,12 +342,13 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "WitM_Incendiary_Hit",
+                        Name = "WitM_HMG_Hit",
                         ApplyToShield = true,
-                        Offset = Vector(x: 0, y: 0, z: 0),
+                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
                         {
-                            Scale = 1,
+                            Scale = 0.4f,
+                            MaxDistance = 3000,
                             HitPlayChance = 1f,
                         },
                     },
@@ -396,20 +397,7 @@ namespace Scripts
                             ColorVariance = Random(start: 0f, end: 0f)
                         }
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] {
-                            "Smoke_Trail", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 3, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 0, green: 0, blue: 1, alpha: 0.4f),
-                        Back = false,
-                        CustomWidth = 0.2f,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
+                    Trail = WitM_Wisp(WispTicks20mm), // as the plain rounds of the Breda 20/65
                     OffsetEffect = new OffsetEffectDef
                     {
                         MaxOffset = 0,// 0 offset value disables this effect

@@ -294,7 +294,8 @@ namespace Scripts
 					},
 				},
 				Particles = WitM_TracerParticles("WitM_TracerSparksShell", "WitM_37mm_Hit", 1f, 1f, 3000),
-				Lines = WitM_TracerLines(12f, 0.3f, 0.02f, Color(red: 26f, green: 23f, blue: 15f, alpha: 1f), WaveCalm, WispTicksShell),
+				Lines = WitM_TankLines(TankLength, TankWidth, TankAmber),
+				AdvancedLines = TankSmokeAP(Path(speed: 480f, reach: 7500f)),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
@@ -350,7 +351,7 @@ namespace Scripts
 			 },
 			Fragment = new FragmentDef // Formerly known as Shrapnel. Spawns specified ammo fragments on projectile death (via hit or detonation).
 			 {
-				 AmmoRound = "30mm Fragmentation", // AmmoRound field of the ammo to spawn.
+				 AmmoRound = "20mm Fragmentation", // AmmoRound field of the ammo to spawn.
 				 Fragments = 60, // Number of projectiles to spawn.
 				 Degrees = 360, // Cone in which to randomize direction of spawned projectiles.
 				 Reverse = false, // Spawn projectiles backward instead of forward.
@@ -469,10 +470,10 @@ namespace Scripts
 					 //.Exponential drops off exponentially.  Does not scale to max radius
 					 ArmOnlyOnHit = false, // Detonation only is available, After it hits something, when this is true. IE, if shot down, it won't explode.
 					 MinArmingTime = 0, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
-					 NoVisuals = true,
+					 NoVisuals = false,
 					 NoSound = true,
-					 ParticleScale = 0.1f,
-					 CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
+					 ParticleScale = 0.2f,
+					 CustomParticle = "WitM_Explosion_37mm", // Particle SubtypeID, from your Particle SBC
 					 CustomSound = "", // SubtypeID from your Audio SBC, not a filename
 					 Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
 				 }, 
@@ -524,8 +525,9 @@ namespace Scripts
 						 },
 					 },
 				 },
-				Particles = WitM_TracerParticles("WitM_TracerSparksShell", "Smoke_Autocannon", 0.1f, 1f, 2000, false),
-				Lines = WitM_TracerLines(10.5f, 0.3f, 0.02f, Color(red: 26f, green: 23f, blue: 15f, alpha: 1f), WaveCalm, WispTicksShell),
+				Particles = WitM_TracerParticles("WitM_TracerSparksShell", "", 1f, 1f, 2000, false), // EndOfLife plays the burst
+				Lines = WitM_TankLines(TankLengthHE, TankWidthHE, TankAmber),
+				AdvancedLines = TankSmokeHE(Path(speed: 420f, reach: 7000f)),
 			 },
 			AmmoAudio = new AmmoAudioDef
 			 {

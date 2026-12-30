@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <EntityComponents>
+
+<!-- Placed player vehicles in factories, hangars, garages and depot bays switch their programmable blocks off once right after spawn,
+     so idle display vehicles do not carry script load on the server. Store purchases and respawn vehicles do not use these behaviors
+     and keep their scripts on. The Framework (Scripts/WW2-WitM/ParkedScripts) switches them back on when a player takes the driver's
+     or pilot's seat; it repeats the names below. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Trigger-PlacedPbsOff</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Trigger]
+
+			[UseTrigger:true]
+			[Type:Timer]
+
+			[MinCooldownMs:1000]
+			[MaxCooldownMs:1001]
+			[StartsReady:true]
+
+			[MaxActions:1]
+			[Actions:WW2-Action-PlacedPbsOff]
+
+			</Description>
+        </EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+            <Id>
+                <TypeId>Inventory</TypeId>
+                <SubtypeId>WW2-Action-PlacedPbsOff</SubtypeId>
+            </Id>
+            <Description>
+
+			[RivalAI Action]
+
+			[EnableBlocks:true]
+			[EnableBlockNames:PB - Aux]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Dashboard]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Drive Assist]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Driving Assist]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Flight Assist]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Landing Gear]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - MART]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - MART Hull]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Plane Assist]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Skid Steering]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Suspension Assist]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Tank Drive]
+			[EnableBlockStates:Off]
+			[EnableBlockNames:PB - Tank Steering]
+			[EnableBlockStates:Off]
+
+			</Description>
+        </EntityComponent>
+
+    </EntityComponents>
+</Definitions>

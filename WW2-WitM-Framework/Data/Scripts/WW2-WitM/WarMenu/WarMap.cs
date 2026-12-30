@@ -94,15 +94,12 @@ namespace WW2WitM.WarMenu
     // The map: the planet unrolled to a rectangle (Miller cylindrical, 75 degrees north to south), with the player and the
     // static and naval cores of their faction, plus the sites and territories the Encounters mod sends. Without our planet
     // there is no map (WarPlanet.cs). Drawn with the game's own screens (SE 1.211), no other mod needed.
-    // Server: answers with the faction's cores, for worlds without the Encounters mod (whose own answer has them already).
+    // The full-screen map's cores come from CoreMap.cs; the LCD's from the Encounters mod's answer.
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
     public class WarMap : MySessionComponentBase
     {
-        private const ushort NetChannel = 47269;     // 47263-47268 and 47281: other scripts of this mod; 47251-47255, 47265: Encounters
         private const double ScreenRefreshSeconds = 10;
         private const double LcdRefreshSeconds = 60;
-        // Server: the list of core blocks is rebuilt at most this often, and only when someone asks for a map.
-        private const double CoreScanSeconds = 60;
         private const string KeyFile = "map-key.txt";
 
         // The picture (tools/planet-pipeline/build_ingame_map.py in the production repo uses the same three numbers).
@@ -162,26 +159,26 @@ namespace WW2WitM.WarMenu
         public static bool TerritoriesOn = true;
         public static int TerritoryStyle = 3;
         private const string TerritoryFile = "map-territories.txt";
+        // Names under core icons and friendly arrows (button and N on the map). Off: they show while the mouse is over one.
+        public static bool CoreNamesOn = true;
+        private const string NamesFile = "map-core-names.txt";
         private static WarMap instance;
 
-        private readonly List<IMyCubeBlock> cores = new List<IMyCubeBlock>();
-        private readonly Dictionary<ulong, DateTime> answered = new Dictionary<ulong, DateTime>();
-        private DateTime coresScanned, screenAsked, lcdAsked, screenClosed;
+        private DateTime screenAsked, lcdAsked, screenClosed;
         private WarMapScreen screen;
-        private bool isServer, client;
+        private bool client;
         public static MyKeys Key = MyKeys.OemPlus;
 
         public override void LoadData()
         {
             instance = this;
-            isServer = MyAPIGateway.Multiplayer.IsServer;
             client = !MyAPIGateway.Utilities.IsDedicated;
-            MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(NetChannel, OnMessage);
             if (client)
             {
                 MyAPIGateway.Utilities.MessageEnteredSender += OnChat;
                 LoadKey();
                 LoadTerritories();
+                LoadCoreNames();
                 SettingsPanel.Shared.Hook();
                 Encounters.Load();
             }
@@ -195,7 +192,6 @@ namespace WW2WitM.WarMenu
 
         protected override void UnloadData()
         {
-            MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnMessage);
             if (client)
             {
                 MyAPIGateway.Utilities.MessageEnteredSender -= OnChat;
@@ -211,10 +207,10 @@ namespace WW2WitM.WarMenu
             LcdMarkers.Clear();
             Zones.Clear();
             LcdZones.Clear();
-            cores.Clear();
             Key = MyKeys.OemPlus;
             TerritoriesOn = true;
             TerritoryStyle = 3;
+            CoreNamesOn = true;
             instance = null;
         }
 
@@ -252,6 +248,7 @@ namespace WW2WitM.WarMenu
             if (instance.screen == null || !instance.screen.IsOpen)
             {
                 Markers.Clear();
+                CoreMap.Merge(Markers);
                 WarPlanet.Look(true);
                 instance.Request(false);
                 instance.screen = new WarMapScreen();
@@ -260,6 +257,12 @@ namespace WW2WitM.WarMenu
             }
             else
                 instance.screen.ShowTab(tab);
+        }
+
+        // The full-screen window is open on its Map tab: CoreMap asks the server only then.
+        public static bool MapShowing
+        {
+            get { return instance != null && instance.screen != null && instance.screen.IsOpen && instance.screen.OnMapTab; }
         }
 
         public override void UpdateAfterSimulation()
@@ -303,7 +306,7 @@ namespace WW2WitM.WarMenu
                 Say("The map now opens with " + KeyName() + ".");
             }
             else
-                Say("Press " + KeyName() + " to open the map. To change the key: /map key <name>, for example /map key M or /map key F10. T or the Territories button shows or hides territories; /map style 1-3 changes how they look.");
+                Say("Press " + KeyName() + " to open the map. To change the key: /map key <name>, for example /map key M or /map key F10. T or the Territories button shows or hides territories; N or the Core names button shows or hides core and player names; /map style 1-3 changes how territories look.");
         }
 
         private static void Say(string text)
@@ -407,6 +410,34 @@ namespace WW2WitM.WarMenu
             }
         }
 
+        public static void SaveCoreNames()
+        {
+            try
+            {
+                using (var writer = MyAPIGateway.Utilities.WriteFileInLocalStorage(NamesFile, typeof(WarMap)))
+                    writer.WriteLine(CoreNamesOn ? "on" : "off");
+            }
+            catch (Exception e)
+            {
+                Log("map core names save: " + e);
+            }
+        }
+
+        private static void LoadCoreNames()
+        {
+            try
+            {
+                if (!MyAPIGateway.Utilities.FileExistsInLocalStorage(NamesFile, typeof(WarMap)))
+                    return;
+                using (var reader = MyAPIGateway.Utilities.ReadFileInLocalStorage(NamesFile, typeof(WarMap)))
+                    CoreNamesOn = (reader.ReadLine() ?? "").Trim() != "off";
+            }
+            catch (Exception e)
+            {
+                Log("map core names load: " + e);
+            }
+        }
+
         private static void ParseTerritories(string line)
         {
             var parts = line.Trim().Split(' ');
@@ -442,16 +473,6 @@ namespace WW2WitM.WarMenu
                 screenAsked = DateTime.UtcNow;
             if (Encounters.Linked)
                 Encounters.Send("map", lcd);
-            else if (lcd)
-                return;
-            else if (!isServer)
-                MyAPIGateway.Multiplayer.SendMessageToServer(NetChannel, new byte[] { 0 });
-            else
-            {
-                Markers.Clear();
-                if (MyAPIGateway.Session.Player != null)
-                    AddCores(MyAPIGateway.Session.Player.IdentityId, Markers);
-            }
         }
 
         // The Encounters mod's answer to "map".
@@ -461,94 +482,13 @@ namespace WW2WitM.WarMenu
             list.Clear();
             if (packet.Markers != null)
                 list.AddRange(packet.Markers);
+            if (!packet.Lcd)
+                CoreMap.Merge(list);
             var zones = packet.Lcd ? LcdZones : Zones;
             zones.Clear();
             if (packet.Zones != null)
                 zones.AddRange(packet.Zones);
             SetSpain(packet.Spain ?? new List<MapCircle>());
-        }
-
-        // The cores of the sender's faction, for a world without the Encounters mod.
-        private void OnMessage(ushort channel, byte[] data, ulong sender, bool fromServer)
-        {
-            try
-            {
-                if (isServer)
-                {
-                    DateTime last;
-                    if (data == null || data.Length != 1 || (answered.TryGetValue(sender, out last) && (DateTime.UtcNow - last).TotalSeconds < 2))
-                        return;
-                    answered[sender] = DateTime.UtcNow;
-                    var players = new List<IMyPlayer>();
-                    MyAPIGateway.Players.GetPlayers(players, p => p.SteamUserId == sender && !p.IsBot);
-                    if (players.Count == 0)
-                        return;
-                    var packet = new MapPacket();
-                    AddCores(players[0].IdentityId, packet.Markers);
-                    MyAPIGateway.Multiplayer.SendMessageTo(NetChannel, MyAPIGateway.Utilities.SerializeToBinary(packet), sender);
-                }
-                else if (fromServer && !Encounters.Linked)
-                {
-                    var packet = MyAPIGateway.Utilities.SerializeFromBinary<MapPacket>(data);
-                    if (packet != null)
-                        Load(packet);
-                }
-            }
-            catch (Exception e)
-            {
-                Log("map message: " + e);
-            }
-        }
-
-        // Static (Base, Outpost, Miner) and naval cores owned by the viewer or a member of their faction. NPC-owned cores
-        // never count.
-        private void AddCores(long viewer, List<MapMarker> list)
-        {
-            if ((DateTime.UtcNow - coresScanned).TotalSeconds >= CoreScanSeconds)
-                ScanCores();
-            var faction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(viewer);
-            foreach (var core in cores)
-            {
-                if (core.MarkedForClose || core.CubeGrid == null || core.CubeGrid.MarkedForClose)
-                    continue;
-                long owner = core.OwnerId;
-                if (owner == 0 || MyAPIGateway.Players.TryGetSteamId(owner) == 0)
-                    continue;
-                if (owner != viewer && (faction == null || !faction.IsMember(owner)))
-                    continue;
-                var name = core.CubeGrid.CustomName ?? "";
-                if (name.Length > 24)
-                    name = name.Substring(0, 23) + "..";
-                var kind = core.BlockDefinition.SubtypeId.StartsWith("WW2-Core-Naval-", StringComparison.Ordinal) ? "NavalCore" : "StaticCore";
-                Add(list, name, kind, "Own", core.GetPosition());
-            }
-        }
-
-        private void ScanCores()
-        {
-            coresScanned = DateTime.UtcNow;
-            cores.Clear();
-            var grids = new HashSet<IMyEntity>();
-            MyAPIGateway.Entities.GetEntities(grids, e => e is IMyCubeGrid && e.Physics != null);
-            foreach (var e in grids)
-                foreach (MyCubeBlock b in ((MyCubeGrid)e).GetFatBlocks())
-                {
-                    var block = (IMyCubeBlock)b;
-                    if (IsMapCore(block.BlockDefinition.SubtypeId))
-                        cores.Add(block);
-                }
-        }
-
-        private static bool IsMapCore(string subtype)
-        {
-            return subtype != null && subtype.StartsWith("WW2-Core-", StringComparison.Ordinal)
-                && (subtype.StartsWith("WW2-Core-Naval-", StringComparison.Ordinal) || subtype == "WW2-Core-Base"
-                    || subtype == "WW2-Core-Outpost" || subtype == "WW2-Core-Miner");
-        }
-
-        private static void Add(List<MapMarker> list, string name, string kind, string side, Vector3D pos)
-        {
-            list.Add(new MapMarker { Name = name, Kind = kind, Side = side ?? "", X = pos.X, Y = pos.Y, Z = pos.Z });
         }
 
         private static double MillerY(double latitude)
@@ -646,7 +586,7 @@ namespace WW2WitM.WarMenu
             double nearest = double.MaxValue;
             for (int i = 0; i < markers.Count; i++)
             {
-                if (markers[i].Side != "Own")
+                if (markers[i].Kind == "Player" || (markers[i].Side != "Own" && markers[i].Side != "Friend"))
                     continue;
                 var world = new Vector3D(markers[i].X, markers[i].Y, markers[i].Z);
                 var p = Project(world);
@@ -667,6 +607,12 @@ namespace WW2WitM.WarMenu
             // Gray: true neutral gray. Own: Sun Gold.
             return side == "Gray" ? new Color(170, 172, 170) : side == "Green" ? new Color(140, 215, 105)
                 : side == "Own" ? new Color(242, 177, 56) : Color.White;
+        }
+
+        // The full-screen map: own cores orange, Buddy Up allies' blue (the LCD keeps SideColor).
+        public static Color ScreenColor(string side)
+        {
+            return side == "Own" ? new Color(255, 140, 26) : side == "Friend" ? new Color(70, 160, 255) : SideColor(side);
         }
     }
 
@@ -697,11 +643,15 @@ namespace WW2WitM.WarMenu
         private readonly List<Vector2> spots = new List<Vector2>();
         private readonly StringBuilder measure = new StringBuilder();
         private readonly DateTime opened = DateTime.UtcNow;
-        // The Territories button in the title bar (pixels), set in OnDraw and read when the mouse is clicked.
-        private RectangleF button;
+        // The Territories and Core names buttons below the map (pixels), set in OnDraw and read when the mouse is clicked.
+        private RectangleF button, namesButton;
+        // Names left out while core names are off, with where their icons are: HoverNames shows the ones under the mouse.
+        private readonly List<MapMarker> hidden = new List<MapMarker>();
+        private readonly List<Vector2> hiddenAt = new List<Vector2>();
         // The tabs in the title bar: 0 Map, 1 Contracts, 2 War Score, 3 Settings, 4 Start Here.
         private readonly RectangleF[] tabRects = new RectangleF[5];
         private int tab;
+        public bool OnMapTab { get { return tab == 0; } }
         // The map's rectangle on screen (pixels), set in OnDraw. The view: zoom, and the map position (0..1) at its top left;
         // X wraps around the planet.
         private Vector2 mapCorner, mapSize;
@@ -776,19 +726,26 @@ namespace WW2WitM.WarMenu
                 dragging = false;
                 return;
             }
-            bool click = false, onMap = mouse.X >= mapCorner.X && mouse.X <= mapCorner.X + mapSize.X
+            bool click = false, names = false, onMap = mouse.X >= mapCorner.X && mouse.X <= mapCorner.X + mapSize.X
                 && mouse.Y >= mapCorner.Y && mouse.Y <= mapCorner.Y + mapSize.Y;
             if (input.IsNewLeftMousePressed())
             {
-                click = mouse.X >= button.X && mouse.X <= button.X + button.Width && mouse.Y >= button.Y && mouse.Y <= button.Y + button.Height;
+                click = Over(button, mouse);
+                names = Over(namesButton, mouse);
                 // Dragging the map pans it.
-                dragging = !click && onMap;
+                dragging = !click && !names && onMap;
                 dragFrom = mouse;
             }
             if (click || (Encounters.Linked && input.IsNewKeyPressed(MyKeys.T)))
             {
                 WarMap.TerritoriesOn = !WarMap.TerritoriesOn;
                 WarMap.SaveTerritories();
+            }
+            // Not N when that is the key that opens the map.
+            if (names || (WarMap.Key != MyKeys.N && input.IsNewKeyPressed(MyKeys.N)))
+            {
+                WarMap.CoreNamesOn = !WarMap.CoreNamesOn;
+                WarMap.SaveCoreNames();
             }
             if (dragging && input.IsLeftMousePressed())
             {
@@ -851,11 +808,21 @@ namespace WW2WitM.WarMenu
             return at.X >= mapCorner.X - margin && at.X <= mapCorner.X + mapSize.X + margin && at.Y >= mapCorner.Y - margin && at.Y <= mapCorner.Y + mapSize.Y + margin;
         }
 
+        private static bool Over(RectangleF box, Vector2 at)
+        {
+            return at.X >= box.X && at.X <= box.X + box.Width && at.Y >= box.Y && at.Y <= box.Y + box.Height;
+        }
+
         protected override void OnDraw(float alpha)
         {
+            namesButton = new RectangleF();
             var view = MyAPIGateway.Session.Camera.ViewportSize;
             float edge = (float)Math.Round(view.Y * 0.012f), line = Math.Max(2f, (float)Math.Round(view.Y * 0.0025f));
-            float title = view.Y * 0.045f, legend = view.Y * 0.085f;
+            float title = view.Y * 0.045f, rows = view.Y * 0.085f;
+            // The two buttons sit at the bottom right beside the legend; on a narrow screen (4:3, 5:4) there is no room beside it,
+            // so they get a row of their own under it.
+            bool narrow = view.X < view.Y * 1.5f;
+            float legend = rows + (narrow ? title * 0.9f : 0);
             float width = Math.Min(view.X * 0.96f - 2 * edge, (view.Y * 0.95f - title - legend - edge) * WarMap.Aspect);
             var size = new Vector2(width, width / WarMap.Aspect);
             // The window: title bar, map and legend inside a steel-edged navy frame.
@@ -875,12 +842,12 @@ namespace WW2WitM.WarMenu
             Box(frame - new Vector2(line * 2), window + new Vector2(line * 4), Ink * alpha);
             Box(frame - new Vector2(line), window + new Vector2(line * 2), Steel * alpha);
             Box(frame, window, Navy * alpha);
-            // The name sits in the middle of the title bar with Start Here after it. Where the bar is narrow, both move left so
-            // Start Here stays clear of the Territories button, but never into the tabs at the left end.
+            // The name sits in the middle of the title bar with Start Here after it. Where the bar is narrow, both move right of
+            // the tabs at the left end.
             measure.Clear().Append("WAR IN THE MEDITERRANEAN");
             float half = MyScreenSpaceText.MeasurePixels(Font, measure, text * 1.6f).X * 0.5f, gap = title * 0.6f;
-            float tabsEnd = title * (0.4f + 4 * 2.4f + 3 * 0.25f), territoriesStart = window.X - title * (3.6f + 0.4f);
-            float nameAt = frame.X + Math.Max(tabsEnd + gap + half, Math.Min(window.X * 0.5f, territoriesStart - 2 * gap - title * 2.4f - half));
+            float tabsEnd = title * (0.4f + 4 * 2.4f + 3 * 0.25f);
+            float nameAt = frame.X + Math.Max(tabsEnd + gap + half, Math.Min(window.X * 0.5f, window.X - title * (0.4f + 2.4f) - gap - half));
             Tabs(frame, nameAt + half + gap, title, line, text, alpha);
             Text("WAR IN THE MEDITERRANEAN", new Vector2(nameAt, frame.Y + title * 0.5f), text * 1.6f, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
             if (tab == 1)
@@ -914,22 +881,24 @@ namespace WW2WitM.WarMenu
                 button = new RectangleF();
                 Box(corner, size, Ink * alpha);
                 Text(WarPlanet.Missing, corner + size * 0.5f, text * 1.2f, Dim * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
-                CloseHint(WarMap.KeyName() + " or Esc closes the window", corner + new Vector2(0, size.Y + line), new Vector2(size.X, legend - line), icon, text, alpha);
+                CloseHint(WarMap.KeyName() + " or Esc closes the window", corner + new Vector2(0, size.Y + line), new Vector2(size.X, rows - line), icon, text, alpha);
                 return;
             }
-            if (Encounters.Linked)
-                TerritoryButton(frame, window, title, line, text, alpha);
-            else
-                button = new RectangleF();
-            Legend(corner + new Vector2(0, size.Y + line), new Vector2(size.X, legend - line), icon, text, alpha);
+            Buttons(corner + new Vector2(size.X, size.Y), rows, edge, narrow, title, line, text, alpha);
+            Legend(corner + new Vector2(0, size.Y + line), new Vector2(size.X - (narrow ? 0 : title * ButtonWidth), rows - line), icon, text, alpha);
             var clip = new Rectangle((int)Math.Round(corner.X), (int)Math.Round(corner.Y), (int)Math.Round(size.X), (int)Math.Round(size.Y));
             using (MyScreenSpace.UsingScissorRectanglePixels(clip))
+            {
                 DrawMap(corner, size, icon, text, alpha);
+                HoverNames(corner, size, icon, text, alpha);
+            }
         }
 
         // Everything inside the map's rectangle, clipped to it.
         private void DrawMap(Vector2 corner, Vector2 size, float icon, float text, float alpha)
         {
+            hidden.Clear();
+            hiddenAt.Clear();
             MapTiles(alpha);
             if (WarMap.TerritoriesOn && Encounters.Linked && WarPlanet.AtOrigin)
                 Territories(size, alpha);
@@ -949,12 +918,14 @@ namespace WW2WitM.WarMenu
             if (body != null)
             {
                 under = WarMap.CoreUnder(WarMap.Markers, pos, mine, PlaceMarker, icon);
-                // Other icons and all names keep clear of the player's arrow.
-                WarMap.PlaceIcon(taken, placed, mine, icon);
+                // Names keep clear of the player's arrow. Icons don't: moved aside, they showed the player kilometres off when zoomed out.
+                taken.Add(new RectangleF(mine.X - icon * 0.4f, mine.Y - icon * 0.4f, icon * 0.8f, icon * 0.8f));
             }
             for (int i = 0; i < WarMap.Markers.Count; i++)
             {
                 var m = WarMap.Markers[i];
+                if (m.Kind == "Player")
+                    continue;
                 if (i == under)
                 {
                     shown.Add(m);
@@ -967,15 +938,23 @@ namespace WW2WitM.WarMenu
                 if (OnScreen(at, icon * 4))
                     Icon(m, at, icon, alpha);
             }
+            foreach (var m in WarMap.Markers)
+            {
+                var world = new Vector3D(m.X, m.Y, m.Z);
+                if (m.Kind != "Player" || !WarPlanet.Holds(world))
+                    continue;
+                var from = WarMap.Project(world);
+                var at = PlaceMarker(from);
+                if (OnScreen(at, icon * 4))
+                    Arrow(m, at, Heading(from, WarMap.Project(new Vector3D(m.AheadX, m.AheadY, m.AheadZ)), size), icon, alpha);
+            }
             Names(icon, text, alpha);
             if (body == null)
                 return;
 
             var ahead = pos + body.WorldMatrix.Forward * 100;
             var next = WarMap.Project(ahead);
-            double dx = next.X - here.X;
-            dx -= Math.Round(dx);   // across the left and right edges
-            float turn = (float)Math.Atan2(dx * size.X, -(next.Y - here.Y) * size.Y);
+            float turn = Heading(here, next, size);
             Sprite(PlayerTexture, mine, new Vector2(icon * 0.7f, icon), Crimson * alpha, turn);
 
             bool north;
@@ -1023,15 +1002,34 @@ namespace WW2WitM.WarMenu
             }
         }
 
-        // The button: a steel-edged box in the title bar's right end, lit while territories are shown.
-        private void TerritoryButton(Vector2 frame, Vector2 window, float title, float line, float text, float alpha)
+        private const float ButtonWidth = 3.6f, ButtonHeight = 0.7f;   // in title bar heights
+
+        // Core names and, with the Encounters mod, Territories, below the map's bottom right corner: stacked beside the
+        // legend, or side by side in their own row on a narrow screen.
+        private void Buttons(Vector2 mapEnd, float rows, float edge, bool narrow, float title, float line, float text, float alpha)
         {
-            var size = new Vector2(title * 3.6f, title * 0.7f);
-            var at = new Vector2(frame.X + window.X - size.X - title * 0.4f, frame.Y + (title - size.Y) * 0.5f);
-            button = new RectangleF(at.X, at.Y, size.X, size.Y);
+            float step = title * (ButtonHeight + 0.12f), count = Encounters.Linked ? 2 : 1;
+            var at = narrow
+                ? new Vector2(mapEnd.X - title * ButtonWidth, mapEnd.Y + rows + title * (0.9f - ButtonHeight) * 0.5f)
+                : new Vector2(mapEnd.X - title * ButtonWidth, mapEnd.Y + (rows + edge - count * step + title * 0.12f) * 0.5f);
+            var next = narrow ? new Vector2(-title * (ButtonWidth + 0.25f), 0) : new Vector2(0, step);
+            var names = "Core names: " + (WarMap.CoreNamesOn ? "on" : "off") + (WarMap.Key == MyKeys.N ? "" : " (N)");
+            var territories = "Territories: " + (WarMap.TerritoriesOn ? "on" : "off") + " (T)";
+            // Side by side, Territories keeps the corner; stacked, it is the lower one.
+            button = new RectangleF();
+            if (Encounters.Linked)
+                button = Button(narrow ? at : at + next, title, line, territories, WarMap.TerritoriesOn, text, alpha);
+            namesButton = Button(narrow && Encounters.Linked ? at + next : at, title, line, names, WarMap.CoreNamesOn, text, alpha);
+        }
+
+        // A steel-edged box, lit while what it names is shown.
+        private RectangleF Button(Vector2 at, float title, float line, string words, bool lit, float text, float alpha)
+        {
+            var size = new Vector2(title * ButtonWidth, title * ButtonHeight);
             Box(at - new Vector2(line), size + new Vector2(line * 2), Steel * alpha);
-            Box(at, size, (WarMap.TerritoriesOn ? Pine : Ink) * alpha);
-            Text("Territories: " + (WarMap.TerritoriesOn ? "on" : "off") + " (T)", at + size * 0.5f, text, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
+            Box(at, size, (lit ? Pine : Ink) * alpha);
+            Text(words, at + size * 0.5f, text, Salt * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER);
+            return new RectangleF(at.X, at.Y, size.X, size.Y);
         }
 
         // Territories: tint and hatching inside, then a halo, an outline and a solid band along the outer edge of each side's merged zones.
@@ -1145,8 +1143,23 @@ namespace WW2WitM.WarMenu
             Begin();
             Vector2D p, n;
             foreach (var m in WarMap.Markers)
-                if (WarPlanet.Shows(m) && WarMap.ProjectPole(new Vector3D(m.X, m.Y, m.Z), north, out p))
-                    Icon(m, at + new Vector2((float)p.X, (float)p.Y) * box, icon, alpha);
+            {
+                if (!WarPlanet.Shows(m) || !WarMap.ProjectPole(new Vector3D(m.X, m.Y, m.Z), north, out p))
+                    continue;
+                var on = at + new Vector2((float)p.X, (float)p.Y) * box;
+                if (m.Kind != "Player")
+                    Icon(m, on, icon, alpha);
+                else
+                    Arrow(m, on, WarMap.ProjectPole(new Vector3D(m.AheadX, m.AheadY, m.AheadZ), north, out n)
+                        ? (float)Math.Atan2(n.X - p.X, -(n.Y - p.Y)) : 0, icon, alpha);
+            }
+            var inset = new RectangleF(at.X, at.Y, box.X, box.Y);
+            for (int i = hidden.Count - 1; i >= 0; i--)
+                if (Over(inset, hiddenAt[i]))
+                {
+                    hidden.RemoveAt(i);
+                    hiddenAt.RemoveAt(i);
+                }
             Names(icon, text, alpha);
             if (!WarMap.ProjectPole(pos, north, out p))
                 return;
@@ -1162,13 +1175,34 @@ namespace WW2WitM.WarMenu
             spots.Clear();
         }
 
+        // Which way an arrow points on the screen: from one map position (0..1) towards another.
+        private static float Heading(Vector2D from, Vector2D to, Vector2 size)
+        {
+            double dx = to.X - from.X;
+            dx -= Math.Round(dx);   // across the left and right edges
+            return (float)Math.Atan2(dx * size.X, -(to.Y - from.Y) * size.Y);
+        }
+
+        // A friendly player: the viewer's own arrow, smaller and blue. Never moved aside: it is where the player is.
+        private void Arrow(MapMarker m, Vector2 at, float turn, float icon, float alpha)
+        {
+            // A black edge, to stand out on sea: the same triangle nudged each way.
+            float edge = Math.Max(1f, icon * 0.07f);
+            foreach (var nudge in new[] { new Vector2(edge, 0), new Vector2(-edge, 0), new Vector2(0, edge), new Vector2(0, -edge) })
+                Sprite(PlayerTexture, at + nudge, new Vector2(icon * 0.7f, icon) * 0.6f, Color.Black * alpha, turn);
+            Sprite(PlayerTexture, at, new Vector2(icon * 0.7f, icon) * 0.6f, WarMap.ScreenColor("Friend") * alpha, turn);
+            taken.Add(new RectangleF(at.X - icon * 0.25f, at.Y - icon * 0.25f, icon * 0.5f, icon * 0.5f));
+            shown.Add(m);
+            spots.Add(at);
+        }
+
         // All icons first, so that no name is put over one.
         private void Icon(MapMarker m, Vector2 at, float icon, float alpha)
         {
             at = WarMap.PlaceIcon(taken, placed, at, icon);
             shown.Add(m);
             spots.Add(at);
-            Sprite(Icon(m.Kind), at, new Vector2(icon), WarMap.SideColor(m.Side) * alpha, 0);
+            Sprite(Icon(m.Kind), at, new Vector2(icon), WarMap.ScreenColor(m.Side) * alpha, 0);
         }
 
         private void Names(float icon, float text, float alpha)
@@ -1176,6 +1210,12 @@ namespace WW2WitM.WarMenu
             for (int i = 0; i < shown.Count; i++)
             {
                 var m = shown[i];
+                if (!WarMap.CoreNamesOn && (m.Side == "Own" || m.Side == "Friend"))
+                {
+                    hidden.Add(m);
+                    hiddenAt.Add(spots[i]);
+                    continue;
+                }
                 // One name for a port and an airfield of the same town.
                 bool said = false;
                 for (int j = 0; j < i && !said; j++)
@@ -1183,41 +1223,100 @@ namespace WW2WitM.WarMenu
                 if (said)
                     continue;
                 measure.Clear().Append(m.Name);
-                var at = WarMap.PlaceName(taken, spots[i], icon, MyScreenSpaceText.MeasurePixels(Font, measure, text));
-                Text(m.Name, at, text, (m.Side == "Own" ? WarMap.SideColor(m.Side) : Color.White) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
+                // The extra width keeps two names side by side from reading as one.
+                var at = WarMap.PlaceName(taken, spots[i], icon, MyScreenSpaceText.MeasurePixels(Font, measure, text) + new Vector2(text * 20, 0));
+                Text(m.Name, at, text, NameColor(m.Side) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
             }
         }
 
-        private static void Legend(Vector2 corner, Vector2 size, float icon, float text, float alpha)
+        // Allies' names are a lighter blue than their icons, to read over deep water.
+        private static Color NameColor(string side)
+        {
+            return side == "Friend" ? new Color(155, 210, 255) : side == "Own" ? WarMap.ScreenColor(side) : Color.White;
+        }
+
+        // With core names off: the names of the icon under the mouse, one under the other with those of any icons stacked
+        // with it, drawn last so nothing covers them.
+        private void HoverNames(Vector2 corner, Vector2 size, float icon, float text, float alpha)
+        {
+            var mouse = MyAPIGateway.Input.GetMousePosition();
+            if (hidden.Count == 0 || mouse.X < corner.X || mouse.X > corner.X + size.X || mouse.Y < corner.Y || mouse.Y > corner.Y + size.Y)
+                return;
+            var found = new List<int>();
+            for (int i = 0; i < hidden.Count; i++)
+                if (Vector2.Distance(hiddenAt[i], mouse) <= icon * 0.75f)
+                    found.Add(i);
+            if (found.Count == 0)
+                return;
+            // Icons that lay on top of each other were set side by side, one icon apart.
+            for (int k = 0; k < found.Count; k++)
+                for (int i = 0; i < hidden.Count; i++)
+                    if (!found.Contains(i) && Vector2.Distance(hiddenAt[i], hiddenAt[found[k]]) <= icon * 1.35f)
+                        found.Add(i);
+            found.Sort();
+            float width = 0, high = 0, top = float.MaxValue, bottom = float.MinValue, x = 0;
+            foreach (int i in found)
+            {
+                measure.Clear().Append(hidden[i].Name);
+                var one = MyScreenSpaceText.MeasurePixels(Font, measure, text);
+                width = Math.Max(width, one.X);
+                high = Math.Max(high, one.Y);
+                top = Math.Min(top, hiddenAt[i].Y);
+                bottom = Math.Max(bottom, hiddenAt[i].Y);
+                x += hiddenAt[i].X / found.Count;
+            }
+            var panel = new Vector2(width + text * 16, high * found.Count + text * 8);
+            // Under the icons, or above them near the map's lower edge; never outside the map.
+            float y = bottom + icon * 0.6f;
+            if (y + panel.Y > corner.Y + size.Y)
+                y = top - icon * 0.6f - panel.Y;
+            var at = new Vector2(MathHelper.Clamp(x - panel.X * 0.5f, corner.X, corner.X + size.X - panel.X), y);
+            Box(at, panel, Navy * alpha);
+            for (int k = 0; k < found.Count; k++)
+                Text(hidden[found[k]].Name, at + new Vector2(panel.X * 0.5f, text * 4 + high * k), text, NameColor(hidden[found[k]].Side) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
+        }
+
+        // Two rows, each entry as wide as its words. Above: what the icons are. Below: whose colour is whose.
+        private void Legend(Vector2 corner, Vector2 size, float icon, float text, float alpha)
         {
             var left = MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER;
             var white = Color.White * alpha;
-            float column = size.X / 7f;
-            var kinds = new[] { "Port", "Airfield", "Depot", "Installation", "NavalCore", "StaticCore" };
-            var names = new[] { "Port", "Airfield", "Vehicle depot", "Installation near you", "Faction naval core", "Faction static core" };
+            var kinds = new[] { "Port", "Airfield", "Depot", "Installation", "AirCore", "NavalCore", "StaticCore", "GroundCore" };
+            var names = new[] { "Port", "Airfield", "Vehicle depot", "Installation near you", "Air core", "Naval core", "Static core", "Ground core" };
             var at = corner + new Vector2(icon, size.Y * 0.28f);
             // Without the Encounters mod only the cores and the player can be on the map.
             for (int i = Encounters.Linked ? 0 : 4; i < kinds.Length; i++)
             {
-                Sprite(Icon(kinds[i]), at, new Vector2(icon), i >= 4 ? WarMap.SideColor("Own") * alpha : white, 0);
-                Text(names[i], at + new Vector2(icon, 0), text, white, left);
-                at.X += column;
+                Sprite(Icon(kinds[i]), at, new Vector2(icon), white, 0);
+                Text(names[i], at + new Vector2(icon * 0.7f, 0), text, white, left);
+                at.X += icon * 2.1f + Width(names[i], text);
             }
             Sprite(PlayerTexture, at, new Vector2(icon * 0.7f, icon), Crimson * alpha, 0);
-            Text("You", at + new Vector2(icon, 0), text, white, left);
+            Text("You", at + new Vector2(icon * 0.7f, 0), text, white, left);
 
             at = corner + new Vector2(icon, size.Y * 0.74f);
             foreach (var side in Encounters.Linked ? new[] { "Gray", "Green", "" } : new string[0])
-            {
-                Text(side == "" ? "Neutral" : side == "Gray" ? "Italy" : "France", at, text, WarMap.SideColor(side) * alpha, left);
-                at.X += column;
-            }
+                Key(ref at, side == "" ? "Neutral" : side == "Gray" ? "Italy" : "France", WarMap.SideColor(side) * alpha, icon, text);
             if (WarMap.Spain.Count > 0 && WarMap.TerritoriesOn)
-            {
-                Text("Spain (neutral)", at, text, WarMap.SpainTerritory * alpha, left);
-                at.X += column;
-            }
+                Key(ref at, "Spain (neutral)", WarMap.SpainTerritory * alpha, icon, text);
+            Key(ref at, "Your faction", WarMap.ScreenColor("Own") * alpha, icon, text);
+            Key(ref at, "Buddy Up allies", WarMap.ScreenColor("Friend") * alpha, icon, text);
+            Sprite(PlayerTexture, at, new Vector2(icon * 0.7f, icon) * 0.6f, WarMap.ScreenColor("Friend") * alpha, 0);
+            at.X += icon * 0.6f;
+            Key(ref at, "Friendly player", white, icon, text);
             CloseHint("Wheel zooms, drag pans. " + WarMap.KeyName() + " or Esc closes the map", corner, size, icon, text, alpha);
+        }
+
+        private void Key(ref Vector2 at, string words, Color color, float icon, float text)
+        {
+            Text(words, at, text, color, MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
+            at.X += Width(words, text) + icon * 1.4f;
+        }
+
+        private float Width(string words, float text)
+        {
+            measure.Clear().Append(words);
+            return MyScreenSpaceText.MeasurePixels(Font, measure, text).X;
         }
 
         private static void CloseHint(string hint, Vector2 corner, Vector2 size, float icon, float text, float alpha)

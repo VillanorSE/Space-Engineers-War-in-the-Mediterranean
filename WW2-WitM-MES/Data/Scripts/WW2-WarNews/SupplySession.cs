@@ -20,6 +20,7 @@ using WW2WitM.WarNewsSystem;
 //   /witm supply set <site> <n>        set a site's Home stock
 //   /witm supply onward <site> <n>     set a port's Onward stock
 //   /witm supply hour                  run one hourly tick now
+//   /witm supply parts [restock]       the component stores (PartStores.cs)
 namespace WW2WitM.Supply
 {
     // Entry points for later war-layer phases (reserves, battles). Server only; return defaults elsewhere.
@@ -109,6 +110,7 @@ namespace WW2WitM.Supply
             if (!isServer)
                 return;
             LoadState();
+            LoadPartStores();
             Migrate();
             PublishDepots();
             EnsureSites();
@@ -132,6 +134,7 @@ namespace WW2WitM.Supply
                 if (started) SupplyHooks.Unregister(Mes());
                 SupplySites.Clear();
                 SupplyConvoys.Clear();
+                PartStores.Unload();
                 GroundDisable.Unload();
             }
             catch (Exception e)
@@ -143,7 +146,17 @@ namespace WW2WitM.Supply
 
         public override void SaveData()
         {
-            if (isServer) SaveState();
+            if (!isServer)
+                return;
+            SaveState();
+            try
+            {
+                PartStores.Save();
+            }
+            catch (Exception e)
+            {
+                Log("save component stores: " + e);
+            }
         }
 
         public override void UpdateAfterSimulation()
@@ -161,6 +174,9 @@ namespace WW2WitM.Supply
                 }
                 if (stockPasses.Count > 0)
                     ApplyStockPasses();
+                PartStores.AfterMesRefill();
+                if (tick % 60 == 0)
+                    PartStores.Update();
 
                 if (!started)
                 {
@@ -399,6 +415,18 @@ namespace WW2WitM.Supply
             s.Stock = Math.Max(0, Math.Min(SupplySites.Cap(s.Site), stock));
         }
 
+        private static void LoadPartStores()
+        {
+            try
+            {
+                PartStores.Load();
+            }
+            catch (Exception e)
+            {
+                Log("load component stores: " + e);
+            }
+        }
+
         private static void SetOnward(SiteStock s, int stock)
         {
             s.Onward = Math.Max(0, Math.Min(SupplySites.PortOnwardCap, stock));
@@ -584,6 +612,7 @@ namespace WW2WitM.Supply
         // (ActionSystem.cs: watcher, then ApplyStoreProfiles). Store items read these counters as a price percentage (StoreItems.cs GetPrice).
         public void StoreAction(IMyRemoteControl rc, string actionId)
         {
+            PartStores.BeforeMesRefill(rc.CubeGrid);
             var s = Get(SupplySites.SiteOf(rc.CubeGrid));
             int band = s != null ? s.Band : SupplySites.Normal;
             int offer = band == SupplySites.Low ? 130 : band == SupplySites.Full ? 85 : 100;
@@ -619,7 +648,7 @@ namespace WW2WitM.Supply
                         storeItems.Clear();
                         store.GetStoreItems(storeItems);
                         foreach (var item in storeItems)
-                            if (item.StoreItemType == StoreItemTypes.Offer && item.Amount > 0)
+                            if (item.StoreItemType == StoreItemTypes.Offer && item.Amount > 0 && !PartStores.IsPart(item))
                                 item.Amount = Math.Max(1, (int)(item.Amount * pass.Multiplier));
                         storeItems.Clear();
                     }
@@ -657,6 +686,16 @@ namespace WW2WitM.Supply
                 screen = true;
                 return "Ran one hourly tick.\n\n" + s.Table();
             }
+            if (sub == "parts")
+            {
+                screen = true;
+                if (words.Length > 3 && words[3].ToLowerInvariant() == "restock")
+                {
+                    PartStores.RestockAll();
+                    return "Every component store restocks now, one a second.";
+                }
+                return PartStores.Describe();
+            }
             if (sub == "set")
                 return s.SetCommand(words, false);
             if (sub == "onward")
@@ -670,7 +709,9 @@ namespace WW2WitM.Supply
             return "/witm supply\n  Lists every port, airfield and open depot: Home (and Onward) stock, band, owner, and the convoy routes.\n\n"
                 + "/witm supply set <site> <amount>\n  Sets the Home stock. <site>: a name (La Spezia, Bizerte) or Port-Tripoli / Airfield-Tripoli / Depot-Benghazi.\n\n"
                 + "/witm supply onward <site> <amount>\n  Sets a port's Onward stock (what ships and trucks load).\n\n"
-                + "/witm supply hour\n  Runs one hourly tick now (upkeep and HQ production).";
+                + "/witm supply hour\n  Runs one hourly tick now (upkeep and HQ production).\n\n"
+                + "/witm supply parts\n  Lists the stores that sell Industrial, Military and Advanced Military Components, their stock and next restock.\n\n"
+                + "/witm supply parts restock\n  Restocks them all now.";
         }
 
         private string SetCommand(string[] words, bool onward)

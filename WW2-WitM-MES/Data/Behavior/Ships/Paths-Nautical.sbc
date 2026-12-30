@@ -11,7 +11,10 @@
 	     these Behaviors is committed to this route only.
 
 	     Bi-directional = two separate Behaviors, one per direction (the waypoint list simply
-	     reversed) - CustomWaypoints has no native "loop back" once the queue is emptied. -->
+	     reversed) - CustomWaypoints has no native "loop back" once the queue is emptied.
+
+	     Keep right: the return routes (from Tripoli, Civitavecchia, Oran, Alexandria) run about 600 m to starboard of
+	     the outbound ones, so ships do not meet head-on. ShipSpawnGuard.cs repeats each first waypoint. -->
 
 	<!-- La Spezia -> Tripoli -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -23,6 +26,7 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:CargoShip]
+			[RemoteControlCode:WitM-Ship]
 			[UsePlayerDistanceTimer:false]
 			[TriggerGroups:WW2-Points-Group-Gray-UtilityNaval]
 			[TriggerGroups:WW2-TriggerGroup-Sinking]
@@ -64,6 +68,7 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:CargoShip]
+			[RemoteControlCode:WitM-Ship]
 			[UsePlayerDistanceTimer:false]
 			[TriggerGroups:WW2-Points-Group-Gray-UtilityNaval]
 			[TriggerGroups:WW2-TriggerGroup-Sinking]
@@ -75,7 +80,7 @@
 
 			[WeaponSystem:WW2-Weapons-CargoShip]
 
-			[CustomWaypoints:401 15384 25866,7848 444 29055,6827 -13979 25767,11256 -21407 17913,12915 -23289 14025,7256 -27057 11005]
+			[CustomWaypoints:-135 15152 26005,7279 327 29204,6249 -14126 25833,10739 -21708 17869,12390 -23414 14287,7256 -27057 11005]
 
 			[Triggers:WW2-Trigger-UnStatic]
 			[Triggers:WW2-Trigger-CargoDamage]
@@ -107,6 +112,7 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:CargoShip]
+			[RemoteControlCode:WitM-Ship]
 			[UsePlayerDistanceTimer:false]
 			[TriggerGroups:WW2-Points-Group-Gray-UtilityNaval]
 			[TriggerGroups:WW2-TriggerGroup-Sinking]
@@ -148,6 +154,7 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:CargoShip]
+			[RemoteControlCode:WitM-Ship]
 			[UsePlayerDistanceTimer:false]
 			[TriggerGroups:WW2-Points-Group-Gray-UtilityNaval]
 			[TriggerGroups:WW2-TriggerGroup-Sinking]
@@ -159,7 +166,7 @@
 
 			[WeaponSystem:WW2-Weapons-CargoShip]
 
-			[CustomWaypoints:11256 -21407 17913,12915 -23289 14025,7256 -27057 11005]
+			[CustomWaypoints:11024 -21677 17731,12390 -23414 14287,7256 -27057 11005]
 
 			[Triggers:WW2-Trigger-UnStatic]
 			[Triggers:WW2-Trigger-CargoDamage]
@@ -190,6 +197,7 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:CargoShip]
+			[RemoteControlCode:WitM-Ship]
 			[UsePlayerDistanceTimer:false]
 			[TriggerGroups:WW2-Points-Group-Green-UtilityNaval]
 			[TriggerGroups:WW2-TriggerGroup-Sinking]
@@ -201,7 +209,7 @@
 
 			[WeaponSystem:WW2-Weapons-CargoShip]
 
-			[CustomWaypoints:22118 7537 -18976,26426 3729 -13925,29784 -4261 890,21586 -5135 20337,20252 -19317 11074,16833 -23953 6995]
+			[CustomWaypoints:22118 7537 -18976,26426 3729 -13925,29855 -3690 1059,21288 -4794 20731,19856 -19483 11493,16833 -23953 6995]
 
 			[Triggers:WW2-Trigger-UnStatic]
 			[Triggers:WW2-Trigger-CargoDamage]
@@ -231,6 +239,7 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:CargoShip]
+			[RemoteControlCode:WitM-Ship]
 			[UsePlayerDistanceTimer:false]
 			[TriggerGroups:WW2-Points-Group-Green-UtilityNaval]
 			[TriggerGroups:WW2-TriggerGroup-Sinking]
@@ -273,6 +282,7 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:CargoShip]
+			[RemoteControlCode:WitM-Ship]
 			[UsePlayerDistanceTimer:false]
 			[TriggerGroups:WW2-Points-Group-Green-UtilityNaval]
 			[TriggerGroups:WW2-TriggerGroup-Sinking]
@@ -314,6 +324,7 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:CargoShip]
+			[RemoteControlCode:WitM-Ship]
 			[UsePlayerDistanceTimer:false]
 			[TriggerGroups:WW2-Points-Group-Green-UtilityNaval]
 			[TriggerGroups:WW2-TriggerGroup-Sinking]
@@ -325,7 +336,7 @@
 
 			[WeaponSystem:WW2-Weapons-CargoShip]
 
-			[CustomWaypoints:-20738 20338 -7894,-23968 18019 2615,-14953 19437 17454,1365 14345 26426,5994 -336 29495,21586 -5135 20337,20252 -19317 11074,16833 -23953 6995]
+			[CustomWaypoints:-20977 19939 -8272,-24322 17535 2630,-15251 18978 17699,905 14013 26623,5573 -757 29570,21257 -5581 20565,19856 -19483 11493,16833 -23953 6995]
 
 			[Triggers:WW2-Trigger-UnStatic]
 			[Triggers:WW2-Trigger-CargoDamage]

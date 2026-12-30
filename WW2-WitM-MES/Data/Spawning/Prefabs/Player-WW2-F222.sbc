@@ -3,6 +3,9 @@
   <Prefabs>
     <Prefab xsi:type="MyObjectBuilder_PrefabDefinition">
       <Id Type="MyObjectBuilder_PrefabDefinition" Subtype="Player-WW2-F222" />
+      <DisplayName>Air Utility - F.222</DisplayName>
+      <Icon>Textures\GUI\Icons\StoreVehicles\F222.png</Icon>
+      <TooltipImage>Textures\GUI\Icons\StoreVehicles\F222.png</TooltipImage>
       <CubeGrids>
         <CubeGrid>
           <SubtypeName />
@@ -11101,8 +11104,8 @@ These notes also appear at the top of each section in the block's Custom Data.
 */
 
 
-const string VERSION = "2.0";
-const string DATE = "2026/12/22";
+const string VERSION = "2.1";
+const string DATE = "2026/12/29";
 
 const string INI_SECTION_SWCS = "Plane Wheels";
 const string INI_KEY_IGNORE_TAG = "Wheel ignore name tag";
@@ -11119,25 +11122,45 @@ bool canReadHandbrake = false;
 bool handbrakeOverride = false;
 bool isSetup = false;
 IMyShipController lastControlledSeat = null;
-RuntimeTracker runtimeTracker;
-Scheduler scheduler;
-ScheduledAction setupAction;
-StringBuilder echoBuilder = new StringBuilder();
-StringBuilder finalEchoBuilder = new StringBuilder();
 string echoText = ""; // WitM: echoed on every run so the info panel doesn't flicker between refreshes
 
-List&lt;IMyMotorSuspension&gt; subgridWheels = new List&lt;IMyMotorSuspension&gt;();
+// 2.1: one run every 10 ticks. What moves is read on every run; what only a player or a rebuild changes is looked at
+// again once a second, and the block lists every 10 seconds. While the gear moves, the wheels are looked at every run.
+const int LOOK_RUNS = 6, SCAN_RUNS = 60, TITLE_RUNS = 60, TEXT_RUNS = 30;
+int lookIn = 0, scanIn = SCAN_RUNS, titleIn = 1, textIn = 0;
+
+// A wheel on a subgrid, and what is kept about it between looks.
+class SubWheel
+{
+    public IMyMotorSuspension Block;
+    public int Steer, Drive;   // which way it turns and rolls, seen from the seat
+    public float Power;        // 0 to 1
+    public bool Brake;
+    public float LastDrive, LastSteer;
+}
+
+readonly List&lt;SubWheel&gt; subgridWheels = new List&lt;SubWheel&gt;();
+readonly Dictionary&lt;long, SubWheel&gt; subWheelCache = new Dictionary&lt;long, SubWheel&gt;();
+readonly List&lt;IMyMotorSuspension&gt; foundWheels = new List&lt;IMyMotorSuspension&gt;();
+IMyShipController lookedFrom = null;    // the seat the wheels were last looked at from
+IMyShipController mainCockpit = null;   // as of the last look
+string seatName = "", lastCustomData = null;
+bool driven = false, braking = false;
+double averageMs = 0, peakMs = 0;       // per game tick; the peak fades (half in about 20 seconds)
 List&lt;IMyMotorSuspension&gt; ignoredWheels = new List&lt;IMyMotorSuspension&gt;();
 List&lt;IMyMotorSuspension&gt; wheels = new List&lt;IMyMotorSuspension&gt;();
 List&lt;IMyShipController&gt; shipControllers = new List&lt;IMyShipController&gt;();
 StringBuilder setupBuilder = new StringBuilder();
 WitmTitleCard titleScreen;
+readonly StringBuilder echoBuilder = new StringBuilder();
 readonly MyIni _ini = new MyIni();
 
 void ParseIni()
 {
-    _ini.Clear();
     string customData = Me.CustomData;
+    if (customData == lastCustomData)
+        return;
+    _ini.Clear();
     if (_ini.TryParse(customData))
     {
         // Read
@@ -11181,25 +11204,35 @@ void ParseIni()
     string output = _ini.ToString();
     if (!string.Equals(output, customData))
         Me.CustomData = output;
+    lastCustomData = Me.CustomData;
 }
 
 Program()
 {
     Runtime.UpdateFrequency = UpdateFrequency.Update10;
     titleScreen = new WitmTitleCard(VERSION, this);
-    runtimeTracker = new RuntimeTracker(this);
-    scheduler = new Scheduler(this);
-    setupAction = new ScheduledAction(GetBlocks, 0.1);
 
-    scheduler.AddScheduledAction(setupAction);
-    scheduler.AddScheduledAction(ControlSubgridWheels, 10);
-    scheduler.AddScheduledAction(DrawTitleScreen, 0.2);
-    scheduler.AddScheduledAction(PrintEcho, 1);
-    scheduler.AddScheduledAction(UpdateGear, GearUpdateHz);
+    // The game turns each part of a script into machine code the first time it runs, a few ms at a time: at the first
+    // gear command that is a run a server's script limiter counts against the block. So the gear's parts run once
+    // here, while the lists are still empty.
+    string stored = Storage;
+    TuckWheels();
+    RestoreList(wheels);
+    UpdateGear();
+    var nothing = new GearMotor();
+    LockGearMotor(nothing);
+    ApproachRpm(nothing, Remaining(nothing, 0));
+    BuildText();
+    Storage = stored;
+    gearElapsed = 0;
+    gearStatus = "not set up";
+    echoText = "";
 
     LoadGearState();
     GetBlocks();
     ClearLeftoverGyroOverride();
+    if (drawTitleScreen)
+        titleScreen.Draw();
 
     // A pasted or projected plane comes in with its hinges and rotors at odd angles (half deployed), so on
     // start the gear is driven to the state the script last knew (down for a plane saved on the ground) and locked.
@@ -11212,49 +11245,37 @@ void Save()
     SaveGearState();
 }
 
-void DrawTitleScreen()
+void BuildText()
 {
-    if (drawTitleScreen)
+    var b = echoBuilder;
+    b.Clear();
+    b.Append("Villanor's Plane Control Script\n(Version ").Append(VERSION).Append(" - ").Append(DATE).Append(")\n\n");
+    if (isSetup)
     {
-        titleScreen.Draw();
+        b.Append(driven ? "&gt; Wheels are being controlled\n" : "&gt; No driver detected\n");
+        if (subgridWheels.Count == 0)
+            b.Append("&gt; No subgrid wheels found\n");
+        else
+        {
+            b.Append(canReadHandbrake
+                ? "&gt; Found wheels on main grid.\n    To enable handbrake, use the [P] key\n"
+                : "&gt; No wheels on main grid.\n    To enable handbrake, use the\n    arguments:\n      brake_toggle\n      brake_on\n      brake_off\n");
+            b.Append("&gt; Brakes enabled: ").Append(braking).Append("\n&gt; Reference controller: ").Append(seatName).Append('\n');
+        }
     }
+    b.Append("&gt; Landing gear: ").Append(gearStatus).Append("\n&gt; Flight assist: WW2-WitM Framework mod (chat /assist)\n\n");
+    b.Append("Last setup results (every 10 seconds):\n").Append(setupBuilder).Append(isSetup ? "&gt; Setup Successful!\n\n" : "&gt; Setup Failed!\n\n");
+    b.Append("Runtime per tick: avg ").Append(averageMs.ToString("0.0000")).Append(" ms, recent peak ").Append(peakMs.ToString("0.000")).Append(" ms\n");
+    echoText = b.ToString();
 }
 
-/*
- * Hiding default echo implementation so that we can display precisely when we want.
- */
-new void Echo(string text)
-{
-    echoBuilder.AppendLine(text);
-}
-
-void PrintEcho()
-{
-    finalEchoBuilder.Clear();
-    finalEchoBuilder.AppendLine($"Villanor's Plane Control Script\n(Version {VERSION} - {DATE})\n");
-
-    finalEchoBuilder.Append(echoBuilder);
-    finalEchoBuilder.AppendLine($"&gt; Landing gear: {gearStatus}");
-    finalEchoBuilder.AppendLine("&gt; Flight assist: WW2-WitM Framework mod (chat /assist)");
-
-    finalEchoBuilder.AppendLine($"\nNext refresh in {Math.Ceiling(Math.Max(setupAction.RunInterval - setupAction.TimeSinceLastRun, 0))} seconds\n");
-    finalEchoBuilder.AppendLine($"Last setup results:\n{setupBuilder}{(isSetup ? "&gt; Setup Successful!" : "&gt; Setup Failed!")}\n");
-    finalEchoBuilder.AppendLine(runtimeTracker.Write());
-
-    echoText = finalEchoBuilder.ToString();
-}
-
-void ClearEcho()
-{
-    echoBuilder.Clear();
-}
+static readonly double AverageKeep = Math.Pow(0.995, 10), PeakFade = Math.Pow(0.9995, 10);
+int warmUp = 3;
 
 void Main(string arg, UpdateType updateSource)
 {
     try
     {
-        runtimeTracker.AddRuntime();
-
         if (!string.IsNullOrWhiteSpace(arg))
         {
             switch (arg.ToLowerInvariant())
@@ -11281,13 +11302,46 @@ void Main(string arg, UpdateType updateSource)
                 case "gear_set_down":
                     RecordGearDown();
                     break;
-                    break;
             }
         }
     
-        scheduler.Update();
-        base.Echo(echoText);
-        runtimeTracker.AddInstructions();
+        if ((updateSource &amp; UpdateType.Update10) == 0)
+        {
+            textIn = 0;
+            Echo(echoText);
+            return;
+        }
+
+        // LastRunTimeMs is the previous run. The first runs (compile, first scan) don't count.
+        double ms = Runtime.LastRunTimeMs;
+        if (warmUp &gt; 0)
+            warmUp--;
+        else
+        {
+            averageMs = averageMs * AverageKeep + ms * 0.1 * (1 - AverageKeep);
+            peakMs = Math.Max(ms, peakMs * PeakFade);
+        }
+
+        if (--scanIn &lt;= 0)
+        {
+            scanIn = SCAN_RUNS;
+            GetBlocks();
+        }
+        ControlSubgridWheels();
+        if (gearMoving)
+            UpdateGear();
+        if (--titleIn &lt;= 0)
+        {
+            titleIn = TITLE_RUNS;
+            if (drawTitleScreen)
+                titleScreen.Draw();
+        }
+        else if (--textIn &lt;= 0)
+        {
+            textIn = TEXT_RUNS;
+            BuildText();
+        }
+        Echo(echoText);
     }
     catch (Exception e)
     {
@@ -11300,174 +11354,149 @@ void ControlSubgridWheels()
     if (!isSetup)
         return;
 
-    ClearEcho();
-
-    var referenceController = GetControlledShipController(shipControllers);
-    if (referenceController == null)
+    bool look = --lookIn &lt;= 0;
+    if (look)
     {
-        Echo("&gt; No driver detected");
-
-        if (lastControlledSeat != null)
-            referenceController = lastControlledSeat;
-        else
-            referenceController = shipControllers[0];
+        lookIn = LOOK_RUNS;
+        mainCockpit = null;
+        foreach (var c in shipControllers)
+            if (c.IsMainCockpit) { mainCockpit = c; break; }
     }
+
+    // Main controller takes priority, else the first seat somebody flies from, else the last one used.
+    var reference = mainCockpit;
+    if (reference == null)
+        foreach (var c in shipControllers)
+            if (c.IsUnderControl &amp;&amp; c.ControlWheels &amp;&amp; c.CanControlShip) { reference = c; break; }
+    bool wasDriven = driven, wasBraking = braking;
+    driven = reference != null;
+    if (driven)
+        lastControlledSeat = reference;
     else
-    {
-        Echo("&gt; Wheels are being controlled");
-        lastControlledSeat = referenceController;
-    }
+        reference = lastControlledSeat ?? shipControllers[0];
 
-    var avgWheelPosition = GetSubgridWheels(referenceController);
-    canReadHandbrake = ignoredWheels.Count + wheels.Count - subgridWheels.Count &gt; 0;
-    SynchronizeHandBrakes(referenceController);
+    if (look || gearMoving || reference != lookedFrom)
+        LookAtWheels(reference, look || reference != lookedFrom);
 
-    if (subgridWheels.Count == 0)
-    {
-        Echo("&gt; No subgrid wheels found\n&gt; Pausing execution...");
-        return;
-    }
+    // Seats on one grid share its handbrake: only the others have to be told.
+    bool handbrake = canReadHandbrake ? reference.HandBrake : handbrakeOverride;
+    foreach (var c in shipControllers)
+        if ((!canReadHandbrake || c.CubeGrid != reference.CubeGrid) &amp;&amp; c.HandBrake != handbrake)
+            c.HandBrake = handbrake;
 
-    var wasdInput = referenceController.MoveIndicator;
-    bool brakes = wasdInput.Y &gt; 0 || (canReadHandbrake ? referenceController.HandBrake : handbrakeOverride);
-    var velocity = Vector3D.TransformNormal(referenceController.GetShipVelocities().LinearVelocity, MatrixD.Transpose(referenceController.WorldMatrix)) * brakingConstant;
+    if (subgridWheels.Count &gt; 0)
+    {
+        var move = reference.MoveIndicator;
+        braking = move.Y &gt; 0 || handbrake;
+        // Speed along the seat's Backward: rolling wheels are driven against it.
+        float brakeDrive = braking
+            ? (float)(Vector3D.Dot(reference.GetShipVelocities().LinearVelocity, reference.WorldMatrix.Backward) * brakingConstant)
+            : 0f;
 
-    if (!canReadHandbrake)
-    {
-        Echo($"&gt; No wheels on main grid.\n    To enable handbrake, use the\n    arguments:\n      brake_toggle\n      brake_on\n      brake_off");
-    }
-    else
-    {
-        Echo($"&gt; Found wheels on main grid.\n    To enable handbrake, use the [P] key");
-    }
-    Echo($"&gt; Brakes enabled: {brakes}");
-    Echo($"&gt; Reference controller: {referenceController.CustomName}");
-
-    foreach (var wheel in subgridWheels)
-    {
-        if (!GridTerminalSystem.CanAccess(wheel)) { continue; }
-        var steerMult = Math.Sign(Math.Round(Vector3D.Dot(wheel.WorldMatrix.Forward, referenceController.WorldMatrix.Up), 2)) * Math.Sign(Vector3D.Dot(wheel.GetPosition() - avgWheelPosition, referenceController.WorldMatrix.Forward));
-        var propulsionMult = -Math.Sign(Math.Round(Vector3D.Dot(wheel.WorldMatrix.Up, referenceController.WorldMatrix.Right), 2));
-        var steerValue = steerMult * wasdInput.X;
-        var power = wheel.Power * 0.01f;
-        var propulsionValue = 0f;
-        if (brakes &amp;&amp; wheel.Brake)
+        foreach (var w in subgridWheels)
         {
-            propulsionValue = propulsionMult * (float)velocity.Z;  
+            float drive = w.Drive * (braking &amp;&amp; w.Brake ? brakeDrive : w.Power * -move.Z);
+            float steer = w.Steer * move.X;
+            // Written when it changes (a standing plane trembles: under 0.002 is not a change). A wheel that is
+            // steered gets it every run, or the game stops easing its angle with the speed.
+            float change = drive - w.LastDrive;
+            if (!(change &gt; -0.002f &amp;&amp; change &lt; 0.002f &amp;&amp; (drive != 0 || w.LastDrive == 0)))
+                w.Block.PropulsionOverride = w.LastDrive = drive;
+            if (steer != 0 || w.LastSteer != 0)
+                w.Block.SteeringOverride = w.LastSteer = steer;
         }
-        else
-        {
-            //steer + is right if up == up
-            //steer + is left if up == down
-            propulsionValue = propulsionMult * power * -wasdInput.Z;
-        }
-        wheel.PropulsionOverride = propulsionValue;
-        wheel.SteeringOverride = steerValue;
     }
+    if (driven != wasDriven || braking != wasBraking)
+        textIn = 0;
 }
 
-void SynchronizeHandBrakes(IMyShipController controller)
+// Finds the wheels that are not on the seat's grid and which way each turns and rolls seen from the seat; with settings,
+// also reads what a player can change on them and takes over an override something else has set.
+void LookAtWheels(IMyShipController reference, bool settings)
 {
-    bool handbrake = canReadHandbrake ? controller.HandBrake : handbrakeOverride;
-    foreach (var block in shipControllers)
-    {
-        if (block.HandBrake != handbrake)
-            block.HandBrake = handbrake;
-    }
-}
+    lookedFrom = reference;
+    var sum = Vector3D.Zero;
+    foreach (var block in ignoredWheels)
+        sum += block.GetPosition();
 
-IMyShipController GetControlledShipController(List&lt;IMyShipController&gt; controllers)
-{
-    IMyShipController firstControlled = null;
-    foreach (IMyShipController thisController in controllers)
-    {
-        // Main controller takes priority
-        if (thisController.IsMainCockpit)
-        {
-            return thisController;
-        }
-        
-        if (firstControlled == null &amp;&amp; thisController.ControlWheels &amp;&amp; thisController.IsUnderControl &amp;&amp; thisController.CanControlShip)
-        {
-            firstControlled = thisController;
-        }
-    }
-
-    return firstControlled;
-}
-
-Vector3D GetSubgridWheels(IMyTerminalBlock reference)
-{
-    var summedWheelPosition = Vector3D.Zero;
     subgridWheels.Clear();
-    
-    foreach (IMyMotorSuspension block in ignoredWheels)
-    {
-        summedWheelPosition += block.GetPosition();
-    }
-    
-    foreach (IMyMotorSuspension block in wheels)
+    foreach (var block in wheels)
     {
         if (!GridTerminalSystem.CanAccess(block))
+            continue;
+        sum += block.GetPosition();
+
+        if (reference.CubeGrid == block.CubeGrid)
         {
+            if (settings)
+            {
+                block.PropulsionOverride = 0f;
+                block.SteeringOverride = 0f;
+            }
             continue;
         }
-        
-        summedWheelPosition += block.GetPosition();
-
-        if (reference.CubeGrid != block.CubeGrid)
+        SubWheel w;
+        if (!subWheelCache.TryGetValue(block.EntityId, out w))
         {
-            subgridWheels.Add(block);
+            w = new SubWheel();
+            subWheelCache[block.EntityId] = w;
+            settings = true;
         }
-        else
-        {
-            block.PropulsionOverride = 0f;
-            block.SteeringOverride = 0f;
-        }
+        w.Block = block;
+        subgridWheels.Add(w);
+    }
+    if (settings)
+    {
+        canReadHandbrake = ignoredWheels.Count + wheels.Count - subgridWheels.Count &gt; 0;
+        seatName = reference.CustomName;
     }
 
-    return summedWheelPosition / (wheels.Count + ignoredWheels.Count);
+    var center = sum / (wheels.Count + ignoredWheels.Count);
+    var seat = reference.WorldMatrix;
+    foreach (var w in subgridWheels)
+    {
+        var m = w.Block.WorldMatrix;
+        //steer + is right if up == up
+        //steer + is left if up == down
+        w.Steer = Math.Sign(Math.Round(Vector3D.Dot(m.Forward, seat.Up), 2)) * Math.Sign(Vector3D.Dot(m.Translation - center, seat.Forward));
+        w.Drive = -Math.Sign(Math.Round(Vector3D.Dot(m.Up, seat.Right), 2));
+        if (settings)
+        {
+            w.Power = w.Block.Power * 0.01f;
+            w.Brake = w.Block.Brake;
+            w.LastDrive = w.Block.PropulsionOverride;
+            w.LastSteer = w.Block.SteeringOverride;
+        }
+    }
 }
 
-bool BlockCollect(IMyTerminalBlock block)
+bool OnThisPlane(IMyTerminalBlock block)
 {
-    if (!detectBlocksOverConnectors &amp;&amp; !Me.IsSameConstructAs(block))
-    {
-        return false;
-    }
-
-    if (block is IMyMotorSuspension)
-    {
-        var wheel = (IMyMotorSuspension)block;
-        if (StringExtensions.Contains(block.CustomName, wheelIgnoreNameTag))
-        {
-            ignoredWheels.Add(wheel);
-        }
-        else
-        {
-            wheels.Add(wheel);
-        }
-    }
-    else if (block is IMyShipController)
-    {
-        shipControllers.Add((IMyShipController)block);
-    }
-
-    return false;
+    return detectBlocksOverConnectors || Me.IsSameConstructAs(block);
 }
+
+Func&lt;IMyTerminalBlock, bool&gt; sameplane;
 
 void GetBlocks()
 {
     wheels.Clear();
     ignoredWheels.Clear();
-    shipControllers.Clear();
+    lookIn = 0;   // look at the wheels again with the new lists
+    lookedFrom = null;
 
     setupBuilder.Clear();
     
     ParseIni();
 
-    GridTerminalSystem.GetBlocksOfType&lt;IMyTerminalBlock&gt;(null, BlockCollect);
+    if (sameplane == null)
+        sameplane = OnThisPlane;
+    GridTerminalSystem.GetBlocksOfType(foundWheels, sameplane);
+    GridTerminalSystem.GetBlocksOfType(shipControllers, sameplane);
+    foreach (var wheel in foundWheels)
+        (wheel.CustomName.IndexOf(wheelIgnoreNameTag, StringComparison.OrdinalIgnoreCase) &gt;= 0 ? ignoredWheels : wheels).Add(wheel);
     GetGearBlocks();
+    if (lastControlledSeat != null &amp;&amp; lastControlledSeat.Closed)
+        lastControlledSeat = null;
 
     if (shipControllers.Count == 0)
     {
@@ -11495,7 +11524,7 @@ const string INI_KEY_GEAR_AIRSHOCK = "Turn off suspension AirShock";
 const string INI_KEY_GEAR_TUCK = "Pull subgrid wheels in when stowed";
 
 const string STORAGE_SECTION_GEAR = "Gear";
-const double GearUpdateHz = 6;
+const double GearUpdateHz = 6;   // one run every 10 ticks
 const double GearDoneToleranceRad = 0.0175; // about 1 degree from the target limit counts as arrived
 const double GearTimeoutSeconds = 20.0;
 // The game takes any overshoot past a limit (up to 5 degrees) into the motor's zero, so a gear that hits
@@ -11697,7 +11726,7 @@ void MoveGear(bool down)
         gm.Block.RotorLock = false;
         gm.Boost = 1f;
         gm.MoveTime = 0;
-        gm.AskedRpm = ApproachRpm(gm, Remaining(gm));
+        gm.AskedRpm = ApproachRpm(gm, Remaining(gm, gm.Block.Angle));
         gm.Block.TargetVelocityRPM = gm.TargetSide * gm.AskedRpm;
         gm.LastAngle = gm.Block.Angle;
         gm.CheckAngle = gm.Block.Angle;
@@ -11707,15 +11736,17 @@ void MoveGear(bool down)
     gearElapsed = 0;
     gearMoving = true;
     gearStatus = down ? "deploying" : "stowing";
+    textIn = 0;
     SaveGearState();
 }
 
 // Radians still to go to the target limit; &gt; 0 short of it, &lt; 0 past it.
-static double Remaining(GearMotor gm)
+static double Remaining(GearMotor gm, double angle)
 {
-    var block = gm.Block;
-    double limit = gm.TargetSide &gt; 0 ? block.UpperLimitRad : block.LowerLimitRad;
-    return Wrap(limit - block.Angle) * gm.TargetSide;
+    if (gm.Block == null)
+        return 0;
+    double limit = gm.TargetSide &gt; 0 ? gm.Block.UpperLimitRad : gm.Block.LowerLimitRad;
+    return Wrap(limit - angle) * gm.TargetSide;
 }
 
 static float ApproachRpm(GearMotor gm, double remainingRad)
@@ -11727,6 +11758,8 @@ static float ApproachRpm(GearMotor gm, double remainingRad)
 void LockGearMotor(GearMotor gm)
 {
     var block = gm.Block;
+    if (block == null)
+        return;
     block.TargetVelocityRPM = 0f;
     block.RotorLock = true;
     RestoreBrake(block);
@@ -11745,8 +11778,6 @@ void RestoreBrake(IMyMotorStator block)
 
 void UpdateGear()
 {
-    if (!gearMoving)
-        return;
     double dt = 1.0 / GearUpdateHz;
     gearElapsed += dt;
 
@@ -11757,7 +11788,7 @@ void UpdateGear()
         var block = gm.Block;
         if (block.Closed || !block.IsAttached) { gm.Done = true; done++; continue; }
 
-        double remaining = Remaining(gm);
+        double angle = block.Angle, remaining = Remaining(gm, angle);
         if (remaining &lt;= GearDoneToleranceRad)
         {
             LockGearMotor(gm);
@@ -11765,8 +11796,8 @@ void UpdateGear()
             continue;
         }
         // Degrees moved toward the target since the last update, against what the asked speed should give.
-        double moved = MathHelper.ToDegrees(Wrap(block.Angle - gm.LastAngle)) * gm.TargetSide;
-        gm.LastAngle = block.Angle;
+        double moved = MathHelper.ToDegrees(Wrap(angle - gm.LastAngle)) * gm.TargetSide;
+        gm.LastAngle = angle;
         double expected = gm.AskedRpm * 6.0 * dt;
         gm.MoveTime += dt;
         if (gm.MoveTime &gt;= GearBoostGraceSeconds)
@@ -11783,7 +11814,7 @@ void UpdateGear()
         if (gm.CheckTime &gt;= GearStallSeconds)
         {
             if (gm.TargetSide != gm.DownSide &amp;&amp; gm.MoveTime &gt; GearStallSeconds * 1.5
-                &amp;&amp; MathHelper.ToDegrees(Wrap(block.Angle - gm.CheckAngle)) * gm.TargetSide &lt; GearStallDeg)
+                &amp;&amp; MathHelper.ToDegrees(Wrap(angle - gm.CheckAngle)) * gm.TargetSide &lt; GearStallDeg)
             {
                 // Stopped on the way up: lock it where it is rather than push the wheel into the airframe.
                 // Going down it keeps pushing until the timeout: a half-deployed gear is worse.
@@ -11792,7 +11823,7 @@ void UpdateGear()
                 done++;
                 continue;
             }
-            gm.CheckAngle = block.Angle;
+            gm.CheckAngle = angle;
             gm.CheckTime = 0;
         }
     }
@@ -11813,6 +11844,7 @@ void UpdateGear()
     gearStatus = (gearDown ? "down" : "up")
         + (gearElapsed &gt;= GearTimeoutSeconds ? " (timed out, locked where it stopped)" : "")
         + (shortCount &gt; 0 ? $" ({shortCount} motor(s) stopped short of the limit and locked there)" : "");
+    textIn = 0;
     SaveGearState();
 }
 
@@ -11919,331 +11951,6 @@ void ClearLeftoverGyroOverride()
     }
 }
 #endregion
-
-#region Scheduler
-/// &lt;summary&gt;
-/// Class for scheduling actions to occur at specific frequencies. Actions can be updated in parallel or in sequence (queued).
-/// &lt;/summary&gt;
-public class Scheduler
-{
-    public double CurrentTimeSinceLastRun { get; private set; } = 0;
-    public long CurrentTicksSinceLastRun { get; private set; } = 0;
-
-    ScheduledAction _currentlyQueuedAction = null;
-    bool _firstRun = true;
-    bool _inUpdate = false;
-
-    readonly bool _ignoreFirstRun;
-    readonly List&lt;ScheduledAction&gt; _actionsToAdd = new List&lt;ScheduledAction&gt;();
-    readonly List&lt;ScheduledAction&gt; _scheduledActions = new List&lt;ScheduledAction&gt;();
-    readonly List&lt;ScheduledAction&gt; _actionsToDispose = new List&lt;ScheduledAction&gt;();
-    readonly Queue&lt;QueuedAction&gt; _queuedActions = new Queue&lt;QueuedAction&gt;();
-    readonly Program _program;
-
-    public const long TicksPerSecond = 60;
-    public const double TickDurationSeconds = 1.0 / TicksPerSecond;
-    const long ClockTicksPerGameTick = 166666L;
-
-    /// &lt;summary&gt;
-    /// Constructs a scheduler object with timing based on the runtime of the input program.
-    /// &lt;/summary&gt;
-    public Scheduler(Program program, bool ignoreFirstRun = false)
-    {
-        _program = program;
-        _ignoreFirstRun = ignoreFirstRun;
-    }
-
-    /// &lt;summary&gt;
-    /// Updates all ScheduledAcions in the schedule and the queue.
-    /// &lt;/summary&gt;
-    public void Update()
-    {
-        _inUpdate = true;
-        long deltaTicks = Math.Max(0, _program.Runtime.TimeSinceLastRun.Ticks / ClockTicksPerGameTick);
-
-        if (_firstRun)
-        {
-            if (_ignoreFirstRun)
-            {
-                deltaTicks = 0;
-            }
-            _firstRun = false;
-        }
-
-        _actionsToDispose.Clear();
-        foreach (ScheduledAction action in _scheduledActions)
-        {
-            CurrentTicksSinceLastRun = action.TicksSinceLastRun + deltaTicks;
-            CurrentTimeSinceLastRun = action.TimeSinceLastRun + deltaTicks * TickDurationSeconds;
-            action.Update(deltaTicks);
-            if (action.JustRan &amp;&amp; action.DisposeAfterRun)
-            {
-                _actionsToDispose.Add(action);
-            }
-        }
-
-        if (_actionsToDispose.Count &gt; 0)
-        {
-            _scheduledActions.RemoveAll((x) =&gt; _actionsToDispose.Contains(x));
-        }
-
-        if (_currentlyQueuedAction == null)
-        {
-            // If queue is not empty, populate current queued action
-            if (_queuedActions.Count != 0)
-                _currentlyQueuedAction = _queuedActions.Dequeue();
-        }
-
-        // If queued action is populated
-        if (_currentlyQueuedAction != null)
-        {
-            _currentlyQueuedAction.Update(deltaTicks);
-            if (_currentlyQueuedAction.JustRan)
-            {
-                // Set the queued action to null for the next cycle
-                _currentlyQueuedAction = null;
-            }
-        }
-        _inUpdate = false;
-
-        if (_actionsToAdd.Count &gt; 0)
-        {
-            _scheduledActions.AddRange(_actionsToAdd);
-            _actionsToAdd.Clear();
-        }
-    }
-
-    /// &lt;summary&gt;
-    /// Adds an Action to the schedule. All actions are updated each update call.
-    /// &lt;/summary&gt;
-    public void AddScheduledAction(Action action, double updateFrequency, bool disposeAfterRun = false, double timeOffset = 0)
-    {
-        ScheduledAction scheduledAction = new ScheduledAction(action, updateFrequency, disposeAfterRun, timeOffset);
-        if (!_inUpdate)
-            _scheduledActions.Add(scheduledAction);
-        else
-            _actionsToAdd.Add(scheduledAction);
-    }
-
-    /// &lt;summary&gt;
-    /// Adds a ScheduledAction to the schedule. All actions are updated each update call.
-    /// &lt;/summary&gt;
-    public void AddScheduledAction(ScheduledAction scheduledAction)
-    {
-        if (!_inUpdate)
-            _scheduledActions.Add(scheduledAction);
-        else
-            _actionsToAdd.Add(scheduledAction);
-    }
-
-    /// &lt;summary&gt;
-    /// Adds an Action to the queue. Queue is FIFO.
-    /// &lt;/summary&gt;
-    public void AddQueuedAction(Action action, double updateInterval)
-    {
-        if (updateInterval &lt;= 0)
-        {
-            updateInterval = 0.001; // avoids divide by zero
-        }
-        QueuedAction scheduledAction = new QueuedAction(action, updateInterval);
-        _queuedActions.Enqueue(scheduledAction);
-    }
-
-    /// &lt;summary&gt;
-    /// Adds a ScheduledAction to the queue. Queue is FIFO.
-    /// &lt;/summary&gt;
-    public void AddQueuedAction(QueuedAction scheduledAction)
-    {
-        _queuedActions.Enqueue(scheduledAction);
-    }
-}
-
-public class QueuedAction : ScheduledAction
-{
-    public QueuedAction(Action action, double runInterval)
-        : base(action, 1.0 / runInterval, removeAfterRun: true, timeOffset: 0)
-    { }
-}
-
-public class ScheduledAction
-{
-    public bool JustRan { get; private set; } = false;
-    public bool DisposeAfterRun { get; private set; } = false;
-    public double TimeSinceLastRun { get { return TicksSinceLastRun * Scheduler.TickDurationSeconds; } }
-    public long TicksSinceLastRun { get; private set; } = 0;
-    public double RunInterval
-    {
-        get
-        {
-            return RunIntervalTicks * Scheduler.TickDurationSeconds;
-        }
-        set
-        {
-            RunIntervalTicks = (long)Math.Round(value * Scheduler.TicksPerSecond);
-        }
-    }
-    public long RunIntervalTicks
-    {
-        get
-        {
-            return _runIntervalTicks;
-        }
-        set
-        {
-            if (value == _runIntervalTicks)
-                return;
-
-            _runIntervalTicks = value &lt; 0 ? 0 : value;
-            _runFrequency = value == 0 ? double.MaxValue : 1.0 / _runIntervalTicks;
-        }
-    }
-
-    public double RunFrequency
-    {
-        get
-        {
-            return _runFrequency;
-        }
-        set
-        {
-            if (value == _runFrequency)
-                return;
-
-            if (value == 0)
-                RunIntervalTicks = long.MaxValue;
-            else
-                RunIntervalTicks = (long)Math.Round(Scheduler.TicksPerSecond / value);
-        }
-    }
-
-    long _runIntervalTicks;
-    double _runFrequency;
-    readonly Action _action;
-
-    /// &lt;summary&gt;
-    /// Class for scheduling an action to occur at a specified frequency (in Hz).
-    /// &lt;/summary&gt;
-    /// &lt;param name="action"&gt;Action to run&lt;/param&gt;
-    /// &lt;param name="runFrequency"&gt;How often to run in Hz&lt;/param&gt;
-    public ScheduledAction(Action action, double runFrequency, bool removeAfterRun = false, double timeOffset = 0)
-    {
-        _action = action;
-        RunFrequency = runFrequency; // Implicitly sets RunInterval
-        DisposeAfterRun = removeAfterRun;
-        TicksSinceLastRun = (long)Math.Round(timeOffset * Scheduler.TicksPerSecond);
-    }
-
-    public void Update(long deltaTicks)
-    {
-        TicksSinceLastRun += deltaTicks;
-
-        if (TicksSinceLastRun &gt;= RunIntervalTicks)
-        {
-            _action.Invoke();
-            TicksSinceLastRun = 0;
-
-            JustRan = true;
-        }
-        else
-        {
-            JustRan = false;
-        }
-    }
-}
-#endregion
-
-/// &lt;summary&gt;
-/// Class that tracks runtime history.
-/// &lt;/summary&gt;
-public class RuntimeTracker
-{
-    public int Capacity { get; set; }
-    public double Sensitivity { get; set; }
-    public double MaxRuntime {get; private set;}
-    public double MaxInstructions {get; private set;}
-    public double AverageRuntime {get; private set;}
-    public double AverageInstructions {get; private set;}
-    public double LastRuntime {get; private set;}
-    public double LastInstructions {get; private set;}
-    
-    readonly Queue&lt;double&gt; _runtimes = new Queue&lt;double&gt;();
-    readonly Queue&lt;double&gt; _instructions = new Queue&lt;double&gt;();
-    readonly StringBuilder _sb = new StringBuilder();
-    readonly int _instructionLimit;
-    readonly Program _program;
-    const double MS_PER_TICK = 16.6666;
-
-    public RuntimeTracker(Program program, int capacity = 100, double sensitivity = 0.005)
-    {
-        _program = program;
-        Capacity = capacity;
-        Sensitivity = sensitivity;
-        _instructionLimit = _program.Runtime.MaxInstructionCount;
-    }
-
-    public void AddRuntime()
-    {
-        double runtime = _program.Runtime.LastRunTimeMs;
-        LastRuntime = runtime;
-        AverageRuntime += (Sensitivity * runtime);
-        int roundedTicksSinceLastRuntime = (int)Math.Round(_program.Runtime.TimeSinceLastRun.TotalMilliseconds / MS_PER_TICK);
-        if (roundedTicksSinceLastRuntime == 1)
-        {
-            AverageRuntime *= (1 - Sensitivity); 
-        }
-        else if (roundedTicksSinceLastRuntime &gt; 1)
-        {
-            AverageRuntime *= Math.Pow((1 - Sensitivity), roundedTicksSinceLastRuntime);
-        }
-
-        _runtimes.Enqueue(runtime);
-        if (_runtimes.Count == Capacity)
-        {
-            _runtimes.Dequeue();
-        }
-        
-        MaxRuntime = 0; // WitM: manual max instead of LINQ Max(), which allocates every run
-        foreach (double r in _runtimes) if (r &gt; MaxRuntime) MaxRuntime = r;
-    }
-
-    public void AddInstructions()
-    {
-        double instructions = _program.Runtime.CurrentInstructionCount;
-        LastInstructions = instructions;
-        AverageInstructions = Sensitivity * (instructions - AverageInstructions) + AverageInstructions;
-        
-        _instructions.Enqueue(instructions);
-        if (_instructions.Count == Capacity)
-        {
-            _instructions.Dequeue();
-        }
-        
-        MaxInstructions = 0;
-        foreach (double i in _instructions) if (i &gt; MaxInstructions) MaxInstructions = i;
-    }
-
-    public string Write()
-    {
-        _sb.Clear();
-        _sb.AppendLine("General Runtime Info");
-        _sb.AppendLine($"  Avg instructions: {AverageInstructions:n2}");
-        _sb.AppendLine($"  Last instructions: {LastInstructions:n0}");
-        _sb.AppendLine($"  Max instructions: {MaxInstructions:n0}");
-        _sb.AppendLine($"  Avg complexity: {MaxInstructions / _instructionLimit:0.000}%");
-        _sb.AppendLine($"  Avg runtime: {AverageRuntime:n4} ms");
-        _sb.AppendLine($"  Last runtime: {LastRuntime:n4} ms");
-        _sb.AppendLine($"  Max runtime: {MaxRuntime:n4} ms");
-        return _sb.ToString();
-    }
-}
-
-public static class StringExtensions
-{
-    public static bool Contains(string source, string toCheck, StringComparison comp = StringComparison.OrdinalIgnoreCase)
-    {
-        return source?.IndexOf(toCheck, comp) &gt;= 0;
-    }
-}
 
 // Static title card on the programmable block's own screen. Drawn once, then redrawn every few
 // seconds only so it reappears after the screen is reset (world load, block repaired).
@@ -16847,8 +16554,6 @@ Down=true
           </BlockGroups>
           <Handbrake>true</Handbrake>
           <DisplayName>AirUtility-F222</DisplayName>
-          <Icon>Textures\GUI\Icons\StoreVehicles\F222.png</Icon>
-          <TooltipImage>Textures\GUI\Icons\StoreVehicles\F222.png</TooltipImage>
           <DestructibleBlocks>true</DestructibleBlocks>
           <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>

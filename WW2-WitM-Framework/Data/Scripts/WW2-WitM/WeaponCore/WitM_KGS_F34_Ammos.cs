@@ -377,67 +377,8 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = new LineDef
-                {
-                    ColorVariance = Random(start: 0.75f, end: 2f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-                    DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
-
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 10f, //
-                        Width = 0.1f, //
-                        Color = Color(red: 40, green: 35, blue: 19f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-                        VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-                            "ProjectileTrailLine", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal, // Normal, Cycle, Chaos, Wave
-                        Segmentation = new SegmentDef
-                        {
-                            Enable = false, // If true Tracer TextureMode is ignored
-                            Textures = new[] {
-                                "", // Please always have this Line set, if this Section is enabled.
-                            },
-                            SegmentLength = 0f, // Uses the values below.
-                            SegmentGap = 0f, // Uses Tracer textures and values
-                            Speed = 1f, // meters per second
-                            Color = Color(red: 1, green: 2, blue: 2.5f, alpha: 1),
-                            FactionColor = DontUse, // DontUse, Foreground, Background.
-                            WidthMultiplier = 1f,
-                            Reverse = false, 
-                            UseLineVariance = true,
-                            WidthVariance = Random(start: 0f, end: 0f),
-                            ColorVariance = Random(start: 0f, end: 0f)
-                        }
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {
-                            "WeaponLaser", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 20, green: 10, blue: 5, alpha: 1),
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
-                    OffsetEffect = new OffsetEffectDef
-                    {
-                        MaxOffset = 0,// 0 offset value disables this effect
-                        MinLength = 0.2f,
-                        MaxLength = 3,
-                    },
-                },
+                Lines = WitM_ShellLines(10f, 0.4f, TankAmber75mm),
+                AdvancedLines = TankSmoke75mmAP(Path(speed: KGS_F34_APHE_Velocity, reach: 20000f)),
             },
             AmmoAudio = new AmmoAudioDef
             {
@@ -1563,67 +1504,8 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = new LineDef
-                {
-                    ColorVariance = Random(start: 0.75f, end: 2f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-                    DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
-
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 10f, //
-                        Width = 0.1f, //
-                        Color = Color(red: 40, green: 10, blue: 5, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-                        VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-                            "ProjectileTrailLine", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal, // Normal, Cycle, Chaos, Wave
-                        Segmentation = new SegmentDef
-                        {
-                            Enable = false, // If true Tracer TextureMode is ignored
-                            Textures = new[] {
-                                "", // Please always have this Line set, if this Section is enabled.
-                            },
-                            SegmentLength = 0f, // Uses the values below.
-                            SegmentGap = 0f, // Uses Tracer textures and values
-                            Speed = 1f, // meters per second
-                            Color = Color(red: 1, green: 2, blue: 2.5f, alpha: 1),
-                            FactionColor = DontUse, // DontUse, Foreground, Background.
-                            WidthMultiplier = 1f,
-                            Reverse = false, 
-                            UseLineVariance = true,
-                            WidthVariance = Random(start: 0f, end: 0f),
-                            ColorVariance = Random(start: 0f, end: 0f)
-                        }
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {
-                            "WeaponLaser", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 20, green: 5, blue: 2.5f, alpha: 1),
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
-                    OffsetEffect = new OffsetEffectDef
-                    {
-                        MaxOffset = 0,// 0 offset value disables this effect
-                        MinLength = 0.2f,
-                        MaxLength = 3,
-                    },
-                },
+                Lines = WitM_ShellLines(7f, 0.4f, TankAmber75mm),
+                AdvancedLines = TankSmokeHE(Path(speed: KGS_F34_HE_Velocity, reach: 20000f)),
             },
             AmmoAudio = new AmmoAudioDef
             {
@@ -2530,7 +2412,7 @@ namespace Scripts
                         Enable = true,
                         AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
                         Textures = new[] {
-                            "WeaponLaser", // Please always have this Line set, if this Section is enabled.
+                            "WitM_SmokeTrail", // Please always have this Line set, if this Section is enabled.
                         },
                         TextureMode = Normal,
                         DecayTime = 32, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.

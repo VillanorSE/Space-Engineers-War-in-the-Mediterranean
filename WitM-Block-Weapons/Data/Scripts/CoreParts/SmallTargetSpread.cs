@@ -1,7 +1,7 @@
 // Ship gun spread: the Workshop's large grid guns scatter two to three times as wide at every target.
 // Takes the definitions the gun packs send to WeaponCore, raises DeviateShotAngle and sends them on with a higher priority.
 // Small grid versions of the same guns scatter wider at small grid targets only.
-// The big guns' shells also get their arc and their look here (NavalShells.cs).
+// The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 47 mm, two of 75 mm and the mortars their tracers, the other tank guns their trails (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
@@ -241,6 +241,7 @@ namespace Scripts
         private bool _sending;
         private int _power;
         private int _shells;
+        private int _tracers;
 
         public override void LoadData()
         {
@@ -259,6 +260,7 @@ namespace Scripts
             MyLog.Default.WriteLine("WitM ship gun spread: set on " + _done.Count + " of " + _factors.Count + " guns");
             MyLog.Default.WriteLine("WitM gun power: 1 kW set on " + _power + " guns of other mods");
             MyLog.Default.WriteLine("WitM naval shells: arc and look set on " + _shells + " shells");
+            MyLog.Default.WriteLine("WitM tracers: set on " + _tracers + " rounds of other mods");
         }
 
         protected override void UnloadData()
@@ -348,6 +350,7 @@ namespace Scripts
                         && _factors.TryGetValue(gun.HardPoint.PartName, out factor);
                     var power = gun.HardPoint.HardWare.IdlePower > TokenPower && FiresRealAmmo(gun);
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
+                    var tracers = PackTracers.Change(gun);
                     var size = 0;
                     var hits = gun.HardPoint.PartName != null && gun.Ammos != null && NavalShells.OnlyHits.TryGetValue(gun.HardPoint.PartName, out size);
                     string sound = null;
@@ -359,7 +362,7 @@ namespace Scripts
                         sound = Single15;
                         salvo = false;
                     }
-                    if (!spread && !power && !tube && !named && !hits)
+                    if (!spread && !power && !tube && tracers == 0 && !named && !hits)
                         continue;
                     if (hits)
                         NavalShells.ChangeHits(gun, size);
@@ -380,6 +383,7 @@ namespace Scripts
                             gun.HardPoint.Audio.FireSoundEndDelay = (uint)gun.HardPoint.Loading.ReloadTime - SalvoGap;
                         }
                     }
+                    _tracers += tracers;
                     if (tube)
                         Parts.ChangeShipTube(gun, ModContext.ModPath);
                     if (spread)

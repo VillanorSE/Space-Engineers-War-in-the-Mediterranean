@@ -165,7 +165,7 @@ namespace Scripts {
                 Graphics = new HardPointParticleDef {
 
                     Effect1 = new ParticleDef {
-                        Name = "Muzzle_MediumCaliber", // Smoke_LargeGunShot
+                        Name = "WitM_130mm_Flash",
                         Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -173,8 +173,8 @@ namespace Scripts {
                             Loop = false,
                             Restart = false,
                             MaxDistance = 1500,
-                            MaxDuration = 0.81f,
-                            Scale = 0.5f,
+                            MaxDuration = 0,
+                            Scale = 1f,
                         },
                     },
                     Effect2 = new ParticleDef {
