@@ -95,7 +95,7 @@ namespace Scripts
                 {
                     MinAzimuth = -180, // nothing turns, but without a range here WeaponCore gives a lift no ship as a target, only planes
                     MaxAzimuth = 180,
-                    InventorySize = 0.005f, // m3: 10 deeds, the same as in CubeBlocks_WitM_CarrierElevator.sbc
+                    InventorySize = 0.005f, // m3: 10 planes, the same as in CubeBlocks_WitM_CarrierElevator.sbc
                     FixedInventorySize = true,
                     IdlePower = 0.05f,
                     Type = BlockWeapon,
@@ -115,7 +115,7 @@ namespace Scripts
                     DelayUntilFire = EngineStartTicks,
                     FireFull = true, // one click is enough: letting go does not stop the engine start
                     MagsToLoad = 1,
-                    InventoryFillAmount = 0.2f, // pulls no more than 2 out of the ship's cargo: a deed is worth a plane
+                    InventoryFillAmount = 0.2f, // pulls no more than 2 out of the ship's cargo: one is worth a plane
                     InventoryLowAmount = 0.15f,
                 },
                 Audio = new HardPointAudioDef { PreFiringSound = global::WitM_CarrierElevator.Effects.ScriptedSound ? "" : "WitM_CarrierElevatorEngineStart", ReloadSound = "WitM_CarrierElevatorLift" },

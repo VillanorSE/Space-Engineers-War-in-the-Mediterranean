@@ -19,7 +19,7 @@ namespace WitM_CarrierElevator
     public class Aircraft
     {
         public string TakeOff, Fight, Landing; // the rounds of its flight, one after the other
-        public string Deed; // the ammo item it is loaded as
+        public string Item; // the ammo item it is loaded as
         public string Parked, Propeller; // its parts in the lift's model
         public string Models; // what the file names of its models start with
         public EngineSounds Engine;
@@ -28,7 +28,7 @@ namespace WitM_CarrierElevator
     }
 
     // The elevators' one script: what WeaponCore cannot do. It moves nothing and sends nothing. On the server:
-    // - Deeds: a plane that has landed goes back into its lift. One that was shot down is lost.
+    // - Ammo: a plane that has landed goes back into its lift. One that was shot down is lost.
     // - Targets: a lift with a bomber on it aims at ships and bases, not at planes.
     // On the server and each player's PC:
     // - No landing follows a plane that was shot down.
@@ -53,12 +53,12 @@ namespace WitM_CarrierElevator
         {
             new Aircraft
             {
-                TakeOff = "Re.2001 Fighter", Fight = "Re.2001 Fighter Airborne", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001",
+                TakeOff = "Re.2001 Fighter", Fight = "Re.2001 Fighter Airborne", Landing = "Re.2001 Landing", Item = "WitM_Ammo_Re2001",
                 Parked = "Plane", Propeller = "PlaneProp", Models = "WitM_CarrierElevator_Plane", Engine = EngineSounds.Griffon,
             },
             new Aircraft
             {
-                TakeOff = "V-156 Dive Bomber", Fight = "V-156 Dive Bomber Airborne", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber",
+                TakeOff = "V-156 Dive Bomber", Fight = "V-156 Dive Bomber Airborne", Landing = "V-156 Landing", Item = "WitM_Ammo_V156FBomber",
                 Parked = "V156", Propeller = "V156Prop", Models = "WitM_CarrierElevator_V156", Engine = EngineSounds.Wildcat, Bomber = true, Paint = new Vector3(0.57f, -0.52f, -0.03f),
             },
         };
@@ -222,8 +222,8 @@ namespace WitM_CarrierElevator
             return block != null && Starts.TryGetValue(block, out start) ? start.Tune : EngineSounds.NextTune();
         }
 
-        // A round has ended. If it was a plane that rolled out on the deck, its deed goes back into the lift that launched it. In creative mode
-        // a launch uses up nothing. A lift that has been filled up meanwhile has no room, and the deed is lost.
+        // A round has ended. If it was a plane that rolled out on the deck, its item goes back into the lift that launched it. In creative mode
+        // a launch uses up nothing. A lift that has been filled up meanwhile has no room, and the item is lost.
         void TakeBack(long lift, ulong id)
         {
             var state = _getState(id);
@@ -235,7 +235,7 @@ namespace WitM_CarrierElevator
                     continue;
                 var block = MyAPIGateway.Entities.GetEntityById(lift);
                 if (block != null && block.HasInventory && !MyAPIGateway.Session.CreativeMode && !MyAPIGateway.Session.SessionSettings.InfiniteAmmo)
-                    block.GetInventory().AddItems(1, new MyObjectBuilder_AmmoMagazine { SubtypeName = Hangar[i].Deed });
+                    block.GetInventory().AddItems(1, new MyObjectBuilder_AmmoMagazine { SubtypeName = Hangar[i].Item });
                 return;
             }
         }
@@ -538,7 +538,7 @@ namespace WitM_CarrierElevator
             }
         }
 
-        // An error ends the plane sounds, not the game, and not the deeds. The log says why.
+        // An error ends the plane sounds, not the game, and not the ammo. The log says why.
         void Fail(Exception e)
         {
             _sound = false;

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The planes a carrier elevator loads. WeaponCore loads only ammo items, so a plane's deed (WW2-WitM-Framework, Components-Deeds.sbc) does not fit: any assembler
+     turns one deed into one of these, and disassembling gives the deed back. IgnoreEfficiencyMultiplier is a must: with assembler efficiency x3 one deed made three.
+     No recipe for the way back: with two opposite recipes the game's price calculation never ends. An elevator holds 10.
+     setk lint knows the deeds only with the Framework listed under [mods] extra. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <AmmoMagazines>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Re2001</SubtypeId>
+      </Id>
+      <DisplayName>Re.2001 (carrier plane)</DisplayName>
+      <Description>A fighter for the carrier elevator. An assembler makes one from the plane's deed. Disassemble it to get the deed back.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Re2001.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="Missile" />
+    </AmmoMagazine>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_V156FBomber</SubtypeId>
+      </Id>
+      <DisplayName>V-156-F Bomber (carrier plane)</DisplayName>
+      <Description>A dive bomber for the carrier elevator. An assembler makes one from the plane's deed. Disassemble it to get the deed back.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_V156FBomber.png</Icon>
+      <Size>
+        <X>0.3</X>
+        <Y>0.02</Y>
+        <Z>0.2</Z>
+      </Size>
+      <Mass>0.1</Mass>
+      <Volume>0.5</Volume>
+      <Model>Models\Items\Datapad_Item.mwm</Model>
+      <PhysicalMaterial>Wood</PhysicalMaterial>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+      <Capacity>1</Capacity>
+      <AmmoDefinitionId Subtype="Missile" />
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_CarrierPlane_Re2001</SubtypeId>
+      </Id>
+      <DisplayName>Re.2001 (carrier plane)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Re2001.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_Re2001" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Re2001" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_CarrierPlane_V156FBomber</SubtypeId>
+      </Id>
+      <DisplayName>V-156-F Bomber (carrier plane)</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_V156FBomber.png</Icon>
+      <Prerequisites>
+        <Item Amount="1" TypeId="Component" SubtypeId="WitM_Deed_V156FBomber" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_V156FBomber" />
+      <BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
+      <IgnoreEfficiencyMultiplier>true</IgnoreEfficiencyMultiplier>
+    </Blueprint>
+  </Blueprints>
+  <BlueprintClassEntries>
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_CarrierPlane_Re2001" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_CarrierPlane_Re2001" />
+    <Entry Class="Consumables" BlueprintSubtypeId="WitM_CarrierPlane_V156FBomber" />
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_CarrierPlane_V156FBomber" />
+  </BlueprintClassEntries>
+</Definitions>

@@ -49,11 +49,11 @@ namespace Scripts
         const double ParkedPitchSlope = 0.19765; // tangent of the muzzle's 11.18 degrees, the parked Re.2001's
         const int TakeOffTicks = 480; // a little less than the stages below take
 
-        // The lift's ammo list: one deed each.
+        // The lift's ammo list: one item each (Ammo_WitM_CarrierPlanes.sbc).
         // Every round of a flight is named after its aircraft: also in Hangar (Effects.cs) and in Tags.cs.
         private class PlaneKind
         {
-            public string Name, Landing, Deed;
+            public string Name, Landing, Item;
             public double ParkedSlope; // tangent of its angle on three wheels
             public double Speed; // level, m/s
             public int Sortie; // ticks from the end of the climb-out to the landing
@@ -72,7 +72,7 @@ namespace Scripts
 
         private static readonly PlaneKind Re2001 = new PlaneKind
         {
-            Name = "Re.2001 Fighter", Landing = "Re.2001 Landing", Deed = "WitM_Ammo_Re2001", ParkedSlope = ParkedPitchSlope, Speed = LevelSpeed, Sortie = SortieTicks, Earliest = NothingLeft + 800,
+            Name = "Re.2001 Fighter", Landing = "Re.2001 Landing", Item = "WitM_Ammo_Re2001", ParkedSlope = ParkedPitchSlope, Speed = LevelSpeed, Sortie = SortieTicks, Earliest = NothingLeft + 800,
             Rolling = PlaneModels + "Plane_Roll.mwm", Flying = PlaneModels + "Plane_Flight.mwm",
             Empty = PlaneModels + "Plane_Flight.mwm", RollingEmpty = PlaneModels + "Plane_Roll.mwm", Landed = PlaneModels + "Plane_Landed.mwm",
             Lights = "WitM_CarrierElevator_PlaneLights", LandingLights = "WitM_CarrierElevator_PlaneLandingLights",
@@ -80,7 +80,7 @@ namespace Scripts
 
         private static readonly PlaneKind V156 = new PlaneKind
         {
-            Name = "V-156 Dive Bomber", Landing = "V-156 Landing", Deed = "WitM_Ammo_V156FBomber", ParkedSlope = 0.15964, Speed = BomberSpeed, Sortie = BomberSortie, Earliest = 1200, // 9.07 degrees
+            Name = "V-156 Dive Bomber", Landing = "V-156 Landing", Item = "WitM_Ammo_V156FBomber", ParkedSlope = 0.15964, Speed = BomberSpeed, Sortie = BomberSortie, Earliest = 1200, // 9.07 degrees
             Rolling = PlaneModels + "V156_Roll.mwm", Flying = PlaneModels + "V156_Flight.mwm",
             Empty = PlaneModels + "V156_Empty.mwm", RollingEmpty = PlaneModels + "V156_Return.mwm", Landed = PlaneModels + "V156_Landed.mwm",
             Lights = "WitM_CarrierElevator_V156Lights", LandingLights = "WitM_CarrierElevator_V156LandingLights",
@@ -90,7 +90,7 @@ namespace Scripts
         {
             return new AmmoDef
             {
-                AmmoMagazine = plane.Deed,
+                AmmoMagazine = plane.Item,
                 AmmoRound = plane.Name,
                 TerminalName = plane.Name,
                 BaseDamage = 1f,
