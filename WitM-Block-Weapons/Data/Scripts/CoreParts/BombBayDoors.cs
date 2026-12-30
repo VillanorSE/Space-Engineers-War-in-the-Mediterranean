@@ -53,6 +53,7 @@ namespace WitM.BombRack
         private bool _unlocked;         // bombs may drop: the server's word
         private bool _trigger, _cleared;
 
+        public HungBombs Hung { get; private set; }
         public bool WantOpen { get { return _want; } }
         public bool Unlocked { get { return _unlocked; } }
         public byte Travel { get { return (byte)(_open * 255f); } }
@@ -68,6 +69,7 @@ namespace WitM.BombRack
             if (_block == null)
             {
                 _block = (IMyFunctionalBlock)Entity;
+                Hung = new HungBombs((MyEntity)Entity);
                 if (_block.CubeGrid.Physics == null)    // projection or build preview
                     return;
                 string saved;
@@ -142,6 +144,12 @@ namespace WitM.BombRack
             }
             if (NewDoors())
                 Pose();
+            BombBayDrop.Watch((MyEntity)_block);
+            if (!MyAPIGateway.Session.IsServer)
+            {
+                BombBaySession.Heat(_block, 1f);    // or WeaponCore calls a loaded bay with shut doors empty
+                Hung.Update(_unlocked && _block.IsWorking);
+            }
             Lock();    // WeaponCore starts a bay without heat whenever it makes it anew
         }
 
@@ -288,6 +296,8 @@ namespace WitM.BombRack
         {
             var api = message as IReadOnlyDictionary<string, Delegate>;
             Delegate heat, fire;
+            if (api != null)
+                BombBayDrop.TakeApi(api);
             if (api == null || !api.TryGetValue("SetWeaponHeatLevel", out heat) || !api.TryGetValue("ToggleWeaponFireBase", out fire))
                 return;
             _heat = heat as Func<MyEntity, int, float, bool>;
