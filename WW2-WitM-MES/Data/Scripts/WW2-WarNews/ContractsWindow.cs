@@ -22,6 +22,7 @@ namespace WW2WitM.Supply
         [ProtoMember(5)] public int Km;
         [ProtoMember(6)] public string Time = "";
         [ProtoMember(7)] public string Job = "";
+        [ProtoMember(8)] public string Full = "";   // the Contract block's text
     }
 
     [ProtoContract]
@@ -38,7 +39,7 @@ namespace WW2WitM.Supply
         private static ContractLine ToLine(ContractRow r)
         {
             return new ContractLine { Order = r.Order, Type = r.Type, Number = r.Number, Pay = r.Pay,
-                Km = r.Distance < 0 ? -1 : (int)Math.Round(r.Distance / 1000), Time = r.Time, Job = r.Job };
+                Km = r.Distance < 0 ? -1 : (int)Math.Round(r.Distance / 1000), Time = r.Time, Job = r.Job, Full = r.Full };
         }
 
         // Sends the player their window; a hosting player's own client gets it directly.

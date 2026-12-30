@@ -192,7 +192,7 @@ War Level integration: Larger counts of defensive bots with level.
 Logistics installations are dynamically spawning, non-permanent, non-capturable installations that only spawn within a faction's territory. They include plane and vehicle factories, gas supply stations, supply depots, ammo depots, hangars, garages, and barracks. 
 
 **Hangars & Garages**
-Hangars and garages are a basic installation that contain one or two vehicles and have a light guard complement of Ai enabled bots. They primarily serve as a place for players to steal ready-built grids rather than designing their own.
+Hangars and garages are a basic installation that contain one or two vehicles and have a light guard complement of NPC soldiers (Keen bots). They primarily serve as a place for players to steal ready-built grids rather than designing their own.
 
 War Level integration: Higher war levels allow stronger fighters, attackers, and bombers to spawn. Each vehicle will have a corresponding minimum war level.
 

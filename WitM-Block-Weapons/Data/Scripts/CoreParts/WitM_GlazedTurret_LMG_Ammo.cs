@@ -35,7 +35,7 @@ namespace Scripts
             IgnoreVoxels = false,
             HeatModifier = -1f,
             NpcSafe = false,
-            NoGridOrArmorScaling = true,
+            NoGridOrArmorScaling = false, // off, or MgHeavy would not count
             Sync = new SynchronizeDef
             {
                 Full = false,
@@ -82,9 +82,10 @@ namespace Scripts
                 {
                     Armor = -1f,
                     Light = -1f,
-                    Heavy = -1f,
+                    Heavy = MgHeavy,
                     NonArmor = -1f,
                 },
+                Custom = WitM_MgPlates,
                 Shields = new ShieldDef
                 {
                     Modifier = 1f,

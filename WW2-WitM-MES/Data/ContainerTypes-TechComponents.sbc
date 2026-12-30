@@ -71,6 +71,13 @@
 						<SubtypeId>SalvagedOrdnance</SubtypeId>
 					</Id>
 				</Item>
+				<Item AmountMin="2" AmountMax="4">
+					<Frequency>0.3</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>Uranium</SubtypeId>
+					</Id>
+				</Item>
 			</Items>
 		</ContainerType>
 
@@ -92,6 +99,704 @@
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>SalvagedOrdnance</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="4" AmountMax="8">
+					<Frequency>0.4</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>Uranium</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+
+		<!-- Shipwrecks (owner 2026-12-26: at least about 3,000 L of basic components per container on average; simulated 3,300 L). Every container of a wreck. -->
+		<ContainerType CountMin="7" CountMax="8">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-Loot-Wreck-Basic</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="250" AmountMax="550">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>SteelPlate</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="200" AmountMax="450">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Construction</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="100" AmountMax="250">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>InteriorPlate</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="150" AmountMax="350">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>SmallTube</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="12" AmountMax="30">
+					<Frequency>0.7</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>LargeTube</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="50" AmountMax="120">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Motor</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="150" AmountMax="350">
+					<Frequency>0.6</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Girder</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="20" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>MetalGrid</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="100" AmountMax="250">
+					<Frequency>0.6</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Computer</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="8">
+					<Frequency>0.3</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>RadioCommunication</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_HMG</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_20mm</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_AutoClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_Light</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_Medium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>37mmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>40mmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>2cmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>M2BrowningAmmoBox</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="4" AmountMax="20">
+					<Frequency>0.12</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>16InchShell</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>YtD_light_basic_ammo</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>YtD_mid_medium_ammo</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+
+		<!-- One container on every Golo or corvette wreck: always 10-20 Battle Wreckage, good for 3-6 Military Components (owner, 2026-12-26); otherwise the same mix as Wreck-Small. -->
+		<ContainerType CountMin="9" CountMax="10">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-Loot-Wreck-Salvage</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="250" AmountMax="550">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>SteelPlate</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="200" AmountMax="450">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Construction</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="100" AmountMax="250">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>InteriorPlate</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="150" AmountMax="350">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>SmallTube</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="12" AmountMax="30">
+					<Frequency>0.7</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>LargeTube</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="50" AmountMax="120">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Motor</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="150" AmountMax="350">
+					<Frequency>0.6</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Girder</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="20" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>MetalGrid</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="100" AmountMax="250">
+					<Frequency>0.6</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Computer</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="8">
+					<Frequency>0.3</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>RadioCommunication</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="20">
+					<Frequency>500</Frequency>
+					<Id>
+						<TypeId>Ore</TypeId>
+						<SubtypeId>BattleWreckage</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="1" AmountMax="3">
+					<Frequency>0.7</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>Uranium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_HMG</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_20mm</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_AutoClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_Light</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_Medium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>37mmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>40mmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>2cmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>M2BrowningAmmoBox</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="4" AmountMax="20">
+					<Frequency>0.12</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>16InchShell</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>YtD_light_basic_ammo</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>YtD_mid_medium_ammo</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+
+		<!-- One or two more containers on those wrecks: basic components, uranium (for Advanced Military Components) in about half. No wreckage. -->
+		<ContainerType CountMin="8" CountMax="9">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-Loot-Wreck-Small</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="250" AmountMax="550">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>SteelPlate</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="200" AmountMax="450">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Construction</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="100" AmountMax="250">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>InteriorPlate</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="150" AmountMax="350">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>SmallTube</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="12" AmountMax="30">
+					<Frequency>0.7</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>LargeTube</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="50" AmountMax="120">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Motor</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="150" AmountMax="350">
+					<Frequency>0.6</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Girder</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="20" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>MetalGrid</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="100" AmountMax="250">
+					<Frequency>0.6</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Computer</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="8">
+					<Frequency>0.3</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>RadioCommunication</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="1" AmountMax="3">
+					<Frequency>0.7</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>Uranium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_HMG</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_20mm</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_AutoClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_Light</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_Medium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>37mmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>40mmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>2cmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>M2BrowningAmmoBox</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="4" AmountMax="20">
+					<Frequency>0.12</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>16InchShell</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>YtD_light_basic_ammo</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>YtD_mid_medium_ammo</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+
+		<!-- The same for destroyer wrecks (3-4 containers): more wreckage and uranium. -->
+		<ContainerType CountMin="9" CountMax="10">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-Loot-Wreck-Large</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="250" AmountMax="550">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>SteelPlate</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="200" AmountMax="450">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Construction</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="100" AmountMax="250">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>InteriorPlate</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="150" AmountMax="350">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>SmallTube</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="12" AmountMax="30">
+					<Frequency>0.7</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>LargeTube</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="50" AmountMax="120">
+					<Frequency>0.8</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Motor</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="150" AmountMax="350">
+					<Frequency>0.6</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Girder</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="20" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>MetalGrid</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="100" AmountMax="250">
+					<Frequency>0.6</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>Computer</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="8">
+					<Frequency>0.3</Frequency>
+					<Id>
+						<TypeId>Component</TypeId>
+						<SubtypeId>RadioCommunication</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="8" AmountMax="16">
+					<Frequency>2.6</Frequency>
+					<Id>
+						<TypeId>Ore</TypeId>
+						<SubtypeId>BattleWreckage</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="2" AmountMax="5">
+					<Frequency>0.75</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>Uranium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_HMG</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_20mm</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_AutoClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_Light</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.5</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_Ammo_Medium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>37mmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>40mmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>2cmClip</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>M2BrowningAmmoBox</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="4" AmountMax="20">
+					<Frequency>0.12</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>16InchShell</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>YtD_light_basic_ammo</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="10" AmountMax="50">
+					<Frequency>0.25</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>YtD_mid_medium_ammo</SubtypeId>
 					</Id>
 				</Item>
 			</Items>

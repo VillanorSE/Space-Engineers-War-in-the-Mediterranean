@@ -11,6 +11,7 @@ using VRage.Game.ModAPI;
 using VRage.ModAPI;
 using VRage.Utils;
 using VRageMath;
+using WW2WitM.Supply;
 
 namespace WW2WitM.WarNewsSystem
 {
@@ -460,11 +461,26 @@ namespace WW2WitM.WarNewsSystem
                 float had;
                 h.ByPlayer.TryGetValue(attacker, out had);
                 h.ByPlayer[attacker] = had + amount;
+                if (!IsCollision(info.Type))
+                    NpcCleanupSession.PlayerHit(grid.EntityId);
             }
             catch (Exception e)
             {
                 WarNewsSession.Log("scoreboard damage: " + e);
             }
+        }
+
+        // Ramming is no attack: it does not keep an NPC in the fight (NpcCleanupSession).
+        private static bool IsCollision(MyStringHash type)
+        {
+            return type == MyDamageType.Deformation || type == MyDamageType.Fall || type == MyDamageType.Destruction
+                || type == MyDamageType.Environment || type == MyDamageType.Squeez;
+        }
+
+        // Server: a player grinds at or near the grid right now. Grinding makes no damage event.
+        public static bool IsGround(IMyCubeGrid grid)
+        {
+            return instance != null && instance.GrinderOf(grid) != 0;
         }
 
         private static bool IsNpc(long identity)

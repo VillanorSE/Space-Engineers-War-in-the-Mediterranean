@@ -198,10 +198,9 @@ namespace Scripts
                     },
                 },
             },
-            Ammos = new[]
-            {
-                WitM_GlazedTurret_LMG_Ammo, WitM_GlazedTurret_LMG_Ball, WitM_GlazedTurret_LMG_Tracers, WitM_GlazedTurret_LMG_Incendiary,
-            },
+            Ammos = WitM_WithoutPlates(
+                WitM_GlazedTurret_LMG_Ammo, WitM_GlazedTurret_LMG_Ball, WitM_GlazedTurret_LMG_Tracers, WitM_GlazedTurret_LMG_Incendiary
+            ),
         };
     }
 }

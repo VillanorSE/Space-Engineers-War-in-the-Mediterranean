@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owner, 2026-12-27: wind turbines 0.4 -> 0.65 MW, so 1, 2 and 4 of them run the Basic, Static and Advanced
+     static drills (GVK Resource Nodes, 2657571762) on a Miner core. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+
+    <Definition xsi:type="WindTurbineDefinition">
+      <Id Type="MyObjectBuilder_WindTurbine" Subtype="LargeBlockWindTurbine" />
+      <MaxPowerOutput>0.65</MaxPowerOutput>
+    </Definition>
+
+    <Definition xsi:type="WindTurbineDefinition">
+      <Id Type="MyObjectBuilder_WindTurbine" Subtype="LargeBlockWindTurbineReskin" />
+      <MaxPowerOutput>0.65</MaxPowerOutput>
+    </Definition>
+
+  </CubeBlocks>
+</Definitions>

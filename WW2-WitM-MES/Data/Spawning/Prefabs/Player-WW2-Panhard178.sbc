@@ -3,6 +3,9 @@
   <Prefabs>
     <Prefab xsi:type="MyObjectBuilder_PrefabDefinition">
       <Id Type="MyObjectBuilder_PrefabDefinition" Subtype="Player-WW2-Panhard178" />
+      <DisplayName>Armored Car - Panhard 178</DisplayName>
+      <Icon>Textures\GUI\Icons\StoreVehicles\Panhard178.png</Icon>
+      <TooltipImage>Textures\GUI\Icons\StoreVehicles\Panhard178.png</TooltipImage>
       <CubeGrids>
         <CubeGrid>
           <SubtypeName />
@@ -1511,8 +1514,8 @@ Arguments:
              again from the current settings
 */
 
-const string VERSION = "1.4";
-const string DATE = "2026/11/07";
+const string VERSION = "1.5";
+const string DATE = "2026/12/29";
 const string SECTION = "WitM Suspension Assist";
 
 // Custom Data settings (defaults)
@@ -1540,6 +1543,9 @@ const int CAL_MIN_STEPS = 30, CAL_MAX_STEPS = 400, CAL_STEADY_STEPS = 10;
 const int CAL_TRIES = 3;            // failed calibrations in a row before it waits for the vehicle to drive
 const double DRIVE_SPEED = 3;        // m/s: driving this fast allows new calibration tries
 const int ECHO_TIME = 10;            // s: the readout's numbers are rewritten at most this often
+const int SLOW = 20;                 // control runs between looks at slow things (gravity, mass, seats, Custom Data): one second
+const int TURN = 5;                  // control runs between looks at one wheel's settings (four wheels a second, in turns)
+static readonly double COS_TIPPED = Math.Cos(MathHelper.ToRadians(50)), COS_LEVEL = Math.Cos(MathHelper.ToRadians(10));
 
 // Engine facts (decompiled MyMotorSuspension, 2026-10-24): the spring strength the physics gets is
 // (Strength/100) squared, so the script works in that "stiffness" K and writes Strength = 100 * sqrt(K).
@@ -1548,8 +1554,24 @@ const int ECHO_TIME = 10;            // s: the readout's numbers are rewritten a
 // C is a constant of the block and wheel models that a script can't read; calibration measures it
 // with the rest point set to the end of the travel, where the wheel sits exactly on the stop.
 
+// 1.5: every read of a block costs far more than the arithmetic, so the control run reads only what moves (each wheel's
+// position, the hull's motion). What stays put is kept here and looked at again in turns.
+
+// One direction the suspensions point in on one grid; nearly every vehicle has one.
+class Axis {
+  public IMyCubeGrid Grid;
+  public Vector3D Local, World;   // the block's Forward on the grid, and in the world as of this run
+  public bool Body;               // on the script's own grid
+  public double At;               // the grid's origin along World
+}
+
 class Wheel {
   public IMyMotorSuspension S;
+  public IMyAttachableTopBlock Top;             // the wheel itself
+  public Axis A;
+  public double Along;                          // the block's place on its grid, along A
+  public double Height;                         // the block's Height, as last read
+  public float Now;                             // the block's Strength (%), as last read or written
   public long TopId;
   public double C = double.NaN, Sign, StopH;   // calibration; Sign +1 when the block's Forward points up
   public double K, Orig;                        // base stiffness, Strength when first seen (%)
@@ -1569,7 +1591,8 @@ readonly List&lt;IMyShipController&gt; ctrls = new List&lt;IMyShipController&gt;
 readonly HashSet&lt;long&gt; seen = new HashSet&lt;long&gt;();
 readonly List&lt;long&gt; stale = new List&lt;long&gt;();
 readonly StringBuilder echo = new StringBuilder();
-string statusText = "Starting", warnText = "", calFailText = "", lastCustomData, lastEcho, lastEchoHead;
+string statusText = "Starting", warnText = "", calFailText = "", lastCustomData, lastEcho;
+string shownStatus, shownWarn, shownFail; bool shownRunning;   // what the readout was last built from
 long lastEchoTick;
 // Speed settings last written (friction %, steering % of each wheel's own angle); -1 = own values.
 double frictionNow = -1, steerNow = -1, flatSpeed;
@@ -1580,12 +1603,33 @@ bool running = true, rescan, idle, calBrake;
 long tick;
 int steps, stillSteps, quietSteps, calStep = -1, calSteady, calFails;
 double massRef, mass, aLat;
+readonly List&lt;Axis&gt; axes = new List&lt;Axis&gt;();
+Func&lt;IMyMotorSuspension, bool&gt; onVehicle; Func&lt;IMyShipController, bool&gt; onBody;
+int slowIn, massIn, turnOf, seatScan;   // control runs until the next slow look and mass check; the wheel to read next
+bool isStatic, noGravity; Vector3D down, rightLocal;   // the driver's right-hand side, on the body's grid
 
 public Program() {
+  Prepare();
   ReadIni();
   LoadStorage();
   Setup();
   Runtime.UpdateFrequency = running ? UpdateFrequency.Update1 : UpdateFrequency.None;
+}
+
+// The game turns each part of a script into machine code the first time it runs, up to 14 ms at a time: at the first
+// drive-off or calibration that is a run long enough for a server's script limiter to switch the block off. So every part
+// runs once here, while the lists are still empty and nothing can be moved, and everything it touched is put back.
+void Prepare() {
+  string stored = Storage;
+  var w = new Wheel();
+  known[0] = w; Command("off"); known.Clear(); Command("calibrate");
+  StartCalibration(Vector3D.Zero); Calibrate(0); CalFailed("");
+  Attached(w); Sag(w); Left(w); X(w); SetStrength(w, 0); ClampK(1); FrontFirst(w, w); SpeedAdjust(0);
+  PickController(); Driven(); ctrls.Clear(); Step(); Sleep(); Wake(); Report();
+  Storage = stored;
+  running = speedApplied = restoreSpeed = true; idle = rescan = false;
+  calStep = -1; calFails = calSteady = stillSteps = quietSteps = steps = slowIn = seatScan = 0;
+  frictionNow = steerNow = -1; ctrl = null; lastEcho = null; statusText = "Starting"; calFailText = warnText = "";
 }
 
 public void Save() {
@@ -1702,32 +1746,61 @@ void Setup() {
   rescan = false;
   tmpSusp.Clear(); ctrls.Clear(); wheels.Clear(); seen.Clear();
   var group = GridTerminalSystem.GetBlockGroupWithName(groupName);
+  if (onVehicle == null) { onVehicle = s =&gt; s.IsSameConstructAs(Me); onBody = c =&gt; c.CubeGrid == Me.CubeGrid; }
   if (group != null) group.GetBlocksOfType(tmpSusp);
-  else GridTerminalSystem.GetBlocksOfType(tmpSusp, s =&gt; s.IsSameConstructAs(Me));
-  GridTerminalSystem.GetBlocksOfType(ctrls, c =&gt; c.CubeGrid == Me.CubeGrid);
+  else GridTerminalSystem.GetBlocksOfType(tmpSusp, onVehicle);
+  GridTerminalSystem.GetBlocksOfType(ctrls, onBody);
+  axes.Clear();
+  bool fresh = false;
   foreach (var s in tmpSusp) {
     Wheel w;
     if (!known.TryGetValue(s.EntityId, out w)) {
+      fresh = true;
       w = new Wheel { Orig = s.Strength, K = Square(s.Strength / 100.0) };
       known[s.EntityId] = w; }
     // Own Friction / Max steer angle: read while the script hasn't changed them, so a player's own
     // terminal change (made while nobody drives) becomes the new value to put back.
     if (double.IsNaN(w.OrigF) || !speedApplied) { w.OrigF = s.Friction; w.OrigSteer = s.MaxSteerAngle; }
     w.S = s; wheels.Add(w); seen.Add(s.EntityId);
-    float h; if (pendingHeight.TryGetValue(s.EntityId, out h)) s.Height = h; }
+    float h; if (pendingHeight.TryGetValue(s.EntityId, out h)) s.Height = h;
+    Place(w); Reread(w); }
   pendingHeight.Clear();
   stale.Clear();
   foreach (var id in known.Keys) if (!seen.Contains(id)) stale.Add(id);
   foreach (var id in stale) known.Remove(id);
-  frictionNow = steerNow = -1;   // a new or replaced wheel gets the speed settings too
+  if (fresh || stale.Count &gt; 0) frictionNow = steerNow = -1;   // a new wheel gets the speed settings too
+  slowIn = 0; massIn = 2;
+}
+
+// Where the suspension sits and points on its grid (whole grid directions, so this never drifts).
+void Place(Wheel w) {
+  var grid = w.S.CubeGrid;
+  var back = MatrixD.Transpose(grid.WorldMatrix);
+  var dir = Vector3D.Round(Vector3D.TransformNormal(w.S.WorldMatrix.Forward, back), 0);
+  w.A = null;
+  foreach (var a in axes) if (a.Grid == grid &amp;&amp; a.Local == dir) { w.A = a; break; }
+  if (w.A == null) { w.A = new Axis { Grid = grid, Local = dir, Body = grid == Me.CubeGrid }; axes.Add(w.A); }
+  w.Along = Vector3D.Dot(Vector3D.TransformNormal(w.S.GetPosition() - grid.GetPosition(), back), dir);
+}
+
+// The settings a player can change in the terminal, or this script outside the control run.
+void Reread(Wheel w) {
+  w.Height = w.S.Height; w.Now = w.S.Strength;
+  w.Travel = Math.Max(0.01, w.Sign * (w.StopH - w.Height));
 }
 
 public void Main(string argument, UpdateType updateSource) {
-  var arg = (argument ?? "").Trim().ToLowerInvariant();
-  if (arg != "") Command(arg);
+  if (!string.IsNullOrEmpty(argument)) {
+    var arg = argument.Trim().ToLowerInvariant();
+    if (arg != "") Command(arg); }
   if ((updateSource &amp; UpdateType.Update100) != 0) { if (running &amp;&amp; idle &amp;&amp; Driven()) Wake(); }
   else if ((updateSource &amp; UpdateType.Update1) == 0) Report();
-  else if (++tick % CYCLE == 0) { Step(); if (++steps % 10 == 0) Report(); }
+  else {
+    // Control on one tick of three; the block scan and the readout on the ticks between, so they never add up.
+    long phase = ++tick % (CYCLE * 10);
+    if (phase % CYCLE == 0) { Step(); steps++; }
+    else if (phase == 1) Report();
+    else if (phase == 2 &amp;&amp; tick % 600 == 2 &amp;&amp; calStep &lt; 0) Setup(); }
   // The game clears the K menu's info text at the start of every run (decompiled MyProgrammableBlock,
   // 2026-10-28), so a run without an Echo blanks it and the panel (and Build Info's section) jumps.
   // Echo the same text every run.
@@ -1754,105 +1827,141 @@ void Command(string arg) {
 }
 
 void Step() {
-  ReadIni();
+  if (rescan) Setup();
+  if (--slowIn &lt;= 0) {
+    slowIn = SLOW;
+    ReadIni();
+    if (rescan) { Setup(); slowIn = SLOW; }
+    ctrl = PickController();
+    isStatic = Me.CubeGrid.IsStatic;
+    if (ctrl != null) {
+      rightLocal = Vector3D.TransformNormal(ctrl.WorldMatrix.Right, MatrixD.Transpose(Me.CubeGrid.WorldMatrix));
+      var grav = ctrl.GetNaturalGravity();
+      noGravity = grav.LengthSquared() &lt; 0.01;
+      if (!noGravity) down = Vector3D.Normalize(grav); } }
   if (restoreSpeed) { restoreSpeed = false; RestoreOwn(); }
-  if (rescan || tick % 600 == 0) Setup();
-  ctrl = PickController();
-  if (ctrl == null) { StopCalibration(); statusText = "No working seat or remote control on the vehicle's body."; Hold(); return; }
-  if (!(ctrl.IsUnderControl &amp;&amp; ctrl.CanControlShip)) { Sleep(); return; }
-  if (Me.CubeGrid.IsStatic) { StopCalibration(); stillSteps = 0; statusText = "Vehicle is static (a station): waiting."; Hold(); return; }
-  var grav = ctrl.GetNaturalGravity();
-  if (grav.LengthSquared() &lt; 0.01) { StopCalibration(); statusText = "No gravity: waiting."; Hold(); return; }
-  var down = Vector3D.Normalize(grav);
+  if (ctrl == null || !ctrl.IsUnderControl) {
+    ctrl = PickController(); slowIn = 0;
+    if (ctrl == null) { StopCalibration(); statusText = "No working seat or remote control on the vehicle's body."; Hold(); return; }
+    if (!(ctrl.IsUnderControl &amp;&amp; ctrl.CanControlShip)) { Sleep(); return; } }
+  if (isStatic) { StopCalibration(); stillSteps = 0; statusText = "Vehicle is static (a station): waiting."; Hold(); return; }
+  if (noGravity) { StopCalibration(); statusText = "No gravity: waiting."; Hold(); return; }
   var vel = ctrl.GetShipVelocities();
-  var flat = vel.LinearVelocity - Vector3D.Dot(vel.LinearVelocity, down) * down;
-  bool still = vel.LinearVelocity.Length() &lt; 0.2 &amp;&amp; vel.AngularVelocity.Length() &lt; 0.05;
+  double speed2 = vel.LinearVelocity.LengthSquared(), fall = Vector3D.Dot(vel.LinearVelocity, down);
+  double flat = Math.Sqrt(Math.Max(0, speed2 - fall * fall));
+  bool still = speed2 &lt; 0.04 &amp;&amp; vel.AngularVelocity.LengthSquared() &lt; 0.0025;
   stillSteps = still ? stillSteps + 1 : 0;
-  if (flat.Length() &gt; DRIVE_SPEED) calFails = 0;
+  if (flat &gt; DRIVE_SPEED) calFails = 0;
 
-  if (calStep &gt;= 0) { Calibrate(flat.Length()); return; }
+  if (calStep &gt;= 0) { Calibrate(flat); return; }
+
+  // The wheels have their settings and side looked at again in turns.
+  if (steps % TURN == 0 &amp;&amp; wheels.Count &gt; 0) {
+    if (++turnOf &gt;= wheels.Count) turnOf = 0;
+    var w = wheels[turnOf];
+    if (w.S.Closed || w.S.CubeGrid != w.A.Grid) rescan = true;
+    else { Reread(w); w.Side = Left(w); Attached(w); } }
 
   // Where each wheel sits: Sag is how far it is pushed in from the spring's rest point.
-  var com = ctrl.CenterOfMass;
-  var right = ctrl.WorldMatrix.Right;
+  var body = Me.CubeGrid.WorldMatrix;
+  foreach (var a in axes) {
+    var gm = a.Body ? body : a.Grid.WorldMatrix;
+    Vector3D.TransformNormal(ref a.Local, ref gm, out a.World);
+    a.At = Vector3D.Dot(gm.Translation, a.World); }
   var up = Vector3D.Zero;
-  int n = 0; bool needCal = false;
+  int n = 0, nL = 0, nR = 0; double sumL = 0, sumR = 0;
+  bool needCal = false, settled = true;
   warnText = "";
   foreach (var w in wheels) {
     w.Ok = false;
-    var s = w.S;
-    if (s.Closed || !s.IsAttached || s.Top == null) { w.HavePrev = false; continue; }
-    w.Side = Vector3D.Dot(s.GetPosition() - com, right) &lt; 0 ? 1 : -1;
-    if (s.Top.EntityId != w.TopId) { w.C = double.NaN; w.Failed = false; w.TopId = s.Top.EntityId; calFails = 0; }
+    if (w.Top == null &amp;&amp; !Attached(w)) continue;
     if (double.IsNaN(w.C)) { if (!w.Failed) needCal = true; w.HavePrev = false; continue; }
-    double sag = w.Sign * (X(w) - w.C - s.Height);
-    w.Travel = Math.Max(0.01, w.Sign * (w.StopH - s.Height));
+    double sag = Sag(w);
+    // Out of the travel: the wheel may have come off, or been replaced.
+    if (sag &gt; w.Travel + 0.1 || sag &lt; -1) {
+      if (!Attached(w) || double.IsNaN(w.C)) continue;
+      sag = Sag(w); }
     if (w.Travel &lt; 0.05) warnText = "Some wheels' Height is at the compressed end of the travel: move it toward the other end to give them room.";
     w.Rate = w.HavePrev ? 0.5 * (w.Rate + (sag - w.Sag) / DT) : 0;
     w.Sag = sag; w.HavePrev = true; w.Ok = true;
-    up += w.Sign * s.WorldMatrix.Forward; n++; }
+    if (w.Side &gt; 0) { sumL += sag; nL++; } else { sumR += sag; nR++; }
+    if (sag &lt;= 0 || w.Rate &gt; QUIET_RATE || w.Rate &lt; -QUIET_RATE) settled = false;
+    if (w.Sign &gt; 0) up += w.A.World; else up -= w.A.World;
+    n++; }
 
   bool gaveUp = calFails &gt;= CAL_TRIES;
   if (needCal &amp;&amp; !gaveUp &amp;&amp; stillSteps &gt;= 20) { StartCalibration(down); return; }
   if (n == 0) {
     statusText = !needCal ? "No calibrated wheels."
-      : gaveUp ? "Calibration failed " + CAL_TRIES + " times: it tries again after the vehicle drives, or run \"calibrate\"."
+      : gaveUp ? "Calibration failed 3 times: it tries again after the vehicle drives, or run \"calibrate\"."
       : "Waiting to calibrate: stop the vehicle on the ground.";
     return; }
   statusText = needCal ? "Running; some wheels wait for calibration (stop on the ground)." : "Running";
-  double tilt = Math.Acos(MathHelper.Clamp(Vector3D.Dot(Vector3D.Normalize(up), -down), -1, 1));
-  if (tilt &gt; MathHelper.ToRadians(50)) { statusText = "Tipped over: holding the base strengths."; Hold(); return; }
-  SpeedAdjust(flat.Length());
+  double upright = -Vector3D.Dot(up, down) / up.Length();   // cosine of the lean
+  if (upright &lt; COS_TIPPED) { statusText = "Tipped over: holding the base strengths."; Hold(); return; }
+  SpeedAdjust(flat);
 
   // Mass changes: the load on every wheel changes with it, and so must the spring stiffness.
-  mass = ctrl.CalculateShipMass().PhysicalMass;
-  if (massRef &lt;= 0) massRef = mass;
-  else if (Math.Abs(mass / massRef - 1) &gt; 0.01) {
-    if (followMass) foreach (var w in wheels) w.K = ClampK(w.K * mass / massRef);
-    massRef = mass; }
+  if (--massIn &lt;= 0) {
+    massIn = SLOW;
+    mass = ctrl.CalculateShipMass().PhysicalMass;
+    if (massRef &lt;= 0) massRef = mass;
+    else if (Math.Abs(mass / massRef - 1) &gt; 0.01) {
+      if (followMass) foreach (var w in wheels) w.K = ClampK(w.K * mass / massRef);
+      massRef = mass; } }
 
   // Body roll: half the difference in sag between the left and right wheels (+ = left side lower).
-  aLat = Vector3D.Dot(Vector3D.Cross(vel.AngularVelocity, vel.LinearVelocity), right);
-  double sumL = 0, sumR = 0; int nL = 0, nR = 0;
-  foreach (var w in wheels) if (w.Ok) { if (w.Side &gt; 0) { sumL += w.Sag; nL++; } else { sumR += w.Sag; nR++; } }
+  aLat = Vector3D.Dot(Vector3D.Cross(vel.AngularVelocity, vel.LinearVelocity), Vector3D.TransformNormal(rightLocal, body));
   double roll = nL &gt; 0 &amp;&amp; nR &gt; 0 ? (sumL / nL - sumR / nR) / 2 : 0;
   // Centripetal acceleration to the right means a right turn, so the left wheels are on the outside.
-  double outer = aLat &gt; 0 ? 1 : -1;
   double turn = MathHelper.Clamp((Math.Abs(aLat) - 0.5) / 2, 0, 1);
-  if (roll * outer &lt;= 0) turn = 0;
+  if (roll * (aLat &gt; 0 ? 1 : -1) &lt;= 0) turn = 0;
 
   // Ride height: while the wheels are settled, steer each wheel's average sag to the target.
   double sagFrac = sagPct / 100.0;
-  bool quiet = Math.Abs(aLat) &lt; 1 &amp;&amp; tilt &lt; MathHelper.ToRadians(10);
-  foreach (var w in wheels) if (w.Ok &amp;&amp; (Math.Abs(w.Rate) &gt; QUIET_RATE || w.Sag &lt;= 0)) quiet = false;
-  if (!quiet) quietSteps = 0;
-  else {
-    foreach (var w in wheels) if (w.Ok) w.Mean = quietSteps == 0 ? w.Sag : w.Mean + (w.Sag - w.Mean) * DT / MEAN_TIME;
-    quietSteps++;
-    if (rideHeight &amp;&amp; quietSteps * DT &gt;= MEAN_TIME)
-      foreach (var w in wheels) {
-        if (!w.Ok) continue;
+  bool quiet = settled &amp;&amp; Math.Abs(aLat) &lt; 1 &amp;&amp; upright &gt; COS_LEVEL, first = quietSteps == 0;
+  quietSteps = quiet ? quietSteps + 1 : 0;
+  bool level = quiet &amp;&amp; rideHeight &amp;&amp; quietSteps * DT &gt;= MEAN_TIME;
+
+  // Moment to moment: bump stop, rebound softening and anti-roll, as multipliers on each base stiffness.
+  double bumpStart = bumpStartPct / 100.0, bumpGain = bumpStiffPct / 100.0;
+  double soft = reboundSoftPct / 100.0, lean = turn * roll * rollStiffPct / 100.0;
+  foreach (var w in wheels) {
+    if (!w.Ok) continue;
+    if (quiet) {
+      w.Mean = first ? w.Sag : w.Mean + (w.Sag - w.Mean) * DT / MEAN_TIME;
+      if (level) {
         // At a fixed load the sag scales with 1/K, so K * (sag / target) is the stiffness that hits the target.
         double ratio = MathHelper.Clamp(w.Mean / (sagFrac * w.Travel), 0.67, 1.5);
         w.K = ClampK(w.K * Math.Pow(ratio, DT / ADAPT_TIME));
         if (ratio &gt; 1.2 &amp;&amp; w.K &gt;= Square(maxStrength / 100.0) * 0.999) warnText = "Too heavy: some wheels sag deep at max strength."; } }
-
-  // Moment to moment: bump stop, rebound softening and anti-roll, as multipliers on each base stiffness.
-  double bumpStart = bumpStartPct / 100.0, bumpGain = bumpStiffPct / 100.0;
-  double soft = reboundSoftPct / 100.0, rollGain = rollStiffPct / 100.0;
-  foreach (var w in wheels) {
-    if (!w.Ok) continue;
     double m = 1, frac = w.Sag / w.Travel;
     if (frac &gt; bumpStart) { double u = Math.Min(1, (frac - bumpStart) / (1 - bumpStart)); m += bumpGain * u * u; }
     if (w.Rate &lt; 0) m *= 1 - soft * Math.Min(1, -w.Rate / REBOUND_RATE);
     // Anti-roll bar: add force on the low side and take it off the high side, in proportion to the
     // lean. As a stiffness that is K * roll / sag, with the sag floored so a light inner wheel can't blow it up.
     if (turn &gt; 0 &amp;&amp; w.Sag &gt; 0)
-      m += w.Side * rollGain * turn * roll / Math.Max(w.Sag, 0.25 * sagFrac * w.Travel);
+      m += w.Side * lean / Math.Max(w.Sag, 0.25 * sagFrac * w.Travel);
     SetStrength(w, 100 * Math.Sqrt(w.K * MathHelper.Clamp(m, MIN_MULT, MAX_MULT))); }
 }
 
-double X(Wheel w) { return Vector3D.Dot(w.S.Top.GetPosition() - w.S.GetPosition(), w.S.WorldMatrix.Forward); }
+double Sag(Wheel w) { return w.Top == null ? 0 : w.Sign * (Vector3D.Dot(w.Top.GetPosition(), w.A.World) - w.A.At - w.Along - w.C - w.Height); }
+
+// Looks at which wheel is on the suspension; a new one has to be calibrated.
+bool Attached(Wheel w) {
+  var top = w.S == null ? null : w.S.Top;
+  if (top == null) { w.Top = null; w.HavePrev = false; return false; }
+  if (top != w.Top) {
+    w.Top = top; w.Side = Left(w);
+    if (top.EntityId != w.TopId) { w.C = double.NaN; w.Failed = false; w.HavePrev = false; w.TopId = top.EntityId; calFails = 0; } }
+  return true;
+}
+
+double Left(Wheel w) { return ctrl == null ? 0 : Vector3D.Dot(w.S.GetPosition() - ctrl.CenterOfMass, ctrl.WorldMatrix.Right) &lt; 0 ? 1 : -1; }
+
+static bool Drives(IMyShipController c) { return !c.Closed &amp;&amp; c.IsUnderControl &amp;&amp; c.IsFunctional &amp;&amp; c.CanControlShip; }
+
+double X(Wheel w) { return w.S == null ? 0 : Vector3D.Dot(w.S.Top.GetPosition() - w.S.GetPosition(), w.S.WorldMatrix.Forward); }
 
 double Square(double v) { return v * v; }
 
@@ -1860,8 +1969,9 @@ double ClampK(double k) { return MathHelper.Clamp(k, Square(minStrength / 100.0)
 
 void SetStrength(Wheel w, double v) {
   // Every Strength change is synced over the network, so small changes are left unwritten.
-  float target = MathHelper.Clamp((float)v, minStrength, maxStrength), cur = w.S.Strength;
-  if (Math.Abs(target - cur) &gt;= Math.Max(0.2f, 0.02f * cur)) w.S.Strength = target;
+  if (w.S == null) return;
+  float target = MathHelper.Clamp((float)v, minStrength, maxStrength);
+  if (Math.Abs(target - w.Now) &gt;= Math.Max(0.2f, 0.02f * w.Now)) { w.S.Strength = target; w.Now = target; }
 }
 
 // Nobody drives: base strengths, then only a cheap check for a driver every 100 ticks.
@@ -1878,9 +1988,13 @@ void Wake() {
 }
 
 bool Driven() {
-  // The block list is read again each time, so a seat rebuilt while parked is found.
-  GridTerminalSystem.GetBlocksOfType(ctrls, c =&gt; c.CubeGrid == Me.CubeGrid);
-  foreach (var c in ctrls) if (!c.Closed &amp;&amp; c.IsFunctional &amp;&amp; c.IsUnderControl &amp;&amp; c.CanControlShip) return true;
+  // The block list is read again when a seat is gone and about every 10 s, so one rebuilt while parked is found.
+  bool gone = ctrls.Count == 0;
+  foreach (var c in ctrls) { if (Drives(c)) return true; if (c.Closed) gone = true; }
+  if (!gone &amp;&amp; ++seatScan &lt; 6) return false;
+  seatScan = 0;
+  GridTerminalSystem.GetBlocksOfType(ctrls, onBody);
+  foreach (var c in ctrls) if (Drives(c)) return true;
   return false;
 }
 
@@ -1895,12 +2009,12 @@ IMyShipController PickController() {
 
 // Base strengths, without the moment-to-moment changes; each wheel's own Friction and steer angle.
 void Hold() {
-  foreach (var w in wheels) if (!w.S.Closed &amp;&amp; w.S.IsAttached) SetStrength(w, 100 * Math.Sqrt(w.K));
+  foreach (var w in wheels) if (!w.S.Closed &amp;&amp; w.S.IsAttached) { w.Now = w.S.Strength; SetStrength(w, 100 * Math.Sqrt(w.K)); }
   RestoreOwn();
 }
 
 void Restore() {
-  foreach (var w in wheels) if (!w.S.Closed) w.S.Strength = (float)w.Orig;
+  foreach (var w in wheels) if (!w.S.Closed) { w.S.Strength = (float)w.Orig; w.Now = w.S.Strength; }
   RestoreOwn();
 }
 
@@ -1998,13 +2112,22 @@ void CalFailed(string reason) {
 void StopCalibration() {
   if (calStep &lt; 0) return;
   foreach (var w in calWheels)
-    if (!w.S.Closed) { w.S.Height = (float)w.CalH; w.S.Strength = MathHelper.Clamp((float)(100 * Math.Sqrt(w.K)), minStrength, maxStrength); }
+    if (!w.S.Closed) { w.S.Height = (float)w.CalH; w.S.Strength = MathHelper.Clamp((float)(100 * Math.Sqrt(w.K)), minStrength, maxStrength); Reread(w); }
   if (calCtrl != null &amp;&amp; !calCtrl.Closed) calCtrl.HandBrake = calBrake;
   calCtrl = null;
   calStep = -1; calWheels.Clear(); stillSteps = 0;
 }
 
+Vector3D sortFwd, sortFrom;
+int FrontFirst(Wheel a, Wheel b) {
+  return a == b ? 0 : Vector3D.Dot(b.S.GetPosition() - sortFrom, sortFwd).CompareTo(Vector3D.Dot(a.S.GetPosition() - sortFrom, sortFwd));
+}
+
+// The numbers change all the time; a status change shows at once, the numbers at most every ECHO_TIME seconds.
 void Report() {
+  if (lastEcho != null &amp;&amp; statusText == shownStatus &amp;&amp; calFailText == shownFail &amp;&amp; warnText == shownWarn &amp;&amp; running == shownRunning
+    &amp;&amp; tick - lastEchoTick &lt; ECHO_TIME * 60) return;
+  shownStatus = statusText; shownFail = calFailText; shownWarn = warnText; shownRunning = running;
   echo.Clear();
   echo.Append("Villanor's Suspension Assist ").Append(VERSION).Append(" (").Append(DATE).Append(")\n");
   echo.Append(statusText).Append('\n');
@@ -2017,18 +2140,15 @@ void Report() {
         .Append(frictionNow &lt; 0 ? "own" : frictionNow.ToString("0") + "%").Append(", steering ")
         .Append(steerNow &lt; 0 ? "own" : steerNow.ToString("0") + "% of max").Append('\n');
     sorted.Clear(); sorted.AddRange(wheels);
-    var fwd = ctrl.WorldMatrix.Forward; var com = ctrl.CenterOfMass;
-    sorted.Sort((a, b) =&gt; Vector3D.Dot(b.S.GetPosition() - com, fwd).CompareTo(Vector3D.Dot(a.S.GetPosition() - com, fwd)));
+    sortFwd = ctrl.WorldMatrix.Forward; sortFrom = ctrl.CenterOfMass;
+    sorted.Sort(FrontFirst);
     echo.Append("Wheel, front first: strength, sag / target\n");
     foreach (var w in sorted) {
       echo.Append(w.Side &gt; 0 ? "Left  " : "Right ").Append(w.S.Strength.ToString("0.0")).Append("%  ");
       if (w.Ok) echo.Append(w.Sag.ToString("0.00")).Append(" / ").Append((sagPct / 100.0 * w.Travel).ToString("0.00")).Append(" m");
       else echo.Append(w.Failed ? "calibration failed" : "not calibrated");
       echo.Append('\n'); } }
-  // The numbers change all the time; a status change shows at once, the numbers at most every ECHO_TIME seconds.
-  var head = statusText + calFailText + warnText + running;
-  if (head == lastEchoHead &amp;&amp; tick - lastEchoTick &lt; ECHO_TIME * 60) return;
-  lastEcho = echo.ToString(); lastEchoHead = head; lastEchoTick = tick;
+  lastEcho = echo.ToString(); lastEchoTick = tick;
 }
 </Program>
               <Storage />
@@ -2699,6 +2819,9 @@ returnToRestPosition = True
 /// Whip's Mouse-Aimed Rotor Turret Script 
 */
 
+// War in the Mediterranean copy (2026/12/29): the script is Whiplash141's and behaves as his 38.1.0.
+// Only addition: Prepare() and the empty RotorTurret constructor it uses.
+
 //=============================================================
 //DO NOT CHANGE VARIABLES HERE!
 //CHANGE THEM IN THE CUSTOM DATA OF THIS PROGRAM THEN RECOMPILE!
@@ -2758,8 +2881,37 @@ Program()
 {
     BuildConfig();
     config.ParseCustomData();
+    Prepare();
 
     Runtime.UpdateFrequency = UpdateFrequency.Update1;
+}
+
+// The game turns each part of a script into machine code the first time it runs, long enough for a server's
+// script limiter to switch the block off. So every part is called once here. The stand-in turret has no blocks,
+// so nothing can be moved, and most calls end in an error that is ignored on purpose.
+void Prepare()
+{
+    try { GrabBlockGroups(); } catch { }
+    rotorTurretList.Clear();
+    ControlTurrets();
+
+    var t = new RotorTurret(this);
+    var gyroList = new List&lt;IMyGyro&gt;();
+    var toolList = new List&lt;IMyTerminalBlock&gt;();
+    var v = Vector3D.Forward;
+    var m = MatrixD.Identity;
+    try { t.GrabBlocks(); } catch { }
+    try { t.IsWeaponOrTool(null); } catch { }
+    try { t.Control(); } catch { }
+    try { t.TurretControl(); } catch { }
+    try { t.ApplyGyroOverride(0, 0, 0, gyroList, m); } catch { }
+    try { t.GetListBlocksOnGrid(null, gyroList, gyroList); } catch { }
+    try { t.CalculateRotorDeviationAngle(v, m); } catch { }
+    try { t.VectorProjection(v, v); t.VectorRejection(v, v); t.VectorAngleBetween(v, v); } catch { }
+    try { t.ControlWeapons(toolList, false); } catch { }
+    try { t.IsValid(null); t.StopRotorMovement(null); } catch { }
+    try { t.GetControlledShipController(new List&lt;IMyShipController&gt;()); } catch { }
+    try { t.GoToRest(); t.ReturnToEquilibrium(); t.MoveRotorToEquilibrium(null); } catch { }
 }
 
 void Main(string arg, UpdateType updateType)
@@ -2884,6 +3036,8 @@ public class RotorTurret
     bool shouldStabilizeEl;
     bool returnToRestPosition;
     bool _commandRest = false;
+
+    public RotorTurret(Program program) { thisProgram = program; }
 
     public RotorTurret(IMyBlockGroup group, bool shouldStabilizeAz, bool shouldStabilizeEl, string azimuthRotorNameTag, string elevationRotorNameTag, double azimuthSpeedModifier, double elevationSpeedModifier, bool fireWeaponsOnCrouch, bool controlSeatRelativeMouseControl, bool returnToRestPosition, double timeInterval, Program program)
     {
@@ -3026,7 +3180,7 @@ public class RotorTurret
         IsSetup = noErrors;
     }
 
-    private bool IsWeaponOrTool(IMyTerminalBlock block)
+    public bool IsWeaponOrTool(IMyTerminalBlock block)
     {
         if (block is IMyUserControllableGun &amp;&amp; !(block is IMyLargeTurretBase))
         {
@@ -3077,7 +3231,7 @@ public class RotorTurret
         thisProgram.Echo(_setupOutput.ToString());
     }
 
-    private bool TurretControl()
+    public bool TurretControl()
     {
         var turretController = GetControlledShipController(shipControllers);
 
@@ -3286,7 +3440,7 @@ public class RotorTurret
     }
 
     //Whip's ApplyGyroOverride Method v10 - 8/19/17
-    void ApplyGyroOverride(double pitch_speed, double yaw_speed, double roll_speed, List&lt;IMyGyro&gt; gyro_list, MatrixD shipMatrix)
+    public void ApplyGyroOverride(double pitch_speed, double yaw_speed, double roll_speed, List&lt;IMyGyro&gt; gyro_list, MatrixD shipMatrix)
     {
         var rotationVec = new Vector3D(-pitch_speed, yaw_speed, roll_speed); //because keen does some weird stuff with signs 
         var relativeRotationVec = Vector3D.TransformNormal(rotationVec, shipMatrix);
@@ -3302,7 +3456,7 @@ public class RotorTurret
         }
     }
 
-    void GetListBlocksOnGrid&lt;T&gt;(IMyCubeGrid grid, List&lt;T&gt; list, List&lt;T&gt; result) where T : class, IMyTerminalBlock
+    public void GetListBlocksOnGrid&lt;T&gt;(IMyCubeGrid grid, List&lt;T&gt; list, List&lt;T&gt; result) where T : class, IMyTerminalBlock
     {
         result.Clear();
         foreach (var block in list)
@@ -3312,18 +3466,18 @@ public class RotorTurret
         }
     }
 
-    private double CalculateRotorDeviationAngle(Vector3D forwardVector, MatrixD lastOrientation)
+    public double CalculateRotorDeviationAngle(Vector3D forwardVector, MatrixD lastOrientation)
     {
         var flattenedForwardVector = VectorRejection(forwardVector, lastOrientation.Up);
         return VectorAngleBetween(flattenedForwardVector, lastOrientation.Forward) * Math.Sign(flattenedForwardVector.Dot(lastOrientation.Left));
     }
 
-    private Vector3D VectorProjection(Vector3D a, Vector3D b)
+    public Vector3D VectorProjection(Vector3D a, Vector3D b)
     {
         return a.Dot(b) / b.LengthSquared() * b;
     }
 
-    private Vector3D VectorRejection(Vector3D a, Vector3D b) //reject a on b    
+    public Vector3D VectorRejection(Vector3D a, Vector3D b) //reject a on b    
     {
         if (Vector3D.IsZero(b))
             return Vector3D.Zero;
@@ -3331,7 +3485,7 @@ public class RotorTurret
         return a - a.Dot(b) / b.LengthSquared() * b;
     }
 
-    private double VectorAngleBetween(Vector3D a, Vector3D b) //returns radians 
+    public double VectorAngleBetween(Vector3D a, Vector3D b) //returns radians 
     {
         if (Vector3D.IsZero(a) || Vector3D.IsZero(b))
             return 0;
@@ -3339,7 +3493,7 @@ public class RotorTurret
             return Math.Acos(MathHelper.Clamp(a.Dot(b) / Math.Sqrt(a.LengthSquared() * b.LengthSquared()), -1, 1));
     }
 
-    private void ControlWeapons(List&lt;IMyTerminalBlock&gt; weaponsAndTools, bool shouldEnable)
+    public void ControlWeapons(List&lt;IMyTerminalBlock&gt; weaponsAndTools, bool shouldEnable)
     {
         if (shouldEnable == weaponsEnabled)
             return;
@@ -3356,12 +3510,12 @@ public class RotorTurret
         }
     }
 
-    bool IsValid(IMyTerminalBlock b)
+    public bool IsValid(IMyTerminalBlock b)
     {
         return b != null &amp;&amp; thisProgram.GridTerminalSystem.GetBlockWithId(b.EntityId) != null;
     }
 
-    private void StopRotorMovement(IMyBlockGroup thisGroup)
+    public void StopRotorMovement(IMyBlockGroup thisGroup)
     {
         if (IsValid(azimuthRotor))
             azimuthRotor.TargetVelocityRPM = 0f;
@@ -3379,7 +3533,7 @@ public class RotorTurret
         ControlWeapons(weaponsAndTools, false);
     }
 
-    private IMyShipController GetControlledShipController(List&lt;IMyShipController&gt; SCs)
+    public IMyShipController GetControlledShipController(List&lt;IMyShipController&gt; SCs)
     {
         foreach (IMyShipController thisController in SCs)
         {
@@ -3395,7 +3549,7 @@ public class RotorTurret
         _commandRest = true;
     }
 
-    bool ReturnToEquilibrium()
+    public bool ReturnToEquilibrium()
     {
         bool done = true;
         done &amp;= MoveRotorToEquilibrium(azimuthRotor);
@@ -3408,7 +3562,7 @@ public class RotorTurret
         return done;
     }
 
-    bool MoveRotorToEquilibrium(IMyMotorStator rotor)
+    public bool MoveRotorToEquilibrium(IMyMotorStator rotor)
     {
         if (rotor == null)
             return true;
@@ -4535,8 +4689,6 @@ public sealed class VariableReference
           </BlockGroups>
           <Handbrake>true</Handbrake>
           <DisplayName>Armored Car - Panhard 178</DisplayName>
-          <Icon>Textures\GUI\Icons\StoreVehicles\Panhard178.png</Icon>
-          <TooltipImage>Textures\GUI\Icons\StoreVehicles\Panhard178.png</TooltipImage>
           <DestructibleBlocks>true</DestructibleBlocks>
           <CreatePhysics>false</CreatePhysics>
           <IsRespawnGrid>false</IsRespawnGrid>
@@ -5230,7 +5382,7 @@ public sealed class VariableReference
               <YieldLastComponent>false</YieldLastComponent>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorSorter">
-              <SubtypeName>WitM_Breda2065_Fixed</SubtypeName>
+              <SubtypeName>WitM_Breda2065_Fixed_Vehicle</SubtypeName>
               <EntityId>89064669858819430</EntityId>
               <Min x="0" y="1" z="0" />
               <BlockOrientation Forward="Backward" Up="Left" />
@@ -5245,7 +5397,7 @@ public sealed class VariableReference
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>1</Amount>
+                          <Amount>10</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
                             <SubtypeName>WitM_Ammo_20mm</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
@@ -5254,7 +5406,7 @@ public sealed class VariableReference
                         </MyObjectBuilder_InventoryItem>
                       </Items>
                       <nextItemId>1</nextItemId>
-                      <Volume>0.04</Volume>
+                      <Volume>0.1</Volume>
                       <Mass>9223372036854.775807</Mass>
                       <MaxItemCount>2147483647</MaxItemCount>
                       <Size xsi:nil="true" />
@@ -5314,47 +5466,6 @@ public sealed class VariableReference
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.313888878" y="-0.62" z="-0.25" />
               <SkinSubtypeId>Battered_Armor</SkinSubtypeId>
-            </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CargoContainer">
-              <SubtypeName>IAP_1x1_Quarter_Stowage_Crate</SubtypeName>
-              <EntityId>110668292994127187</EntityId>
-              <Min x="0" y="1" z="-1" />
-              <BlockOrientation Forward="Down" Up="Backward" />
-              <ColorMaskHSV x="0.313888878" y="-0.62" z="-0.25" />
-              <SkinSubtypeId>Battered_Armor</SkinSubtypeId>
-              <ShareMode>Faction</ShareMode>
-              <ComponentContainer>
-                <Components>
-                  <ComponentData>
-                    <TypeId>MyInventoryBase</TypeId>
-                    <Component xsi:type="MyObjectBuilder_Inventory">
-                      <CanPutItems>true</CanPutItems>
-                      <Items>
-                        <MyObjectBuilder_InventoryItem>
-                          <Amount>10</Amount>
-                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>WitM_Ammo_20mm</SubtypeName>
-                            <ProjectilesCount>0</ProjectilesCount>
-                          </PhysicalContent>
-                          <ItemId>0</ItemId>
-                        </MyObjectBuilder_InventoryItem>
-                      </Items>
-                      <nextItemId>1</nextItemId>
-                      <Volume>0.175</Volume>
-                      <Mass>9223372036854.775807</Mass>
-                      <MaxItemCount>2147483647</MaxItemCount>
-                      <Size xsi:nil="true" />
-                      <InventoryFlags>CanReceive CanSend</InventoryFlags>
-                      <RemoveEntityOnEmpty>false</RemoveEntityOnEmpty>
-                    </Component>
-                  </ComponentData>
-                </Components>
-              </ComponentContainer>
-              <ShowOnHUD>false</ShowOnHUD>
-              <ShowInTerminal>true</ShowInTerminal>
-              <ShowInToolbarConfig>true</ShowInToolbarConfig>
-              <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>2</NumberInGrid>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_SmallMissileLauncher">
               <SubtypeName>KGS_CoaxialMG</SubtypeName>
@@ -5427,16 +5538,6 @@ public sealed class VariableReference
           </CubeBlocks>
           <LinearVelocity x="0.0355093181" y="0.0892668" z="-0.03740164" />
           <AngularVelocity x="0.0357935056" y="-0.00651339628" z="0.006129428" />
-          <ConveyorLines>
-            <MyObjectBuilder_ConveyorLine>
-              <StartPosition x="0" y="1" z="0" />
-              <StartDirection>Forward</StartDirection>
-              <EndPosition x="0" y="1" z="-1" />
-              <EndDirection>Backward</EndDirection>
-              <Sections />
-              <ConveyorLineType>SMALL_LINE</ConveyorLineType>
-            </MyObjectBuilder_ConveyorLine>
-          </ConveyorLines>
           <BlockGroups>
             <MyObjectBuilder_BlockGroup>
               <Name>Panhard 178 - MART</Name>

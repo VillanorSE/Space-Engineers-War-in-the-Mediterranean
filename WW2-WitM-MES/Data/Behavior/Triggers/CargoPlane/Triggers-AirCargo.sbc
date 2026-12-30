@@ -9,7 +9,7 @@
      3. RequestDestination (every 5-8 min): long-range request, first friendly airfield reply wins.
      4. Arrived: loiter ring over the airfield, 5 min Unload timer, then bank + despawn. Points are awarded by
         the destination airfield (AirCargo-Delivered-{FactionTag} -> its nearest anchor, Territory-Points.sbc).
-     GiveUp: 60 min without a destination -> despawn, no credit. Notes: se-mod-production/projects/war-in-the-mediterranean/notes/mes-debugging-log.md -->
+     GiveUp: 30 min without a destination -> despawn, no credit. Notes: se-mod-production/projects/war-in-the-mediterranean/notes/mes-debugging-log.md -->
 
 <!-- Wander -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
@@ -402,7 +402,7 @@
 			</Description>
 		</EntityComponent>
 
-<!-- Give up: no friendly airfield answered within 60 min -->
+<!-- Give up: no friendly airfield answered within 30 min -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -412,8 +412,8 @@
 			[RivalAI Trigger]
 			[UseTrigger:true]
 			[Type:Timer]
-			[MinCooldownMs:3600000]
-			[MaxCooldownMs:3600001]
+			[MinCooldownMs:1800000]
+			[MaxCooldownMs:1800001]
 			[StartsReady:false]
 			[MaxActions:1]
 			[Actions:WW2-Action-AirCargo-GiveUp]
@@ -429,6 +429,35 @@
 			[RivalAI Action]
 			[SetBooleansTrue:Retired]
 			[ForceDespawn:true]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-AirCargo-MaxFlight</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Timer]
+			[MinCooldownMs:2700000]
+			[MaxCooldownMs:2700001]
+			[StartsReady:false]
+			[MaxActions:1]
+			[Actions:WW2-Action-AirCargo-MaxFlight]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-AirCargo-MaxFlight</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Action]
+			[SetBooleansTrue:Retired]
+			[Retreat:true]
 			</Description>
 		</EntityComponent>
 

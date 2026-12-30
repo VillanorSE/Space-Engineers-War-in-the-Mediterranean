@@ -5,9 +5,9 @@
 <!-- Port Cargo Ship Spawns
      One Timer Trigger -> Action -> Spawn chain per leg, each spawning that leg's own
      direction-specific cargo ship (see Paths-Nautical.sbc / SpawnGroups-CargoShips-Nautical.sbc).
-     Cooldown per leg = 1-2x its trip time incl. 5-min unload (~0.5-1 ship at sea per direction):
-     Civitavecchia 35-70 min, Tripoli 115-230, Toulon->Oran 120-240, Oran->Toulon 135-270,
-     Toulon->Alexandria 220-440, Alexandria->Toulon 230-460. Toulon runs two independent chains (Oran leg + Alexandria leg) since it's
+     Cooldown per leg = 1.5-3x its trip time incl. 5-min unload (scaled 1.5x from 1-2x to cut departures by a third):
+     Civitavecchia 52.5-105 min, Tripoli 172.5-345, Toulon->Oran 180-360, Oran->Toulon 202.5-405,
+     Toulon->Alexandria 330-660, Alexandria->Toulon 345-690. Toulon runs two independent chains (Oran leg + Alexandria leg) since it's
      the hub port for both Green routes - every other port here only runs one.
      Always-on timer (not gated behind player proximity) - ports run continuous background
      shipping traffic regardless of whether a player has visited. -->
@@ -25,8 +25,8 @@
 			[UseTrigger:true]
 			[Type:Timer]
 
-			[MinCooldownMs:6900000]
-			[MaxCooldownMs:13800000]
+			[MinCooldownMs:10350000]
+			[MaxCooldownMs:20700000]
 			[StartsReady:false]
 
 			[MaxActions:-1]
@@ -87,8 +87,8 @@
 			[UseTrigger:true]
 			[Type:Timer]
 
-			[MinCooldownMs:2100000]
-			[MaxCooldownMs:4200000]
+			[MinCooldownMs:3150000]
+			[MaxCooldownMs:6300000]
 			[StartsReady:false]
 
 			[MaxActions:-1]
@@ -149,8 +149,8 @@
 			[UseTrigger:true]
 			[Type:Timer]
 
-			[MinCooldownMs:6900000]
-			[MaxCooldownMs:13800000]
+			[MinCooldownMs:10350000]
+			[MaxCooldownMs:20700000]
 			[StartsReady:false]
 
 			[MaxActions:-1]
@@ -211,8 +211,8 @@
 			[UseTrigger:true]
 			[Type:Timer]
 
-			[MinCooldownMs:8100000]
-			[MaxCooldownMs:16200000]
+			[MinCooldownMs:12150000]
+			[MaxCooldownMs:24300000]
 			[StartsReady:false]
 
 			[MaxActions:-1]
@@ -273,8 +273,8 @@
 			[UseTrigger:true]
 			[Type:Timer]
 
-			[MinCooldownMs:7200000]
-			[MaxCooldownMs:14400000]
+			[MinCooldownMs:10800000]
+			[MaxCooldownMs:21600000]
 			[StartsReady:false]
 
 			[MaxActions:-1]
@@ -335,8 +335,8 @@
 			[UseTrigger:true]
 			[Type:Timer]
 
-			[MinCooldownMs:13200000]
-			[MaxCooldownMs:26400000]
+			[MinCooldownMs:19800000]
+			[MaxCooldownMs:39600000]
 			[StartsReady:false]
 
 			[MaxActions:-1]
@@ -397,8 +397,8 @@
 			[UseTrigger:true]
 			[Type:Timer]
 
-			[MinCooldownMs:13800000]
-			[MaxCooldownMs:27600000]
+			[MinCooldownMs:20700000]
+			[MaxCooldownMs:41400000]
 			[StartsReady:false]
 
 			[MaxActions:-1]
@@ -459,8 +459,8 @@
 			[UseTrigger:true]
 			[Type:Timer]
 
-			[MinCooldownMs:2100000]
-			[MaxCooldownMs:4200000]
+			[MinCooldownMs:3150000]
+			[MaxCooldownMs:6300000]
 			[StartsReady:true]
 
 			[MaxActions:-1]

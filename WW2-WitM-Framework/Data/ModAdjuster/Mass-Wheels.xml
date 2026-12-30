@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plane landing gear wheel masses in kg (VillanorSE/se-mod-production#119). Only the mass changes: parts and costs stay the mods'.
+     A parts list loaded later sets the mass back to the sum of the parts. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+    <!-- Small grid -->
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="aero-wing-plane-wheel_double_1x1_Small" />
+      <Mass>85</Mass>
+    </Definition>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="CAP_1x1Wheel" />
+      <Mass>85</Mass>
+    </Definition>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="CAP_Spring_Suspension_Head" />
+      <Mass>85</Mass>
+    </Definition>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="CAP_1-5x1-5Wheel" />
+      <Mass>105</Mass>
+    </Definition>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="CAP_1-5x1-5WheelSphere" />
+      <Mass>105</Mass>
+    </Definition>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="aero-wing-plane-wheel_single_2x2_Small" />
+      <Mass>120</Mass>
+    </Definition>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="aero-wing-plane-wheel_double_2x2_Small" />
+      <Mass>130</Mass>
+    </Definition>
+    <!-- Large grid (no WitM plane uses these) -->
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="aero-wing-plane-wheel_double_1x1_Large" />
+      <Mass>35</Mass>
+    </Definition>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="aero-wing-plane-wheel_single_2x2_Large" />
+      <Mass>45</Mass>
+    </Definition>
+    <Definition xsi:type="CubeBlockDefinition">
+      <Id Type="MyObjectBuilder_Wheel" Subtype="aero-wing-plane-wheel_double_2x2_Large" />
+      <Mass>55</Mass>
+    </Definition>
+  </CubeBlocks>
+</Definitions>

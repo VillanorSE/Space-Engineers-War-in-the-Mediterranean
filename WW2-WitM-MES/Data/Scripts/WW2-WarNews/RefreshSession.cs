@@ -1783,7 +1783,7 @@ namespace WW2WitM.Refresh
             return reason;
         }
 
-        // No SteamId, in a faction with no human member. Not IsEveryoneNpc: MES AddBotsToGrid bots (AI Enabled) join the faction
+        // No SteamId, in a faction with no human member. Not IsEveryoneNpc: MES AddBotsToGrid bots (Keen bots) join the faction
         // with identities SE does not list as NPC, so a depot with guard bots would count as player property.
         private static bool IsNpcIdentity(long id)
         {

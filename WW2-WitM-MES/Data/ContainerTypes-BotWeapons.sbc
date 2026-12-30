@@ -1,41 +1,19 @@
 <?xml version="1.0"?>
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-	
+	<!-- WHAT SOLDIERS CARRY. Every soldier spawn profile rolls one kit from its side's list.
+	     The share of a gun is the <Frequency> on its gun line (they add up to 100). The ammo line under it
+	     stays at 0: it comes with the gun. Dead soldiers keep no Boys or PIAT (SoldierHeavyWeapons.cs). -->
 	<ContainerTypes>
-	
-	<!-- Vanilla combat bot loadout (#72 trial): WitM Lee-Enfield plus rifle ammo, rolled as one set -->
-		<ContainerType CountMin="1" CountMax="1">
-			<Id>
-				<TypeId>ContainerTypeDefinition</TypeId>
-				<SubtypeId>WW2-ContainerTypes-BotWeapons-SMLE</SubtypeId>
-			</Id>
-			<Items>
-				<Item AmountMin="1" AmountMax="1" Set="SMLE">
-					<Frequency>1.0</Frequency>
-					<Id>
-						<TypeId>PhysicalGunObject</TypeId>
-						<SubtypeId>WitM_LeeEnfieldSMLE</SubtypeId>
-					</Id>
-				</Item>
-				<Item AmountMin="3" AmountMax="5" Set="SMLE">
-					<Frequency>0</Frequency>
-					<Id>
-						<TypeId>AmmoMagazine</TypeId>
-						<SubtypeId>WitM_RifleAmmo</SubtypeId>
-					</Id>
-				</Item>
-			</Items>
-		</ContainerType>
 
-	<!-- Italian Keen bot loadout (step 1 of the Keen bots plan): Carcano M38 plus rifle clips -->
 		<ContainerType CountMin="1" CountMax="1">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
-				<SubtypeId>WW2-ContainerTypes-BotWeapons-Carcano</SubtypeId>
+				<SubtypeId>WW2-ContainerTypes-BotWeapons-Italian</SubtypeId>
 			</Id>
 			<Items>
+				<!-- Carcano: 55 in 100 -->
 				<Item AmountMin="1" AmountMax="1" Set="Carcano">
-					<Frequency>1.0</Frequency>
+					<Frequency>55</Frequency>
 					<Id>
 						<TypeId>PhysicalGunObject</TypeId>
 						<SubtypeId>WitM_CarcanoM38</SubtypeId>
@@ -48,18 +26,48 @@
 						<SubtypeId>WitM_RifleAmmo</SubtypeId>
 					</Id>
 				</Item>
+				<!-- MAB38A: 35 in 100 -->
+				<Item AmountMin="1" AmountMax="1" Set="MAB38A">
+					<Frequency>35</Frequency>
+					<Id>
+						<TypeId>PhysicalGunObject</TypeId>
+						<SubtypeId>WitM_BerettaMAB38A</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="5" Set="MAB38A">
+					<Frequency>0</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_SMGAmmo</SubtypeId>
+					</Id>
+				</Item>
+				<!-- Boys: 10 in 100 -->
+				<Item AmountMin="1" AmountMax="1" Set="Boys">
+					<Frequency>10</Frequency>
+					<Id>
+						<TypeId>PhysicalGunObject</TypeId>
+						<SubtypeId>WitM_BoysAT</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="2" AmountMax="3" Set="Boys">
+					<Frequency>0</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_ATRifleAmmo</SubtypeId>
+					</Id>
+				</Item>
 			</Items>
 		</ContainerType>
 
-	<!-- French Keen bot loadout (step 2 of the Keen bots plan): Lee-Enfield SMLE plus rifle clips -->
 		<ContainerType CountMin="1" CountMax="1">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
-				<SubtypeId>WW2-ContainerTypes-BotWeapons-LeeEnfield</SubtypeId>
+				<SubtypeId>WW2-ContainerTypes-BotWeapons-French</SubtypeId>
 			</Id>
 			<Items>
+				<!-- LeeEnfield: 52 in 100 -->
 				<Item AmountMin="1" AmountMax="1" Set="LeeEnfield">
-					<Frequency>1.0</Frequency>
+					<Frequency>52</Frequency>
 					<Id>
 						<TypeId>PhysicalGunObject</TypeId>
 						<SubtypeId>WitM_LeeEnfieldSMLE</SubtypeId>
@@ -70,6 +78,51 @@
 					<Id>
 						<TypeId>AmmoMagazine</TypeId>
 						<SubtypeId>WitM_RifleAmmo</SubtypeId>
+					</Id>
+				</Item>
+				<!-- MAS38: 35 in 100 -->
+				<Item AmountMin="1" AmountMax="1" Set="MAS38">
+					<Frequency>35</Frequency>
+					<Id>
+						<TypeId>PhysicalGunObject</TypeId>
+						<SubtypeId>WitM_MAS38</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="3" AmountMax="5" Set="MAS38">
+					<Frequency>0</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_SMGAmmo</SubtypeId>
+					</Id>
+				</Item>
+				<!-- Boys: 10 in 100 -->
+				<Item AmountMin="1" AmountMax="1" Set="Boys">
+					<Frequency>10</Frequency>
+					<Id>
+						<TypeId>PhysicalGunObject</TypeId>
+						<SubtypeId>WitM_BoysAT</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="2" AmountMax="3" Set="Boys">
+					<Frequency>0</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_ATRifleAmmo</SubtypeId>
+					</Id>
+				</Item>
+				<!-- PIAT: 3 in 100 -->
+				<Item AmountMin="1" AmountMax="1" Set="PIAT">
+					<Frequency>3</Frequency>
+					<Id>
+						<TypeId>PhysicalGunObject</TypeId>
+						<SubtypeId>WitM_PIAT</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="2" AmountMax="2" Set="PIAT">
+					<Frequency>0</Frequency>
+					<Id>
+						<TypeId>AmmoMagazine</TypeId>
+						<SubtypeId>WitM_PIATBomb</SubtypeId>
 					</Id>
 				</Item>
 			</Items>

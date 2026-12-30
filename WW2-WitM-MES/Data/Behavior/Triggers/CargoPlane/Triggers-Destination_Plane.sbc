@@ -246,5 +246,34 @@
 		</EntityComponent>
 		<!-- End Destination Reached -->
 
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-CargoPlane-MaxFlight</SubtypeId>
+			</Id>
+			<Description>
+				[RivalAI Trigger]
+				[UseTrigger:true]
+				[Type:Timer]
+				[MinCooldownMs:2700000]
+				[MaxCooldownMs:2700001]
+				[StartsReady:false]
+				[MaxActions:1]
+				[Actions:WW2-Action-CargoPlane-MaxFlight]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-CargoPlane-MaxFlight</SubtypeId>
+			</Id>
+			<Description>
+				[RivalAI Action]
+				[SetBooleansTrue:Retired]
+				[Retreat:true]
+			</Description>
+		</EntityComponent>
+
 	</EntityComponents>
 </Definitions>
