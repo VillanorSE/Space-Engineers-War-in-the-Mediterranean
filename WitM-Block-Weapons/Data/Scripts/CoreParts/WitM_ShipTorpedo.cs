@@ -68,6 +68,13 @@ namespace Scripts
             // is always below the tubes.
             gun.HardPoint.HardWare.MinElevation = -89;
             gun.HardPoint.HardWare.MaxElevation = 89;
+
+            // With those limits WeaponCore also sets the elevation part, once, in the first tick of a loaded world. "None"
+            // is the block itself, which it then shrinks to nothing (the triple tubes vanished), so name the turning part.
+            var mounts = gun.Assignments.MountPoints;
+            for (var i = 0; i < mounts.Length; i++)
+                if (mounts[i].ElevationPartId == "None")
+                    mounts[i].ElevationPartId = mounts[i].AzimuthPartId;
         }
 
         private AmmoDef WitM_ShipTorpedo_Air
