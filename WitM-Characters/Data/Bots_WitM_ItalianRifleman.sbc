@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <!-- Ready-made soldier: the base game CombatAstronaut in a WitM body, on foot, with the base game rifle. -->
+    <Bots>
+        <Bot xsi:type="MyObjectBuilder_HumanoidBotDefinition">
+            <Id>
+                <TypeId>MyObjectBuilder_HumanoidBot</TypeId>
+                <SubtypeId>WitM_ItalianRifleman</SubtypeId>
+            </Id>
+            <DisplayName>Italian Rifleman</DisplayName>
+            <Icon>Textures\GUI\Icons\AstronautBackpack.dds</Icon>
+            <BotModel>WW2_ItalianRifleman_NPC</BotModel>
+            <BotModels>
+                <BotModel Weight="1">WW2_ItalianRifleman_NPC</BotModel>
+            </BotModels>
+            <BotBehaviorTree Subtype="CombatBehavior" />
+            <BehaviorType>CombatAstronaut</BehaviorType>
+            <TargetType>Astronaut</TargetType>
+            <StartingItem Subtype="AutomaticRifleItem" />
+            <InventoryItems />
+            <PlayerGreetingAnimation>Wave</PlayerGreetingAnimation>
+            <AdditionalAimErrorAngle>0</AdditionalAimErrorAngle>
+            <AllowRouteFlight>false</AllowRouteFlight>
+            <RouteFlightFailureCooldown>15</RouteFlightFailureCooldown>
+            <FlightRetargetDistance>10</FlightRetargetDistance>
+            <UseFlightSites>true</UseFlightSites>
+            <UseDoorFlightSites>true</UseDoorFlightSites>
+            <MaxFlightSiteChecks>6</MaxFlightSiteChecks>
+            <ChatMessageSet>Default</ChatMessageSet>
+            <RocketLauncherPreferredDistance>50</RocketLauncherPreferredDistance>
+            <RocketLauncherReleaseDistance>40</RocketLauncherReleaseDistance>
+            <SmallArmsSightRange>200</SmallArmsSightRange>
+            <LauncherSightRange>400</LauncherSightRange>
+            <SmallArmsFireRange>150</SmallArmsFireRange>
+            <AlertMergeDistance>5</AlertMergeDistance>
+            <RocketBlastSafetyFactor>2.5</RocketBlastSafetyFactor>
+            <MaxRockets>4</MaxRockets>
+            <RocketRegenerationSeconds>30</RocketRegenerationSeconds>
+            <ReloadMagazineFraction>0.1</ReloadMagazineFraction>
+            <CanTargetBlocks>true</CanTargetBlocks>
+            <CoverHoldMinSeconds>5</CoverHoldMinSeconds>
+            <CoverHoldMaxSeconds>15</CoverHoldMaxSeconds>
+            <Public>true</Public>
+            <AvailableInSurvival>false</AvailableInSurvival>
+            <RemoveAfterDeath>true</RemoveAfterDeath>
+            <AttackLength>1000</AttackLength>
+            <AttackRadius>0.5</AttackRadius>
+            <CharacterDamage>12</CharacterDamage>
+            <GridDamage>0</GridDamage>
+            <TargetGrids>false</TargetGrids>
+            <TargetCharacters>true</TargetCharacters>
+            <AttackSound>ArcBotWolfAttack</AttackSound>
+            <AgentHeight>1.6</AgentHeight>
+            <AgentRadius>0.32</AgentRadius>
+            <AgentMaxClimb>0.28125</AgentMaxClimb>
+            <AgentMaxSlope>66</AgentMaxSlope>
+            <PathArrivalRadius>0.08</PathArrivalRadius>
+            <CanOpenDoors>true</CanOpenDoors>
+            <UseFactionColor>false</UseFactionColor>
+            <JoinSpawnerFaction>true</JoinSpawnerFaction>
+            <DisableBroadcasting>true</DisableBroadcasting>
+            <Invulnerable>false</Invulnerable>
+            <IgnoredByAITargeting>false</IgnoredByAITargeting>
+            <DoorOpenDistance>2</DoorOpenDistance>
+            <SteeringBehaviors>
+                <SteeringBehavior xsi:type="MyObjectBuilder_BotCharacterAvoidanceSteering">
+                    <Weight>0.8</Weight>
+                    <AvoidSameFactionOnly>false</AvoidSameFactionOnly>
+                    <DetectionRadius>3.0</DetectionRadius>
+                    <FlightBendGain>1.0</FlightBendGain>
+                    <FlightMaxBend>1.0</FlightMaxBend>
+                </SteeringBehavior>
+            </SteeringBehaviors>
+        </Bot>
+    </Bots>
+</Definitions>
