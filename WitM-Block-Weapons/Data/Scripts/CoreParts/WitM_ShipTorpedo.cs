@@ -2,7 +2,7 @@
 // their definitions to Change below, so without that mod nothing here runs.
 // The stages are copies of the plane torpedo's (WitM_Torpedo_Ammo.cs): 2 m running depth, 5 km, one WitM_Ammo_Torpedo each.
 // Deck tubes are aimed by hand (WeaponCore "Manual" control from any seat); the torpedo then corrects 1.5 deg/s for
-// 10 s towards the ship selected on the HUD, or runs straight. The submerged tube is fixed and keeps its HUD lock.
+// 10 s towards the ship selected on the HUD like the plane's torpedo (4 km, 30 deg cone), or runs straight. The submerged tube is fixed and keeps its HUD lock.
 using System;
 using System.Collections.Generic;
 using Sandbox.Common.ObjectBuilders;
@@ -26,6 +26,7 @@ namespace Scripts
     partial class Parts
     {
         internal const float ShipRange = 5000f;
+        private const float ShipAimRange = 4000f;   // as far as the plane's rack finds a ship
         private const double ShipDepth = 2;
         private const float ShipLaunchSpeed = 20f;  // m/s out of a deck tube
 
@@ -155,8 +156,11 @@ namespace Scripts
                 a.AmmoRound = "WitM_ShipTorpedo_DeckAim";
                 var smarts = a.Trajectory.Smarts;
                 smarts.FocusOnly = true;
-                smarts.MaxTargets = 0;    // the plane torpedo's limit of 1 dropped the ship part way through the 10 s
+                // WeaponCore counts every pick-up of a target and gives up past the limit. Finding the ship here already costs one,
+                // which the plane's torpedo does not pay, so 2 is its limit of 1; 0 would switch the 30 deg cone off.
+                smarts.MaxTargets = 2;
                 a.Trajectory.Smarts = smarts;
+                a.Trajectory.MaxTrajectory = ShipAimRange;  // how far it looks for the ship; the stage still ends after 10 s
                 var first = a.Trajectory.Approaches[0];
                 first.StartEvent = ForceRetarget;
                 a.Trajectory.Approaches[0] = first;

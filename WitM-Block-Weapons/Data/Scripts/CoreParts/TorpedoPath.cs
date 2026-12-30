@@ -16,6 +16,7 @@ namespace WitM.ShipTorpedo
         public double Turn;         // radians a second it steers towards the selected ship, 0 = runs straight
         public double Cone;         // cosine of the angle at which it gives the ship up for good, -1 = never
         public double Reach;        // it finds the ship only this near; a hand-aimed torpedo has to look for it in the water
+        public double Search;       // for so many seconds
 
         public double Travel(double t)
         {
@@ -25,6 +26,8 @@ namespace WitM.ShipTorpedo
 
     internal class TorpedoNumbers
     {
+        internal const double SearchStep = 0.5;    // WeaponCore looks for the ship this often
+
         public bool Falls;          // leaves the tube through the air
         public double LaunchSpeed, Gravity, EntryOffset;
         public readonly List<TorpedoStage> Stages = new List<TorpedoStage>();
@@ -52,10 +55,11 @@ namespace WitM.ShipTorpedo
                     s.Seconds = timed.Enable ? timed.StartTime / 60d : (t.MaxTrajectory + s.Speed * s.Speed / (2 * s.Accel)) / s.Speed;
                     s.Length = s.Travel(s.Seconds);
                     s.Turn = MathHelperD.ToRadians(t.Smarts.DegreesPerSecLimit);
-                    if (t.Smarts.MaxTargets == 1 && t.TargetLossDegree > 0)
+                    if (t.Smarts.MaxTargets > 0 && t.TargetLossDegree > 0)
                         s.Cone = Math.Cos(MathHelperD.ToRadians(t.TargetLossDegree));
                     // WeaponCore looks for a new target no farther than the stage's own MaxTrajectory
                     s.Reach = t.Smarts.FocusOnly ? t.MaxTrajectory : double.MaxValue;
+                    s.Search = t.Smarts.MaxTargets > 0 ? (t.Smarts.MaxTargets - 1) * SearchStep : double.MaxValue;
                     n.Stages.Add(s);
                 }
                 var child = a.Fragment.AmmoRound;
@@ -102,8 +106,10 @@ namespace WitM.ShipTorpedo
             public double From, Time;
         }
 
-        private const double SteerStep = 0.5;       // WeaponCore looks for the ship this often too
-        private const double OnCourse = 0.0035;     // WeaponCore stops steering about 0.2 degrees off the collision course
+        private const double SteerStep = TorpedoNumbers.SearchStep;
+        // Measured in the engine: keeping its depth uses up part of the turn, and it eases onto the course.
+        private const double TurnShare = 0.97, Ease = 0.4;  // share of the stage's turn; radians a second per radian off the course
+        private const double FirstTurn = 0.4;               // it only begins to turn in the first step
 
         private readonly List<Leg> _legs = new List<Leg>(48);
         private TorpedoNumbers _numbers;
@@ -169,11 +175,12 @@ namespace WitM.ShipTorpedo
         private void Steer(TorpedoStage s, Course target, ref Vector3D up, ref Vector3D ahead, double at, double time)
         {
             var first = ahead;
-            bool lost = false, found = false;
+            bool found = false, turning = false;
+            var outside = 0;        // out of the cone at two looks: given up, back to the first heading
             for (double t = 0, gone = 0; t < s.Seconds - 1e-6; t += SteerStep)
             {
                 var gap = target.At(time + t) - up;
-                found |= gap.Length() * _radius < s.Reach;
+                found |= t <= s.Search && gap.Length() * _radius < s.Reach;
                 if (!found)
                 {
                     if (t == 0)
@@ -184,9 +191,10 @@ namespace WitM.ShipTorpedo
                     continue;
                 }
                 var sight = Vector3D.Normalize(Vector3D.Reject(gap, up));
-                lost |= Vector3D.Dot(sight, ahead) < s.Cone;
+                if (outside < 2 && Vector3D.Dot(sight, ahead) < s.Cone)
+                    outside++;
                 Vector3D want;
-                if (lost)
+                if (outside >= 2)
                     want = Vector3D.Reject(first, up);
                 else
                 {
@@ -196,11 +204,10 @@ namespace WitM.ShipTorpedo
                 }
                 want.Normalize();
                 var off = Math.Atan2(Vector3D.Dot(Vector3D.Cross(ahead, want), up), Vector3D.Dot(ahead, want));
-                if (Math.Abs(off) > OnCourse)
-                {
-                    var turn = MathHelperD.Clamp(off, -s.Turn * SteerStep, s.Turn * SteerStep);
-                    ahead = ahead * Math.Cos(turn) + Vector3D.Cross(up, ahead) * Math.Sin(turn);
-                }
+                var most = s.Turn * TurnShare * SteerStep * (turning ? 1 : FirstTurn);
+                var turn = MathHelperD.Clamp(off * Ease * SteerStep, -most, most);
+                turning = true;
+                ahead = ahead * Math.Cos(turn) + Vector3D.Cross(up, ahead) * Math.Sin(turn);
                 Add(up, ahead, at + gone, time + t);
                 var now = s.Travel(Math.Min(t + SteerStep, s.Seconds));
                 Move(ref up, ref ahead, now - gone);
