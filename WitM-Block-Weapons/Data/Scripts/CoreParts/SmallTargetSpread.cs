@@ -144,7 +144,7 @@ namespace Scripts
         // for every gun that fires it, so these two get a name of their own. The sounds are in WW2-WitM-Framework.
         private static readonly Dictionary<string, string> Sounds = new Dictionary<string, string>
         {
-            { "37mm MLE 1935 ACAD Remodel", "WitM_Mle1935_Fire" }, // the 37 mm Mle 1933 keeps 37mmAcadFire
+            { "37mm MLE 1935 ACAD Remodel", "WitM_Mle1935_Fire" }, // 37mmAcadFire is the 37 mm Mle 1933's, our light shell sound
             { "57 mm/60 1950", "WitM_FA57mm60_Fire" }, // the Bofors guns' AAGenericHeavyShot is ours
         };
 

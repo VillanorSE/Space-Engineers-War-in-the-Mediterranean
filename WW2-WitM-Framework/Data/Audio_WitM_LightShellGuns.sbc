@@ -1,0 +1,129 @@
+<?xml version="1.0"?>
+<!-- Our light shell sound for the 37 and 45 mm guns of Fletcher Armaments, 2844434226 and KONTAKT Ground Systems, 2930049835. It replaces those mods' under the
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>37mmAcadFire</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3000</MaxDistance>
+    <DistantSounds>
+      <DistantSound Distance="1000" Sound="WitM_LightShell_Far_Mle1933" />
+    </DistantSounds>
+    <Volume>1.42</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_6.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>ArcWepShip_KGS_20K_Shot_Close</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3000</MaxDistance>
+    <DistantSounds>
+      <DistantSound Distance="1000" Sound="WitM_LightShell_Far_KGS45" />
+    </DistantSounds>
+    <Volume>2.35</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Shot_6.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_LightShell_Far_Mle1933</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3000</MaxDistance>
+    <Volume>0.636</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_6.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_LightShell_Far_KGS45</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3000</MaxDistance>
+    <Volume>1.05</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Far_6.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>
