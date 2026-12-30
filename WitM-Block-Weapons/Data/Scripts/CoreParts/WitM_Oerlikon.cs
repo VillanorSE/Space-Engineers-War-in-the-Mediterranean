@@ -43,6 +43,9 @@ namespace Scripts
             ours.AmmoGraphics = pack.AmmoGraphics;
             ours.AmmoAudio = pack.AmmoAudio;
             ours.Ejection = pack.Ejection;
+            // WeaponCore cuts a large grid gun's hits on small grids to a quarter unless a round sets one of its grid scales.
+            if (ours.DamageScales.Grids.Large < 0 && ours.DamageScales.Grids.Small < 0)
+                ours.DamageScales.Grids.Small = 1f;
             // One round in four without a tracer, as in the pack.
             if (ours.HardPointUsable)
                 ours.Pattern.Patterns = new[] { ours.AmmoRound, ours.AmmoRound + PlainSuffix, ours.AmmoRound };
