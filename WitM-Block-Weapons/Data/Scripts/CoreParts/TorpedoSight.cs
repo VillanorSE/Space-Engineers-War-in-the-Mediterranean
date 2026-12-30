@@ -1,6 +1,7 @@
 // Torpedo sight: a grey lane on the water from each launcher, where its torpedoes will run (TorpedoPath.cs).
 // "Torpedo sight" in the terminal and on the toolbar, off by default. The switch is saved with the launcher and shared by
 // the server; the lane is worked out and drawn only on the PC of a player who sits at a control of that ship.
+// For the ship selected on the HUD a marker shows where it will be when a torpedo fired now gets there: turn the lane onto it.
 // Needs the Water mod and Terran Titans' launchers; without them nothing is drawn.
 using System;
 using System.Collections.Generic;
@@ -143,7 +144,8 @@ namespace WitM.ShipTorpedo
 
         private const BlendTypeEnum Over = BlendTypeEnum.PostPP;    // over the water at any wave, behind ships and land
         private static readonly MyStringId Plain = MyStringId.GetOrCompute("Square");
-        private static readonly Vector4 Fill = Grey(0.75f, 0.10f), Edge = Grey(0.80f, 0.32f), Mark = Grey(0.85f, 0.5f);
+        private static readonly Vector4 Fill = Grey(0.75f, 0.10f), Edge = Grey(0.80f, 0.32f), Mark = Grey(0.85f, 0.5f),
+            Miss = Grey(0.85f, 0.6f), Hit = Grey(1f, 0.95f), Outline = Grey(0.08f, 0.6f);
         private const double LaneAngle = 0.004, LineAngle = 0.0013; // least half width of the lane and of its lines, per metre from the eye
         private const double MarkEvery = 500;
 
@@ -163,7 +165,13 @@ namespace WitM.ShipTorpedo
         private double _radius;             // the sea without waves, tide included, at the player's ship
 
         private MyEntity _target;
+        private bool _afloat;               // not an aircraft
         private Vector3D _targetSpeed;      // smoothed: the lane must not shake with the ship's rocking
+
+        private bool _lead, _leadHits;      // the marker is shown; a launcher's present path hits the ship
+        private Vector3D _leadUp;           // its place, as a direction from the planet's centre
+        private bool _outOfReach;
+        private IMyHudNotification _note;
 
         private Vector3D _eye, _eyeUp;
         private double _horizon;            // radians round the planet to where the sea drops out of sight
@@ -243,6 +251,10 @@ namespace WitM.ShipTorpedo
                 return;
 
             var target = Target();
+            var nearest = double.MaxValue;
+            var solved = false;
+            var numbered = false;       // side by side, two lanes with a 1 would read 11
+            _lead = _leadHits = false;
             Eye();
             foreach (var sight in lit)
             {
@@ -259,8 +271,51 @@ namespace WitM.ShipTorpedo
                 double gravity = MyAPIGateway.Physics.CalculateNaturalGravityAt(from, out artificial).Length();
                 var steers = target.HasValue && SteersAt(sight.Block, from);
                 sight.Shown = sight.Path.Set(numbers, from - _centre, dir, ship, gravity, _radius, steers ? target : null);
-                if (sight.Shown)
-                    Lane(sight);
+                if (!sight.Shown)
+                    continue;
+                Lane(sight, !numbered);
+                numbered = true;
+                if (target.HasValue && _afloat)
+                {
+                    solved = true;
+                    Lead(sight, target.Value, ref nearest);
+                }
+            }
+            _outOfReach = solved && !_lead;
+            if (_lead)
+                Marker();
+        }
+
+        // The marker belongs to the launcher whose path passes nearest to it.
+        private void Lead(TorpedoSight sight, Course target, ref double nearest)
+        {
+            double seconds;
+            var path = sight.Path;
+            if (!path.Meets(target, out seconds))
+                return;
+            _lead = true;
+            var there = target.At(seconds);
+            var leg = 0;
+            Vector3D ahead;
+            var miss = Vector3D.Distance(path.At(path.Travelled(seconds), ref leg, out ahead), there) * _radius;
+            if (miss < nearest)
+            {
+                nearest = miss;
+                _leadUp = there;
+            }
+
+            // Does it run through the hull, a little before or after that moment?
+            var hull = _target.PositionComp.LocalAABB.HalfExtents;
+            if (_leadHits || miss > hull.Length() + sight.HalfWidth + 60)
+                return;
+            var turned = MatrixD.Transpose(_target.WorldMatrix.GetOrientation());
+            leg = 0;
+            for (var t = Math.Max(0, seconds - 2); t <= seconds + 2; t += 0.25)
+            {
+                var up = target.At(t);
+                var off = Vector3D.Reject(path.At(path.Travelled(t), ref leg, out ahead) - up, up) * _radius;
+                off = Vector3D.TransformNormal(off, turned);
+                _leadHits |= Math.Abs(off.X) < hull.X + 2 && Math.Abs(off.Z) < hull.Z + 2 && Math.Abs(off.Y) < hull.Y + 2;
             }
         }
 
@@ -282,7 +337,14 @@ namespace WitM.ShipTorpedo
             if (first == null)
             {
                 _target = null;
+                _outOfReach = false;
                 return;
+            }
+            if (_outOfReach)
+            {
+                if (_note == null)
+                    _note = MyAPIGateway.Utilities.CreateNotification("Torpedo sight: the selected ship is out of reach", 700, "White");
+                _note.Show();
             }
 
             var place = first.GetPosition();
@@ -317,6 +379,7 @@ namespace WitM.ShipTorpedo
             Vector3D speed = grid.Physics.LinearVelocity;
             _targetSpeed = target == _target ? Vector3D.Lerp(_targetSpeed, speed, 0.05) : speed;
             _target = target;
+            _afloat = Vector3D.Distance(target.PositionComp.WorldAABB.Center, _centre) - _radius < target.PositionComp.LocalVolume.Radius;
             return new Course(target.PositionComp.WorldAABB.Center - _centre, _targetSpeed, _radius);
         }
 
@@ -361,11 +424,11 @@ namespace WitM.ShipTorpedo
         {
             Vector3 along = b - a;
             var length = along.Normalize();
-            if (length > 0.01f)
+            if (length > 0.0001f)
                 MyTransparentGeometry.AddLineBillboard(Plain, colour, a, along, length, (float)thick, Over);
         }
 
-        private void Lane(TorpedoSight sight)
+        private void Lane(TorpedoSight sight, bool numbered)
         {
             var path = sight.Path;
             var leg = 0;
@@ -390,7 +453,7 @@ namespace WitM.ShipTorpedo
                 if (at >= mark || at >= path.Length)
                 {
                     if (!PastHorizon(up))
-                        DistanceMark(place, side, half.Length(), far, at >= path.Length ? 0 : (int)Math.Round(at));
+                        DistanceMark(place, side, half.Length(), far, at >= path.Length ? 0 : (int)Math.Round(at), numbered);
                     while (mark <= at)
                         mark += MarkEvery;
                 }
@@ -403,19 +466,45 @@ namespace WitM.ShipTorpedo
             }
         }
 
+        // An upright diamond standing on the water where the lane should cross; white and with a dot once a torpedo fired now would hit.
+        // Drawn just in front of the eye, so the ship it stands on does not hide it.
+        private void Marker()
+        {
+            const double near = 0.5, tall = near * 0.013, wide = near * 0.008, thick = near * LineAngle * 1.2;
+            var view = MyAPIGateway.Session.Camera.WorldMatrix;
+            var sight = OnSea(_leadUp) - _eye;
+            if (Vector3D.Dot(sight, view.Forward) <= 0)
+                return;
+            sight.Normalize();
+            // a dark outline first, a hair farther away: the diamond often stands against a pale sky
+            Diamond(_eye + sight * (near * 1.01), view.Up * tall, view.Right * wide, thick * 2.6, Outline);
+            Diamond(_eye + sight * near, view.Up * tall, view.Right * wide, thick, _leadHits ? Hit : Miss);
+        }
+
+        private void Diamond(Vector3D foot, Vector3D up, Vector3D right, double thick, Vector4 colour)
+        {
+            var middle = foot + up;
+            Line(foot, middle + right, thick, colour);
+            Line(middle + right, middle + up, thick, colour);
+            Line(middle + up, middle - right, thick, colour);
+            Line(middle - right, foot, thick, colour);
+            if (_leadHits)
+                Line(middle - right * 0.3, middle + right * 0.3, thick * 2.5, colour);
+        }
+
         // A bar across the lane every 500 m; full kilometres are wider and carry their number.
-        private void DistanceMark(Vector3D place, Vector3D side, double half, double far, int metres)
+        private void DistanceMark(Vector3D place, Vector3D side, double half, double far, int metres, bool numbered)
         {
             var number = metres % 1000 == 0 ? metres / 1000 : 0;
             var reach = side * half * (number > 0 || metres == 0 ? 2.2 : 1.5);
             Line(place - reach, place + reach, far * LineAngle * 1.3, Mark);
-            if (number <= 0 || number > 9)
+            if (!numbered || number <= 0 || number > 9)
                 return;
             var view = MyAPIGateway.Session.Camera.WorldMatrix;
             var tall = far * 0.009;     // half a digit's height
             var right = view.Right * (tall * 0.55);
             var up = view.Up * tall;
-            var middle = place + reach * (Vector3D.Dot(side, view.Right) < 0 ? -1 : 1) + right * 3 + up;
+            var middle = place + reach * (Vector3D.Dot(side, view.Right) < 0 ? -1 : 1) + right * 3 - up;     // below the bar, so it stands on the water and not on the sky
             var strokes = Digits[number];
             for (var i = 0; i < 7; i++)
             {
@@ -514,7 +603,7 @@ namespace WitM.ShipTorpedo
                 return;
             var c = MyAPIGateway.TerminalControls.CreateControl<IMyTerminalControlOnOffSwitch, IMyConveyorSorter>("TorpedoSight");
             c.Title = MyStringId.GetOrCompute("Torpedo sight");
-            c.Tooltip = MyStringId.GetOrCompute("Shows the torpedo's path on the water while you sit at the ship's controls. It bends towards the enemy ship selected on the HUD.");
+            c.Tooltip = MyStringId.GetOrCompute("Shows the torpedo's path on the water while you sit at the ship's controls. Turn the tubes until the path crosses the marker, which shows where the selected ship will be when the torpedo arrives.");
             c.OnText = MyStringId.GetOrCompute("On");
             c.OffText = MyStringId.GetOrCompute("Off");
             c.SupportsMultipleBlocks = true;

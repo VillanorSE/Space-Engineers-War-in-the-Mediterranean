@@ -250,5 +250,34 @@ namespace WitM.ShipTorpedo
             }
             return at;
         }
+
+        // Seconds after firing at which a torpedo sent the right way meets this ship; false if it cannot within its range.
+        public bool Meets(Course target, out double seconds)
+        {
+            const double step = 3;
+            for (seconds = step; seconds - step < Seconds; seconds += step)
+            {
+                if (!Reaches(target, seconds))
+                    continue;
+                double low = seconds - step, high = seconds;
+                for (var i = 0; i < 9; i++)
+                {
+                    var middle = (low + high) / 2;
+                    if (Reaches(target, middle))
+                        high = middle;
+                    else
+                        low = middle;
+                }
+                seconds = high;
+                return seconds <= Seconds;
+            }
+            return false;
+        }
+
+        private bool Reaches(Course target, double seconds)
+        {
+            var apart = Math.Acos(MathHelperD.Clamp(Vector3D.Dot(_legs[0].Up, target.At(seconds)), -1, 1)) * _radius;
+            return Travelled(seconds) >= apart;
+        }
     }
 }
