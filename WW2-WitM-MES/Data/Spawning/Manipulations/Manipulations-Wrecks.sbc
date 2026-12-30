@@ -90,7 +90,6 @@
 
 			[MES Dereliction]
 			[Blocks:MyObjectBuilder_ConveyorSorter/Type96Single]
-			[Blocks:MyObjectBuilder_ConveyorSorter/5InchSingleMain]
 			[Blocks:MyObjectBuilder_TurretControlBlock/LargeTurretControlBlock]
 			[MatchOnlyTypeId:false]
 			[Chance:100]
@@ -117,6 +116,9 @@
 
 			[UseGridDereliction:true]
 			[DerelictionProfiles:WW2-Wreck-Dereliction-Golo-Guns]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-15]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-25]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-30]
 
 			[UseLootProfiles:true]
 			[LootProfiles:WW2-Loot-Wreck-Salvage]
@@ -160,9 +162,7 @@
 
 			[MES Dereliction]
 			[Blocks:MyObjectBuilder_ConveyorSorter/13mmTwinMain]
-			[Blocks:MyObjectBuilder_ConveyorSorter/100mmSingleMain]
 			[Blocks:MyObjectBuilder_ConveyorSorter/Type96Single]
-			[Blocks:MyObjectBuilder_ConveyorSorter/5InchSingleMain]
 			[Blocks:MyObjectBuilder_ConveyorSorter/BoforSingleRemodel]
 			[Blocks:MyObjectBuilder_ConveyorSorter/FAM2BrowningTurret]
 			[Blocks:MyObjectBuilder_TurretControlBlock/LargeTurretControlBlock]
@@ -189,6 +189,9 @@
 
 			[UseGridDereliction:true]
 			[DerelictionProfiles:WW2-Wreck-Dereliction-Corvette-Guns]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-15]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-25]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-30]
 
 			[UseLootProfiles:true]
 			[LootProfiles:WW2-Loot-Wreck-Salvage]
@@ -233,15 +236,12 @@
 			<Description>
 
 			[MES Dereliction]
-			[Blocks:MyObjectBuilder_ConveyorSorter/100mmTwinMain]
-			[Blocks:MyObjectBuilder_ConveyorSorter/138mmMain]
 			[Blocks:MyObjectBuilder_ConveyorSorter/OerlikonMain]
 			[Blocks:MyObjectBuilder_ConveyorSorter/FAM2BrowningTurret]
 			[Blocks:MyObjectBuilder_ConveyorSorter/13mmTwinMain]
 			[Blocks:MyObjectBuilder_ConveyorSorter/BoforSingleRemodel]
 			[Blocks:MyObjectBuilder_ConveyorSorter/TTMK15Triple]
 			[Blocks:MyObjectBuilder_ConveyorSorter/Type96Single]
-			[Blocks:MyObjectBuilder_ConveyorSorter/100mmSingleMain]
 			[Blocks:MyObjectBuilder_ConveyorSorter/OerlikonDual]
 			[Blocks:MyObjectBuilder_TurretControlBlock/LargeTurretControlBlock]
 			[MatchOnlyTypeId:false]
@@ -267,6 +267,9 @@
 
 			[UseGridDereliction:true]
 			[DerelictionProfiles:WW2-Wreck-Dereliction-Destroyer-Guns]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-15]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-25]
+			[DerelictionProfiles:WW2-Wreck-Dereliction-Guns-Third-30]
 
 			[UseLootProfiles:true]
 			[LootProfiles:WW2-Loot-Wreck-Large]
@@ -291,6 +294,64 @@
 
 			[GridsAreEditable:true]
 			[GridsAreDestructable:true]
+
+			</Description>
+		</EntityComponent>
+
+
+		<!-- Guns with several Military Components: left just above those parts, still not working. Data/Scripts/WW2-WarNews/WreckGuns.cs
+		     then takes them down to a third. It goes by these exact levels: change them there too. Guns with a single one give none. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Wreck-Dereliction-Guns-Third-15</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Dereliction]
+			[Blocks:MyObjectBuilder_ConveyorSorter/138mmMain]
+			[MatchOnlyTypeId:false]
+			[Chance:100]
+			[UseSeparatePercentages:false]
+			[MinPercentage:15]
+			[MaxPercentage:15]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Wreck-Dereliction-Guns-Third-25</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Dereliction]
+			[Blocks:MyObjectBuilder_ConveyorSorter/5InchSingleMain]
+			[MatchOnlyTypeId:false]
+			[Chance:100]
+			[UseSeparatePercentages:false]
+			[MinPercentage:25]
+			[MaxPercentage:25]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Wreck-Dereliction-Guns-Third-30</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Dereliction]
+			[Blocks:MyObjectBuilder_ConveyorSorter/100mmSingleMain]
+			[Blocks:MyObjectBuilder_ConveyorSorter/100mmTwinMain]
+			[MatchOnlyTypeId:false]
+			[Chance:100]
+			[UseSeparatePercentages:false]
+			[MinPercentage:30]
+			[MaxPercentage:30]
 
 			</Description>
 		</EntityComponent>
