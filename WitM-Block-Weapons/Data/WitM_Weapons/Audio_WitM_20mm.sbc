@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!-- The 20 mm guns. Built by design/gun-sounds/cannons/tools/build_20mm.py in se-mod-production; where the files come from: NOTES.md there. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_Shot</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>1800</MaxDistance>
+    <DistantSounds>
+      <DistantSound Distance="600" Sound="WitM_20mm_ShotDistant" />
+    </DistantSounds>
+    <Volume>0.795</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_Shot_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_Shot_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_Shot_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_Shot_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_Shot_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_Shot_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_ShotDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>1800</MaxDistance>
+    <Volume>0.725</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotDistant_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotDistant_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotDistant_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotDistant_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotDistant_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotDistant_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>
