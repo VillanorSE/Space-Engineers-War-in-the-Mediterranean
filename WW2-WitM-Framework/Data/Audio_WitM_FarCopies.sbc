@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- Far sounds for guns of other mods, 1 s after the flash. They replace those mods' own under the same names, so
      WW2-WitM-Framework must load after them (above them on the mod screen). All are made from recordings of those mods.
+     The last one is no far sound: it is the close one of a gun that needs a name of its own.
      Built by design/gun-sounds/other-mods/tools in se-mod-production. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
@@ -182,33 +183,6 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>2CmFlakFireDist</SubtypeId>
-    </Id>
-    <Category>WEP_SHIP</Category>
-    <MaxDistance>1000</MaxDistance>
-    <Volume>1</Volume>
-    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
-    <DynamicMusicAmount>5</DynamicMusicAmount>
-    <Loopable>false</Loopable>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\2CMFlakFireDist1.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\2CMFlakFireDist2.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\2CMFlakFireDist3.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\2CMFlakFireDist4.wav</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <!-- Fletcher Armaments, 2844434226 -->
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>40mmFireDist</SubtypeId>
     </Id>
     <Category>SHOT</Category>
@@ -229,19 +203,31 @@
       </Wave>
     </Waves>
   </Sound>
-  <!-- Terran Titans - WW2 Weapons Pack, 3043566172 -->
+  <!-- Fletcher Armaments, 2844434226: AAGenericHeavyShot -->
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>TT_40mmBofor_Dist</SubtypeId>
+      <SubtypeId>WitM_FA57mm60_Fire</SubtypeId>
     </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>1200</MaxDistance>
-    <Volume>1.5</Volume>
+    <Category>WEP_SHIP</Category>
+    <MaxDistance>500</MaxDistance>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="25" Distance="200" Sound="40mmFireDist" />
+    </DistantSounds>
+    <PreventSynchronization>0</PreventSynchronization>
+    <Volume>1.4</Volume>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>5</DynamicMusicAmount>
     <Loopable>false</Loopable>
     <Waves>
       <Wave Type="D3">
-        <Start>Audio\WitM_Far\bofor_40mm_far.wav</Start>
+        <Start>Audio\WitM_Far\GenAAHeavyShot1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_Far\GenAAHeavyShot2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_Far\GenAAHeavyShot3.xwm</Start>
       </Wave>
     </Waves>
   </Sound>

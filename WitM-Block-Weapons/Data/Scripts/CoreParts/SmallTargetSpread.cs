@@ -3,6 +3,7 @@
 // Small grid versions of the same guns scatter wider at small grid targets only.
 // The big guns' shells also get their arc and their look here (NavalShells.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
+// Two Fletcher guns get a sound name of their own (Sounds).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -139,6 +140,14 @@ namespace Scripts
             "46 cm/45 Type 94 naval gun",
         };
 
+        // Guns that share their firing sound with guns of another magazine. The Framework replaces a sound under its name,
+        // for every gun that fires it, so these two get a name of their own. The sounds are in WW2-WitM-Framework.
+        private static readonly Dictionary<string, string> Sounds = new Dictionary<string, string>
+        {
+            { "37mm MLE 1935 ACAD Remodel", "WitM_Mle1935_Fire" }, // the 37 mm Mle 1933 keeps 37mmAcadFire
+            { "57 mm/60 1950", "WitM_FA57mm60_Fire" }, // the Bofors guns' AAGenericHeavyShot is ours
+        };
+
         // Small grid blocks that share a gun's name.
         private static readonly HashSet<string> SmallBlocks = new HashSet<string>
         {
@@ -247,8 +256,12 @@ namespace Scripts
                         && _factors.TryGetValue(gun.HardPoint.PartName, out factor);
                     var power = gun.HardPoint.HardWare.IdlePower > TokenPower && FiresRealAmmo(gun);
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
-                    if (!spread && !power && !tube)
+                    string sound = null;
+                    var named = gun.HardPoint.PartName != null && Sounds.TryGetValue(gun.HardPoint.PartName, out sound);
+                    if (!spread && !power && !tube && !named)
                         continue;
+                    if (named)
+                        gun.HardPoint.Audio.FiringSound = sound;
                     if (tube)
                         Parts.ChangeShipTube(gun, ModContext.ModPath);
                     if (spread)
