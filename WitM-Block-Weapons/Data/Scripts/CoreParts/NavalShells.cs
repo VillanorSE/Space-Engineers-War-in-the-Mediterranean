@@ -70,9 +70,9 @@ namespace Scripts
         // ===========================
 
         // ===== HITS =====
-        // What a shell sounds like when it lands, by size as above: this name on a ship, with Ground and Water behind it elsewhere. null: as in its own mod.
+        // What a shell sounds like when it lands, by size as above, then 250 to 305 mm: this name on a ship, with Ground and Water behind it elsewhere. null: as in its own mod.
         // Loudness and range: Audio_WitM_Hits.sbc.
-        private static readonly string[] HitSounds = { null, "WitM_Blast_155mm", "WitM_Blast_203mm", null };
+        private static readonly string[] HitSounds = { null, "WitM_Blast_155mm", "WitM_Blast_203mm", null, "WitM_Blast_305mm" };
         // ================
 
         // Guns that only get the hit sound of a size; the rest of them stays as in their own mod.
@@ -82,6 +82,20 @@ namespace Scripts
         };
 
         internal const int Dual = 0, Medium = 1, Heavy = 2, Battleship = 3;
+        private const int LightBattleship = 4; // 250 to 305 mm: only their hits differ from the bigger ones
+
+        private static readonly HashSet<string> LightBattleshipParts = new HashSet<string>
+        {
+            "12 Inch 35 Mark 3",
+            "12 Inch 45 Mark X",
+            "12 Inch Mark 5",
+            "12 Inch Mark 7",
+            "12 Inch Mark 8",
+            "254 mm/45 Bofors",
+            "28 cm SK C/34 naval gun",
+            "28 cm SK L/50 gun",
+            "CA250-35 Coastal Artillery Turret",
+        };
 
         private static readonly HashSet<string> HeavyParts = new HashSet<string>
         {
@@ -143,7 +157,7 @@ namespace Scripts
             var size = Size(gun.HardPoint.PartName, dual);
             var speed = Speed(gun.HardPoint.PartName, size);
             var count = 0;
-            ChangeHits(gun, size);
+            ChangeHits(gun, LightBattleshipParts.Contains(gun.HardPoint.PartName) ? LightBattleship : size);
             foreach (var ammo in gun.Ammos)
             {
                 if (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy")
