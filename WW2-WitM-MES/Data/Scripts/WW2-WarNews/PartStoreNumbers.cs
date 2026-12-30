@@ -20,24 +20,24 @@ namespace WW2WitM.Supply
         // Stock after a restock, by the site's supply. A site without supply always uses Normal.
         //                                                         Industrial, Military, Advanced
         public static readonly Shelf HomePort = new Shelf(    // La Spezia, Toulon
-            new[] { 3, 3, 1 },  // Low
-            new[] { 6, 6, 2 },  // Normal
-            new[] { 9, 9, 3 }); // Full
+            new[] { 6, 6, 2 },    // Low
+            new[] { 12, 12, 4 },  // Normal
+            new[] { 18, 18, 6 }); // Full
         public static readonly Shelf Port = new Shelf(        // Civitavecchia, Tripoli, Oran, Alexandria
-            new[] { 3, 2, 0 },
-            new[] { 6, 4, 1 },
-            new[] { 9, 6, 2 });
+            new[] { 6, 4, 0 },
+            new[] { 12, 8, 2 },
+            new[] { 18, 12, 4 });
         public static readonly Shelf Airfield = new Shelf(
-            new[] { 2, 1, 0 },
             new[] { 4, 2, 0 },
-            new[] { 6, 3, 0 });
+            new[] { 8, 4, 0 },
+            new[] { 12, 6, 0 });
         public static readonly Shelf Depot = new Shelf(
-            new[] { 2, 1, 0 },
             new[] { 4, 2, 0 },
-            new[] { 6, 3, 0 });
-        public static readonly Shelf Manufactory = new Shelf(new[] { 8, 4, 0 });
-        public static readonly Shelf Factory = new Shelf(new[] { 4, 2, 0 }); // plane and ground factories, the large hangar
-        public static readonly Shelf Valencia = new Shelf(new[] { 4, 2, 0 });
+            new[] { 8, 4, 0 },
+            new[] { 12, 6, 0 });
+        public static readonly Shelf Manufactory = new Shelf(new[] { 16, 8, 0 });
+        public static readonly Shelf Factory = new Shelf(new[] { 8, 4, 0 }); // plane and ground factories, the large hangar
+        public static readonly Shelf Valencia = new Shelf(new[] { 8, 4, 0 });
 
         public class Part
         {
