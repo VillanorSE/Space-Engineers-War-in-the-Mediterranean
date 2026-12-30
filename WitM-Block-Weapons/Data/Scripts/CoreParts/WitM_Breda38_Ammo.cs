@@ -291,7 +291,7 @@ namespace Scripts
 				PlayerHitSound = "WitM_Hit_Bullet",
 				VoxelHitSound = "WitM_Hit_BulletDirt",
 				FloatingHitSound = "WitM_Hit_Bullet",
-				WaterHitSound = "WitM_Hit_Bullet",
+				WaterHitSound = "WitM_Hit_BulletWater",
 				HitPlayChance = 0.5f,
 				HitPlayShield = true,
 			},
