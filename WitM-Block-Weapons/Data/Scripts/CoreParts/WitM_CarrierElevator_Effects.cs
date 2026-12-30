@@ -28,7 +28,8 @@ namespace WitM_CarrierElevator
     }
 
     // The elevators' one script: what WeaponCore cannot do. It moves nothing and sends nothing. On the server:
-    // - Deeds: a plane that has landed goes back into its lift. One that was shot down is lost.
+    // - Deeds: a plane that has landed goes back into its lift. One that was shot down is lost. A plane that was out when the world was last
+    //   saved is back in its lift when the world loads again, see Deeds.cs.
     // - Targets: a lift with a bomber on it aims at ships and bases, not at planes.
     // On the server and each player's PC:
     // - No landing follows a plane that was shot down.
@@ -73,6 +74,7 @@ namespace WitM_CarrierElevator
         static readonly Dictionary<string, EngineSounds> Engines = new Dictionary<string, EngineSounds>(); // of each of those rounds
         static readonly List<MyEntity> Lifts = new List<MyEntity>();
         static readonly Dictionary<MyEntity, EngineStart> Starts = new Dictionary<MyEntity, EngineStart>();
+        static readonly Dictionary<long, LiftDeeds> Deeds = new Dictionary<long, LiftDeeds>(); // on the server, by the lift's id
         static readonly Dictionary<MyEntity, Aircraft> AimsFor = new Dictionary<MyEntity, Aircraft>(); // what was loaded when its targets were last set
 
         readonly List<EnginePlane> _planes = new List<EnginePlane>();
@@ -90,14 +92,18 @@ namespace WitM_CarrierElevator
 
         internal static void AddLift(MyEntity lift)
         {
-            if (!Lifts.Contains(lift))
-                Lifts.Add(lift);
+            if (Lifts.Contains(lift))
+                return;
+            Lifts.Add(lift);
+            if (MyAPIGateway.Session.IsServer)
+                Deeds[lift.EntityId] = new LiftDeeds(lift);
         }
 
         internal static void RemoveLift(MyEntity lift)
         {
             Lifts.Remove(lift);
             AimsFor.Remove(lift);
+            Deeds.Remove(lift.EntityId);
             EngineStart start;
             if (Starts.TryGetValue(lift, out start))
                 start.Silence();
@@ -144,6 +150,7 @@ namespace WitM_CarrierElevator
             Lifts.Clear();
             Starts.Clear();
             AimsFor.Clear();
+            Deeds.Clear();
         }
 
         void OnWeaponCore(object message)
@@ -177,7 +184,10 @@ namespace WitM_CarrierElevator
                 if (!started)
                 {
                     if (_server)
+                    {
                         TakeBack(lift, id);
+                        DeedsOf(lift)?.Ended(id);
+                    }
                     for (int i = 0; i < _planes.Count; i++)
                     {
                         if (_planes[i].Id == id)
@@ -195,6 +205,8 @@ namespace WitM_CarrierElevator
                     _setState?.Invoke(id, new MyTuple<bool, Vector3D, Vector3D, float>(true, Vector3D.Zero, Vector3D.Zero, 0)); // ends it
                     return;
                 }
+                if (_server && plane)
+                    DeedsOf(lift)?.Started(id, DeedOf(state.Item6));
                 if (!_sound)
                     return;
                 if (!plane)
@@ -222,8 +234,24 @@ namespace WitM_CarrierElevator
             return block != null && Starts.TryGetValue(block, out start) ? start.Tune : EngineSounds.NextTune();
         }
 
-        // A round has ended. If it was a plane that rolled out on the deck, its deed goes back into the lift that launched it. In creative mode
-        // a launch uses up nothing. A lift that has been filled up meanwhile has no room, and the deed is lost.
+        static LiftDeeds DeedsOf(long lift)
+        {
+            LiftDeeds deeds;
+            return Deeds.TryGetValue(lift, out deeds) ? deeds : null;
+        }
+
+        // The deed of the plane that flies this round.
+        internal static string DeedOf(string round)
+        {
+            for (int i = 0; i < Hangar.Length; i++)
+            {
+                if (Hangar[i].TakeOff == round || Hangar[i].Fight == round || Hangar[i].Landing == round)
+                    return Hangar[i].Deed;
+            }
+            return null;
+        }
+
+        // A round has ended. If it was a plane that rolled out on the deck, its deed goes back into the lift that launched it.
         void TakeBack(long lift, ulong id)
         {
             var state = _getState(id);
@@ -234,8 +262,8 @@ namespace WitM_CarrierElevator
                 if (Hangar[i].Landing != state.Item6)
                     continue;
                 var block = MyAPIGateway.Entities.GetEntityById(lift);
-                if (block != null && block.HasInventory && !MyAPIGateway.Session.CreativeMode && !MyAPIGateway.Session.SessionSettings.InfiniteAmmo)
-                    block.GetInventory().AddItems(1, new MyObjectBuilder_AmmoMagazine { SubtypeName = Hangar[i].Deed });
+                if (block != null)
+                    DeedsOf(lift)?.Return(Hangar[i].Deed);
                 return;
             }
         }
@@ -279,6 +307,8 @@ namespace WitM_CarrierElevator
             }
             if (_getState == null || _addMonitor == null || _removeMonitor == null)
                 return;
+            if (_server)
+                KeepDeeds();
             try
             {
                 // WeaponCore forgets who listens when it rebuilds a lift (a grid splits or merges), so sign up again.
@@ -331,6 +361,21 @@ namespace WitM_CarrierElevator
             catch (Exception e)
             {
                 Fail(e);
+            }
+        }
+
+        void KeepDeeds()
+        {
+            foreach (var deeds in Deeds.Values)
+            {
+                if (_tick % LiftTicks == 0 && _addEvents != null && _removeEvents != null)
+                {
+                    deeds.GetAmmo = _getAmmo;
+                    _removeEvents(deeds.Lift, 0, deeds.OnEvent);
+                    _addEvents(deeds.Lift, 0, deeds.OnEvent);
+                    deeds.Check(_getState);
+                }
+                deeds.Save();
             }
         }
 
