@@ -14,6 +14,7 @@ namespace WW2WitM.ShipHandling
         public const double AsternShare = 0.5;      // of the full turn rate, going backwards
         public const double TurnDrag = 0.03;        // speed lost in a full turn, share per second
         public const double DockSpeed = 4;          // m/s; docking mode works below this and ends above it
+        public const double AgroundGap = 2;         // m of water under the hull; with less, below DockSpeed, she turns as strongly as her gyros can
         public const double HintShare = 0.2;        // "too slow to steer" shows while the rudder has less than this share
         public const double HintHold = 1;           // s a turn key is held before it shows
         public const double HintPause = 90;         // s before it shows again

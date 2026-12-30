@@ -21,6 +21,7 @@ namespace WW2WitM.ShipHandling
     // 3. a turn limit that needs speed (owner 2026-12-29, all numbers in ShipTurning.cs): almost nothing at a standstill, full from
     //    about a third of top speed, by ship core. It holds back whatever turns her, script, mouse or gyro overrides, but only
     //    while someone steers: a drifting or anchored ship is still turned by a collision, and MES steers NPC ships as before.
+    // A ship aground is free of 3: her rudders and gyros are what gets her off a beach (owner 2026-12-30).
     // Docking mode lifts 3 below 4 m/s to a slow turn on the spot, and takes the keel off (side propellers).
     // Small grids are never touched.
     // The server simulates; the pilot's client applies the same to the ship it controls (prediction).
@@ -58,7 +59,7 @@ namespace WW2WitM.ShipHandling
             public int Phase;
 
             public ShipTurning Class;           // null = no turn limit (another kind of core, or no ship)
-            public bool Submerged;
+            public bool Submerged, Aground;
             public bool Piloted, Steered;       // a player at a helm; or gyros set to turn her
             public int Turning;                 // ticks the limit still holds after the last turn order
             public double Limit, LastYaw;       // rad/s; the limit follows speed and docking mode without a jump
@@ -274,7 +275,7 @@ namespace WW2WitM.ShipHandling
         void Turn(Ship ship)
         {
             var grid = ship.Grid;
-            if (ship.Class == null || ship.Submerged) return;
+            if (ship.Class == null || ship.Submerged || ship.Aground) return;
             Vector3D spin = grid.Physics.AngularVelocity;
             double yaw = Vector3D.Dot(spin, ship.Up);
             double limit = LimitNow(ship);
@@ -352,7 +353,7 @@ namespace WW2WitM.ShipHandling
                 if (!ship.Steered) return false;
                 s.Check(ship);
             }
-            if (!ship.Active || ship.Class == null || ship.Submerged) return false;
+            if (!ship.Active || ship.Class == null || ship.Submerged || ship.Aground) return false;
             rate = s.LimitNow(ship);
             gain = ship.Class.Gain * s.turnFactor;
             return true;
@@ -457,7 +458,7 @@ namespace WW2WitM.ShipHandling
         void Hint()
         {
             var ship = ControlledBy(MyAPIGateway.Session.Player);
-            if (ship == null || !ship.Active || ship.Class == null || ship.Submerged || docking.ContainsKey(ship.Grid.EntityId)
+            if (ship == null || !ship.Active || ship.Class == null || ship.Submerged || ship.Aground || docking.ContainsKey(ship.Grid.EntityId)
                 || LimitNow(ship) > MathHelper.ToRadians(ship.Class.Rate) * turnFactor * ShipTurning.HintShare) { hintHeld = 0; return; }
             var helm = (IMyShipController)MyAPIGateway.Session.Player.Controller.ControlledEntity;
             bool keys = ShipControl.ShipControlSession.HudFor(ship.Grid) != null && FlightAssist.PilotPrefsClient.Current.ShipAd;
@@ -519,6 +520,7 @@ namespace WW2WitM.ShipHandling
             if (!WaterModAPI.IsUnderwater(bottom)) return;
             double draught = Vector3D.Dot(WaterModAPI.GetClosestSurfacePoint(bottom) - bottom, up);
             ship.Submerged = draught > 2 * reach;
+            ship.Aground = ship.Steered && grid.Physics.LinearVelocity.Length() < ShipTurning.DockSpeed && OnGround(ship, center, half, up);
             draught = MathHelper.Clamp(draught, 0.5, 2 * reach);
 
             var f = ship.Forward;
@@ -528,6 +530,31 @@ namespace WW2WitM.ShipHandling
             ship.Tau = MathHelper.Clamp(mass / (KeelCoefficient * grip * ship.Length * ship.Draught), MinTau, MaxTau);
             ship.Up = up;
             ship.Active = true;
+        }
+
+        // Is there ground right under the hull: at nine places along her, on the middle line or at either side?
+        static bool OnGround(Ship ship, Vector3D center, Vector3D half, Vector3D up)
+        {
+            var planet = MyGamePruningStructure.GetClosestPlanet(center);
+            if (planet == null) return false;
+            MatrixD m = ship.Grid.WorldMatrix;
+            var f = ship.Forward;
+            var along = Vector3D.TransformNormal(f, m) * Math.Abs(Vector3D.Dot(f, half));
+            var side = Vector3D.Cross(f, Vector3D.TransformNormal(up, MatrixD.Transpose(m)));
+            side = Math.Abs(side.X) >= Math.Abs(side.Y) && Math.Abs(side.X) >= Math.Abs(side.Z) ? Vector3D.Right
+                : Math.Abs(side.Y) >= Math.Abs(side.Z) ? Vector3D.Up : Vector3D.Backward;
+            var across = Vector3D.TransformNormal(side, m) * Math.Abs(Vector3D.Dot(side, half));
+            var keel = Vector3D.TransformNormal(Vector3D.Cross(f, side), m) * Math.Abs(Vector3D.Dot(Vector3D.Cross(f, side), half));
+            if (Vector3D.Dot(keel, up) > 0) keel = -keel;
+            var middle = center + keel;
+            if (Vector3D.Dot(middle - planet.GetClosestSurfacePointGlobal(middle), up) > along.Length()) return false; // deep water
+            for (int i = -4; i <= 4; i++)
+                for (int j = -1; j <= 1; j++)
+                {
+                    var p = middle + along * (i * 0.24) + across * (j * 0.5);
+                    if (Vector3D.Dot(p - planet.GetClosestSurfacePointGlobal(p), up) < ShipTurning.AgroundGap) return true;
+                }
+            return false;
         }
 
         void Steer(Ship ship)
