@@ -35,9 +35,10 @@ namespace WW2WitM.RudderPlacement
         const string OffVariable = "WitM-PlacementOff"; // saved with the world, so a reload still switches them back on
         const string CorePrefix = "WW2-Core-";
         const double SternFraction = 0.25; // rudder's aft end within the rear 25% of the hull length (owner 2026-12-01)
-        const double LowFraction = 0.25;   // rudder's lower end within the lowest 25% of the ship's height
+        const double LowFraction = 1 / 3.0; // rudder's lower end within the lowest third of the ship's height (owner 2026-12-30)
+        const int LowLayers = 2;           // and always in the bottom layers of blocks, on however low a hull
         const int CheckTicks = 300;        // 5 s
-        const string RudderWhere = "Rudders work in the rear 25% and the lowest 25% of the ship (the ship core faces the bow), with open space behind or below.";
+        const string RudderWhere = "Rudders work in the rear 25% and the lowest third of the ship (the ship core faces the bow), with open space behind or below.";
         const string ScrewWhere = "Forward propellers work in the rear 25% of the hull (the ship core faces the bow), in the water, with open water behind or below.";
 
         class Rudder
@@ -229,7 +230,7 @@ namespace WW2WitM.RudderPlacement
                     int ra = Vector3I.Dot(block.Min, f), rb = Vector3I.Dot(block.Max, f);
                     double aft = (System.Math.Min(ra, rb) - lo + 0.5) / len; // 0 = stern, 1 = bow
                     if (aft > SternFraction) problem = "not at the stern";
-                    else if (!r.Screw && (System.Math.Min(-Vector3I.Dot(block.Min, down), -Vector3I.Dot(block.Max, down)) - keel + 0.5) / height > LowFraction)
+                    else if (!r.Screw && TooHigh(System.Math.Min(-Vector3I.Dot(block.Min, down), -Vector3I.Dot(block.Max, down)) - keel, height))
                         problem = "too high on the hull";
                     else if (r.Screw && WaterModAPI.Registered && !WaterModAPI.IsUnderwater(block.GetPosition())) problem = "not in the water";
                     else if (!Open(grid, block, -f) && !Open(grid, block, down)) problem = "enclosed by the hull";
@@ -251,6 +252,12 @@ namespace WW2WitM.RudderPlacement
                     offChanged |= offIds.Remove(block.EntityId);
                 }
             }
+        }
+
+        // layer: of the rudder's lower end, 0 = the ship's lowest; height: of the ship, in blocks.
+        public static bool TooHigh(int layer, int height)
+        {
+            return layer >= LowLayers && (layer + 0.5) / height > LowFraction;
         }
 
         // True when some cell of the block has no other block between it and the grid's edge in direction d.
