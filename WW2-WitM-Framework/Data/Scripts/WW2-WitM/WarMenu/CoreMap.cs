@@ -230,7 +230,7 @@ namespace WW2WitM.WarMenu
                     continue;
                 var ahead = at + body.WorldMatrix.Forward * 100;
                 var name = p.DisplayName ?? "";
-                list.Add(new MapMarker { Name = name.Length > 24 ? name.Substring(0, 23) + ".." : name, Kind = "Player", Side = "Friend",
+                list.Add(new MapMarker { Name = name.Length > 24 ? name.Substring(0, 23) + ".." : name, Kind = "Player", Side = "Friend", Mate = faction.FactionId == own.FactionId,
                     X = at.X, Y = at.Y, Z = at.Z, AheadX = ahead.X, AheadY = ahead.Y, AheadZ = ahead.Z });
             }
         }

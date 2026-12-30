@@ -26,6 +26,8 @@ namespace WW2WitM.WarMenu
         [ProtoMember(9)] public double AheadZ;
         // Cores from CoreMap only: the grid, so a map LCD can put its own craft where the screen is now.
         [ProtoMember(10)] public long Grid;
+        // Kind "Player" only: of the viewer's own faction (their names go before allies').
+        [ProtoMember(11)] public bool Mate;
     }
 
     // A territory zone: centre in world coordinates and the radius it has now.

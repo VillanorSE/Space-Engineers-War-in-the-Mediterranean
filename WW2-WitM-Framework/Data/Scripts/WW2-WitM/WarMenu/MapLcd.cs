@@ -24,10 +24,21 @@ namespace WW2WitM.WarMenu
         private const string Font = "White";
         private const float MaxZoom = 6;
 
+        // The world is closing.
+        public static void Reset()
+        {
+            named.Clear();
+            zoomed.Clear();
+            zoomedSpain.Clear();
+        }
+
         private static readonly List<Vector2> placed = new List<Vector2>();
         private static readonly List<RectangleF> taken = new List<RectangleF>();
         private static readonly List<Vector2> spots = new List<Vector2>();
         private static readonly List<MapMarker> shown = new List<MapMarker>();
+        private static readonly List<MapName> labels = new List<MapName>();
+        // The names each screen wrote last time (see MapNames).
+        private static readonly Dictionary<string, HashSet<string>> named = new Dictionary<string, HashSet<string>>();
         private static readonly StringBuilder measure = new StringBuilder();
         // Zoomed territory drawings by zoom (steps of a quarter, so at most 20 of each).
         private static readonly Dictionary<float, ZoneOverlay> zoomed = new Dictionary<float, ZoneOverlay>();
@@ -130,19 +141,26 @@ namespace WW2WitM.WarMenu
                     shown.Add(m);
                     spots.Add(at);
                 }
-                for (int i = 0; names && i < shown.Count; i++)
+                if (names)
                 {
-                    var m = shown[i];
-                    if (!coreNames && (m.Side == "Own" || m.Side == "Friend"))
-                        continue;
-                    bool said = false;
-                    for (int j = 0; j < i && !said; j++)
-                        said = shown[j].Name == m.Name && Vector2.Distance(spots[j], spots[i]) < icon * 3;
-                    if (said)
-                        continue;
-                    measure.Clear().Append(m.Name);
-                    var at = WarMap.PlaceName(taken, spots[i], icon, Surface.MeasureStringInPixels(measure, Font, text));
-                    Text(frame, m.Name, at, text, WarMap.NameColor(m.Side));
+                    labels.Clear();
+                    for (int i = 0; i < shown.Count; i++)
+                    {
+                        var m = shown[i];
+                        if (!coreNames && (m.Side == "Own" || m.Side == "Friend"))
+                            continue;
+                        measure.Clear().Append(m.Name);
+                        labels.Add(new MapName { Marker = m, Icon = spots[i], Size = Surface.MeasureStringInPixels(measure, Font, text) });
+                    }
+                    var screenKey = block.EntityId + ":" + Surface.Name;
+                    HashSet<string> kept;
+                    if (!named.TryGetValue(screenKey, out kept))
+                        named[screenKey] = kept = new HashSet<string>();
+                    MapNames.Choose(labels, taken, icon, new RectangleF(corner.X, corner.Y, size.X, size.Y), kept,
+                        p => MapGround.Light(start.X + (p.X - corner.X) / map.X, start.Y + (p.Y - corner.Y) / map.Y));
+                    foreach (var n in labels)
+                        if (n.Show)
+                            Text(frame, n.Marker.Name, n.At, text, WarMap.NameColor(n.Marker.Side, n.OnLight));
                 }
 
                 if (onMap)
@@ -313,9 +331,6 @@ namespace WW2WitM.WarMenu
 
         private static void Text(MySpriteDrawFrame frame, string text, Vector2 position, float scale, Color color)
         {
-            var shadow = MySprite.CreateText(text, Font, Color.Black, scale, TextAlignment.CENTER);
-            shadow.Position = position + new Vector2(1.5f, 1.5f);
-            frame.Add(shadow);
             var sprite = MySprite.CreateText(text, Font, color, scale, TextAlignment.CENTER);
             sprite.Position = position;
             frame.Add(sprite);
