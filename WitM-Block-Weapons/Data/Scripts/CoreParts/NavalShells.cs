@@ -62,8 +62,14 @@ namespace Scripts
         // ===== HITS =====
         // What a shell sounds like when it lands, by size as above: this name on a ship, with Ground and Water behind it elsewhere. null: as in its own mod.
         // Loudness and range: Audio_WitM_Hits.sbc.
-        private static readonly string[] HitSounds = { null, "WitM_Blast_155mm", null, null };
+        private static readonly string[] HitSounds = { null, "WitM_Blast_155mm", "WitM_Blast_203mm", null };
         // ================
+
+        // Guns that only get the hit sound of a size; the rest of them stays as in their own mod.
+        internal static readonly Dictionary<string, int> OnlyHits = new Dictionary<string, int>
+        {
+            { "NC228-60 Naval Gun", Heavy },
+        };
 
         internal const int Dual = 0, Medium = 1, Heavy = 2, Battleship = 3;
 
@@ -109,17 +115,11 @@ namespace Scripts
         // Every shell of a gun, not its splinters. Returns how many.
         internal static int Change(WeaponDefinition gun, bool dual)
         {
-            var splinters = new HashSet<string>();
-            foreach (var ammo in gun.Ammos)
-                if (!string.IsNullOrEmpty(ammo.Fragment.AmmoRound))
-                    splinters.Add(ammo.Fragment.AmmoRound);
-
+            var splinters = Splinters(gun);
             var size = Size(gun.HardPoint.PartName, dual);
             var speed = Speed(gun.HardPoint.PartName, size);
             var count = 0;
-            if (HitSounds[size] != null)
-                foreach (var ammo in gun.Ammos)
-                    SetHit(ammo, splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" ? "" : HitSounds[size]);
+            ChangeHits(gun, size);
             foreach (var ammo in gun.Ammos)
             {
                 if (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy")
@@ -133,6 +133,24 @@ namespace Scripts
                 count++;
             }
             return count;
+        }
+
+        private static HashSet<string> Splinters(WeaponDefinition gun)
+        {
+            var splinters = new HashSet<string>();
+            foreach (var ammo in gun.Ammos)
+                if (!string.IsNullOrEmpty(ammo.Fragment.AmmoRound))
+                    splinters.Add(ammo.Fragment.AmmoRound);
+            return splinters;
+        }
+
+        internal static void ChangeHits(WeaponDefinition gun, int size)
+        {
+            if (HitSounds[size] == null)
+                return;
+            var splinters = Splinters(gun);
+            foreach (var ammo in gun.Ammos)
+                SetHit(ammo, splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy" ? "" : HitSounds[size]);
         }
 
         // The explosion is the hit sound: heard even off screen, as the end of life sound is not. The picture of the explosion stays. No sound: silent splinters.

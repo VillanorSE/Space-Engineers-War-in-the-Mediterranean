@@ -348,6 +348,8 @@ namespace Scripts
                         && _factors.TryGetValue(gun.HardPoint.PartName, out factor);
                     var power = gun.HardPoint.HardWare.IdlePower > TokenPower && FiresRealAmmo(gun);
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
+                    var size = 0;
+                    var hits = gun.HardPoint.PartName != null && gun.Ammos != null && NavalShells.OnlyHits.TryGetValue(gun.HardPoint.PartName, out size);
                     string sound = null;
                     var named = gun.HardPoint.PartName != null && Sounds.TryGetValue(gun.HardPoint.PartName, out sound);
                     var salvo = named && Salvos.Contains(sound);
@@ -357,8 +359,10 @@ namespace Scripts
                         sound = Single15;
                         salvo = false;
                     }
-                    if (!spread && !power && !tube && !named)
+                    if (!spread && !power && !tube && !named && !hits)
                         continue;
+                    if (hits)
+                        NavalShells.ChangeHits(gun, size);
                     if (named)
                         gun.HardPoint.Audio.FiringSound = sound;
                     if (salvo)
