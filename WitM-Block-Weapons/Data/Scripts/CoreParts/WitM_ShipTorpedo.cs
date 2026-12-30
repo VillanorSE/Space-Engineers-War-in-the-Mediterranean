@@ -25,7 +25,7 @@ namespace Scripts
 {
     partial class Parts
     {
-        private const float ShipRange = 5000f;
+        internal const float ShipRange = 5000f;
         private const double ShipDepth = 2;
         private const float ShipLaunchSpeed = 20f;  // m/s out of a deck tube
 
@@ -36,6 +36,9 @@ namespace Scripts
             { "Mk-15 Triple Torpedo Tubes", 5400 },
             { "Mk-15 Torpedo Tubes", 7200 },           // quintuple
         };
+
+        // launcher block -> its torpedo in numbers, for the torpedo sight (TorpedoSight.cs)
+        internal static readonly Dictionary<string, WitM.ShipTorpedo.TorpedoNumbers> ShipRuns = new Dictionary<string, WitM.ShipTorpedo.TorpedoNumbers>();
 
         internal static bool IsShipTube(string part) => part != null && ShipTubes.ContainsKey(part);
 
@@ -54,6 +57,9 @@ namespace Scripts
             // WeaponCore looks for a model in the launcher's own mod unless it gets the full path (no leading backslash).
             for (var i = 0; i < gun.Ammos.Length; i++)
                 gun.Ammos[i].AmmoGraphics.ModelName = modPath + gun.Ammos[i].AmmoGraphics.ModelName;
+            var numbers = WitM.ShipTorpedo.TorpedoNumbers.Read(gun.Ammos);
+            foreach (var mount in gun.Assignments.MountPoints)
+                ShipRuns[mount.SubtypeId] = numbers;
             gun.Targeting.MaxTargetDistance = (int)ShipRange;
             gun.Targeting.MinTargetDistance = 0;
             gun.Targeting.FocusOnly = submerged; // on a deck tube it would stop the turret following the crosshair
