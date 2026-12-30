@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fletcher Armaments 5-inch guns load the WitM Heavy Shell (WitM-Block-Weapons, SmallTargetSpread.cs): descriptions, and
+     names for the old shells players may still own. The Mark 49 recipe is hidden here
+     and unlisted in BlueprintClasses-NoVanillaGuns.sbc; the pack has no Mark 41 recipe. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="5InchSingleMain" />
+      <Description>Ammo Type: Heavy Shell</Description>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="5Inch38Twin" />
+      <Description>Ammo Type: Heavy Shell</Description>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="5InchMk30Main" />
+      <Description>Ammo Type: Heavy Shell</Description>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="5Inch54Main" />
+      <Description>Ammo Type: Heavy Shell</Description>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="5Inch41Twin" />
+      <Description>Ammo Type: Heavy Shell</Description>
+    </Definition>
+    <Definition xsi:type="ConveyorSorterDefinition">
+      <Id Type="MyObjectBuilder_ConveyorSorter" Subtype="127mm54MLE1948" />
+      <Description>Ammo Type: Heavy Shell</Description>
+    </Definition>
+  </CubeBlocks>
+  <AmmoMagazines>
+    <AmmoMagazine xsi:type="AmmoMagazineDefinition">
+      <Id Type="MyObjectBuilder_AmmoMagazine" Subtype="5InchShell" />
+      <DisplayName>Old 5" AAC Mark 49 Shell (unused)</DisplayName>
+      <Description>The 5-inch guns take the Heavy Shell.</Description>
+    </AmmoMagazine>
+    <AmmoMagazine xsi:type="AmmoMagazineDefinition">
+      <Id Type="MyObjectBuilder_AmmoMagazine" Subtype="FR_5InchShell" />
+      <DisplayName>Old 5" AAC Mark 41 Shell (unused)</DisplayName>
+      <Description>The 5-inch guns take the Heavy Shell.</Description>
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint xsi:type="BlueprintDefinition">
+      <Id Type="BlueprintDefinition" Subtype="5InchShell" />
+      <Public>false</Public>
+    </Blueprint>
+  </Blueprints>
+</Definitions>
