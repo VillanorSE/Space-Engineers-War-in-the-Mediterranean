@@ -2,33 +2,6 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
     <EntityComponents>
 
-		<!-- ToolSubtypeId: WitM Lee-Enfield (owner 2026-11-08). Without it AiEnabled gives soldiers vanilla's
-		     RapidFireAutomaticRifleItem, which WitM restricts for players (handweapons.xml), and they drop it. -->
-		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
-            <Id>
-                <TypeId>Inventory</TypeId>
-                <SubtypeId>WW2-BotSpawnProfile-CombatBot</SubtypeId>
-            </Id>
-            <Description>
-			
-			[MES Bot Spawn]
-			
-			[BotDisplayName:Soldier]
-			[Color:{X:100 Y:100 Z:100}]
-			
-			[BotType:Target_Dummy]
-			[BotBehavior:SOLDIER]
-			[UseAiEnabled:true]
-			[ToolSubtypeId:WitM_LeeEnfieldSMLE]
-			
-			[CanUseLadders:true]
-			[CanUseSeats:true]
-			
-			[IgnoreCombatPhase:true]
-			
-			</Description>
-        </EntityComponent>
-
 		<!-- Keen bot trial (#72), Manufactory only. Now the Italian rifleman with the Carcano (step 1 of plan-keen-bots; a French profile follows in step 2). Spawns at console modules and freight crates (each squad action narrows this with BotSpawnBlockOverrides). -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>

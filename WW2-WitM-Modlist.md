@@ -12,7 +12,6 @@ in its own requirements, listed under **Pulled in automatically**, so you don't 
 | Fletcher Armaments [Weaponcore Edition] | 2844434226 | Naval guns on the warships. |
 | (IAP) Inconvenient Additions Pack | 2883075089 | Blocks used by several vehicles. |
 | ModAdjusterV2 | 3017795356 | Applies the Framework's tech costs (military components for weapons, propellers, wheels). |
-| AiEnabled | 2596208372 | Bot crews. |
 
 ## World rules (part of the scenario)
 
@@ -45,4 +44,4 @@ Pack, Consty Aircraft Pack - Ordnance, Thin Wings Plane Parts & Control Surfaces
 Surface Mod Component, Carrier Landing - Arrestor Cable and Tailhook, Boat Parts, AQD - Armor Expansion,
 ArmourEssentials, SETB Community Tank Parts, KONTAKT Ground Systems, Yakobe's Machinations, Terran Titans - Naval Blocks,
 Terran Titans - Naval Advanced Systems, Terran Titans - WW2 Weapons Pack, Scope Framework, Definition Extension API,
-[Mexpex] Thruster FX Framework, Text HUD API, Fix LCD support, Camera Panning, Bot_spawner (RobotBots).
+[Mexpex] Thruster FX Framework, Text HUD API, Fix LCD support, Camera Panning.
