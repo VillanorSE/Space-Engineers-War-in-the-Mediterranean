@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!-- 127 mm rocket for the 127 mm rocket racks (Scripts/CoreParts/WitM_RocketRack.cs). Two thirds of a 250 lb bomb
+     (Ammo_WitM_Bombs.sbc) in mass, volume and cost. 0.2 x 0.2 x 0.24 m passes small conveyors. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <AmmoMagazines>
+    <AmmoMagazine>
+      <Id>
+        <TypeId>AmmoMagazine</TypeId>
+        <SubtypeId>WitM_Ammo_Rocket</SubtypeId>
+      </Id>
+      <DisplayName>127 mm Rocket</DisplayName>
+      <Description>127 mm HE rocket for the 127mm rocket racks. One item is one rocket; a rack holds four.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Rocket.png</Icon>
+      <Size>
+        <X>0.2</X>
+        <Y>0.2</Y>
+        <Z>0.24</Z>
+      </Size>
+      <Mass>73</Mass>
+      <Volume>67</Volume>
+      <Model>Models\WitM\Rocket\WitM_Rocket.mwm</Model>
+      <PhysicalMaterial>Ammo</PhysicalMaterial>
+      <Capacity>1</Capacity>
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint>
+      <Id>
+        <TypeId>BlueprintDefinition</TypeId>
+        <SubtypeId>WitM_Ammo_Rocket</SubtypeId>
+      </Id>
+      <DisplayName>127 mm Rocket</DisplayName>
+      <Icon>Textures\GUI\Icons\WitM\WitM_Ammo_Rocket.png</Icon>
+      <Prerequisites>
+        <Item Amount="6.7" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="0.85" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="5" TypeId="Ingot" SubtypeId="Magnesium" />
+        <Item Amount="0.085" TypeId="Ingot" SubtypeId="Silicon" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="AmmoMagazine" SubtypeId="WitM_Ammo_Rocket" />
+      <BaseProductionTimeInSeconds>8</BaseProductionTimeInSeconds>
+    </Blueprint>
+  </Blueprints>
+  <BlueprintClassEntries>
+    <Entry Class="EliteConsumables" BlueprintSubtypeId="WitM_Ammo_Rocket" />
+    <Entry Class="Ammo" BlueprintSubtypeId="WitM_Ammo_Rocket" />
+  </BlueprintClassEntries>
+</Definitions>

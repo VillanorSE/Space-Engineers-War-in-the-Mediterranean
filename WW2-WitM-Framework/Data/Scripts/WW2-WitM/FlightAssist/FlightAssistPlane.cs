@@ -100,6 +100,10 @@ namespace WW2WitM.FlightAssist
         // Virtual stick (as before mouse aim, 2026-12-11): a held stick asks for a bank, up to this at full turn, and leaves
         // the bank alone once the plane is past this much (on its side or inverted).
         const double StickBankDeg = 80.0, StickBankIgnoreDeg = 120.0;
+        // Keyboard-only return to level (owner 2026-12-29): not below this speed or height over the terrain (taxi, take-off,
+        // flare), and not with the nose far up or down (there the bank angle means little): full to 60 deg, none from 75.
+        const double LevelMinSpeed = 30.0, LevelMinHeight = 15.0;
+        const double SteepStartWeight = 0.5, SteepEndWeight = 0.26;
 
         public IMyCubeGrid Grid;
         public IMyShipController Controller;
@@ -112,6 +116,8 @@ namespace WW2WitM.FlightAssist
         public string SettingsSource;
         public readonly List<IMyGyro> Gyros = new List<IMyGyro>();
         public bool Engaged;
+        // At flying speed: the path limit, side grip and return to level act. Keyboard-only flight engages below it too.
+        public bool Flying;
         // Keys and scroll throttle: settings from the air core (or the cockpit), and the propellers.
         public IMyTerminalBlock Core;
         public ControlSettings Controls = ControlSettings.Default;
@@ -165,7 +171,7 @@ namespace WW2WitM.FlightAssist
 
             // The throttle and the W/S hold work at any speed (taxi and take-off), not only while the gyros are assisted.
             if (Eligible && throttle)
-                Throttle.Apply(Controls, playerWantsAssist && Prefs.Ws != PilotPrefs.WsGame, playerWantsAssist);
+                Throttle.Apply(Controls, playerWantsAssist && Prefs.PitchKeys != PilotPrefs.WsGame, playerWantsAssist);
             else
                 Throttle.Release();
 
@@ -173,8 +179,10 @@ namespace WW2WitM.FlightAssist
             var s = Settings;
             if (log && Eligible && speed >= LogMinSpeed && ++logTick % LogEveryTicks == 0)
                 WriteLog(c, speed);
-            bool fast = speed >= s.MinSpeed || (Engaged && speed >= s.MinSpeed * ReleaseFraction);
-            if (!Eligible || !(playerWantsAssist || limits) || !fast || Gyros.Count == 0)
+            Flying = speed >= s.MinSpeed || (Engaged && Flying && speed >= s.MinSpeed * ReleaseFraction);
+            // Keyboard-only flight holds the gyros at any speed: without the override the game turns a slow plane by the mouse.
+            bool keysOnly = playerWantsAssist && Prefs.FreeMouse;
+            if (!Eligible || !(playerWantsAssist || limits) || !(Flying || keysOnly) || Gyros.Count == 0)
             {
                 if (Engaged)
                     Release();
@@ -186,8 +194,8 @@ namespace WW2WitM.FlightAssist
             MatrixD m = c.WorldMatrix;
             // The client's stick: mouse aim (stick) or the virtual stick (vstick), as the pilot chose; off in the cockpit's
             // Custom Data, the mouse turns the plane directly.
-            bool vstick = playerWantsAssist && s.MouseAim && Prefs.Mouse == PilotPrefs.VirtualStickMode;
-            bool stick = playerWantsAssist && s.MouseAim && !vstick;
+            bool vstick = playerWantsAssist && !keysOnly && s.MouseAim && Prefs.Mouse == PilotPrefs.VirtualStickMode;
+            bool stick = playerWantsAssist && !keysOnly && s.MouseAim && !vstick;
             // An aim from before the pilot switched modes never comes back.
             if (!stick)
             {
@@ -219,6 +227,14 @@ namespace WW2WitM.FlightAssist
                 if (fresh)
                     rollInput = StickRoll;
             }
+            else if (keysOnly)
+            {
+                // Nothing the mouse moves: not the rotation input, and not the cockpit's roll (camera plugins add to it).
+                // Roll is the keys or gamepad, from the pilot's client.
+                inPitch = 0;
+                inYaw = 0;
+                rollInput = MyAPIGateway.Session.GameplayFrameCounter - StickFrame <= StickStaleTicks ? StickRoll : 0.0;
+            }
             else
             {
                 Vector2 mouse = c.RotationIndicator;
@@ -233,11 +249,11 @@ namespace WW2WitM.FlightAssist
             var ctl = Controls;
             var prefs = Prefs;
             Vector3 move = playerWantsAssist ? c.MoveIndicator : Vector3.Zero;
-            if (prefs.Ws == PilotPrefs.WsPitch && Math.Abs(move.Z) > 0.1f)
+            if (prefs.PitchKeys == PilotPrefs.WsPitch && Math.Abs(move.Z) > 0.1f)
             {
                 double z = MathHelper.Clamp(move.Z, -1f, 1f);
                 // W is move -Z; pitch + is nose down.
-                inPitch = (ctl.WNoseDown ? -z : z) * ctl.KeyStrength;
+                inPitch = (ctl.WNoseDown != prefs.InvertPitch ? -z : z) * ctl.KeyStrength;
                 keys = true;
             }
             if (playerWantsAssist && prefs.Ad == PilotPrefs.AdRoll)
@@ -263,7 +279,8 @@ namespace WW2WitM.FlightAssist
             // What the turn rates are made from: the stick, or with mouse aim its damped copy (below).
             double ratePitch = smoothedPitch, rateYaw = smoothedYaw;
 
-            double turnRoll = playerWantsAssist ? s.TurnRoll * smoothedYaw : 0.0;
+            // Keyboard-only: no automatic bank, and no return to level while a key is held, so a bank from Q/E stays for the pull.
+            double turnRoll = playerWantsAssist && !keysOnly ? s.TurnRoll * smoothedYaw : 0.0;
             double yawScale = 1.0, pitchScale = 1.0;
             bool pilotRolling = Math.Abs(rollInput) > 0.01;
             double stickLen = Math.Sqrt(smoothedPitch * smoothedPitch + smoothedYaw * smoothedYaw);
@@ -293,7 +310,20 @@ namespace WW2WitM.FlightAssist
             }
             else if (vstick)
                 turnRoll = 0.0;
-            if (keys)
+            if (keysOnly)
+            {
+                // With no pitch, yaw or roll key held the wings roll back to level, from any bank (inverted too: there is no
+                // mouse to nudge it upright), by mouse aim's own leveling. The pitch is left alone.
+                if (!keys && !pilotRolling && hasDown && speed >= LevelMinSpeed && ClearOfGround(c))
+                {
+                    double flat = MathHelper.Clamp((weight - SteepEndWeight) / (SteepStartWeight - SteepEndWeight), 0.0, 1.0);
+                    turn.Step(0, 0, 0, 0, true, bankDeg, weight * flat, false, s.TurnRoll, s.Level, s.LevelDeadZoneDeg, 180.0, Dt);
+                    turnRoll = turn.Roll;
+                }
+                else
+                    turn.Reset();
+            }
+            else if (keys)
             {
                 turnRoll = 0;
                 // Mouse aim takes over again from the roll the pilot is giving now.
@@ -316,7 +346,7 @@ namespace WW2WitM.FlightAssist
             }
             double roll = rollInput + turnRoll;
             // With keys held the wings are kept level (unless the pilot rolls), so a rudder turn stays flat.
-            if (playerWantsAssist && (keys || (!stick && !pilotTurning)) && !pilotRolling && hasDown)
+            if (playerWantsAssist && !keysOnly && (keys || (!stick && !pilotTurning)) && !pilotRolling && hasDown)
             {
                 double absBank = Math.Abs(bankDeg);
                 double fade = absBank <= 90.0 || s.LevelFadeEndDeg >= 180f ? 1.0
@@ -333,7 +363,7 @@ namespace WW2WitM.FlightAssist
 
             var velocities = c.GetShipVelocities();
             Vector3D velocity = velocities.LinearVelocity;
-            if (velocity.LengthSquared() > 1.0)
+            if (Flying && velocity.LengthSquared() > 1.0)
             {
                 Vector3D forward = m.Forward;
                 Vector3D flight = Vector3D.Normalize(velocity);
@@ -359,7 +389,7 @@ namespace WW2WitM.FlightAssist
             if (share < 1.0)
                 worldRate = new Vector3D(AssistFeel.Blend(current.X, worldRate.X, share),
                     AssistFeel.Blend(current.Y, worldRate.Y, share), AssistFeel.Blend(current.Z, worldRate.Z, share));
-            if (hasDown)
+            if (hasDown && Flying)
                 SideGrip(Grid, m, velocity, share);
 
             // Ramp-safe step (MyGridGyroSystem.UpdateOverrideAccelerationRampFrames; knowledge se-gyro-override-ramp).
@@ -400,6 +430,13 @@ namespace WW2WitM.FlightAssist
             return true;
         }
 
+        // Height of the cockpit over the planet's ground (or sea floor); true away from any planet.
+        static bool ClearOfGround(IMyShipController c)
+        {
+            double height;
+            return !c.TryGetPlanetElevation(Sandbox.ModAPI.Ingame.MyPlanetElevation.Surface, out height) || height > LevelMinHeight;
+        }
+
         // Makes the flight path follow the nose: most planes' fins are far too weak for their weight, so a yaw turned the
         // nose and the plane kept sliding the old way (owner 2026-12-22: V-156, SM.79). Through the whole plane's centre of
         // mass, as the wings' lift, so it never turns the plane. The pilot's client calls it too: it flies planes with
@@ -422,6 +459,7 @@ namespace WW2WitM.FlightAssist
                     ReleaseGyro(gyro);
             }
             Engaged = false;
+            Flying = false;
             engagedTicks = 0;
             // The aim of an earlier flight never carries over into the next handoff.
             StickFrame = int.MinValue / 2;

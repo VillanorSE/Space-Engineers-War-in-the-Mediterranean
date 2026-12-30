@@ -17736,6 +17736,9 @@ returnToRestPosition = True
 /// Whip's Mouse-Aimed Rotor Turret Script 
 */
 
+// War in the Mediterranean copy (2026/12/29): the script is Whiplash141's and behaves as his 38.1.0.
+// Only addition: Prepare() and the empty RotorTurret constructor it uses.
+
 //=============================================================
 //DO NOT CHANGE VARIABLES HERE!
 //CHANGE THEM IN THE CUSTOM DATA OF THIS PROGRAM THEN RECOMPILE!
@@ -17795,8 +17798,37 @@ Program()
 {
     BuildConfig();
     config.ParseCustomData();
+    Prepare();
 
     Runtime.UpdateFrequency = UpdateFrequency.Update1;
+}
+
+// The game turns each part of a script into machine code the first time it runs, long enough for a server's
+// script limiter to switch the block off. So every part is called once here. The stand-in turret has no blocks,
+// so nothing can be moved, and most calls end in an error that is ignored on purpose.
+void Prepare()
+{
+    try { GrabBlockGroups(); } catch { }
+    rotorTurretList.Clear();
+    ControlTurrets();
+
+    var t = new RotorTurret(this);
+    var gyroList = new List&lt;IMyGyro&gt;();
+    var toolList = new List&lt;IMyTerminalBlock&gt;();
+    var v = Vector3D.Forward;
+    var m = MatrixD.Identity;
+    try { t.GrabBlocks(); } catch { }
+    try { t.IsWeaponOrTool(null); } catch { }
+    try { t.Control(); } catch { }
+    try { t.TurretControl(); } catch { }
+    try { t.ApplyGyroOverride(0, 0, 0, gyroList, m); } catch { }
+    try { t.GetListBlocksOnGrid(null, gyroList, gyroList); } catch { }
+    try { t.CalculateRotorDeviationAngle(v, m); } catch { }
+    try { t.VectorProjection(v, v); t.VectorRejection(v, v); t.VectorAngleBetween(v, v); } catch { }
+    try { t.ControlWeapons(toolList, false); } catch { }
+    try { t.IsValid(null); t.StopRotorMovement(null); } catch { }
+    try { t.GetControlledShipController(new List&lt;IMyShipController&gt;()); } catch { }
+    try { t.GoToRest(); t.ReturnToEquilibrium(); t.MoveRotorToEquilibrium(null); } catch { }
 }
 
 void Main(string arg, UpdateType updateType)
@@ -17921,6 +17953,8 @@ public class RotorTurret
     bool shouldStabilizeEl;
     bool returnToRestPosition;
     bool _commandRest = false;
+
+    public RotorTurret(Program program) { thisProgram = program; }
 
     public RotorTurret(IMyBlockGroup group, bool shouldStabilizeAz, bool shouldStabilizeEl, string azimuthRotorNameTag, string elevationRotorNameTag, double azimuthSpeedModifier, double elevationSpeedModifier, bool fireWeaponsOnCrouch, bool controlSeatRelativeMouseControl, bool returnToRestPosition, double timeInterval, Program program)
     {
@@ -18063,7 +18097,7 @@ public class RotorTurret
         IsSetup = noErrors;
     }
 
-    private bool IsWeaponOrTool(IMyTerminalBlock block)
+    public bool IsWeaponOrTool(IMyTerminalBlock block)
     {
         if (block is IMyUserControllableGun &amp;&amp; !(block is IMyLargeTurretBase))
         {
@@ -18114,7 +18148,7 @@ public class RotorTurret
         thisProgram.Echo(_setupOutput.ToString());
     }
 
-    private bool TurretControl()
+    public bool TurretControl()
     {
         var turretController = GetControlledShipController(shipControllers);
 
@@ -18323,7 +18357,7 @@ public class RotorTurret
     }
 
     //Whip's ApplyGyroOverride Method v10 - 8/19/17
-    void ApplyGyroOverride(double pitch_speed, double yaw_speed, double roll_speed, List&lt;IMyGyro&gt; gyro_list, MatrixD shipMatrix)
+    public void ApplyGyroOverride(double pitch_speed, double yaw_speed, double roll_speed, List&lt;IMyGyro&gt; gyro_list, MatrixD shipMatrix)
     {
         var rotationVec = new Vector3D(-pitch_speed, yaw_speed, roll_speed); //because keen does some weird stuff with signs 
         var relativeRotationVec = Vector3D.TransformNormal(rotationVec, shipMatrix);
@@ -18339,7 +18373,7 @@ public class RotorTurret
         }
     }
 
-    void GetListBlocksOnGrid&lt;T&gt;(IMyCubeGrid grid, List&lt;T&gt; list, List&lt;T&gt; result) where T : class, IMyTerminalBlock
+    public void GetListBlocksOnGrid&lt;T&gt;(IMyCubeGrid grid, List&lt;T&gt; list, List&lt;T&gt; result) where T : class, IMyTerminalBlock
     {
         result.Clear();
         foreach (var block in list)
@@ -18349,18 +18383,18 @@ public class RotorTurret
         }
     }
 
-    private double CalculateRotorDeviationAngle(Vector3D forwardVector, MatrixD lastOrientation)
+    public double CalculateRotorDeviationAngle(Vector3D forwardVector, MatrixD lastOrientation)
     {
         var flattenedForwardVector = VectorRejection(forwardVector, lastOrientation.Up);
         return VectorAngleBetween(flattenedForwardVector, lastOrientation.Forward) * Math.Sign(flattenedForwardVector.Dot(lastOrientation.Left));
     }
 
-    private Vector3D VectorProjection(Vector3D a, Vector3D b)
+    public Vector3D VectorProjection(Vector3D a, Vector3D b)
     {
         return a.Dot(b) / b.LengthSquared() * b;
     }
 
-    private Vector3D VectorRejection(Vector3D a, Vector3D b) //reject a on b    
+    public Vector3D VectorRejection(Vector3D a, Vector3D b) //reject a on b    
     {
         if (Vector3D.IsZero(b))
             return Vector3D.Zero;
@@ -18368,7 +18402,7 @@ public class RotorTurret
         return a - a.Dot(b) / b.LengthSquared() * b;
     }
 
-    private double VectorAngleBetween(Vector3D a, Vector3D b) //returns radians 
+    public double VectorAngleBetween(Vector3D a, Vector3D b) //returns radians 
     {
         if (Vector3D.IsZero(a) || Vector3D.IsZero(b))
             return 0;
@@ -18376,7 +18410,7 @@ public class RotorTurret
             return Math.Acos(MathHelper.Clamp(a.Dot(b) / Math.Sqrt(a.LengthSquared() * b.LengthSquared()), -1, 1));
     }
 
-    private void ControlWeapons(List&lt;IMyTerminalBlock&gt; weaponsAndTools, bool shouldEnable)
+    public void ControlWeapons(List&lt;IMyTerminalBlock&gt; weaponsAndTools, bool shouldEnable)
     {
         if (shouldEnable == weaponsEnabled)
             return;
@@ -18393,12 +18427,12 @@ public class RotorTurret
         }
     }
 
-    bool IsValid(IMyTerminalBlock b)
+    public bool IsValid(IMyTerminalBlock b)
     {
         return b != null &amp;&amp; thisProgram.GridTerminalSystem.GetBlockWithId(b.EntityId) != null;
     }
 
-    private void StopRotorMovement(IMyBlockGroup thisGroup)
+    public void StopRotorMovement(IMyBlockGroup thisGroup)
     {
         if (IsValid(azimuthRotor))
             azimuthRotor.TargetVelocityRPM = 0f;
@@ -18416,7 +18450,7 @@ public class RotorTurret
         ControlWeapons(weaponsAndTools, false);
     }
 
-    private IMyShipController GetControlledShipController(List&lt;IMyShipController&gt; SCs)
+    public IMyShipController GetControlledShipController(List&lt;IMyShipController&gt; SCs)
     {
         foreach (IMyShipController thisController in SCs)
         {
@@ -18432,7 +18466,7 @@ public class RotorTurret
         _commandRest = true;
     }
 
-    bool ReturnToEquilibrium()
+    public bool ReturnToEquilibrium()
     {
         bool done = true;
         done &amp;= MoveRotorToEquilibrium(azimuthRotor);
@@ -18445,7 +18479,7 @@ public class RotorTurret
         return done;
     }
 
-    bool MoveRotorToEquilibrium(IMyMotorStator rotor)
+    public bool MoveRotorToEquilibrium(IMyMotorStator rotor)
     {
         if (rotor == null)
             return true;

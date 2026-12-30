@@ -3,17 +3,8 @@
     <EntityComponents>
 
 	<!-- Cargo Ship Autopilot -->
-	<!-- 2026-09-22: UseVelocityCollisionEvasion disabled. A ship on a live route showed its
-	     AutoPilot "Current Waypoint" (204m out, 76 degrees off heading) fighting its real
-	     "Initial Waypoint" (1154m out, 1.2 degrees off heading) - AutoPilotSystem.cs generates that
-	     evasion waypoint whenever Collision.VelocityResult.CollisionImminent() trips within
-	     CollisionEvasionWaypointDistance (100m), independent of the separate CollisionAvoidance
-	     flag (which is already off). Likely cause, not confirmed via a live CollisionType log
-	     capture: the seafloor/water voxel reading as an imminent collision for a surface ship at
-	     ordinary depths, since 100m is a large trigger radius at sea level. These ships already sail
-	     a route we've verified is clear water, so the safety net wasn't earning its keep here.
-	     CollisionEvasionWaypointDistance left in place, inert while the flag above is false, in case
-	     evasion is ever turned back on. -->
+	<!-- MES collision evasion stays off: it ignores land on planets and looks 60 m ahead of a Remote Control that sits
+	     80 m behind the bow. Scripts/WW2-WarNews/GoloHelm.cs keeps the lookout. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -38,6 +29,9 @@
 
 			[RotationMultiplier:0.3]
 			[AngleAllowedForForwardThrust:180]
+			[UseAircraftFlightModel:true]
+			[ReturnToLevelMultiplier:0.5]
+			[ReturnToLevelSpeedCutOff:0]
 
 			[UseVelocityCollisionEvasion:false]
 			[CollisionEvasionWaypointDistance:100]

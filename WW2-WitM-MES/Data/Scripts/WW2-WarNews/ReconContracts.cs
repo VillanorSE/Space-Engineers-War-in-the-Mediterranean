@@ -22,8 +22,8 @@ namespace WW2WitM.Supply
     {
         private const string ReconContractType = "WitM_Recon";
         private const int ReconOfferMinutes = 180, ReconMinutes = 90, ReconRestMinutes = 60, ReconLivePerSide = 3;
-        private const int LeftoverMinutes = 20;
-        private const double ReconSpawnRange = 6000, SearchRadius = 2000, LeftoverClear = 3000;
+        private const int LeftoverMinutes = 10;
+        private const double ReconSpawnRange = 6000, SearchRadius = 2000, LeftoverClear = 2500;
         // Force buildup 300-800 m from the enemy site; fixed targets among the three nearest enemy ones; an installation counts as hidden
         // more than WarMap's SiteRadius from a site.
         private const double BuildupMin = 300, BuildupMax = 800, SiteRadius = 1500, EstimateNewsHours = 6;
@@ -242,13 +242,14 @@ namespace WW2WitM.Supply
             }
         }
 
+        // Closes each vehicle, not what is docked to it. One a player holds in any way (NpcCleanupSession.PlayerHolds) is left alone.
         private static void CloseGrids(List<long> ids)
         {
             var group = new List<IMyCubeGrid>();
             foreach (var id in ids)
             {
                 var grid = MyAPIGateway.Entities.GetEntityById(id) as IMyCubeGrid;
-                if (grid == null || grid.MarkedForClose)
+                if (grid == null || grid.MarkedForClose || NpcCleanupSession.PlayerHolds(grid))
                     continue;
                 group.Clear();
                 MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
@@ -1194,7 +1195,7 @@ namespace WW2WitM.Supply
             foreach (var r in State.Recons)
             {
                 if (r.Player == identity)
-                    mine.Add(new ContractRow { Order = 1, Type = "Recon", Number = r.Number, Pay = r.Pay, Job = DescribeRecon(r),
+                    mine.Add(new ContractRow { Order = 1, Type = "Recon", Number = r.Number, Pay = r.Pay, Job = DescribeRecon(r), Full = BriefRecon(r),
                         Time = Math.Max(0, (int)((r.AcceptedSeconds + ReconMinutes * 60 - now) / 60)) + " min" });
                 var block = Block(r.Site);
                 if (r.Player != 0 || r.Side != side || block == null)
@@ -1204,7 +1205,7 @@ namespace WW2WitM.Supply
                     Log("recon " + r.Number + " (" + r.Type + ") has no distance: place '" + r.Place + "', target site '" + r.TargetSite + "'");
                 rows.Add(new ContractRow { Order = 1, Type = "Recon", Number = r.Number, Pay = r.Pay,
                     Distance = away,
-                    Job = DescribeRecon(r) + ", issued by " + CargoGoods.SiteName(r.Site) + ", " + ReconMinutes + " min" });
+                    Job = DescribeRecon(r) + ", issued by " + CargoGoods.SiteName(r.Site) + ", " + ReconMinutes + " min", Full = BriefRecon(r) });
             }
         }
     }

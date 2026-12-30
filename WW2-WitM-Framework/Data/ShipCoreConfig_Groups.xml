@@ -602,17 +602,17 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
       <SubtypeId>LargeBlockBulkContainerA</SubtypeId>
-      <CountWeight>6</CountWeight>
+      <CountWeight>5</CountWeight>
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
       <SubtypeId>LargeBlockBulkContainerB</SubtypeId>
-      <CountWeight>6</CountWeight>
+      <CountWeight>5</CountWeight>
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
       <SubtypeId>LargeBlockBulkContainerC</SubtypeId>
-      <CountWeight>6</CountWeight>
+      <CountWeight>5</CountWeight>
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
@@ -627,7 +627,7 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
       <SubtypeId>LargeBlockLargeIndustrialContainer</SubtypeId>
-      <CountWeight>5</CountWeight>
+      <CountWeight>3</CountWeight>
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
@@ -652,7 +652,7 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
       <SubtypeId>LargeBlockLargeContainer</SubtypeId>
-      <CountWeight>5</CountWeight>
+      <CountWeight>3</CountWeight>
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
@@ -887,6 +887,37 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_CargoContainer</TypeId>
       <SubtypeId>IAP_1x2_Slope_Stowage_Crate</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <!-- 2026-12-27 (owner): VAP ammo stowage, stowage boxes and rack, 1 point: hand loading only, no conveyor; plain CubeBlocks with an inventory -->
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+      <SubtypeId>CBSA1_AmmoStowageSmall</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+      <SubtypeId>CBSA2_AmmoStowageSmall2</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+      <SubtypeId>CBSA3_AmmoStowageMeduim</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+      <SubtypeId>CBSA7_StowageBox30</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+      <SubtypeId>CBSA8_StowageBoxWood</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+      <SubtypeId>CBSA9_AmmoRack1</SubtypeId>
       <CountWeight>1</CountWeight>
     </BlockTypes>
     <!-- 2026-10-25 (owner): mod ammo stowage and other cargo not counted before -->
@@ -1390,6 +1421,22 @@
       <SubtypeId>KGS_SlimConnector</SubtypeId>
       <CountWeight>1</CountWeight>
     </BlockTypes>
+    <!-- Attachments (516770964): bases only, heads do not count (owner, 2026-12-27) -->
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_MotorAdvancedStator</TypeId>
+      <SubtypeId>AttachmentBase</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_MotorAdvancedStator</TypeId>
+      <SubtypeId>AttachmentBaseSmall</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_MotorAdvancedStator</TypeId>
+      <SubtypeId>AttachmentBaseTall</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
   </BlockGroup>
 
   <!-- Countermeasures -->
@@ -1562,11 +1609,6 @@
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_Gyro</TypeId>
-      <SubtypeId>FlightStickGyroDecor</SubtypeId>
-      <CountWeight>1</CountWeight>
-    </BlockTypes>
-    <BlockTypes>
-      <TypeId>MyObjectBuilder_Gyro</TypeId>
       <SubtypeId>TTNavigationcpushiprudder</SubtypeId>
       <CountWeight>2</CountWeight>
     </BlockTypes>
@@ -1623,6 +1665,31 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_Gyro</TypeId>
       <SubtypeId>KGS_Gyro_Transmission</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>A6LP_LogicPebbleGyro</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>GR1A1_GyroRound</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>GR1A2_GyroTankLever</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>GR1A3_GyroSteeringWheel</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Gyro</TypeId>
+      <SubtypeId>GR1A5_GyroGearStick</SubtypeId>
       <CountWeight>1</CountWeight>
     </BlockTypes>
   </BlockGroup>
@@ -1743,7 +1810,7 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_Assembler</TypeId>
       <SubtypeId>LargeAssembler</SubtypeId>
-      <CountWeight>1</CountWeight>
+      <CountWeight>2</CountWeight>
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_Assembler</TypeId>
@@ -2079,6 +2146,46 @@
       <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
       <SubtypeId>127HvarMain</SubtypeId>
       <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_RocketRack_A</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_RocketRack_B</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_BombBay_250_Small</SubtypeId>
+      <CountWeight>2</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_BombBay_250</SubtypeId>
+      <CountWeight>6</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_BombBay_500_Small</SubtypeId>
+      <CountWeight>2</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_BombBay_500</SubtypeId>
+      <CountWeight>6</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_BombBay_1000_Small</SubtypeId>
+      <CountWeight>4</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
+      <SubtypeId>WitM_BombBay_1000</SubtypeId>
+      <CountWeight>12</CountWeight>
     </BlockTypes>
     <BlockTypes>
       <TypeId>MyObjectBuilder_ConveyorSorter</TypeId>
@@ -4765,7 +4872,7 @@
     </BlockTypes>
   </BlockGroup>
 
-  <!-- MnMProjector: GV MnM (Workshop 3038342658). One on cruisers and larger; small weighs 2, so it never fits. No limit on Base and Outpost (owner, 2026-12-24) -->
+  <!-- MnMProjector: GV MnM (Workshop 3038342658), any mix of large and small. Base 4, Outpost 2, Carrier 2, planes and vehicles 2 (build pad + own), every other core 1, no core 1, large or small (owner, 2026-12-27) -->
   <BlockGroup>
     <Name>MnMProjector</Name>
     <BlockTypes>
@@ -4776,7 +4883,52 @@
     <BlockTypes>
       <TypeId>MyObjectBuilder_Projector</TypeId>
       <SubtypeId>MnMSmall</SubtypeId>
-      <CountWeight>2</CountWeight>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+  </BlockGroup>
+
+  <!-- No core only: the one connector a docked build pad needs, large or small grid; not the small ejector (owner, 2026-12-27) -->
+  <BlockGroup>
+    <Name>PadConnector</Name>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ShipConnector</TypeId>
+      <SubtypeId>Connector</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_ShipConnector</TypeId>
+      <SubtypeId>ConnectorMedium</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+  </BlockGroup>
+
+  <!-- No core only: the one pipeline hub a grid without a core may have (owner, 2026-12-27) -->
+  <BlockGroup>
+    <Name>PipelineHub</Name>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_CargoContainer</TypeId>
+      <SubtypeId>Pipeline_Cargo</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+  </BlockGroup>
+
+  <!-- Static drills of GVK Resource Nodes (2657571762), all three counted together (owner, 2026-12-27) -->
+  <BlockGroup>
+    <Name>StaticDrills</Name>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Drill</TypeId>
+      <SubtypeId>BasicStaticDrill</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Drill</TypeId>
+      <SubtypeId>StaticDrill</SubtypeId>
+      <CountWeight>1</CountWeight>
+    </BlockTypes>
+    <BlockTypes>
+      <TypeId>MyObjectBuilder_Drill</TypeId>
+      <SubtypeId>AdvancedStaticDrill</SubtypeId>
+      <CountWeight>1</CountWeight>
     </BlockTypes>
   </BlockGroup>
 

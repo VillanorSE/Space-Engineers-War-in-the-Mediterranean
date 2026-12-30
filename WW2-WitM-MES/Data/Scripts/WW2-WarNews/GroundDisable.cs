@@ -154,6 +154,7 @@ namespace WW2WitM.Supply
                 w.Disabled = true;
                 MarkLost(grid.EntityId);
                 Scoreboard.OnGroundDisabled(grid);
+                DownedBeacon.RemoveNpcBeacons(grid);
                 SupplySession.Log("ground vehicle " + (SupplySites.PrefabOf(grid) ?? grid.CustomName) + " disabled: " + why);
                 if (rc != null)
                     Send(grid, w, now);

@@ -47,10 +47,10 @@ namespace WW2WitM.Supply
         // Return legs (to an HQ) are not listed: they carry and cost nothing.
         private static readonly Dictionary<string, int> ShipLoads = new Dictionary<string, int>
         {
-            { "WW2-CargoShip-LaSpezia-Civitavecchia", 15 },
-            { "WW2-CargoShip-LaSpezia-Tripoli", 60 },
-            { "WW2-CargoShip-Toulon-Oran", 60 },
-            { "WW2-CargoShip-Toulon-Alexandria", 90 },
+            { "WW2-CargoShip-LaSpezia-Civitavecchia", 24 },
+            { "WW2-CargoShip-LaSpezia-Tripoli", 90 },
+            { "WW2-CargoShip-Toulon-Oran", 90 },
+            { "WW2-CargoShip-Toulon-Alexandria", 135 },
         };
 
         // Territory zone centres ([Coordinates:] in Territory-Zones.sbc); radius 5 km plus 5 km per {Anchor}_Tier{k}Grown (Triggers-Zone-Change.sbc).

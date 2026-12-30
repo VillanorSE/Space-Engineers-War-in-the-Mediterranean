@@ -4,11 +4,14 @@ using VRage.Game.ModAPI;
 
 namespace WW2WitM.Supply
 {
-    // Downed-plane beacon (owner 2026-12-22). Every NPC plane carries a beacon block. A downed plane or recon wreck gets it switched
-    // on at 500 m with a name players understand. It stays on while the wreck exists, so it goes when MES or the contract closes the grid.
+    // NPC beacon helper (owner 2026-12-22, 2026-12-28). Every NPC prefab carries WitM_NpcBeaconLarge or WitM_NpcBeaconSmall.
+    // Recon wrecks call Apply to light the beacon at 500 m; downed planes and disabled ground vehicles call RemoveNpcBeacons so
+    // Torch Essentials cleanup sweeps dead NPC grids without touching player beacons.
     public static class DownedBeacon
     {
         public const float Range = 500f;
+        public const string NpcLargeSubtype = "WitM_NpcBeaconLarge";
+        public const string NpcSmallSubtype = "WitM_NpcBeaconSmall";
 
         // label: "plane" or "car". Side comes from the grid's owner faction (GRAY or GREEN) unless given.
         public static void Apply(IMyCubeGrid grid, string label, string side = null)
@@ -39,6 +42,45 @@ namespace WW2WitM.Supply
                 if (battery.IsFunctional)
                     battery.Enabled = true;
             }
+        }
+
+        // True only for the mod's NPC beacon blocks, never regular player beacons.
+        public static bool IsNpcBeacon(IMySlimBlock block)
+        {
+            if (block == null || block.BlockDefinition == null)
+                return false;
+            var id = block.BlockDefinition.Id;
+            if (id.TypeId.ToString() != "MyObjectBuilder_Beacon")
+                return false;
+            var subtype = id.SubtypeName;
+            return subtype == NpcLargeSubtype || subtype == NpcSmallSubtype;
+        }
+
+        // Server: removes NPC beacon blocks from grid and mechanically connected subgrids. Returns the number removed.
+        public static int RemoveNpcBeacons(IMyCubeGrid grid)
+        {
+            if (grid == null || grid.MarkedForClose || grid.Closed)
+                return 0;
+            var group = new List<IMyCubeGrid>();
+            MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, group);
+            if (!group.Contains(grid))
+                group.Add(grid);
+            var toRemove = new List<IMySlimBlock>();
+            int removed = 0;
+            foreach (var g in group)
+            {
+                if (g == null || g.MarkedForClose || g.Closed)
+                    continue;
+                toRemove.Clear();
+                g.GetBlocks(toRemove, IsNpcBeacon);
+                bool updatePhysics = g.Physics != null;
+                foreach (var b in toRemove)
+                {
+                    g.RemoveBlock(b, updatePhysics);
+                    removed++;
+                }
+            }
+            return removed;
         }
 
         private static string SideOfGrid(IMyCubeGrid grid)

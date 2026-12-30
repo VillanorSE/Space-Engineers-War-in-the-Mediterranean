@@ -3,7 +3,9 @@
      Vanilla component costs only (no Framework tech-cost overrides); 250 lb Dual and 500 lb share
      identical cost and ShipCore SpecialWeapons weight (1) with distinct trade-offs.
      Top mountpoint and small conveyor ports on top only; one inventory detector over the sides and bottom for hand loading.
-     WeaponCore parts WitM_BombRack_250, WitM_BombRack_500, and WitM_BombRack_1000 (Scripts/CoreParts). -->
+     WeaponCore parts WitM_BombRack_250, WitM_BombRack_500, and WitM_BombRack_1000 (Scripts/CoreParts).
+     Bomb bays WitM_BombBay_*: open bottom, mountpoints on the other five faces, doors on the On/Off switch
+     (BombBayDoors.cs). The Framework adds their Military Components (TechCosts-BlockWeapons.xml). -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <CubeBlocks>
     <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
@@ -148,6 +150,318 @@
       </TargetingGroups>
       <UseModelIntersection>true</UseModelIntersection>
     </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombBay_250_Small</SubtypeId>
+      </Id>
+      <DisplayName>Small Bomb Bay - 250lbs</DisplayName>
+      <Description>Closed bomb bay that carries 6 x 250 lb bombs. Open and close the doors with the Bay doors switch in the terminal or on the toolbar. Bombs drop only while the doors are fully open; the bay loads and reloads with closed doors too, as long as it is switched on. One click drops one bomb; hold to drop them in a row. A full reload takes 90 seconds. Feeds from small conveyors on the front, back, top and sides, or load it by hand from below. Uses 250 lb Bomb ammo (HE). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombBay_250_Small.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="3" z="3" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombBay_250_Small.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="10" />
+        <Component Subtype="Construction" Count="14" />
+        <Component Subtype="SmallTube" Count="18" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="6" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" Default="true" />
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombBay_250_Small_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombBay_250_Small_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombBay_250_Small</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="1" z="1" />
+      <BuildTimeSeconds>20</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.6</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>120</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombBay_250</SubtypeId>
+      </Id>
+      <DisplayName>Bomb Bay - 250lbs</DisplayName>
+      <Description>Closed bomb bay that carries 18 x 250 lb bombs. Open and close the doors with the Bay doors switch in the terminal or on the toolbar. Bombs drop only while the doors are fully open; the bay loads and reloads with closed doors too, as long as it is switched on. One click drops one bomb; hold to drop them in a row. A full reload takes 90 seconds. Feeds from small conveyors on the front, back, top and sides, or load it by hand from below. Uses 250 lb Bomb ammo (HE). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombBay_250.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="3" y="3" z="3" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombBay_250.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="34" />
+        <Component Subtype="Construction" Count="36" />
+        <Component Subtype="SmallTube" Count="43" />
+        <Component Subtype="Motor" Count="4" />
+        <Component Subtype="Computer" Count="4" />
+        <Component Subtype="SteelPlate" Count="14" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" Default="true" />
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombBay_250_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombBay_250_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombBay_250</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="1" y="1" z="1" />
+      <BuildTimeSeconds>55</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>1.8</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>180</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombBay_500_Small</SubtypeId>
+      </Id>
+      <DisplayName>Small Bomb Bay - 500lbs</DisplayName>
+      <Description>Closed bomb bay that carries 3 x 500 lb bombs. Open and close the doors with the Bay doors switch in the terminal or on the toolbar. Bombs drop only while the doors are fully open; the bay loads and reloads with closed doors too, as long as it is switched on. One click drops one bomb; hold to drop them in a row. A full reload takes 120 seconds. Feeds from small conveyors on the front, back, top and sides, or load it by hand from below. Uses 500 lb Bomb ammo (switchable HE / AP Anti-Ship). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombBay_500_Small.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="3" z="4" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombBay_500_Small.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="11" />
+        <Component Subtype="Construction" Count="14" />
+        <Component Subtype="SmallTube" Count="13" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="6" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="4.00" Default="true" />
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="3.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombBay_500_Small_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombBay_500_Small_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombBay_500_Small</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="1" z="1" />
+      <BuildTimeSeconds>20</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>0.6</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>120</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombBay_500</SubtypeId>
+      </Id>
+      <DisplayName>Bomb Bay - 500lbs</DisplayName>
+      <Description>Closed bomb bay that carries 9 x 500 lb bombs. Open and close the doors with the Bay doors switch in the terminal or on the toolbar. Bombs drop only while the doors are fully open; the bay loads and reloads with closed doors too, as long as it is switched on. One click drops one bomb; hold to drop them in a row. A full reload takes 120 seconds. Feeds from small conveyors on the front, back, top and sides, or load it by hand from below. Uses 500 lb Bomb ammo (switchable HE / AP Anti-Ship). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombBay_500.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="3" y="3" z="4" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombBay_500.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="36" />
+        <Component Subtype="Construction" Count="34" />
+        <Component Subtype="SmallTube" Count="37" />
+        <Component Subtype="Motor" Count="4" />
+        <Component Subtype="Computer" Count="4" />
+        <Component Subtype="SteelPlate" Count="14" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="3.00" EndY="4.00" Default="true" />
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="3.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombBay_500_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombBay_500_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombBay_500</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="1" y="1" z="1" />
+      <BuildTimeSeconds>55</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>1.8</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>180</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombBay_1000_Small</SubtypeId>
+      </Id>
+      <DisplayName>Small Bomb Bay - 1,000lbs</DisplayName>
+      <Description>Closed bomb bay that carries 3 x 1,000 lb bombs. Open and close the doors with the Bay doors switch in the terminal or on the toolbar. Bombs drop only while the doors are fully open; the bay loads and reloads with closed doors too, as long as it is switched on. One click drops one bomb; hold to drop them in a row. A full reload takes 150 seconds. Feeds from small conveyors on the front, back, top and sides, or load it by hand from below. Uses 1000 lb Bomb ammo (switchable HE / AP Anti-Ship). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombBay_1000_Small.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="3" z="6" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombBay_1000_Small.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="22" />
+        <Component Subtype="Construction" Count="24" />
+        <Component Subtype="SmallTube" Count="24" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="Computer" Count="2" />
+        <Component Subtype="SteelPlate" Count="10" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="1.00" EndY="6.00" Default="true" />
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="3.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombBay_1000_Small_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombBay_1000_Small_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombBay_1000_Small</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="0" y="1" z="2" />
+      <BuildTimeSeconds>28</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>1.05</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>120</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
+    <Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+      <Id>
+        <TypeId>ConveyorSorter</TypeId>
+        <SubtypeId>WitM_BombBay_1000</SubtypeId>
+      </Id>
+      <DisplayName>Bomb Bay - 1,000lbs</DisplayName>
+      <Description>Closed bomb bay that carries 9 x 1,000 lb bombs. Open and close the doors with the Bay doors switch in the terminal or on the toolbar. Bombs drop only while the doors are fully open; the bay loads and reloads with closed doors too, as long as it is switched on. One click drops one bomb; hold to drop them in a row. A full reload takes 150 seconds. Feeds from small conveyors on the front, back, top and sides, or load it by hand from below. Uses 1000 lb Bomb ammo (switchable HE / AP Anti-Ship). Made by Villanor at 1:1 scale.</Description>
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombBay_1000.png</Icon>
+      <CubeSize>Small</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="3" y="3" z="6" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\WitM\Bombs\WitM_BombBay_1000.mwm</Model>
+      <Components>
+        <Component Subtype="SteelPlate" Count="64" />
+        <Component Subtype="Construction" Count="60" />
+        <Component Subtype="SmallTube" Count="73" />
+        <Component Subtype="Motor" Count="4" />
+        <Component Subtype="Computer" Count="4" />
+        <Component Subtype="SteelPlate" Count="26" />
+      </Components>
+      <CriticalComponent Subtype="Computer" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Top" StartX="0.00" StartY="0.00" EndX="3.00" EndY="6.00" Default="true" />
+        <MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+        <MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+        <MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="3.00" />
+        <MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="3.00" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="0.50" File="Models\WitM\Bombs\WitM_BombBay_1000_BS1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\WitM\Bombs\WitM_BombBay_1000_BS2.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>WitM_BombBay_1000</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <Center x="1" y="1" z="2" />
+      <BuildTimeSeconds>76</BuildTimeSeconds>
+      <EdgeType>Light</EdgeType>
+      <ResourceSinkGroup>Defense</ResourceSinkGroup>
+      <InventoryMaxVolume>3.15</InventoryMaxVolume>
+      <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+      <DamagedSound>ParticleWeapExpl</DamagedSound>
+      <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+      <DestroySound>WepSmallWarheadExpl</DestroySound>
+      <PCU>180</PCU>
+      <InventoryFillFactorMin>.6</InventoryFillFactorMin>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UseModelIntersection>true</UseModelIntersection>
+    </Definition>
   </CubeBlocks>
   <BlockVariantGroups>
     <BlockVariantGroup>
@@ -159,6 +473,20 @@
         <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombRack_250" />
         <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombRack_500" />
         <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombRack_1000" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="WitM_BombBay_Group" />
+      <Icon>Textures\GUI\Icons\WitM\WitM_BombBay_250_Small.png</Icon>
+      <DisplayName>Bomb Bays</DisplayName>
+      <Description>Closed WWII bomb bays with doors, for 250, 500 and 1,000 lb bombs</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombBay_250_Small" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombBay_250" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombBay_500_Small" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombBay_500" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombBay_1000_Small" />
+        <Block Type="MyObjectBuilder_ConveyorSorter" Subtype="WitM_BombBay_1000" />
       </Blocks>
     </BlockVariantGroup>
   </BlockVariantGroups>

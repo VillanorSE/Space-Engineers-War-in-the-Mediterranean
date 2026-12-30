@@ -44,7 +44,7 @@
 			[UseAiEnabled:false]
 			[BotType:MyObjectBuilder_HumanoidBot/WW2_ItalianSoldier]
 			[BotFactionTag:{Faction}]
-			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Carcano]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Italian]
 			[SpawnSeated:false]
 			[SpawnBlocks:MyObjectBuilder_CubeBlock/LargeBlockConsoleModule,MyObjectBuilder_CubeBlock/Freight1,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3]
 
@@ -66,13 +66,14 @@
 			[UseAiEnabled:false]
 			[BotType:MyObjectBuilder_HumanoidBot/WW2_FrenchSoldier]
 			[BotFactionTag:{Faction}]
-			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-LeeEnfield]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-French]
 			[SpawnSeated:false]
 			[SpawnBlocks:MyObjectBuilder_CubeBlock/LargeBlockConsoleModule,MyObjectBuilder_CubeBlock/Freight1,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3]
 
 			</Description>
         </EntityComponent>
 
+		<!-- The Base profiles name GRAY and GREEN: MES fills {Faction} with the faction a base spawned with, which is UNOWNED for airfields and depots whoever holds them now. -->
 		<!-- Keen bots step 4: crews for bases without console modules (factories, hangars, garages, ammo depots). Bots appear at the first of these blocks the base has. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
@@ -87,8 +88,8 @@
 
 			[UseAiEnabled:false]
 			[BotType:MyObjectBuilder_HumanoidBot/WW2_ItalianSoldier]
-			[BotFactionTag:{Faction}]
-			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Carcano]
+			[BotFactionTag:GRAY]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Italian]
 			[SpawnSeated:false]
 			[SpawnBlocks:MyObjectBuilder_StoreBlock/StoreBlock,MyObjectBuilder_StoreBlock/AtmBlock,MyObjectBuilder_FunctionalBlock/ServicesTerminal,MyObjectBuilder_VendingMachine/FoodDispenser,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3,MyObjectBuilder_CargoContainer/LargeBlockSmallContainer,MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
 
@@ -108,8 +109,8 @@
 
 			[UseAiEnabled:false]
 			[BotType:MyObjectBuilder_HumanoidBot/WW2_FrenchSoldier]
-			[BotFactionTag:{Faction}]
-			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-LeeEnfield]
+			[BotFactionTag:GREEN]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-French]
 			[SpawnSeated:false]
 			[SpawnBlocks:MyObjectBuilder_StoreBlock/StoreBlock,MyObjectBuilder_StoreBlock/AtmBlock,MyObjectBuilder_FunctionalBlock/ServicesTerminal,MyObjectBuilder_VendingMachine/FoodDispenser,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3,MyObjectBuilder_CargoContainer/LargeBlockSmallContainer,MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
 
@@ -131,7 +132,7 @@
 			[UseAiEnabled:false]
 			[BotType:MyObjectBuilder_HumanoidBot/WW2_ItalianSoldier]
 			[BotFactionTag:{Faction}]
-			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Carcano]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Italian]
 			[SpawnSeated:true]
 			[SpawnBlocks:MyObjectBuilder_CryoChamber/LargeBlockBed,MyObjectBuilder_CryoChamber/LargeBlockHalfBed,MyObjectBuilder_CryoChamber/LargeBlockHalfBedOffset,MyObjectBuilder_CryoChamber/LargeBlockInsetBed,MyObjectBuilder_Cockpit/LargeBlockStandingCockpit,MyObjectBuilder_Cockpit/LargeBlockCouch,MyObjectBuilder_Cockpit/LargeBlockCouchCorner,MyObjectBuilder_Cockpit/LargeBlockDesk,MyObjectBuilder_Cockpit/TankSeat,MyObjectBuilder_Cockpit/TankSeat2,MyObjectBuilder_Cockpit/TankStool,MyObjectBuilder_Cockpit/TankStoolHigher,MyObjectBuilder_Cockpit/TankStoolLower,MyObjectBuilder_Cockpit/LargeBlockInsetPlantCouch]
 
@@ -152,7 +153,7 @@
 			[UseAiEnabled:false]
 			[BotType:MyObjectBuilder_HumanoidBot/WW2_FrenchSoldier]
 			[BotFactionTag:{Faction}]
-			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-LeeEnfield]
+			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-French]
 			[SpawnSeated:true]
 			[SpawnBlocks:MyObjectBuilder_CryoChamber/LargeBlockBed,MyObjectBuilder_CryoChamber/LargeBlockHalfBed,MyObjectBuilder_CryoChamber/LargeBlockHalfBedOffset,MyObjectBuilder_CryoChamber/LargeBlockInsetBed,MyObjectBuilder_Cockpit/LargeBlockStandingCockpit,MyObjectBuilder_Cockpit/LargeBlockCouch,MyObjectBuilder_Cockpit/LargeBlockCouchCorner,MyObjectBuilder_Cockpit/LargeBlockDesk,MyObjectBuilder_Cockpit/TankSeat,MyObjectBuilder_Cockpit/TankSeat2,MyObjectBuilder_Cockpit/TankStool,MyObjectBuilder_Cockpit/TankStoolHigher,MyObjectBuilder_Cockpit/TankStoolLower,MyObjectBuilder_Cockpit/LargeBlockInsetPlantCouch]
 

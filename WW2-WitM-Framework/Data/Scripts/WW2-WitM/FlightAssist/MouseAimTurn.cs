@@ -8,13 +8,13 @@ namespace WW2WitM.FlightAssist
     public class MouseAimTurn
     {
         // The bank starts once the aim is this far off the nose (closer aims are mostly yaw) and is full this far off.
-        public const double BankStartDeg = 2.0;
+        public const double BankStartDeg = 1.0;
         public const double BankFullDeg = 30.0;
         // ... and only while the nose, at its present turn rate, is more than this many seconds from the aim: the roll-out
         // starts early enough for the wings to be near level when the nose arrives.
         public const double BankLeadSec = 1.8;
         // Yaw's share of the turn rate: for small aims, and once fully banked (the pull then does most of the turning).
-        public const double YawAtSmall = 1.0;
+        public const double YawAtSmall = 0.8;
         public const double YawAtFull = 0.35;
         // Share of the pull that eases off with the bank in a sideways turn, so the turn slows while the wings level.
         public const double PullFadesWithBank = 0.7;
@@ -29,7 +29,8 @@ namespace WW2WitM.FlightAssist
         // Quicker roll into a turn (owner 2026-12-24, "a tad too slow to start rolling"): while the aim still pulls away from
         // the nose, the bank fades in this much sooner and the roll command grows this much faster. 1 = as before. The
         // roll-out, held turns, reversals (until past level) and the top roll rate stay as they were.
-        public const double EarlyRoll = 1.5;
+        // 2026-12-26 (a player: too much yaw, too little roll in small turns): 1.5 to 3, with the bank from 1 degree and yaw at 0.8.
+        public const double EarlyRoll = 3.0;
         // The start of a turn: the aim is ahead of where it was about this long ago, fully so from this many degrees, and the
         // plane has not banked this far yet.
         const double EarlySec = 0.4, EarlyDeg = 5.0, EarlyBankDeg = 30.0;

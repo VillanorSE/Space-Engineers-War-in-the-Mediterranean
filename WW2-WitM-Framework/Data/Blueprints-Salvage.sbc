@@ -2,10 +2,9 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 
 <!-- 2026-09-09: see PhysicalItems-Salvage.sbc for the full GVK-sourced design rationale.
-     Refining recipe goes in the "CommonMetals" BlueprintClass (same class vanilla's own
-     ore->ingot recipes use, so it shows up at any Refinery), the three component recipes go in
-     "Components" (same class vanilla's own basic component recipes use, so they show up at any
-     Assembler) - registered via BlueprintClasses-Salvage.sbc, NOT here. Amounts below are a
+     Battle Wreckage goes straight into the three component recipes; the refining step to Salvage
+     Alloy was removed 2026-12-26 (owner). The recipes go in "Components" (same class vanilla's own
+     basic component recipes use, so they show up at any Assembler) - registered via BlueprintClasses-Salvage.sbc, NOT here. Amounts below are a
      first-pass placeholder, not final balance - revisit after playtesting. -->
 
 	<Blueprints>
@@ -13,30 +12,12 @@
 		<Blueprint>
 			<Id>
 				<TypeId>BlueprintDefinition</TypeId>
-				<SubtypeId>WW2-Blueprint-BattleWreckageToSalvageAlloy</SubtypeId>
-			</Id>
-			<DisplayName>Salvage Alloy</DisplayName>
-			<Icon>Textures\GUI\Icons\ingot\potassium_ingot.dds</Icon>
-			<Prerequisites>
-				<Item Amount="1" TypeId="Ore" SubtypeId="BattleWreckage" />
-			</Prerequisites>
-			<Results>
-				<Item Amount="5" TypeId="Ingot" SubtypeId="SalvageAlloy" />
-				<Item Amount="2" TypeId="Ingot" SubtypeId="Iron" />
-				<Item Amount="1" TypeId="Ingot" SubtypeId="Nickel" />
-			</Results>
-			<BaseProductionTimeInSeconds>3</BaseProductionTimeInSeconds>
-		</Blueprint>
-
-		<Blueprint>
-			<Id>
-				<TypeId>BlueprintDefinition</TypeId>
 				<SubtypeId>WW2-Blueprint-IndustrialComponents</SubtypeId>
 			</Id>
 			<DisplayName>Industrial Components</DisplayName>
-			<Icon>Textures\GUI\Icons\component\PrototechMachinery_Icon.dds</Icon>
+			<Icon>Textures\GUI\Icons\Components\WitM_IndustrialComponents.png</Icon>
 			<Prerequisites>
-				<Item Amount="5" TypeId="Ingot" SubtypeId="SalvageAlloy" />
+				<Item Amount="5" TypeId="Ore" SubtypeId="BattleWreckage" />
 				<Item Amount="40" TypeId="Ingot" SubtypeId="Iron" />
 				<Item Amount="10" TypeId="Ingot" SubtypeId="Nickel" />
 				<Item Amount="5" TypeId="Ingot" SubtypeId="Cobalt" />
@@ -52,13 +33,13 @@
 				<SubtypeId>WW2-Blueprint-MilitaryComponents</SubtypeId>
 			</Id>
 			<DisplayName>Military Components</DisplayName>
-			<Icon>Textures\GUI\Icons\component\PrototechFrame.dds</Icon>
+			<Icon>Textures\GUI\Icons\Components\WitM_MilitaryComponents.png</Icon>
 			<Prerequisites>
-				<Item Amount="10" TypeId="Ingot" SubtypeId="SalvageAlloy" />
-				<Item Amount="8" TypeId="Ingot" SubtypeId="Cobalt" />
-				<Item Amount="3" TypeId="Ingot" SubtypeId="Silver" />
+				<Item Amount="10" TypeId="Ore" SubtypeId="BattleWreckage" />
+				<Item Amount="12" TypeId="Ingot" SubtypeId="Cobalt" />
+				<Item Amount="6" TypeId="Ingot" SubtypeId="Silver" />
+				<Item Amount="4" TypeId="Ingot" SubtypeId="Gold" />
 				<Item Amount="6" TypeId="Ingot" SubtypeId="Magnesium" />
-				<Item Amount="2" TypeId="Ingot" SubtypeId="Uranium" />
 			</Prerequisites>
 			<Result Amount="1" TypeId="Component" SubtypeId="PrototechFrame" />
 			<BaseProductionTimeInSeconds>20</BaseProductionTimeInSeconds>
@@ -70,17 +51,34 @@
 				<SubtypeId>WW2-Blueprint-AdvancedMilitaryComponents</SubtypeId>
 			</Id>
 			<DisplayName>Advanced Military Components</DisplayName>
-			<Icon>Textures\GUI\Icons\component\prototech_circuitry_component.dds</Icon>
+			<Icon>Textures\GUI\Icons\Components\WitM_AdvancedMilitaryComponents.png</Icon>
 			<Prerequisites>
-				<Item Amount="20" TypeId="Ingot" SubtypeId="SalvageAlloy" />
+				<Item Amount="50" TypeId="Ore" SubtypeId="BattleWreckage" />
 				<Item Amount="4" TypeId="Ingot" SubtypeId="Platinum" />
-				<Item Amount="15" TypeId="Ingot" SubtypeId="Silver" />
+				<Item Amount="18" TypeId="Ingot" SubtypeId="Silver" />
 				<Item Amount="30" TypeId="Ingot" SubtypeId="Silicon" />
-				<Item Amount="8" TypeId="Ingot" SubtypeId="Gold" />
-				<Item Amount="15" TypeId="Ingot" SubtypeId="Magnesium" />
+				<Item Amount="12" TypeId="Ingot" SubtypeId="Gold" />
+				<Item Amount="20" TypeId="Ingot" SubtypeId="Cobalt" />
+				<Item Amount="18" TypeId="Ingot" SubtypeId="Magnesium" />
+				<Item Amount="2" TypeId="Ingot" SubtypeId="Uranium" />
 			</Prerequisites>
 			<Result Amount="1" TypeId="Component" SubtypeId="PrototechCircuitry" />
 			<BaseProductionTimeInSeconds>60</BaseProductionTimeInSeconds>
+		</Blueprint>
+
+		<!-- Leftover Salvage Alloy back to wreckage (owner, 2026-12-26). 15 here is 5 in game: the server's assemblers use a third. -->
+		<Blueprint>
+			<Id>
+				<TypeId>BlueprintDefinition</TypeId>
+				<SubtypeId>WW2-Blueprint-SalvageAlloyToBattleWreckage</SubtypeId>
+			</Id>
+			<DisplayName>Battle Wreckage from Salvage Alloy</DisplayName>
+			<Icon>Textures\GUI\Icons\Components\WitM_BattleWreckage.png</Icon>
+			<Prerequisites>
+				<Item Amount="15" TypeId="Ingot" SubtypeId="SalvageAlloy" />
+			</Prerequisites>
+			<Result Amount="1" TypeId="Ore" SubtypeId="BattleWreckage" />
+			<BaseProductionTimeInSeconds>1</BaseProductionTimeInSeconds>
 		</Blueprint>
 
 	</Blueprints>

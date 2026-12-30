@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<EntityComponents>
+
+<!-- Delete NPC beacon blocks (owner 2026-12-28). Removes WitM_NpcBeaconLarge and WitM_NpcBeaconSmall when an NPC is
+     compromised, captured, sunk, shot down, or disabled so Torch Essentials cleanup (notype Beacon) sweeps dead NPC grids.
+     Never targets regular player beacons (LargeBlockBeacon / SmallBlockBeacon). -->
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Action-DeleteNpcBeacon</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Action]
+			[RazeBlocksOfType:true]
+			[RazeBlocksTypes:MyObjectBuilder_Beacon/WitM_NpcBeaconLarge]
+			[RazeBlocksTypes:MyObjectBuilder_Beacon/WitM_NpcBeaconSmall]
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Trigger-Compromised-DeleteNpcBeacon</SubtypeId>
+			</Id>
+			<Description>
+			[RivalAI Trigger]
+			[UseTrigger:true]
+			[Type:Compromised]
+			[StartsReady:true]
+			[MaxActions:1]
+			[Actions:WW2-Action-DeleteNpcBeacon]
+			</Description>
+		</EntityComponent>
+
+	</EntityComponents>
+</Definitions>

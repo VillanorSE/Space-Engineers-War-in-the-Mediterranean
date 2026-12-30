@@ -15,6 +15,10 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:true]
+			[PlayerDistanceTrigger:8000]
+			[PlayerDistanceTimerTrigger:180]
+			[RetreatDespawnDistance:3500]
 			[TriggerGroups:WW2-Points-Group-Gray-Fighter]
 
 			[TargetData:WW2-Targeting-Fighter]
@@ -31,6 +35,7 @@
 
 			[Triggers:WW2-Trigger-PatrolSwitch-Fighter-Gray]
 			[Triggers:WW2-Trigger-FighterSwitch-Fighter-Gray]
+			[Triggers:WW2-Trigger-LeaveUndamaged-Fighter]
 			[Triggers:WW2-Trigger-FighterRunStart]
 			[Triggers:WW2-Trigger-FighterRunEnd]
 			[Triggers:WW2-Trigger-FighterTargetLost-Gray]
@@ -51,6 +56,10 @@
 
 			[RivalAI Behavior]
 			[BehaviorName:Patrol]
+			[UsePlayerDistanceTimer:true]
+			[PlayerDistanceTrigger:8000]
+			[PlayerDistanceTimerTrigger:180]
+			[RetreatDespawnDistance:3500]
 			[TriggerGroups:WW2-Points-Group-Green-Fighter]
 
 			[TargetData:WW2-Targeting-Fighter]
@@ -67,6 +76,7 @@
 
 			[Triggers:WW2-Trigger-PatrolSwitch-Fighter-Green]
 			[Triggers:WW2-Trigger-FighterSwitch-Fighter-Green]
+			[Triggers:WW2-Trigger-LeaveUndamaged-Fighter]
 			[Triggers:WW2-Trigger-FighterRunStart]
 			[Triggers:WW2-Trigger-FighterRunEnd]
 			[Triggers:WW2-Trigger-FighterTargetLost-Green]
@@ -89,7 +99,10 @@
 			[BehaviorName:Patrol]
 			[TriggerGroups:WW2-Points-Group-Gray-Fighter]
 			[TriggerGroups:WW2-TriggerGroup-FlightMorale-Gray]
-			[RetreatDespawnDistance:6000]
+			[UsePlayerDistanceTimer:true]
+			[PlayerDistanceTrigger:8000]
+			[PlayerDistanceTimerTrigger:180]
+			[RetreatDespawnDistance:3500]
 			[EscortOffsets:{X:-50 Y:0 Z:40},{X:50 Y:0 Z:40}]
 
 			[TargetData:WW2-Targeting-Fighter]
@@ -106,6 +119,7 @@
 
 			[Triggers:WW2-Trigger-PatrolSwitch-Fighter-Gray]
 			[Triggers:WW2-Trigger-FighterSwitch-Fighter-Gray]
+			[Triggers:WW2-Trigger-LeaveUndamaged-Fighter]
 			[Triggers:WW2-Trigger-FighterRunStart]
 			[Triggers:WW2-Trigger-FighterRunEnd]
 			[Triggers:WW2-Trigger-FighterTargetLost-Gray]
@@ -129,7 +143,10 @@
 			[BehaviorName:Patrol]
 			[TriggerGroups:WW2-Points-Group-Green-Fighter]
 			[TriggerGroups:WW2-TriggerGroup-FlightMorale-Green]
-			[RetreatDespawnDistance:6000]
+			[UsePlayerDistanceTimer:true]
+			[PlayerDistanceTrigger:8000]
+			[PlayerDistanceTimerTrigger:180]
+			[RetreatDespawnDistance:3500]
 			[EscortOffsets:{X:-50 Y:0 Z:40},{X:50 Y:0 Z:40}]
 
 			[TargetData:WW2-Targeting-Fighter]
@@ -146,6 +163,7 @@
 
 			[Triggers:WW2-Trigger-PatrolSwitch-Fighter-Green]
 			[Triggers:WW2-Trigger-FighterSwitch-Fighter-Green]
+			[Triggers:WW2-Trigger-LeaveUndamaged-Fighter]
 			[Triggers:WW2-Trigger-FighterRunStart]
 			[Triggers:WW2-Trigger-FighterRunEnd]
 			[Triggers:WW2-Trigger-FighterTargetLost-Green]
@@ -169,7 +187,10 @@
 			[BehaviorName:Escort]
 			[TriggerGroups:WW2-Points-Group-Gray-Fighter]
 			[TriggerGroups:WW2-TriggerGroup-FlightMorale-Gray]
-			[RetreatDespawnDistance:6000]
+			[UsePlayerDistanceTimer:true]
+			[PlayerDistanceTrigger:8000]
+			[PlayerDistanceTimerTrigger:180]
+			[RetreatDespawnDistance:3500]
 
 			[TargetData:WW2-Targeting-Fighter]
 			[OverrideTargetData:WW2-Targeting-Fighter]
@@ -185,6 +206,7 @@
 
 			[Triggers:WW2-Trigger-FlightJoin]
 			[Triggers:WW2-Trigger-FighterSwitch-Wing]
+			[Triggers:WW2-Trigger-LeaveUndamaged-Fighter]
 			[Triggers:WW2-Trigger-FormationSwitch]
 			[Triggers:WW2-Trigger-FormationTargetLost]
 			[Triggers:WW2-Trigger-FighterRunStart]
@@ -207,7 +229,10 @@
 			[BehaviorName:Escort]
 			[TriggerGroups:WW2-Points-Group-Green-Fighter]
 			[TriggerGroups:WW2-TriggerGroup-FlightMorale-Green]
-			[RetreatDespawnDistance:6000]
+			[UsePlayerDistanceTimer:true]
+			[PlayerDistanceTrigger:8000]
+			[PlayerDistanceTimerTrigger:180]
+			[RetreatDespawnDistance:3500]
 
 			[TargetData:WW2-Targeting-Fighter]
 			[OverrideTargetData:WW2-Targeting-Fighter]
@@ -223,6 +248,7 @@
 
 			[Triggers:WW2-Trigger-FlightJoin]
 			[Triggers:WW2-Trigger-FighterSwitch-Wing]
+			[Triggers:WW2-Trigger-LeaveUndamaged-Fighter]
 			[Triggers:WW2-Trigger-FormationSwitch]
 			[Triggers:WW2-Trigger-FormationTargetLost]
 			[Triggers:WW2-Trigger-FighterRunStart]
@@ -285,6 +311,14 @@
 			[Names:Vehicle Depot - Abruzzo]
 			[Names:Vehicle Depot - Mascara]
 			[Names:Vehicle Depot - Sirte]
+			[Names:Golo III - Wreck]
+			[Names:Gabbiano - Wreck]
+			[Names:La Malouine - Wreck]
+			[Names:Francesco Crispi - Wreck]
+			[Names:Comandante Margottini - Wreck]
+			[Names:Bougainville - Wreck]
+			[Names:Le Triomphant - Wreck]
+			[Names:Spica - Wreck]
 
 			[MatchNoneFilters:Faction]
 			[FactionTargets:UNOWNED]

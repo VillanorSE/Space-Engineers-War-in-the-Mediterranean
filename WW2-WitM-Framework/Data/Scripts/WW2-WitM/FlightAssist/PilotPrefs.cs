@@ -26,26 +26,36 @@ namespace WW2WitM.FlightAssist
         public bool Wheel = true;
         public bool ShipWs = true;
         public bool ShipAd = true;
+        // Owner 2026-12-29: W/S pitch the other way round; and keyboard-only flight, the mouse only looks around.
+        public bool InvertPitch;
+        public bool FreeMouse;
+
+        // What W/S do: with the mouse free they always pitch, or nothing would.
+        public byte PitchKeys
+        {
+            get { return FreeMouse ? WsPitch : Ws; }
+        }
 
         public static readonly PilotPrefs Default = new PilotPrefs();
 
         public byte[] Packet(byte id)
         {
-            return new[] { id, (byte)(AssistOn ? 1 : 0), Ws, Ad, Mouse };
+            return new[] { id, (byte)(AssistOn ? 1 : 0), Ws, Ad, Mouse, (byte)((InvertPitch ? 1 : 0) | (FreeMouse ? 2 : 0)) };
         }
 
         public static PilotPrefs FromPacket(byte[] data)
         {
-            if (data == null || data.Length != 5)
+            if (data == null || data.Length != 6)
                 return null;
-            return new PilotPrefs { AssistOn = data[1] != 0, Ws = Math.Min(data[2], WsGame), Ad = Math.Min(data[3], AdRoll), Mouse = Math.Min(data[4], VirtualStickMode) };
+            return new PilotPrefs { AssistOn = data[1] != 0, Ws = Math.Min(data[2], WsGame), Ad = Math.Min(data[3], AdRoll), Mouse = Math.Min(data[4], VirtualStickMode), InvertPitch = (data[5] & 1) != 0, FreeMouse = (data[5] & 2) != 0 };
         }
 
         public string Text()
         {
             return "assist=" + (AssistOn ? 1 : 0) + ";ws=" + Ws + ";ad=" + Ad + ";mouse=" + Mouse
                 + ";sens=" + Sensitivity.ToString("0.00", CultureInfo.InvariantCulture)
-                + ";wheel=" + (Wheel ? 1 : 0) + ";shipws=" + (ShipWs ? 1 : 0) + ";shipad=" + (ShipAd ? 1 : 0);
+                + ";wheel=" + (Wheel ? 1 : 0) + ";shipws=" + (ShipWs ? 1 : 0) + ";shipad=" + (ShipAd ? 1 : 0)
+                + ";invert=" + (InvertPitch ? 1 : 0) + ";freemouse=" + (FreeMouse ? 1 : 0);
         }
 
         // Sets one value from "key=value"; false when nothing changed.
@@ -86,6 +96,16 @@ namespace WW2WitM.FlightAssist
                     bool sa = value == "1";
                     if (sa == ShipAd) return false;
                     ShipAd = sa;
+                    return true;
+                case "invert":
+                    bool inv = value == "1";
+                    if (inv == InvertPitch) return false;
+                    InvertPitch = inv;
+                    return true;
+                case "freemouse":
+                    bool fm = value == "1";
+                    if (fm == FreeMouse) return false;
+                    FreeMouse = fm;
                     return true;
                 case "sens":
                     if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out f) || float.IsNaN(f)) return false;

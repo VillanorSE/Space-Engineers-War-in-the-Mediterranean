@@ -98,6 +98,7 @@
 			[Conditions:WW2-Condition-SunkConfirmed]
 			[ConditionCheckResetsTimer:true]
 			[Actions:WW2-Action-Sunk]
+			[Actions:WW2-Action-DeleteNpcBeacon]
 
 			</Description>
 		</EntityComponent>
@@ -327,7 +328,7 @@
 			</Description>
 		</EntityComponent>
 
-<!-- 60 minutes after sinking, then as soon as no player is within 5 km. -->
+<!-- 10 minutes after sinking, then as soon as no player is within 2.5 km. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -338,9 +339,9 @@
 			[RivalAI Trigger]
 			[UseTrigger:false]
 			[Type:PlayerFar]
-			[TargetDistance:5000]
-			[MinCooldownMs:3600000]
-			[MaxCooldownMs:3600001]
+			[TargetDistance:2500]
+			[MinCooldownMs:600000]
+			[MaxCooldownMs:600001]
 			[StartsReady:false]
 			[MaxActions:1]
 			[Actions:WW2-Action-SunkWreckDespawn]

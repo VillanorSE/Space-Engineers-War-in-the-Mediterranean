@@ -57,7 +57,7 @@ namespace WW2WitM.WarMenu
                 bool onMap = WarPlanet.Holds(position);
                 int under = onMap ? WarMap.CoreUnder(markers, position, dot, corner, size, icon) : -1;
                 if (onMap)
-                    WarMap.PlaceIcon(taken, placed, dot, icon);
+                    taken.Add(new RectangleF(dot.X - icon * 0.4f, dot.Y - icon * 0.4f, icon * 0.8f, icon * 0.8f));
                 for (int i = 0; i < markers.Count; i++)
                 {
                     var m = markers[i];

@@ -91,7 +91,7 @@ namespace WW2WitM.WarMenu
         // The Encounters mod's places fit only a planet at the world's centre.
         public static bool Shows(MapMarker marker)
         {
-            return marker.Side == "Own" ? Holds(new Vector3D(marker.X, marker.Y, marker.Z)) : AtOrigin;
+            return marker.Side == "Own" || marker.Side == "Friend" ? Holds(new Vector3D(marker.X, marker.Y, marker.Z)) : AtOrigin;
         }
     }
 }
