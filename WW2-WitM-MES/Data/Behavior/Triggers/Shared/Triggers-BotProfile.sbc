@@ -73,6 +73,7 @@
 			</Description>
         </EntityComponent>
 
+		<!-- The Base profiles name GRAY and GREEN: MES fills {Faction} with the faction a base spawned with, which is UNOWNED for airfields and depots whoever holds them now. -->
 		<!-- Keen bots step 4: crews for bases without console modules (factories, hangars, garages, ammo depots). Bots appear at the first of these blocks the base has. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
             <Id>
@@ -87,7 +88,7 @@
 
 			[UseAiEnabled:false]
 			[BotType:MyObjectBuilder_HumanoidBot/WW2_ItalianSoldier]
-			[BotFactionTag:{Faction}]
+			[BotFactionTag:GRAY]
 			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-Italian]
 			[SpawnSeated:false]
 			[SpawnBlocks:MyObjectBuilder_StoreBlock/StoreBlock,MyObjectBuilder_StoreBlock/AtmBlock,MyObjectBuilder_FunctionalBlock/ServicesTerminal,MyObjectBuilder_VendingMachine/FoodDispenser,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3,MyObjectBuilder_CargoContainer/LargeBlockSmallContainer,MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
@@ -108,7 +109,7 @@
 
 			[UseAiEnabled:false]
 			[BotType:MyObjectBuilder_HumanoidBot/WW2_FrenchSoldier]
-			[BotFactionTag:{Faction}]
+			[BotFactionTag:GREEN]
 			[WeaponsContainerId:WW2-ContainerTypes-BotWeapons-French]
 			[SpawnSeated:false]
 			[SpawnBlocks:MyObjectBuilder_StoreBlock/StoreBlock,MyObjectBuilder_StoreBlock/AtmBlock,MyObjectBuilder_FunctionalBlock/ServicesTerminal,MyObjectBuilder_VendingMachine/FoodDispenser,MyObjectBuilder_CubeBlock/Freight2,MyObjectBuilder_CubeBlock/Freight3,MyObjectBuilder_CargoContainer/LargeBlockSmallContainer,MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
