@@ -3,7 +3,7 @@
 // Small grid versions of the same guns scatter wider at small grid targets only.
 // The big guns' shells also get their arc and their look here (NavalShells.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
-// Some Fletcher guns get a sound name of their own (Sounds), and the 105 to 127 mm twins one sound for both barrels (Salvos).
+// Some Fletcher guns get a sound name of their own (Sounds), and those twins that fire both barrels at once one sound for both (Salvos).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -144,10 +144,11 @@ namespace Scripts
         // for every gun that fires it, so these get names of their own. The sounds are in WW2-WitM-Framework.
         private static readonly Dictionary<string, string> Sounds = new Dictionary<string, string>
         {
-            { "37mm MLE 1935 ACAD Remodel", "WitM_Mle1935_Fire" }, // 37mmAcadFire is the 37 mm Mle 1933's, our light shell sound
+            { "37mm MLE 1935 ACAD Remodel", "WitM_Mle1935_Fire" },
+            { "37mm MLE 1933 Remodel", "WitM_FA37mmTwin_Fire" }, // our light shell sound
             { "57 mm/60 1950", "WitM_FA57mm60_Fire" }, // the Bofors guns' AAGenericHeavyShot is ours
             { "90 mm/50 OTO Model 1939", "WitM_OTO90_Fire" }, // XtraSmallShot is also the 76 to 100 mm guns'
-            { "90 mm/50 OTO Model 1939 Twin Mount", "WitM_OTO90_Fire" },
+            { "90 mm/50 OTO Model 1939 Twin Mount", "WitM_FA90mmTwin_Fire" },
             { "10.7cm SK C33", "WitM_FA105mmTwin_Fire" },
             { "4.5 Inch Mark 12 Remodel", "WitM_FA120mmTwin_Fire" }, // GenSmallShot is the 127 mm singles'
             { "4.7 Inch Mark 12 Remodel", "WitM_FA120mmTwin_Fire" },
@@ -162,11 +163,16 @@ namespace Scripts
         // Sounds for both barrels of a twin, played once a salvo. Two files picked at random, one a barrel, would jump in loudness.
         private static readonly HashSet<string> Salvos = new HashSet<string>
         {
+            Looped,
+            "WitM_FA90mmTwin_Fire",
             "WitM_FA105mmTwin_Fire",
             "WitM_FA120mmTwin_Fire",
             "WitM_FA127mmTwin_Fire",
         };
         private const uint SalvoGap = 10; // ticks before the next salvo can come: the sound is stopped then
+        // The 37 mm Mle 1933 fires 16 salvos from one magazine, 1.4 s apart: too soon to stop the sound in between. Its sound is a silent loop with the shot as its end:
+        // WeaponCore starts the loop with each salvo and ends it 1 tick later, and the end rings out over the next salvo.
+        private const string Looped = "WitM_FA37mmTwin_Fire";
 
         // Small grid blocks that share a gun's name.
         private static readonly HashSet<string> SmallBlocks = new HashSet<string>
@@ -288,7 +294,9 @@ namespace Scripts
                     if (salvo)
                     {
                         gun.HardPoint.Audio.FiringSoundPerShot = false;
-                        gun.HardPoint.Audio.FireSoundEndDelay = (uint)gun.HardPoint.Loading.ReloadTime - SalvoGap;
+                        gun.HardPoint.Audio.FireSoundEndDelay = sound == Looped ? 1 : (uint)gun.HardPoint.Loading.ReloadTime - SalvoGap;
+                        if (sound == Looped)
+                            gun.HardPoint.Audio.FireSoundNoBurst = false; // each of its salvos is a burst
                     }
                     if (tube)
                         Parts.ChangeShipTube(gun, ModContext.ModPath);
