@@ -60,7 +60,7 @@ namespace Scripts
 			IgnoreVoxels = false, // Whether the projectile should be able to penetrate voxels.
 			HeatModifier = -1f, // Allows this ammo to modify the amount of heat the weapon produces per shot.
 			NpcSafe = false, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
-			NoGridOrArmorScaling = true, // If you enable this you can remove the damagescale section entirely.
+			NoGridOrArmorScaling = false, // off, or MgHeavy would not count
             Sync = new SynchronizeDef
 			{
 				Full = false, // Be careful, do not use on high fire rate weapons or ammos with many simultaneous fragments. This will send position updates twice per second per projectile/fragment and sync target (grid/block) changes.
@@ -130,9 +130,10 @@ namespace Scripts
 				 {
 					 Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
 					 Light = -1f, // Multiplier for damage against light armor.
-					 Heavy = -1f, // Multiplier for damage against heavy armor.
+					 Heavy = MgHeavy,
 					 NonArmor = -1f, // Multiplier for damage against every else.
 				 },
+				 Custom = WitM_MgPlates,
 				 Shields = new ShieldDef
 				 {
 					 Modifier = 1f, // Multiplier for damage against shields.

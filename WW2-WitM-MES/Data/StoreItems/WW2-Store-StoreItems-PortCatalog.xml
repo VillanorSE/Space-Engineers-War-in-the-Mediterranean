@@ -547,10 +547,8 @@
 			</Order>
 		</StoreItem>
 
-		<!-- Industrial/Military/Advanced Military Components deliberately NOT sold here, matching
-		     GVK's own design: their equivalent "[Tech]" components and CU/RU ingots are
-		     CanPlayerOrder:true at the item-definition level but never actually listed in any of
-		     their stores - that whole progression tier is loot/craft-only, never purchasable. -->
+		<!-- Industrial/Military/Advanced Military Components are sold since 2026-12-29 (owner; before, loot/craft-only as in
+		     GVK), but not from this file: stock, prices and restock times are in Scripts/WW2-WarNews/PartStoreNumbers.cs. -->
 
 		<!-- ============ VEHICLES (Offer only - grids aren't sold back) ============ -->
 		<StoreItem>
@@ -558,7 +556,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Respawn-WW2-Fiat626</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>125000</CustomPrice>
+				<CustomPrice>175000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>4</MinAmount>
@@ -571,7 +569,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-AB41</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>65000</CustomPrice>
+				<CustomPrice>125000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>4</MinAmount>
@@ -584,7 +582,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-AB43</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>2775000</CustomPrice>
+				<CustomPrice>2200000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>4</MinAmount>
@@ -597,7 +595,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-L6_40</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>1400000</CustomPrice>
+				<CustomPrice>1150000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>2</MinAmount>
@@ -610,7 +608,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-P26_40</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>4225000</CustomPrice>
+				<CustomPrice>12825000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -623,7 +621,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-Char_B1</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>4225000</CustomPrice>
+				<CustomPrice>12825000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -636,7 +634,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-M13_40</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>5500000</CustomPrice>
+				<CustomPrice>4350000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -649,7 +647,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-R35</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>2100000</CustomPrice>
+				<CustomPrice>1650000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>2</MinAmount>
@@ -662,7 +660,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-Somua_S35</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>5525000</CustomPrice>
+				<CustomPrice>4375000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -675,7 +673,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-Panhard178</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>40000</CustomPrice>
+				<CustomPrice>75000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>4</MinAmount>
@@ -688,7 +686,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Respawn-WW2-RenaultAHN</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>125000</CustomPrice>
+				<CustomPrice>150000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>4</MinAmount>
@@ -701,7 +699,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_Gabbiano</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>7975000</CustomPrice>
+				<CustomPrice>6500000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -714,7 +712,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_LaMalouine</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>11025000</CustomPrice>
+				<CustomPrice>9675000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -727,7 +725,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_GoloItalian</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>18500000</CustomPrice>
+				<CustomPrice>14875000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -740,7 +738,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_GoloFrench</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>18500000</CustomPrice>
+				<CustomPrice>14875000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -749,16 +747,13 @@
 			</Offer>
 		</StoreItem>
 
-		<!-- Destroyer tier, Gray/Green Vehicle stores only (not Valencia). Prices computed the
-		     same way as the rest of the roster: raw material cost (813,228cr / 735,663cr)
-		     rounded up to the nearest 25,000, then the standing 20% markup applied and rounded
-		     up again. -->
+		<!-- Destroyer tier, Gray/Green Vehicle stores only (not Valencia). -->
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-Bougainville</StoreItemId>
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_Bougainville</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>47075000</CustomPrice>
+				<CustomPrice>37300000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -771,7 +766,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_FrancescoCrispi</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>45650000</CustomPrice>
+				<CustomPrice>36050000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -780,14 +775,14 @@
 			</Offer>
 		</StoreItem>
 
-		<!-- Utility planes: Valencia, the faction port vehicle stores (Ju52 Gray, F222 Green) and hangar stores. Prices are the same raw-material component-cost calculation used for
-		     the vehicles/planes above, rounded up to the nearest 5,000. -->
+		<!-- Utility planes: Valencia, the faction port vehicle stores (Ju52 Gray, F222 Green) and hangar stores. All vehicle and
+		     deed prices: raw cost x 1.5 (D-012), written by se-mod-production tools/grids/prices.py (option apply). -->
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-Ju52</StoreItemId>
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-Ju52</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>700000</CustomPrice>
+				<CustomPrice>875000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>2</MinAmount>
@@ -800,7 +795,7 @@
 			<ItemType>Prefab</ItemType>
 			<ItemSubtypeId>Player-WW2-F222</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>150000</CustomPrice>
+				<CustomPrice>175000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>2</MinAmount>
@@ -810,13 +805,13 @@
 		</StoreItem>
 
 		<!-- Recon seaplane deeds (War Level 2), sold at ports and airfields; launched at ports like ship deeds.
-		     D-012 price (raw 765,276cr). Add the Loire 130 the same way for Green. -->
+		     Gray Ro.43, Green Loire 130. -->
 		<StoreItem>
 			<StoreItemId>WW2-Vehicle-Ro43</StoreItemId>
 			<ItemType>Ammo</ItemType>
 			<ItemSubtypeId>WitM_Ammo_Ro43</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>925000</CustomPrice>
+				<CustomPrice>850000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -830,7 +825,7 @@
 			<ItemType>Ammo</ItemType>
 			<ItemSubtypeId>WitM_Ammo_Loire130</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>925000</CustomPrice>
+				<CustomPrice>850000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -845,7 +840,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_Strasbourg</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>198575000</CustomPrice>
+				<CustomPrice>579250000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -860,7 +855,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_Bearn</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>114575000</CustomPrice>
+				<CustomPrice>213075000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -875,7 +870,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_EmileBertin</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>123175000</CustomPrice>
+				<CustomPrice>145925000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -890,7 +885,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_Algerie</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>164075000</CustomPrice>
+				<CustomPrice>202000000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -905,7 +900,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_Zara</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>119125000</CustomPrice>
+				<CustomPrice>243175000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -920,7 +915,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_Littorio</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>335675000</CustomPrice>
+				<CustomPrice>595300000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>
@@ -935,7 +930,7 @@
 			<ItemType>Component</ItemType>
 			<ItemSubtypeId>WitM_Deed_Aquila</ItemSubtypeId>
 			<Offer>
-				<CustomPrice>106475000</CustomPrice>
+				<CustomPrice>206200000</CustomPrice>
 				<MinPriceMultiplier>100</MinPriceMultiplier>
 				<MaxPriceMultiplier>100</MaxPriceMultiplier>
 				<MinAmount>1</MinAmount>

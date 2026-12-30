@@ -4243,8 +4243,8 @@ static class BlueScreenOfDeath
               <ColorMaskHSV x="0.191666663" y="-0.45" z="-0.3" />
               <SkinSubtypeId>Weldless</SkinSubtypeId>
             </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorConnector">
-              <SubtypeName>ConveyorTubeDuctSmallCurved</SubtypeName>
+            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Conveyor">
+              <SubtypeName>ConveyorTubeDuctSmallT</SubtypeName>
               <EntityId>134285062406659559</EntityId>
               <Min x="0" y="9" z="5" />
               <BlockOrientation Forward="Up" Up="Backward" />
@@ -5775,7 +5775,7 @@ static class BlueScreenOfDeath
               <SubtypeName>SmallBlockMediumContainer</SubtypeName>
               <EntityId>84857512693925469</EntityId>
               <Min x="-1" y="10" z="4" />
-              <BlockOrientation Forward="Right" Up="Down" />
+              <BlockOrientation Forward="Down" Up="Right" />
               <ColorMaskHSV x="0.191666663" y="-0.45" z="-0.3" />
               <ShareMode>Faction</ShareMode>
               <ComponentContainer>
@@ -11354,17 +11354,6 @@ static class BlueScreenOfDeath
               <EndPosition x="6" y="8" z="5" />
               <EndDirection>Left</EndDirection>
               <Sections />
-              <ConveyorLineType>SMALL_LINE</ConveyorLineType>
-            </MyObjectBuilder_ConveyorLine>
-            <MyObjectBuilder_ConveyorLine>
-              <StartPosition x="0" y="9" z="4" />
-              <StartDirection>Backward</StartDirection>
-              <EndPosition x="0" y="8" z="5" />
-              <EndDirection>Up</EndDirection>
-              <Sections>
-                <Section Direction="Backward" Length="1" />
-                <Section Direction="Down" Length="1" />
-              </Sections>
               <ConveyorLineType>SMALL_LINE</ConveyorLineType>
             </MyObjectBuilder_ConveyorLine>
             <MyObjectBuilder_ConveyorLine>

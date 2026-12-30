@@ -5382,7 +5382,7 @@ public sealed class VariableReference
               <YieldLastComponent>false</YieldLastComponent>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_ConveyorSorter">
-              <SubtypeName>WitM_Breda2065_Fixed</SubtypeName>
+              <SubtypeName>WitM_Breda2065_Fixed_Vehicle</SubtypeName>
               <EntityId>89064669858819430</EntityId>
               <Min x="0" y="1" z="0" />
               <BlockOrientation Forward="Backward" Up="Left" />
@@ -5397,7 +5397,7 @@ public sealed class VariableReference
                       <CanPutItems>true</CanPutItems>
                       <Items>
                         <MyObjectBuilder_InventoryItem>
-                          <Amount>1</Amount>
+                          <Amount>10</Amount>
                           <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
                             <SubtypeName>WitM_Ammo_20mm</SubtypeName>
                             <ProjectilesCount>0</ProjectilesCount>
@@ -5406,7 +5406,7 @@ public sealed class VariableReference
                         </MyObjectBuilder_InventoryItem>
                       </Items>
                       <nextItemId>1</nextItemId>
-                      <Volume>0.04</Volume>
+                      <Volume>0.1</Volume>
                       <Mass>9223372036854.775807</Mass>
                       <MaxItemCount>2147483647</MaxItemCount>
                       <Size xsi:nil="true" />
@@ -5466,47 +5466,6 @@ public sealed class VariableReference
               <BlockOrientation Forward="Backward" Up="Left" />
               <ColorMaskHSV x="0.313888878" y="-0.62" z="-0.25" />
               <SkinSubtypeId>Battered_Armor</SkinSubtypeId>
-            </MyObjectBuilder_CubeBlock>
-            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CargoContainer">
-              <SubtypeName>IAP_1x1_Quarter_Stowage_Crate</SubtypeName>
-              <EntityId>110668292994127187</EntityId>
-              <Min x="0" y="1" z="-1" />
-              <BlockOrientation Forward="Down" Up="Backward" />
-              <ColorMaskHSV x="0.313888878" y="-0.62" z="-0.25" />
-              <SkinSubtypeId>Battered_Armor</SkinSubtypeId>
-              <ShareMode>Faction</ShareMode>
-              <ComponentContainer>
-                <Components>
-                  <ComponentData>
-                    <TypeId>MyInventoryBase</TypeId>
-                    <Component xsi:type="MyObjectBuilder_Inventory">
-                      <CanPutItems>true</CanPutItems>
-                      <Items>
-                        <MyObjectBuilder_InventoryItem>
-                          <Amount>10</Amount>
-                          <PhysicalContent xsi:type="MyObjectBuilder_AmmoMagazine">
-                            <SubtypeName>WitM_Ammo_20mm</SubtypeName>
-                            <ProjectilesCount>0</ProjectilesCount>
-                          </PhysicalContent>
-                          <ItemId>0</ItemId>
-                        </MyObjectBuilder_InventoryItem>
-                      </Items>
-                      <nextItemId>1</nextItemId>
-                      <Volume>0.175</Volume>
-                      <Mass>9223372036854.775807</Mass>
-                      <MaxItemCount>2147483647</MaxItemCount>
-                      <Size xsi:nil="true" />
-                      <InventoryFlags>CanReceive CanSend</InventoryFlags>
-                      <RemoveEntityOnEmpty>false</RemoveEntityOnEmpty>
-                    </Component>
-                  </ComponentData>
-                </Components>
-              </ComponentContainer>
-              <ShowOnHUD>false</ShowOnHUD>
-              <ShowInTerminal>true</ShowInTerminal>
-              <ShowInToolbarConfig>true</ShowInToolbarConfig>
-              <ShowInInventory>true</ShowInInventory>
-              <NumberInGrid>2</NumberInGrid>
             </MyObjectBuilder_CubeBlock>
             <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_SmallMissileLauncher">
               <SubtypeName>KGS_CoaxialMG</SubtypeName>
@@ -5579,16 +5538,6 @@ public sealed class VariableReference
           </CubeBlocks>
           <LinearVelocity x="0.0355093181" y="0.0892668" z="-0.03740164" />
           <AngularVelocity x="0.0357935056" y="-0.00651339628" z="0.006129428" />
-          <ConveyorLines>
-            <MyObjectBuilder_ConveyorLine>
-              <StartPosition x="0" y="1" z="0" />
-              <StartDirection>Forward</StartDirection>
-              <EndPosition x="0" y="1" z="-1" />
-              <EndDirection>Backward</EndDirection>
-              <Sections />
-              <ConveyorLineType>SMALL_LINE</ConveyorLineType>
-            </MyObjectBuilder_ConveyorLine>
-          </ConveyorLines>
           <BlockGroups>
             <MyObjectBuilder_BlockGroup>
               <Name>Panhard 178 - MART</Name>
