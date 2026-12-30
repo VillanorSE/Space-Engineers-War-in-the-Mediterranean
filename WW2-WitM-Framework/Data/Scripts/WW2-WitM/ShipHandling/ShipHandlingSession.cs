@@ -320,7 +320,11 @@ namespace WW2WitM.ShipHandling
             var grid = ship.Grid as MyCubeGrid;
             if (force <= 0 || grid == null) return;
             Vector3D missing = ask / force - spin;
-            Vector3D tilt = missing - ship.Up * Vector3D.Dot(missing, ship.Up);
+            // The turn is about her own upright axis: in a list, a big turn order seen from the horizon would look like a pitch order.
+            MatrixD m = grid.WorldMatrix;
+            Vector3D mast = Math.Abs(Vector3D.Dot(m.Up, ship.Up)) > 0.7 ? m.Up : Math.Abs(Vector3D.Dot(m.Right, ship.Up)) > 0.7 ? m.Right
+                : Math.Abs(Vector3D.Dot(m.Backward, ship.Up)) > 0.7 ? m.Backward : ship.Up;
+            Vector3D tilt = missing - mast * Vector3D.Dot(missing, mast);
             var tensor = MyGridPhysicalGroupData.GetGroupSharedProperties(grid).InertiaTensor;
             var inertia = new Vector3D(tensor.M11, tensor.M22, tensor.M33);
             MatrixD toGrid = MatrixD.Transpose(grid.WorldMatrix.GetOrientation());
