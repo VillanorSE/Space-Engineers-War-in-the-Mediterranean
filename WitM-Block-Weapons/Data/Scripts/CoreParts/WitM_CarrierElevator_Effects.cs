@@ -66,7 +66,7 @@ namespace WitM_CarrierElevator
         };
 
         const double AdoptDistance = 150;
-        const double LandedSpeed = EnginePlane.RollSpeed + 1; // m/s: only the arrestor wire makes a plane this slow
+        const double LandedSpeed = EnginePlane.FadeSpeed + 1; // m/s: only a plane that has landed is this slow
         const double HandOverSpeed = EnginePlane.HandOverSpeed + 3; // m/s: a landing that starts faster follows a plane that was shot down
 
         // The planes among everything a lift fires, and the part of the flight each round is.

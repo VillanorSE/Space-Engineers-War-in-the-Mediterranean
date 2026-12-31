@@ -44,14 +44,14 @@ namespace Scripts
 {
     partial class Parts
     {
-        // The way home, a round of its own: level around the ship until it is behind it, down the centre line of the deck, touchdown, and an
-        // arrestor wire slows it down. It fades out as it rolls on, and is gone before it reaches the lift, see LiftKind.
+        // The way home, a round of its own: level around the ship until it is behind it, down the centre line of the deck and touchdown.
+        // It fades out as it rolls on, and is gone before it reaches the lift, see LiftKind.
         // It gives no lead (Aggressiveness 0), so an enemy that WeaponCore still tracks cannot pull it aside.
         // Everything is measured from the lift in the ship's own frame, so it follows a ship that moves or turns.
         // "Behind" is metres behind the lift's centre, "height" is metres of the main wheels above the deck.
         double GoneBehind => _lift.GoneBehind; // where the wheels are when it is gone
         double GlideFoot => GoneBehind + _lift.FootBehind; // behind: where the glide path meets the deck
-        double WireCatches => GoneBehind + 25.5; // behind: 60 to 25 m/s in 13 m, 12 g; the Bearn has no deck for more
+        double FadesFrom => GoneBehind + FadeSpeed * (FadeTicks + 3) / 60; // behind: the stages take 3 ticks to change over
         double LastLook => GoneBehind + 97.5; // behind: too far off the centre line here, it goes around
         double SlowFrom => GoneBehind + 200; // behind: the last stretch at approach speed
         const double GlideSlope = 0.09;
@@ -59,12 +59,13 @@ namespace Scripts
         const double CircuitSpeed = 100; // m/s, until it brakes; the closer to the approach speed, the longer it takes to catch up with a ship
         const float AlignSpeed = 0.9f;
         const double CircuitRadius = 700, CircuitHeight = 150; // WeaponCore adds the ship's own radius
+        const double NearHome = 1500; // from the lift
         const double TurnsIn = 1050, TurnsInRange = 900; // behind: it leaves the circuit for the glide path at 600 to 1500 m
         double BrakeFrom => GoneBehind + 520; // behind: from full speed
         double BrakeTo => GoneBehind + 250; // to approach speed
-        const double RollSpeed = global::WitM_CarrierElevator.EnginePlane.RollSpeed; // m/s on deck as it fades out
+        const double FadeSpeed = global::WitM_CarrierElevator.EnginePlane.FadeSpeed; // m/s on deck as it fades out
         const int FadeTicks = global::WitM_CarrierElevator.Effects.FadeTicks;
-        const double SpeedStep = 3, WireStep = 5; // m/s from one braking stage to the next
+        const double SpeedStep = 3; // m/s from one braking stage to the next
         const double FarAhead = 1e7; // so far that neither the plane's place nor an enemy's speed changes the direction
         const int LandingTicks = 18000;
 
@@ -73,12 +74,16 @@ namespace Scripts
         const int MarkLevelId = 2;
         const int MarkBowId = 3;
         const int MarkAttitudeId = 4;
-        const int CircuitId = 5;
-        const int BehindShipId = 6;
-        const int CircuitOnId = 7;
-        const int ClimbHomeId = 8;
-        const int OvershootId = 9;
-        const int LineUpId = 10;
+        const int WayHomeId = 5;
+        const int TurnHomeId = 6;
+        const int HomewardId = 7;
+        const int LetDownId = 8;
+        const int CircuitId = 9;
+        const int BehindShipId = 10;
+        const int CircuitOnId = 11;
+        const int ClimbHomeId = 12;
+        const int OvershootId = 13;
+        const int LineUpId = 14;
 
         private AmmoDef Landing(PlaneKind plane) => new AmmoDef
         {
@@ -126,7 +131,7 @@ namespace Scripts
 
         private ApproachDef[] LandingStages(PlaneKind plane)
         {
-            var stages = new List<ApproachDef> { MarkStart, MarkStern, MarkLevel, MarkBow, MarkAttitude(plane.ParkedSlope), Circuit, BehindShip, CircuitOn, ClimbHome, Overshoot };
+            var stages = new List<ApproachDef> { MarkStart, MarkStern, MarkLevel, MarkBow, MarkAttitude(plane.ParkedSlope), WayHome, TurnHome, Homeward, LetDown, Circuit, BehindShip, CircuitOn, ClimbHome, Overshoot };
             stages.Add(Glide(BrakeFrom, CircuitSpeed, 300));
             var wheelsDown = stages.Count; // from the first braking step on
 
@@ -140,24 +145,13 @@ namespace Scripts
             stages.Add(Glide(SlowFrom, ApproachSpeed, 60));
             stages.Add(Flare(Glide(LastLook, ApproachSpeed, 40)));
             stages.Add(GoAround(LastLook, 12, stages.Count + 1));
-            stages.Add(OnDeck(WireCatches + 14, ApproachSpeed));
-            stages.Add(OnDeck(WireCatches, ApproachSpeed));
+            stages.Add(OnDeck(FadesFrom + 9, ApproachSpeed)); // no further back: the Bearn has no deck for it
+            stages.Add(OnDeck(FadesFrom, ApproachSpeed));
 
-            // The arrestor wire.
-            steps = (int)((ApproachSpeed - RollSpeed) / WireStep);
-            var fade = stages.Count + steps;
-            for (int i = 1; i <= steps; i++)
-            {
-                var speed = RollSpeed + (ApproachSpeed - RollSpeed) * (steps - i + 0.5) / steps;
-                var stage = OnDeck(BehindAt(speed, RollSpeed, ApproachSpeed, GoneBehind + RollSpeed * FadeTicks / 60, WireCatches), speed);
-                stage.EndCondition2 = RelativeLifetime; // on a moving ship it does not get there
-                stage.End2Value = 20;
-                stages.Add(Branch(stage, Go(stages.Count + 1, end1: Forced), Go(fade, 1)));
-            }
             // Every stage names its model, see Aircraft.cs.
             for (int i = 0; i < stages.Count; i++)
                 stages[i] = With(i < wheelsDown ? plane.Empty : plane.RollingEmpty, stages[i]);
-            stages.Add(With(plane.Landed, FadeOut(fade)));
+            stages.Add(With(plane.Landed, FadeOut(stages.Count)));
             return stages.ToArray();
         }
 
@@ -306,7 +300,89 @@ namespace Scripts
             return stage;
         }
 
-        // Level around the ship, from wherever the fight ended, until it comes to the centre line.
+        // One tick: a plane that went home by itself is low and close enough for the circuit. A recalled one can be anywhere.
+        private ApproachDef WayHome
+        {
+            get
+            {
+                var stage = AroundShip(0);
+                stage.EndCondition1 = DistanceToPositionB;
+                stage.End1Value = 1900;
+                EndsBelow(ref stage, 450);
+                stage.EndCondition3 = RelativeLifetime;
+                stage.End3Value = 0;
+                return Branch(stage, Go(TurnHomeId, end1: Forced), Go(CircuitId, end2: Forced), Go(TurnHomeId, 1));
+            }
+        }
+
+        // Metres above the lift.
+        private static void EndsBelow(ref ApproachDef stage, double height)
+        {
+            stage.EndCondition2 = DesiredElevation;
+            stage.End2Value = height / 2;
+            stage.ElevationTolerance = height / 2;
+        }
+
+        // Round toward the ship, dead level. A plane that must turn right round and sink as well does both at once, through a dive.
+        private ApproachDef TurnHome
+        {
+            get
+            {
+                var stage = AroundShip(0);
+                stage.EndCondition1 = RelativeLifetime;
+                stage.End1Value = 360;
+                return stage;
+            }
+        }
+
+        // Around the ship at the plane's own height, or so much higher.
+        private ApproachDef AroundShip(double climb)
+        {
+            var stage = FlightStage();
+            stage.Orbit = true;
+            stage.OrbitRadius = CircuitRadius;
+            stage.AccelMulti = 3;
+            stage.PositionC = PositionA;
+            stage.TrajectoryRelativeToB = true; // to the lift, at the height of position C
+            stage.Elevation = Target;
+            stage.DesiredElevation = climb;
+            return stage;
+        }
+
+        // To the ship, 150 m above whatever is below it. Aimed at the circuit from far out, it would dip toward the sea, as the planet is round.
+        private ApproachDef Homeward
+        {
+            get
+            {
+                var stage = FlightStage();
+                stage.Orbit = true;
+                stage.OrbitRadius = CircuitRadius;
+                stage.AccelMulti = 1; // harder, and it rolls onto its back to push the nose down
+                stage.DesiredElevation = CircuitHeight;
+                stage.Elevation = Target; // here: the height of position B, and the desired elevation on top
+                stage.ElevationRelativeToC = false;
+                stage.EndCondition1 = DistanceFromPositionC;
+                stage.End1Value = NearHome;
+                PullUpBelow(ref stage, 80);
+                return Branch(stage, Go(ClimbHomeId, end5: Forced), Go(LetDownId, 1));
+            }
+        }
+
+        // Sinks gently to the height of the circuit, which would dive at it. Homeward looks out for hills once a second.
+        private ApproachDef LetDown
+        {
+            get
+            {
+                var stage = AroundShip(-30);
+                stage.AccelMulti = 1.5;
+                stage.EndCondition1 = RelativeLifetime;
+                stage.End1Value = 60;
+                EndsBelow(ref stage, 180);
+                return Branch(stage, Go(CircuitId, end2: Forced), Go(HomewardId, 1));
+            }
+        }
+
+        // Level around the ship until it comes to the centre line.
         private ApproachDef Circuit
         {
             get
@@ -345,9 +421,9 @@ namespace Scripts
             }
         }
 
-        private ApproachDef FlyCircuit()
+        private ApproachDef FlyCircuit(double height = CircuitHeight)
         {
-            var stage = BehindLift(-1, CircuitHeight);
+            var stage = BehindLift(-1, height);
             stage.Orbit = true;
             stage.OrbitRadius = CircuitRadius;
             stage.AccelMulti = 3;
@@ -355,16 +431,17 @@ namespace Scripts
             return stage;
         }
 
+        // Two seconds up towards a much higher circuit.
         private ApproachDef ClimbHome
         {
             get
             {
-                var stage = SteepClimb;
-                stage.AccelMulti = 16; // already low when it gets here
-                stage.SpeedCapMulti = 1;
-                stage.End1Value = 240;
-                stage.EndCondition3 = Ignore;
-                return Branch(stage, Go(CircuitId, 1));
+                var stage = FlyCircuit(1500);
+                stage.AccelMulti = 6; // it can be diving when it gets here. At 16 it stood on its tail
+                stage.EndCondition1 = RelativeLifetime;
+                stage.End1Value = 120;
+                stage.EndCondition5 = Ignore;
+                return Branch(stage, Go(HomewardId, 1));
             }
         }
 
@@ -397,7 +474,7 @@ namespace Scripts
         // model for one more frame.
         private ApproachDef FadeOut(int id)
         {
-            var stage = OnDeck(GoneBehind, RollSpeed);
+            var stage = OnDeck(GoneBehind, FadeSpeed);
             stage.EndCondition1 = RelativeLifetime;
             stage.End1Value = FadeTicks;
             stage.EndEvent = EndProjectile;

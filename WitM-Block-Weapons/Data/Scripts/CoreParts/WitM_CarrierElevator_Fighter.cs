@@ -120,7 +120,12 @@ namespace Scripts
         static int AimLeadId => LookAheadId + 2;
         static int LeadAgainId => AimLeadId + 1;
         static int DiveEndId => LeadAgainId + 1;
-        static int LastFighterId => DiveEndId;
+        static int LeashAirId => DiveEndId + 1; // too far from the ship to go on: see InReach
+        static int LeashGroundId => LeashAirId + 1;
+        static int LeashRunInId => LeashAirId + 2;
+        static int LeashChaseId => LeashAirId + 3;
+        static int MarkBeyondId => LeashChaseId + 1;
+        static int LastFighterId => MarkBeyondId;
 
         // The player-built Re.2001 flies 120 m/s level and 140 in a steep dive. WeaponCore gives a plane nothing for diving, and goes from
         // one speed limit to the next at once. So the dive and the pull-up are cut into steps, each a little faster or slower.
@@ -180,6 +185,9 @@ namespace Scripts
         {
             new Lap { Height = 230, Radius = 900 }, new Lap { Height = 300, Radius = 1200 }, new Lap { Height = 260, Radius = 1000 },
         };
+        // Metres from its lift: farther out than this a plane begins no new attack. A fighter comes back to the second one and looks for another target, a bomber
+        // goes home. The lift finds targets up to 6 km away.
+        const double Leash = 8000, SearchAgainAt = 5000;
         const double HomeHeight = 180; // over the ship, and on the way home
 
         // The last part of a plane's health is the wreck's: from there on it is shot down, and falls burning. Hits on the
@@ -225,7 +233,7 @@ namespace Scripts
         {
             var stages = FighterStages(plane.Sortie);
             GoHomeAfter(stages, plane.Sortie - StopFighting);
-            var fighter = Airborne(plane, HomeWhenNothingIsLeft(stages));
+            var fighter = Airborne(plane, HomeWhenNothingIsLeft(stages, plane.Sortie - StopFighting));
             fighter.Fragment.Degrees = GunSpread;
             fighter.Fragment.TimedSpawns = new TimedSpawnDef
             {
@@ -242,7 +250,7 @@ namespace Scripts
 
         // Adds a second way home, for a plane whose time is not up. WeaponCore counts how long the plane has been without a target, as long as
         // the stages it flies ask for that. A plane that never had one is not counted: it stays on patrol.
-        private ApproachDef[] HomeWhenNothingIsLeft(List<ApproachDef> list)
+        private ApproachDef[] HomeWhenNothingIsLeft(List<ApproachDef> list, int fightUntil)
         {
             int again = list.Count, diving = 2 * again, levelOut = diving + 1;
             for (int id = 0; id < again; id++)
@@ -262,7 +270,30 @@ namespace Scripts
                 WithSteadyWayBack(list, copy);
             list.Add(Diving(levelOut));
             list.Add(LevelOutFirst);
+            WhenOutOfReach(list, list.Count);
+            AddWayBack(list, fightUntil);
             return OnlyReachable(list);
+        }
+
+        // From too far out back towards the ship, by the same level turns as on the way home. It keeps its target until it searches again: then WeaponCore
+        // gives it the best one the lift can see, or none, and it patrols.
+        private void AddWayBack(List<ApproachDef> list, int fightUntil)
+        {
+            int start = list.Count, turns = start + 1 - HomeAsternId, straight = HomeMarkId + turns;
+            var mark = OneTick();
+            mark.StartEvent = StorePositionA; // for Behind
+            mark.StoredStartType = Nothing;
+            list.Add(Branch(mark, Go(HomeAsternId + turns, 1)));
+            Func<int, bool> turning = id => id >= HomeAsternId && id < HomeMarkId;
+            for (int id = HomeAsternId; id < HomeMarkId; id++)
+                list.Add(Renumbered(list[id], next => turning(next) ? next + turns : next == HomeId ? straight : next, stored => turning(stored) ? stored + turns : stored == HeightId ? start : stored));
+            var back = Steady(StraightToShip(), SteadyHeight);
+            back.EndCondition1 = DistanceFromPositionC;
+            back.End1Value = SearchAgainAt;
+            back.EndCondition4 = Lifetime;
+            back.End4Value = fightUntil;
+            PullUpBelow(ref back, 80);
+            list.Add(WhenHit(Branch(back, Go(ClimbId, end5: Forced), Go(HeightId, end4: Forced), Go(ToShipId + 1, 1)), 3, HitLeavingId));
         }
 
         // A fighter follows the wreck of its enemy down. When that is gone, WeaponCore goes on steering as if every goal moved with the wreck's
@@ -345,7 +376,7 @@ namespace Scripts
         {
             var list = new List<ApproachDef>
             {
-                Join, Patrol(0), Look(0), Height(AirTurnId, PlanesFirstId),
+                Join, Patrol(0), Look(0), Height(LeashAirId, LeashGroundId),
                 Decide, Turn(0), RunIn(0), Dive(0), PullOut(0), Away, SteepClimb,
                 AirTurn(0), Chase, AimCheck, Gap(FireId, true), Mark, FlyPast(0),
                 IgnoreTarget, Wandering(Home(sortie)), AimAgain,
@@ -430,10 +461,15 @@ namespace Scripts
             for (int gap = 0; gap < Gaps.Length; gap++)
                 list.Add(Burst(gap));
             list.Add(Retarget(LookAheadId + 1, false));
-            list.Add(Height(AirTurnId, RunOnId + RunIns.Length - 2));
+            list.Add(Height(LeashAirId, LeashRunInId));
             list.Add(AimLead(ChaseId, FireSpan, 25, ChaseId));
             list.Add(WithGunsOn(AimLead(BurstId, FireSpan + 20, 32, RestId)));
             list.Add(DiveEnds);
+            list.Add(InReach(AirTurnId));
+            list.Add(InReach(PlanesFirstId));
+            list.Add(InReach(RunOnId + RunIns.Length - 2));
+            list.Add(InReach(ChaseId));
+            list.Add(MarkBeyond);
             return list;
         }
 
@@ -570,6 +606,23 @@ namespace Scripts
             }
         }
 
+        // One tick: is the plane still near enough to its lift to fight on? If not: see WhenOutOfReach.
+        private ApproachDef InReach(int next)
+        {
+            var stage = OneTick();
+            stage.PositionC = Shooter;
+            stage.EndCondition1 = DistanceToPositionC;
+            stage.End1Value = Leash;
+            return Branch(stage, Go(HomeAsternId, end1: Forced), Go(next, 1));
+        }
+
+        // Where a plane goes that is too far out.
+        private static void WhenOutOfReach(List<ApproachDef> list, int stage)
+        {
+            for (int id = LeashAirId; id <= LeashChaseId; id++)
+                list[id] = Renumbered(list[id], next => next == HomeAsternId ? stage : next, stored => stored);
+        }
+
         private ApproachDef StraightToShip()
         {
             var stage = CircleShip();
@@ -652,17 +705,27 @@ namespace Scripts
             return Branch(stage, Go(BackId, end1: Forced), Go(airStage, end2: Forced), Go(groundStage, 1));
         }
 
-        // One tick: stores the point 2.6 km beyond the target that the plane flies to after its pass.
+        // One tick, right before the dive: stores the point 2.6 km beyond the target that the plane flies to after its pass. Stored any earlier it could
+        // belong to another target, behind the plane by now, and pulling up towards that is a dive into the sea.
+        private ApproachDef MarkBeyond
+        {
+            get
+            {
+                var stage = OneTick();
+                stage.Forward = ForwardTargetDirection;
+                stage.LeadDistance = Beyond;
+                stage.StartEvent = StorePositionC;
+                stage.StoredStartType = Nothing;
+                return Branch(stage, Go(DiveInId, 1));
+            }
+        }
+
+        // One tick: is there room for a run?
         private ApproachDef Decide
         {
             get
             {
                 var stage = AtTarget();
-                stage.Forward = ForwardTargetDirection;
-                stage.LeadRotateElevatePositionC = true;
-                stage.LeadDistance = Beyond;
-                stage.StartEvent = StorePositionC;
-                stage.StoredStartType = Nothing;
                 stage.EndCondition1 = EnemyTargetLoss;
                 stage.End1Value = 0.01;
                 stage.EndCondition2 = DistanceToTarget; // far enough for a run
@@ -784,7 +847,7 @@ namespace Scripts
             stage.EndCondition1 = DistanceFromTarget;
             stage.End1Value = RunInEnd;
             PullUpBelow(ref stage, 90);
-            return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(DiveInId, end1: Forced), Go(last ? LookAheadId : RunOnId + leg, 1)), 3);
+            return WhenShotDown(Branch(stage, Go(ClimbId, end5: Forced), Go(MarkBeyondId, end1: Forced), Go(last ? LookAheadId : RunOnId + leg, 1)), 3);
         }
 
         // In the target's direction, for a point this far ahead of the plane and this high above the ground there. The ground curves
@@ -1046,7 +1109,7 @@ namespace Scripts
                 stage.End2Value = CloseEnough;
             }
             return WhenHit(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(leg == ease ? MarkId : CloseId + ease, end2: Forced),
-                Go(leg < ease - 1 ? CloseId + leg + 1 : ChaseId, 1)), 4, HitFightingId);
+                Go(leg < ease - 1 ? CloseId + leg + 1 : LeashChaseId, 1)), 4, HitFightingId);
         }
 
         // Chase and aim check repeat until the target is in front of the guns. Then it holds the trigger, checking its aim
@@ -1058,7 +1121,7 @@ namespace Scripts
                 var stage = HoldWings(ChaseStage(0));
                 stage.StartEvent = StorePositionA; // where it was a moment ago, for the check
                 stage.StoredStartType = Nothing;
-                return Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(ChaseOnId, 1));
+                return Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(ChaseOnId, 1), Rarely(LeashChaseId));
             }
         }
 
@@ -1182,7 +1245,7 @@ namespace Scripts
             get
             {
                 var stage = ChaseStage(TriggerRest, Gaps[1].Speed);
-                return WhenHit(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(ChaseId, 1)), 4, HitFightingId);
+                return WhenHit(Branch(stage, Go(ClimbId, end5: Forced), Go(HeightId, end3: Forced), Go(MarkId, end2: Forced), Go(LeashChaseId, 1)), 4, HitFightingId);
             }
         }
 
@@ -1478,7 +1541,7 @@ namespace Scripts
         {
             var stage = FlightStage();
             stage.PositionC = StoredStartPosition;
-            stage.StoredStartId = DecideId;
+            stage.StoredStartId = MarkBeyondId;
             stage.Elevation = Surface;
             stage.EndCondition1 = DistanceFromPositionC;
             stage.End1Value = 150;
@@ -1578,6 +1641,12 @@ namespace Scripts
         private static WeightedIdListDef Sometimes(int stage)
         {
             return new WeightedIdListDef { ApproachId = stage, Weight = new Randomize { Start = 0.01f, End = 0.5f } };
+        }
+
+        // One time in 20, next to one with a weight of 1.
+        private static WeightedIdListDef Rarely(int stage)
+        {
+            return new WeightedIdListDef { ApproachId = stage, Weight = new Randomize { Start = 0, End = 1.05f } };
         }
 
         private static WeightedIdListDef GoRandom(int stage)

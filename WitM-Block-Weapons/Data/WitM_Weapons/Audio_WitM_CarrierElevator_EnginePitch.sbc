@@ -144,9 +144,10 @@
         <SubtypeId>WitM_CarrierElevatorEngineShutdownT0</SubtypeId>
       </Id>
       <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
+      <MaxDistance>600</MaxDistance>
       <Pitch>-2.6498</Pitch>
       <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
@@ -160,9 +161,10 @@
         <SubtypeId>WitM_CarrierElevatorEngineShutdownT1</SubtypeId>
       </Id>
       <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
+      <MaxDistance>600</MaxDistance>
       <Pitch>-1.9572</Pitch>
       <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
@@ -176,9 +178,10 @@
         <SubtypeId>WitM_CarrierElevatorEngineShutdownT2</SubtypeId>
       </Id>
       <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
+      <MaxDistance>600</MaxDistance>
       <Pitch>-2.3000</Pitch>
       <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
@@ -192,13 +195,82 @@
         <SubtypeId>WitM_CarrierElevatorEngineShutdownT3</SubtypeId>
       </Id>
       <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
+      <MaxDistance>600</MaxDistance>
       <Pitch>-1.6210</Pitch>
       <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEngineShutdownFarT0</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>-2.6498</Pitch>
+      <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEngineShutdownFarT1</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>-1.9572</Pitch>
+      <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEngineShutdownFarT2</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>-2.3000</Pitch>
+      <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorEngineShutdownFarT3</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>-1.6210</Pitch>
+      <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</Start>
         </Wave>
       </Waves>
     </Sound>
@@ -12656,7 +12728,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12674,7 +12746,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12692,7 +12764,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12710,7 +12782,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12728,7 +12800,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12746,7 +12818,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12764,7 +12836,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12782,7 +12854,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12799,7 +12871,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12817,7 +12889,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12835,7 +12907,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12853,7 +12925,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12871,7 +12943,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12889,7 +12961,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12907,7 +12979,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12925,7 +12997,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12942,7 +13014,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12960,7 +13032,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12978,7 +13050,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -12996,7 +13068,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13014,7 +13086,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13032,7 +13104,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13050,7 +13122,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13068,7 +13140,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13085,7 +13157,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13103,7 +13175,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13121,7 +13193,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13139,7 +13211,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13157,7 +13229,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13175,7 +13247,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13193,7 +13265,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13211,7 +13283,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13228,7 +13300,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13246,7 +13318,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13264,7 +13336,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13282,7 +13354,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13300,7 +13372,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13318,7 +13390,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13336,7 +13408,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13354,7 +13426,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13371,7 +13443,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13389,7 +13461,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13407,7 +13479,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13425,7 +13497,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13443,7 +13515,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13461,7 +13533,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13479,7 +13551,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13497,7 +13569,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13514,7 +13586,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13532,7 +13604,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13550,7 +13622,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13568,7 +13640,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13586,7 +13658,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13604,7 +13676,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13622,7 +13694,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13640,7 +13712,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13657,7 +13729,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13675,7 +13747,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13693,7 +13765,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13711,7 +13783,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13729,7 +13801,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13747,7 +13819,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13765,7 +13837,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13783,7 +13855,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13800,7 +13872,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13818,7 +13890,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13836,7 +13908,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13854,7 +13926,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13872,7 +13944,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13890,7 +13962,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13908,7 +13980,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13926,7 +13998,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13943,7 +14015,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13961,7 +14033,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13979,7 +14051,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -13997,7 +14069,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14015,7 +14087,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14033,7 +14105,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14051,7 +14123,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14069,7 +14141,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14086,7 +14158,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14104,7 +14176,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14122,7 +14194,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14140,7 +14212,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14158,7 +14230,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14176,7 +14248,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14194,7 +14266,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14212,7 +14284,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14229,7 +14301,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14247,7 +14319,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14265,7 +14337,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14283,7 +14355,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14301,7 +14373,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14319,7 +14391,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14337,7 +14409,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14355,7 +14427,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14372,7 +14444,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14390,7 +14462,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14408,7 +14480,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14426,7 +14498,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14444,7 +14516,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14462,7 +14534,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14480,7 +14552,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14498,7 +14570,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14515,7 +14587,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14533,7 +14605,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14551,7 +14623,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14569,7 +14641,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14587,7 +14659,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14605,7 +14677,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14623,7 +14695,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14641,7 +14713,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14658,7 +14730,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14676,7 +14748,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14694,7 +14766,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14712,7 +14784,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14730,7 +14802,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14748,7 +14820,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14766,7 +14838,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14784,7 +14856,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14801,7 +14873,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14819,7 +14891,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14837,7 +14909,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14855,7 +14927,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14873,7 +14945,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14891,7 +14963,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14909,7 +14981,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14927,7 +14999,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14944,7 +15016,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14962,7 +15034,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14980,7 +15052,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -14998,7 +15070,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15016,7 +15088,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15034,7 +15106,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15052,7 +15124,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15070,7 +15142,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15087,7 +15159,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15105,7 +15177,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15123,7 +15195,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15141,7 +15213,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15159,7 +15231,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15177,7 +15249,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15195,7 +15267,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15213,7 +15285,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15230,7 +15302,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15248,7 +15320,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15266,7 +15338,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15284,7 +15356,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15302,7 +15374,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15320,7 +15392,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15338,7 +15410,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15356,7 +15428,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15373,7 +15445,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15391,7 +15463,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15409,7 +15481,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15427,7 +15499,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15445,7 +15517,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15463,7 +15535,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15481,7 +15553,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15499,7 +15571,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15516,7 +15588,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15534,7 +15606,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15552,7 +15624,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15570,7 +15642,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15588,7 +15660,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15606,7 +15678,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15624,7 +15696,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15642,7 +15714,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15659,7 +15731,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15677,7 +15749,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15695,7 +15767,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15713,7 +15785,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15731,7 +15803,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15749,7 +15821,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15767,7 +15839,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15785,7 +15857,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15802,7 +15874,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15820,7 +15892,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15838,7 +15910,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15856,7 +15928,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15874,7 +15946,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15892,7 +15964,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15910,7 +15982,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15928,7 +16000,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15945,7 +16017,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15963,7 +16035,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15981,7 +16053,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -15999,7 +16071,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16017,7 +16089,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16035,7 +16107,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16053,7 +16125,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16071,7 +16143,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16088,7 +16160,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16106,7 +16178,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16124,7 +16196,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16142,7 +16214,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16160,7 +16232,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16178,7 +16250,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16196,7 +16268,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16214,7 +16286,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16231,7 +16303,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16249,7 +16321,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16267,7 +16339,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16285,7 +16357,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16303,7 +16375,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16321,7 +16393,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16339,7 +16411,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16357,7 +16429,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16374,7 +16446,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16392,7 +16464,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16410,7 +16482,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16428,7 +16500,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16446,7 +16518,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16464,7 +16536,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16482,7 +16554,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16500,7 +16572,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16517,7 +16589,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16535,7 +16607,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16553,7 +16625,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16571,7 +16643,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16589,7 +16661,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16607,7 +16679,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16625,7 +16697,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16643,7 +16715,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16660,7 +16732,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16678,7 +16750,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16696,7 +16768,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16714,7 +16786,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16732,7 +16804,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16750,7 +16822,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16768,7 +16840,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16786,7 +16858,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_EngineDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_EngineDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_EngineStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_EngineStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -16932,9 +17004,10 @@
         <SubtypeId>WitM_CarrierElevatorRadialShutdownT0</SubtypeId>
       </Id>
       <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
+      <MaxDistance>600</MaxDistance>
       <Pitch>-0.3498</Pitch>
       <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
@@ -16948,9 +17021,10 @@
         <SubtypeId>WitM_CarrierElevatorRadialShutdownT1</SubtypeId>
       </Id>
       <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
+      <MaxDistance>600</MaxDistance>
       <Pitch>0.3428</Pitch>
       <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
@@ -16964,9 +17038,10 @@
         <SubtypeId>WitM_CarrierElevatorRadialShutdownT2</SubtypeId>
       </Id>
       <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
+      <MaxDistance>600</MaxDistance>
       <Pitch>0.0000</Pitch>
       <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
@@ -16980,13 +17055,82 @@
         <SubtypeId>WitM_CarrierElevatorRadialShutdownT3</SubtypeId>
       </Id>
       <Category>SHIP_JET</Category>
-      <MaxDistance>2000</MaxDistance>
+      <MaxDistance>600</MaxDistance>
       <Pitch>0.6790</Pitch>
       <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
       <Loopable>false</Loopable>
       <Waves>
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorRadialShutdownFarT0</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>-0.3498</Pitch>
+      <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorRadialShutdownFarT1</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>0.3428</Pitch>
+      <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorRadialShutdownFarT2</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>0.0000</Pitch>
+      <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</Start>
+        </Wave>
+      </Waves>
+    </Sound>
+    <Sound>
+      <Id>
+        <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+        <SubtypeId>WitM_CarrierElevatorRadialShutdownFarT3</SubtypeId>
+      </Id>
+      <Category>SHIP_JET</Category>
+      <MaxDistance>2000</MaxDistance>
+      <Pitch>0.6790</Pitch>
+      <Volume>1.0</Volume>
+      <VolumeCurve>Poly2</VolumeCurve>
+      <Loopable>false</Loopable>
+      <Waves>
+        <Wave Type="D3">
+          <Start>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</Start>
         </Wave>
       </Waves>
     </Sound>
@@ -29444,7 +29588,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29462,7 +29606,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29480,7 +29624,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29498,7 +29642,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29516,7 +29660,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29534,7 +29678,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29552,7 +29696,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29570,7 +29714,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29587,7 +29731,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29605,7 +29749,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29623,7 +29767,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29641,7 +29785,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29659,7 +29803,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29677,7 +29821,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29695,7 +29839,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29713,7 +29857,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29730,7 +29874,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29748,7 +29892,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29766,7 +29910,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29784,7 +29928,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29802,7 +29946,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29820,7 +29964,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29838,7 +29982,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29856,7 +30000,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29873,7 +30017,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29891,7 +30035,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29909,7 +30053,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29927,7 +30071,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29945,7 +30089,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29963,7 +30107,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29981,7 +30125,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -29999,7 +30143,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30016,7 +30160,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30034,7 +30178,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30052,7 +30196,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30070,7 +30214,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30088,7 +30232,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30106,7 +30250,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30124,7 +30268,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30142,7 +30286,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30159,7 +30303,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30177,7 +30321,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30195,7 +30339,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30213,7 +30357,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30231,7 +30375,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30249,7 +30393,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30267,7 +30411,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30285,7 +30429,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30302,7 +30446,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30320,7 +30464,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30338,7 +30482,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30356,7 +30500,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30374,7 +30518,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30392,7 +30536,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30410,7 +30554,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30428,7 +30572,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30445,7 +30589,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30463,7 +30607,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30481,7 +30625,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30499,7 +30643,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30517,7 +30661,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30535,7 +30679,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30553,7 +30697,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30571,7 +30715,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30588,7 +30732,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30606,7 +30750,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30624,7 +30768,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30642,7 +30786,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30660,7 +30804,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30678,7 +30822,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30696,7 +30840,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30714,7 +30858,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30731,7 +30875,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30749,7 +30893,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30767,7 +30911,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30785,7 +30929,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30803,7 +30947,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30821,7 +30965,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30839,7 +30983,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30857,7 +31001,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30874,7 +31018,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30892,7 +31036,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30910,7 +31054,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30928,7 +31072,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30946,7 +31090,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30964,7 +31108,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -30982,7 +31126,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31000,7 +31144,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31017,7 +31161,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31035,7 +31179,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31053,7 +31197,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31071,7 +31215,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31089,7 +31233,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31107,7 +31251,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31125,7 +31269,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31143,7 +31287,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31160,7 +31304,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31178,7 +31322,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31196,7 +31340,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31214,7 +31358,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31232,7 +31376,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31250,7 +31394,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31268,7 +31412,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31286,7 +31430,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31303,7 +31447,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31321,7 +31465,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31339,7 +31483,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31357,7 +31501,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31375,7 +31519,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31393,7 +31537,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31411,7 +31555,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31429,7 +31573,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31446,7 +31590,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31464,7 +31608,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31482,7 +31626,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31500,7 +31644,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31518,7 +31662,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31536,7 +31680,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31554,7 +31698,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31572,7 +31716,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31589,7 +31733,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31607,7 +31751,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31625,7 +31769,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31643,7 +31787,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31661,7 +31805,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31679,7 +31823,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31697,7 +31841,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31715,7 +31859,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31732,7 +31876,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31750,7 +31894,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31768,7 +31912,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31786,7 +31930,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31804,7 +31948,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31822,7 +31966,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31840,7 +31984,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31858,7 +32002,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31875,7 +32019,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31893,7 +32037,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31911,7 +32055,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31929,7 +32073,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31947,7 +32091,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31965,7 +32109,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -31983,7 +32127,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32001,7 +32145,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32018,7 +32162,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32036,7 +32180,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32054,7 +32198,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32072,7 +32216,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32090,7 +32234,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32108,7 +32252,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32126,7 +32270,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32144,7 +32288,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32161,7 +32305,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32179,7 +32323,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32197,7 +32341,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32215,7 +32359,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32233,7 +32377,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32251,7 +32395,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32269,7 +32413,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32287,7 +32431,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32304,7 +32448,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32322,7 +32466,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32340,7 +32484,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32358,7 +32502,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32376,7 +32520,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32394,7 +32538,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32412,7 +32556,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32430,7 +32574,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32447,7 +32591,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32465,7 +32609,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32483,7 +32627,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32501,7 +32645,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32519,7 +32663,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32537,7 +32681,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32555,7 +32699,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32573,7 +32717,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32590,7 +32734,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32608,7 +32752,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32626,7 +32770,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32644,7 +32788,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32662,7 +32806,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32680,7 +32824,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32698,7 +32842,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32716,7 +32860,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32733,7 +32877,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32751,7 +32895,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32769,7 +32913,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32787,7 +32931,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32805,7 +32949,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32823,7 +32967,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32841,7 +32985,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32859,7 +33003,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32876,7 +33020,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32894,7 +33038,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32912,7 +33056,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32930,7 +33074,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32948,7 +33092,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32966,7 +33110,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -32984,7 +33128,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33002,7 +33146,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33019,7 +33163,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33037,7 +33181,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33055,7 +33199,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33073,7 +33217,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33091,7 +33235,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33109,7 +33253,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33127,7 +33271,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33145,7 +33289,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33162,7 +33306,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33180,7 +33324,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33198,7 +33342,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33216,7 +33360,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33234,7 +33378,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33252,7 +33396,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33270,7 +33414,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33288,7 +33432,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33305,7 +33449,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33323,7 +33467,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33341,7 +33485,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33359,7 +33503,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33377,7 +33521,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33395,7 +33539,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33413,7 +33557,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33431,7 +33575,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33448,7 +33592,7 @@
       <Waves>
         <Wave Type="D3">
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33466,7 +33610,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_1.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33484,7 +33628,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_2.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33502,7 +33646,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_3.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33520,7 +33664,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_4.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33538,7 +33682,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_5.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33556,7 +33700,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_6.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>
@@ -33574,7 +33718,7 @@
         <Wave Type="D3">
           <Start>Audio\WitM\WitM_CarrierElevator_RadialDistant_7.xwm</Start>
           <Loop>Audio\WitM\WitM_CarrierElevator_RadialDistant.xwm</Loop>
-          <End>Audio\WitM\WitM_CarrierElevator_RadialStop.xwm</End>
+          <End>Audio\WitM\WitM_CarrierElevator_RadialStopDistant.xwm</End>
         </Wave>
       </Waves>
     </Sound>

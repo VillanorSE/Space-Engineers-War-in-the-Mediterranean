@@ -79,7 +79,7 @@ namespace Scripts
                 SubSystems = new[] { Offense, Power, Thrust, Utility, Production, Any },
                 ClosestFirst = true,
                 IgnoreDumbProjectiles = true,
-                MaxTargetDistance = 5000,
+                MaxTargetDistance = 6000, // its planes give up at 8 km: Leash in WitM_CarrierElevator_Fighter.cs
                 MaxTrackingTime = 1500, // then the lift aims at another ship or base in range, if there is one
                 TopTargets = 4,
                 TopBlocks = 8,

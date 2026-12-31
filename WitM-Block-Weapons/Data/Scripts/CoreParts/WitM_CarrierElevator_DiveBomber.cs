@@ -50,7 +50,7 @@ namespace Scripts
         // The bomb is not guided: it flies on the way the plane was going. The numbers come from a simulation of WeaponCore's steering, and the
         // engine test in se-mod-production (tools/runbook/checks/carrier_elevator.py) checks the miss.
         const double BomberSpeed = 100, BomberDiveSpeed = 115; // Mike Dude's: WitM's bomber cores allow players 118
-        const int BomberSortie = 9000; // ticks: bombs a target 5 km away and is back in time. Then it goes home with its bomb, if it found nothing
+        const int BomberSortie = 9000; // ticks: bombs a target 8 km away in time. Then it goes home with its bomb, if it found nothing
         const double BombRunHeight = 800; // above the target
         const double PushOverAt = 490; // from the target, seen from above
         const double AimAbove = 29; // the nose points this far over the target: the bomb falls that much on its way down
@@ -59,6 +59,7 @@ namespace Scripts
         const double DiveBomberPull = 6; // times 15 m/s2, to get the nose down
         const double BomberPatrolReach = 1500; // to the ship: closer than this it can go straight onto its circle
         const double SlowDownWithin = 1500; // to the ship, on the way home without the bomb
+        const int LeashCheckTicks = 300; // so often on its way to the target it checks whether it is still near enough to its ship, see InReach
         const int LineUpTicks = 420; // the turn along the deck, and level there
         static readonly Leg[] BomberTurns = { For(35, 1.2, 98), For(25, 1.8, 96), For(90, 2.4, 94), For(95, 2.4, 92) };
         static readonly Leg[] BomberPullOuts = { For(30, 4, 113), For(30, 4, 109), For(30, 4, 105), For(90, 4, BomberSpeed) };
@@ -77,7 +78,8 @@ namespace Scripts
         static int BreakOffId => BombedId + BomberPullOuts.Length; // and with it
         static int SearchId => BreakOffId + BomberPullOuts.Length; // one for each patrol height
         static int ExtendLevelId => SearchId + Patrols.Length;
-        static int WithoutBomb => ExtendLevelId + 1; // from here on, the way home once more: every stage has one model
+        static int StillBelowId => ExtendLevelId + 1;
+        static int WithoutBomb => StillBelowId + 1; // from here on, the way home once more: every stage has one model
 
         private AmmoDef DiveBomber(PlaneKind plane)
         {
@@ -155,7 +157,10 @@ namespace Scripts
             var onTheWay = list[ToShipId + 1];
             onTheWay.StartEvent = DoNothing;
             list[ToShipId + 1] = onTheWay;
-            list[HeightId] = Height(IdleId, DecideId);
+            list[HeightId] = Height(IdleId, LeashGroundId);
+            list[LeashGroundId] = InReach(DecideId);
+            list[LeashRunInId] = InReach(RunInId);
+            list[LeashChaseId] = InReach(StillBelowId);
 
             // The way to the target.
             list[DecideId] = FarEnough(AsternId, ExtendId);
@@ -180,6 +185,7 @@ namespace Scripts
                 list.Add(LevelOut(leg, BreakOffId, ClimbId, HeightId, FallId));
             list.AddRange(searches);
             list.Add(ExtendLevel);
+            list.Add(Height(IdleId, OverheadId));
             for (int id = 0; id < list.Count; id++)
                 list[id] = With(id >= DropId && id < BreakOffId ? plane.Empty : plane.Flying, list[id]);
 
@@ -195,6 +201,7 @@ namespace Scripts
             for (int id = 0; id < IdleId; id++)
                 list.Add(With(plane.Empty, SecondCopy(list[id], WithoutBomb)));
             HomeAtOnce(list, WithoutBomb);
+            WhenOutOfReach(list, WithoutBomb + HeightId); // home at once, and it gets rid of its bomb
             return OnlyReachable(list);
         }
 
@@ -340,7 +347,9 @@ namespace Scripts
                 stage.ElevationTolerance = 2 * BombRunHeight + 10;
                 stage.EndCondition2 = DistanceFromTarget;
                 stage.End2Value = 1000;
-                return WhenShotDown(Branch(stage, Go(HeightId, end2: Forced), Go(ReadyToBombId, 1)), 3);
+                stage.EndCondition5 = RelativeLifetime;
+                stage.End5Value = LeashCheckTicks;
+                return WhenShotDown(Branch(stage, Go(HeightId, end2: Forced), Go(ReadyToBombId, end1: Forced), Go(LeashRunInId, 1)), 3);
             }
         }
 
@@ -405,8 +414,8 @@ namespace Scripts
                 stage.EndCondition4 = Lifetime;
                 stage.End4Value = BomberSortie - StopFighting;
                 stage.EndCondition5 = RelativeLifetime;
-                stage.End5Value = 1500;
-                return WhenShotDown(Branch(stage, Go(StillThereId, end1: Forced), Go(HeightId, 1)), 3);
+                stage.End5Value = LeashCheckTicks;
+                return WhenShotDown(Branch(stage, Go(StillThereId, end1: Forced), Go(HeightId, end2: Forced), Go(HeightId, end4: Forced), Go(LeashChaseId, 1)), 3);
             }
         }
 

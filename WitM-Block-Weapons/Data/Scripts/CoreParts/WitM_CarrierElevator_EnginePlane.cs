@@ -17,7 +17,7 @@ namespace WitM_CarrierElevator
         static int _nextTune;
 
         public readonly double SlowEngine;
-        public MySoundPair[] Start, RunUp, Shutdown; // at each tune
+        public MySoundPair[] Start, RunUp, Shutdown, ShutdownFar; // at each tune
         public MySoundPair[,] Slow, Away, Rear, Far;
         readonly string _name;
 
@@ -34,6 +34,7 @@ namespace WitM_CarrierElevator
             Start = Tuned("Start");
             RunUp = Tuned("RunUp");
             Shutdown = Tuned("Shutdown");
+            ShutdownFar = Tuned("ShutdownFar");
             Slow = EngineLoop.Sounds(_name + "Slow");
             Away = EngineLoop.Sounds(_name + "Away");
             Rear = EngineLoop.Sounds(_name + "Rear");
@@ -66,9 +67,13 @@ namespace WitM_CarrierElevator
         const float FadeInTicks = 78; // as long as the fade-out in the run-up sound
         const int HandOverTicks = 3; // a round that ended may be followed by the next this much later
         const int StopTicks = 370; // room for the engine stop sound
-        // The wire that stops a landing plane shuts its engine down: the loops give way to the shutdown sound, which is gone
+        // A landed plane's engine shuts down as it starts to fade out: the loops give way to the shutdown sound, which is gone
         // 3 seconds later, 1.8 after the plane.
         const float LoopsOutTicks = 24, ShutdownHoldTicks = 60, ShutdownTicks = 180;
+        // The recording is louder than the engine at full power, and an engine that stops should be quieter. From afar it is another recording, as
+        // for the loops, but much sooner. Both also fade with distance by themselves.
+        const float ShutdownLoudness = 0.55f;
+        const double ShutdownNear = 40, ShutdownFar = 200;
         const double SpeedOfSound = 343;
         const int Remembered = 400; // ticks of flight: more than sound needs for the hearing range (350)
         // The run-up is heard without delay, so the delay grows from nothing, by half a tick per tick, to what it should be.
@@ -76,8 +81,8 @@ namespace WitM_CarrierElevator
         // Between the slow and the fast loop. The change-over takes half a second, and the two limits keep it from flickering.
         const double ToFast = 0.94, ToSlow = 0.9;
         const float ChangeOver = 1f / 30f;
-        // Near and far change over between these distances, 8 seconds of flight, and are even half way.
-        const double NearOnly = 250, FarOnly = 1100;
+        // Near and far change over between these distances, 6 seconds of flight, and are even half way.
+        const double NearOnly = 200, FarOnly = 880;
         // Distant planes share the loudness of so many, or a dozen would sound like a beehive.
         const float CrowdOf = 2f;
         // A pass is heard within PassDistance (loudest within a third of it), above PassSpeed, once in PassPause ticks.
@@ -86,7 +91,7 @@ namespace WitM_CarrierElevator
         const int PassPause = 300, PassTicks = 204;
 
         public const int Landing = 2;
-        public const double ApproachSpeed = 60, RollSpeed = 25; // m/s: only a plane in the wire is slower than the approach
+        public const double ApproachSpeed = 60, FadeSpeed = 55; // m/s: only a plane that has landed is slower than the approach
         public const double HandOverSpeed = 66; // m/s: only a plane about to land is this slow in the air
 
         public ulong Id;
@@ -101,7 +106,7 @@ namespace WitM_CarrierElevator
         readonly EngineLoop _slow = new EngineLoop(), _away = new EngineLoop(), _rear = new EngineLoop(), _far = new EngineLoop(40);
         readonly EngineLoop[] _loops;
         readonly MyEntity3DSoundEmitter _runUp = new MyEntity3DSoundEmitter(null), _pass = new MyEntity3DSoundEmitter(null),
-            _shutdown = new MyEntity3DSoundEmitter(null);
+            _shutdown = new MyEntity3DSoundEmitter(null), _shutdownFar = new MyEntity3DSoundEmitter(null);
         static readonly MySoundPair[] PassSounds =
         {
             new MySoundPair("WitM_CarrierElevatorEnginePass1"), new MySoundPair("WitM_CarrierElevatorEnginePass2"),
@@ -113,7 +118,7 @@ namespace WitM_CarrierElevator
         Vector3D _velocity;
         int _age, _endedFor, _endAge, _stoppedFor;
         float _fade;
-        int _wireAge, _shutFor; // the age at which the wire caught it, and for how long its shutdown has been heard
+        int _landedAge, _shutFor; // the age at which it had landed, and for how long its shutdown has been heard
         int _rollStart;
         double _engine, _pitch, _delay, _mostDelay, _behind;
         float _fast, _dopplerShare;
@@ -144,7 +149,7 @@ namespace WitM_CarrierElevator
             Leg = leg;
             Position = position;
             Ended = false;
-            _wireAge = _shutFor = 0;
+            _landedAge = _shutFor = 0;
             _velocity = Vector3D.Zero;
             _age = _endedFor = _endAge = _stoppedFor = 0;
             _fade = airborne ? 1f : 0f;
@@ -181,8 +186,8 @@ namespace WitM_CarrierElevator
         {
             Position = position;
             _velocity = velocity;
-            if (Leg == Landing && _wireAge == 0 && velocity.LengthSquared() < (ApproachSpeed - 1) * (ApproachSpeed - 1))
-                _wireAge = _age;
+            if (Leg == Landing && _landedAge == 0 && velocity.LengthSquared() < (ApproachSpeed - 1) * (ApproachSpeed - 1))
+                _landedAge = _age;
         }
 
         // Once a tick, before the planes.
@@ -199,6 +204,7 @@ namespace WitM_CarrierElevator
             _runUp.StopSound(true);
             _pass.StopSound(true);
             _shutdown.StopSound(true);
+            _shutdownFar.StopSound(true);
         }
 
         // False when the plane is gone and quiet.
@@ -237,7 +243,7 @@ namespace WitM_CarrierElevator
             toPlane /= distance;
 
             // The engine is heard until the sound of its end arrives.
-            if (_wireAge == 0 && (_stoppedFor > 0 || gone && _age - _delay >= _endAge))
+            if (_landedAge == 0 && (_stoppedFor > 0 || gone && _age - _delay >= _endAge))
             {
                 var first = _stoppedFor++ == 0;
                 for (int i = 0; i < _loops.Length; i++)
@@ -248,7 +254,7 @@ namespace WitM_CarrierElevator
                 }
                 return _stoppedFor < StopTicks;
             }
-            if (_shutFor > 0 || _wireAge > 0 && _age - _delay >= _wireAge)
+            if (_shutFor > 0 || _landedAge > 0 && _age - _delay >= _landedAge)
             {
                 Shutdown(ref source, distance);
                 if (_shutFor > ShutdownTicks)
@@ -292,9 +298,8 @@ namespace WitM_CarrierElevator
             // The engine makes a little room for the pass.
             var room = _fade * (1f - 0.2f * _passLoudness * MathHelper.Clamp((150 - _sincePass) / 90f, 0f, 1f));
 
-            // An S-curve: whichever comes in, near or far, starts softly.
             var close = MathHelper.Clamp((FarOnly - distance) / (FarOnly - NearOnly), 0, 1);
-            var away = close * close * (3 - 2 * close); // loudness squared
+            var away = Near(close); // loudness squared
             var far = 1 - away;
             if (distance > HearingRange)
                 away = far = 0;
@@ -312,10 +317,22 @@ namespace WitM_CarrierElevator
         void Shutdown(ref Vector3D source, double distance)
         {
             _shutdown.SetPosition(source);
+            _shutdownFar.SetPosition(source);
             var left = MathHelper.Clamp((ShutdownTicks - _shutFor) / (ShutdownTicks - ShutdownHoldTicks), 0f, 1f);
-            _shutdown.VolumeMultiplier = distance > HearingRange ? 0f : (float)Math.Sin(left * MathHelper.PiOver2);
-            if (_shutFor++ == 0)
-                _shutdown.PlaySound(_sounds.Shutdown[_tune], true);
+            var loudness = ShutdownLoudness * (float)Math.Sin(left * MathHelper.PiOver2);
+            var near = Near(MathHelper.Clamp((ShutdownFar - distance) / (ShutdownFar - ShutdownNear), 0, 1));
+            _shutdown.VolumeMultiplier = loudness * (float)Math.Sqrt(near);
+            _shutdownFar.VolumeMultiplier = loudness * (float)Math.Sqrt(1 - near);
+            if (_shutFor++ > 0)
+                return;
+            _shutdown.PlaySound(_sounds.Shutdown[_tune], true);
+            _shutdownFar.PlaySound(_sounds.ShutdownFar[_tune], true);
+        }
+
+        // An S-curve: whichever comes in, near or far, starts softly.
+        static double Near(double close)
+        {
+            return close * close * (3 - 2 * close);
         }
 
         // Starts the sound of a pass so that its loudest moment is heard together with the closest point of the pass.
