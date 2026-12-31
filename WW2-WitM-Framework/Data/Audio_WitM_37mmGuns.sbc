@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Our 37 mm sound for the 37 to 40 mm guns of Fletcher Armaments, 2844434226 and Terran Titans - WW2 Weapons Pack, 3043566172. It replaces those mods' under the
+<!-- Our 37 mm sound for the 37 to 40 mm guns of Fletcher Armaments, 2844434226, Consty's Aircraft Pack - Ordnance, 2881339118, and Terran Titans - WW2 Weapons Pack, 3043566172. It replaces those mods' under the
      same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
      Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
@@ -14,7 +14,7 @@
     <PitchVariation>90</PitchVariation>
     <DistantSounds>
       <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Flak" />
-      <DistantSound Distance="800" Sound="WitM_37mm_Far_Flak" />
+      <DistantSound DistanceCrossfade="500" Distance="800" Sound="WitM_37mm_Far_Flak" />
     </DistantSounds>
     <Volume>1.21</Volume>
     <Waves>
@@ -54,7 +54,7 @@
     <PitchVariation>90</PitchVariation>
     <DistantSounds>
       <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Bofors" />
-      <DistantSound Distance="800" Sound="WitM_37mm_Far_Bofors" />
+      <DistantSound DistanceCrossfade="500" Distance="800" Sound="WitM_37mm_Far_Bofors" />
     </DistantSounds>
     <Volume>1.63</Volume>
     <Waves>
@@ -94,9 +94,49 @@
     <PitchVariation>90</PitchVariation>
     <DistantSounds>
       <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Mle1935" />
-      <DistantSound Distance="800" Sound="WitM_37mm_Far_Mle1935" />
+      <DistantSound DistanceCrossfade="500" Distance="800" Sound="WitM_37mm_Far_Mle1935" />
     </DistantSounds>
     <Volume>1.78</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Shot_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Shot_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Shot_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Shot_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Shot_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Shot_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Shot_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Shot_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>CAP_40mmShot</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3750</MaxDistance>
+    <PitchVariation>90</PitchVariation>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Aircraft" />
+      <DistantSound DistanceCrossfade="500" Distance="800" Sound="WitM_37mm_Far_Aircraft" />
+    </DistantSounds>
+    <Volume>2.04</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_37mm\WitM_37mm_Shot_1.wav</Start>
@@ -134,7 +174,7 @@
     <PitchVariation>90</PitchVariation>
     <DistantSounds>
       <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Titans" />
-      <DistantSound Distance="800" Sound="WitM_37mm_Far_Titans" />
+      <DistantSound DistanceCrossfade="500" Distance="800" Sound="WitM_37mm_Far_Titans" />
     </DistantSounds>
     <Volume>2.53</Volume>
     <Waves>
@@ -353,6 +393,78 @@
     <MaxDistance>3750</MaxDistance>
     <PitchVariation>15</PitchVariation>
     <Volume>0.696</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Far_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Far_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Far_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Far_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Far_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Far_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Far_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Far_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_37mm_Mid_Aircraft</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3750</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>1.16</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_37mm_Far_Aircraft</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3750</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.798</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_37mm\WitM_37mm_Far_1.wav</Start>
