@@ -192,6 +192,10 @@ namespace Scripts
             { "16 Inch Gun Mk8", "WitM_FA16inchTwin_Fire" },
             { "420mm German Twin", "WitM_FA420mmTwin_Fire" },
             { "380mm/45 MLE 1935 Remodel", "WitM_FA380mmQuad_Fire" },
+            { "SC20-39 Automatic Turret", "WitM_20mm_Shot" }, // Yakobe's guns that played the game's own rifle or large calibre shot: our sounds of their ammo or size
+            { "CC30-34 Tank Gun", "WitM_SA18_Shot" },
+            { "SC105-34 Support Howitzer", "WitM_105mm_Fire" },
+            { "SC175-54 Heavy Howitzer", "WitM_FA15cm_Fire" },
         };
         private const string Twin15 = "WitM_FA15cmTwin_Fire";
         private const string Single15 = "WitM_FA15cm_Fire";
