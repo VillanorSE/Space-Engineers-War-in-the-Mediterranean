@@ -54,7 +54,7 @@ namespace Scripts
         internal static readonly Vector4 Yellow37mm = new Vector4(15.8f, 14.8f, 2.9f, 1f);
         internal static readonly Vector4 White37mm = new Vector4(14.6f, 14.6f, 14.6f, 1f);
         internal static readonly Vector4 TankAmber = new Vector4(15.3f, 13.2f, 10f, 1f);  // 30 to 47 mm
-        internal static readonly Vector4 TankOrange = new Vector4(16f, 10f, 6f, 1f);   // 47 mm canister, the hue of the 75 mm's
+        internal static readonly Vector4 PelletGlow = new Vector4(4f, 3f, 2f, 1f);
         internal static readonly Vector4 TankAmber75mm = new Vector4(8f, 6.9f, 5.2f, 1f); // mortars too
         // 37 to 45 mm automatic guns: as wide for their calibre as the 20 mm. Smaller guns are DesiredSpeed / 40 long. From about
         // 300 m on the game draws every calibre equally wide, so only the length still tells this one from a 20 mm.
@@ -182,6 +182,25 @@ namespace Scripts
             piece.MinViewDistance = trails.Count > 0 ? trails[trails.Count - 1].MaxViewDistance : 0;
             piece.MaxViewDistance = to;
             trails.Add(piece);
+        }
+
+        // The pellets of canister rounds: a cloud of 60 to 250 thin, dim lines, and the sparks of a rifle bullet where they hit. Few of them sound, or they would crowd out the guns.
+        internal static AmmoDef WitM_Pellet(AmmoDef ammo)
+        {
+            ammo.AmmoGraphics.Lines.Tracer.Length = 1.5f;
+            ammo.AmmoGraphics.Lines.Tracer.Width = 0.03f;
+            ammo.AmmoGraphics.Lines.Tracer.Color = PelletGlow;
+            ammo.AmmoGraphics.Lines.Trail = PelletSmoke;
+            ammo.AmmoGraphics.Particles.Hit = new ParticleDef
+            {
+                Name = "WitM_MG_Hit",
+                Offset = Vector3D.MaxValue, // along the shot
+                Extras = new ParticleOptionDef { Scale = 0.8f, HitPlayChance = 0.4f, MaxDistance = 1000, },
+            };
+            ammo.AmmoAudio.HitSound = "WitM_Hit_BulletMetal";
+            ammo.AmmoAudio.VoxelHitSound = "WitM_Hit_BulletDirt";
+            ammo.AmmoAudio.HitPlayChance = 0.1f;
+            return ammo;
         }
 
         // Splinters and other small rounds: their plain trail line keeps its colour, size and time, and gets the soft picture.

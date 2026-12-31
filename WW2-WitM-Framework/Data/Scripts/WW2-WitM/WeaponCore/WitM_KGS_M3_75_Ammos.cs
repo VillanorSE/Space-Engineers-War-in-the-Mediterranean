@@ -367,11 +367,14 @@ namespace Scripts
             Ejection = new EjectionDef // Optional Component, allows generation of Particle or Item (Typically magazine), on firing, to simulate Tank shell ejection
             {
                 Type = Item, // Particle or Item (Inventory Component)
-                Speed = -5f, // Speed inventory is ejected from in dummy direction
+                Speed = 0.01f, // WeaponCore throws nothing at 0 or less, so the variance below does it. "Breech" points at the muzzle: less than 0 is backwards
+                SpeedVariance = Random(start: -5.5f, end: -4f),
+                DirectionVariance = Random(start: -0.08f, end: 0.08f),
+                RotationVariance = Random(start: -4f, end: 4f),
                 SpawnChance = 1f, // chance of triggering effect (0 - 1)
                 CompDef = new ComponentDef
                 {
-                    ItemName = "KGS_Type_3_APFSDS_Shell_Casing", //InventoryComponent name
+                    ItemName = "WitM_ShellCase", // InventoryComponent name: Components-ShellCase.sbc, too big to pick up
                     ItemLifeTime = 3600, // how long item should exist in world
                     Delay = 40, // delay in ticks after shot before ejected
                 }
@@ -909,11 +912,14 @@ namespace Scripts
             Ejection = new EjectionDef // Optional Component, allows generation of Particle or Item (Typically magazine), on firing, to simulate Tank shell ejection
             {
                 Type = Item, // Particle or Item (Inventory Component)
-                Speed = -5f, // Speed inventory is ejected from in dummy direction
+                Speed = 0.01f, // WeaponCore throws nothing at 0 or less, so the variance below does it. "Breech" points at the muzzle: less than 0 is backwards
+                SpeedVariance = Random(start: -5.5f, end: -4f),
+                DirectionVariance = Random(start: -0.08f, end: 0.08f),
+                RotationVariance = Random(start: -4f, end: 4f),
                 SpawnChance = 1f, // chance of triggering effect (0 - 1)
                 CompDef = new ComponentDef
                 {
-                    ItemName = "KGS_Type_3_APFSDS_Shell_Casing", //InventoryComponent name
+                    ItemName = "WitM_ShellCase", // InventoryComponent name: Components-ShellCase.sbc, too big to pick up
                     ItemLifeTime = 3600, // how long item should exist in world
                     Delay = 40, // delay in ticks after shot before ejected
                 }
@@ -2078,11 +2084,14 @@ namespace Scripts
             Ejection = new EjectionDef // Optional Component, allows generation of Particle or Item (Typically magazine), on firing, to simulate Tank shell ejection
             {
                 Type = Item, // Particle or Item (Inventory Component)
-                Speed = -5f, // Speed inventory is ejected from in dummy direction
+                Speed = 0.01f, // WeaponCore throws nothing at 0 or less, so the variance below does it. "Breech" points at the muzzle: less than 0 is backwards
+                SpeedVariance = Random(start: -5.5f, end: -4f),
+                DirectionVariance = Random(start: -0.08f, end: 0.08f),
+                RotationVariance = Random(start: -4f, end: 4f),
                 SpawnChance = 1f, // chance of triggering effect (0 - 1)
                 CompDef = new ComponentDef
                 {
-                    ItemName = "KGS_Type_3_APFSDS_Shell_Casing", //InventoryComponent name
+                    ItemName = "WitM_ShellCase", // InventoryComponent name: Components-ShellCase.sbc, too big to pick up
                     ItemLifeTime = 3600, // how long item should exist in world
                     Delay = 40, // delay in ticks after shot before ejected
                 }

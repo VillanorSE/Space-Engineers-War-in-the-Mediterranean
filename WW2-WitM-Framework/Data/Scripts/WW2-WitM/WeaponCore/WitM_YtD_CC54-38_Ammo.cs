@@ -297,13 +297,13 @@ namespace Scripts
 					Ammo = new ParticleDef { Name = "WitM_TracerSparksShell", Extras = new ParticleOptionDef { Scale = 1f, }, },
 					Hit = new ParticleDef
 					{
-						Name = "AWGClass1APSparks",
+						Name = "WitM_37mm_Hit",
 						ApplyToShield = true,
-						Offset = Vector(x: 0, y: 0, z: 0),
+						Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue), // along the shot
 						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
 						Extras = new ParticleOptionDef
 						{
-							Scale = 0.5f,
+							Scale = 1.2f,
 							HitPlayChance = 1f,
 						},
 					},
@@ -972,7 +972,7 @@ namespace Scripts
 				},
 				Particles = new AmmoParticleDef
 				{
-					Ammo = new ParticleDef { Name = "WitM_TracerSparksShell", Extras = new ParticleOptionDef { Scale = 1f, }, },
+					Ammo = new ParticleDef(),
 					Hit = new ParticleDef
 					{
 						Name = "Smoke_Autocannon",
@@ -998,7 +998,7 @@ namespace Scripts
 						},
 					},
 				},
-				Lines = WitM_TankLines(TankLength, TankWidth, TankOrange),
+				Lines = new LineDef(), // it bursts 1 m from the gun
 			},
 			AmmoAudio = new AmmoAudioDef
 			{

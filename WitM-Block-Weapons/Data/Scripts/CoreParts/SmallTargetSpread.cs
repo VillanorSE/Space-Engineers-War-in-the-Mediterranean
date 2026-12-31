@@ -1,10 +1,10 @@
 // Ship gun spread: the Workshop's large grid guns scatter two to three times as wide at every target.
 // Takes the definitions the gun packs send to WeaponCore, raises DeviateShotAngle and sends them on with a higher priority.
 // Small grid versions of the same guns scatter wider at small grid targets only.
-// The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 47 mm, two of 75 mm and the mortars their tracers, the other tank guns their trails (PackTracers.cs).
+// The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 57 mm, two of 75 mm, the SA46 and the mortars their tracers and hits, the other tank guns their trails (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
-// Consty's fixed 12.7 mm fires as our own does (WingGun).
+// Consty's fixed 12.7 mm fires as our own does (WingGun). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -243,6 +243,22 @@ namespace Scripts
             gun.HardPoint.Audio.FireSoundEndDelay = 0;
         }
 
+        // The quad fires two barrels at a time. With one sound a barrel, both started in the same tick and combed. Now one loop holds both, 22 to 38 ms apart (design/gun-sounds/mg-loops in se-mod-production).
+        private const string QuadHotchkiss = "13mm Quad Hotchkiss"; // the small grid's has more behind it
+        private const string Hotchkiss = "Hotchkiss";
+
+        // His anti-aircraft rounds fly dead straight. These drop as those of our own 12.7 mm do; WeaponCore aims for it.
+        private static void ChangeHotchkiss(WeaponDefinition gun)
+        {
+            foreach (var ammo in gun.Ammos)
+                ammo.Trajectory.GravityMultiplier = 1f;
+            if (!gun.HardPoint.PartName.StartsWith(QuadHotchkiss))
+                return;
+            gun.HardPoint.Audio.FiringSound = "WitM_HMGQuad_Loop";
+            gun.HardPoint.Audio.FiringSoundPerShot = false;
+            gun.HardPoint.Audio.FireSoundEndDelay = 0;
+        }
+
         // Small grid blocks that share a gun's name.
         private static readonly HashSet<string> SmallBlocks = new HashSet<string>
         {
@@ -381,10 +397,13 @@ namespace Scripts
                         salvo = false;
                     }
                     var wing = gun.HardPoint.PartName == WingGun;
-                    if (!spread && !power && !tube && tracers == 0 && !named && !hits && !wing)
+                    var hotchkiss = gun.HardPoint.PartName != null && gun.Ammos != null && gun.HardPoint.PartName.Contains(Hotchkiss);
+                    if (!spread && !power && !tube && tracers == 0 && !named && !hits && !wing && !hotchkiss)
                         continue;
                     if (wing)
                         AsOurHmg(gun);
+                    if (hotchkiss)
+                        ChangeHotchkiss(gun);
                     if (hits)
                         NavalShells.ChangeHits(gun, size);
                     if (named)
