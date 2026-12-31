@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fletcher Armaments 5-inch guns load the WitM Heavy Shell (WitM-Block-Weapons, SmallTargetSpread.cs):
+     names for the old shells players may still own. The Mark 49 recipe is hidden here
+     and unlisted in BlueprintClasses-NoVanillaGuns.sbc; the pack has no Mark 41 recipe. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <AmmoMagazines>
+    <AmmoMagazine xsi:type="AmmoMagazineDefinition">
+      <Id Type="MyObjectBuilder_AmmoMagazine" Subtype="5InchShell" />
+      <DisplayName>Old 5" AAC Mark 49 Shell (unused)</DisplayName>
+      <Description>The 5-inch guns take the Heavy Shell.</Description>
+    </AmmoMagazine>
+    <AmmoMagazine xsi:type="AmmoMagazineDefinition">
+      <Id Type="MyObjectBuilder_AmmoMagazine" Subtype="FR_5InchShell" />
+      <DisplayName>Old 5" AAC Mark 41 Shell (unused)</DisplayName>
+      <Description>The 5-inch guns take the Heavy Shell.</Description>
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint xsi:type="BlueprintDefinition">
+      <Id Type="BlueprintDefinition" Subtype="5InchShell" />
+      <Public>false</Public>
+    </Blueprint>
+  </Blueprints>
+</Definitions>
