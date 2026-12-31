@@ -173,7 +173,7 @@ namespace Scripts
                     NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 1f,
                     CustomParticle = WitM_130BurstSAP,
-                    CustomSound = "ArcWepSmallMissileExpl",
+                    CustomSound = "None",
                 }, 
             },
             Ewar = new EwarDef

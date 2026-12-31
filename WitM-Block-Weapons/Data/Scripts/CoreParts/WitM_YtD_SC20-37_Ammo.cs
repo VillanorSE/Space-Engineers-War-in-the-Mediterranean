@@ -192,7 +192,7 @@ namespace Scripts
 					NoSound = true,
 					ParticleScale = 1,
 					CustomParticle = "Smoke_Autocannon", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -505,13 +505,14 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
+				TravelSound = "WitM_Flyby_Shell",
+				HitSound = "WitM_Hit_AP20mm",
+				WaterHitSound = "WitM_Hit_BulletWater",
 				ShotSound = "",
-				ShieldHitSound = "ArcImpMetalMetalCat0",
-				PlayerHitSound = "ArcImpMetalMetalCat0",
-				VoxelHitSound = "ArcImpMetalMetalCat0",
-				FloatingHitSound = "ArcImpMetalMetalCat0",
+				ShieldHitSound = "",
+				PlayerHitSound = "",
+				VoxelHitSound = "WitM_Hit_AP20mmGround",
+				FloatingHitSound = "",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
 			},
@@ -669,7 +670,7 @@ namespace Scripts
 					NoSound = true,
 					ParticleScale = 1,
 					CustomParticle = "WitM_20mm_HE_Hit", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -725,7 +726,7 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+				TravelSound = "WitM_Flyby_Shell",
 				HitSound = "WitM_Burst_20mm", //HitSound = "ArcImpMetalMetalCat0",
 				ShotSound = "",
 				ShieldHitSound = "",

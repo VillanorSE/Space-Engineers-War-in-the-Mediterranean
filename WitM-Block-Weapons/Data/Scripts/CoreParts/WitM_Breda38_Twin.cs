@@ -133,7 +133,7 @@ namespace Scripts
                     FiringSound = "WitM_Breda38_Loop",
                     FiringSoundPerShot = false,
                     ReloadSound = "",
-                    NoAmmoSound = "ArcWepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                 },
                 Graphics = new HardPointParticleDef {
                     Effect1 = new ParticleDef {

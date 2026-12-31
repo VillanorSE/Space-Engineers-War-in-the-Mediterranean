@@ -174,7 +174,7 @@ namespace Scripts
                     FiringSound = "WitM_MG77_Loop",
                     FiringSoundPerShot = false,
                     ReloadSound = "",
-                    NoAmmoSound = "WepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
                     FireSoundEndDelay = 0,

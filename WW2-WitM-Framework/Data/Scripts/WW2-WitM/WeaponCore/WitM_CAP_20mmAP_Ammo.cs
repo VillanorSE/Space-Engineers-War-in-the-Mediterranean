@@ -203,7 +203,7 @@ namespace Scripts
                     NoSound = false,
                     ParticleScale = 1,
                     CustomParticle = "WitM_Incendiary_Hit", // Particle SubtypeID, from your Particle SBC
-                    CustomSound = "WepShipGatlingImpMetal", // SubtypeID from your Audio SBC, not a filename
+                    CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
             },
@@ -408,13 +408,14 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-                HitSound = "WepShipGatlingImpMetal",
+                TravelSound = "WitM_Flyby_Shell",
+                HitSound = "WitM_Hit_AP20mm",
+                WaterHitSound = "WitM_Hit_BulletWater",
                 ShotSound = "",
-                ShieldHitSound = "WepShipGatlingImpMetal",
-                PlayerHitSound = "WepShipGatlingImpMetal",
-                VoxelHitSound = "WepShipGatlingImpMetal",
-                FloatingHitSound = "WepShipGatlingImpMetal",
+                ShieldHitSound = "",
+                PlayerHitSound = "",
+                VoxelHitSound = "WitM_Hit_AP20mmGround",
+                FloatingHitSound = "",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
             },

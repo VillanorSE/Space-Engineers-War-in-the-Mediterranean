@@ -144,7 +144,7 @@ namespace Scripts
                     FiringSound = "WitM_Breda3754_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
-                    NoAmmoSound = "ArcWepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
                     FireSoundEndDelay = 60,

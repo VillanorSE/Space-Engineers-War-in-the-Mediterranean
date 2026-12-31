@@ -203,7 +203,7 @@ namespace Scripts
 					NoSound = false,
 					ParticleScale = 1,
 					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -394,12 +394,13 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
-				ShotSound = "WepRifleShot",
+				TravelSound = "WitM_Flyby_Shell",
+				HitSound = "WitM_Hit_AP37mm",
+				WaterHitSound = "WitM_Hit_BulletWater",
+				ShotSound = "",
 				ShieldHitSound = "",
 				PlayerHitSound = "",
-				VoxelHitSound = "",
+				VoxelHitSound = "WitM_Hit_AP37mmGround",
 				FloatingHitSound = "",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
@@ -1098,9 +1099,9 @@ namespace Scripts
 			 },
 			AmmoAudio = new AmmoAudioDef
 			 {
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat0", //HitSound = "ArcImpMetalMetalCat0",
-				ShotSound = "WepRifleShot",
+				TravelSound = "WitM_Flyby_Shell",
+				HitSound = "WitM_Burst_37mm",
+				ShotSound = "",
 				ShieldHitSound = "",
 				PlayerHitSound = "",
 				VoxelHitSound = "",
@@ -1285,7 +1286,7 @@ namespace Scripts
 					NoSound = false,
 					ParticleScale = 1,
 					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -1476,12 +1477,13 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound",
-				HitSound = "ArcImpMetalMetalCat0",
-				ShieldHitSound = "",
-				PlayerHitSound = "",
-				VoxelHitSound = "",
-				FloatingHitSound = "",
+				TravelSound = "",
+				HitSound = "WitM_Hit_BulletMetal",
+				WaterHitSound = "WitM_Hit_BulletWater",
+				ShieldHitSound = "WitM_Hit_Bullet",
+				PlayerHitSound = "WitM_Hit_Bullet",
+				VoxelHitSound = "WitM_Hit_BulletDirt",
+				FloatingHitSound = "WitM_Hit_Bullet",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
 			},

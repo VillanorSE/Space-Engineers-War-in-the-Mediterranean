@@ -173,7 +173,7 @@ namespace Scripts
                     NoSound = false,
                     ParticleScale = 0.5f,
                     CustomParticle = "SmallArtExplosionLight",
-                    CustomSound = "ArcWepSmallMissileExpl",
+                    CustomSound = "None",
                 }, 
             },
             Ewar = new EwarDef

@@ -132,7 +132,7 @@ namespace Scripts
                     NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 0.2f,
                     CustomParticle = "WitM_Explosion_37mm",
-                    CustomSound = "ArcWepSmallMissileExpl",
+                    CustomSound = "None",
                 },
             },
             Trajectory = new TrajectoryDef
@@ -172,7 +172,7 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "ArcMediumShellFlightSound",
+                TravelSound = "WitM_Flyby_Shell",
                 HitSound = "WitM_Burst_37mm",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
@@ -319,8 +319,10 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "ArcMediumShellFlightSound",
-                HitSound = "ArcImpMetalMetalCat3",
+                TravelSound = "WitM_Flyby_Shell",
+                HitSound = "WitM_Hit_AP37mm",
+                WaterHitSound = "WitM_Hit_BulletWater",
+                VoxelHitSound = "WitM_Hit_AP37mmGround",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
             },

@@ -134,7 +134,7 @@ namespace Scripts
                     NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 0.70f,
                     CustomParticle = "WitM_Explosion_Bomb_Small",
-                    CustomSound = "ArcWepSmallWarheadExpl",
+                    CustomSound = "None",
                     Shape = Round,
                 },
             },
@@ -191,7 +191,7 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "",
+                TravelSound = "WitM_Rocket_Flight",
                 HitSound = "WitM_Blast_Medium",
                 ShotSound = "",
                 ShieldHitSound = "",

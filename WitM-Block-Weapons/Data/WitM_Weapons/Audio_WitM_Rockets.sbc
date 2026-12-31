@@ -1,0 +1,322 @@
+<?xml version="1.0"?>
+<!-- Rockets, bomb releases, hits of solid shot and small shells flying past. Built by design/gun-sounds/rockets-and-solid-shot/tools in se-mod-production; sources: NOTES.md there. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Rocket_Shot</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3350</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <DistantSounds>
+      <DistantSound Distance="400" Sound="WitM_RocketMid_ShotDistant" />
+      <DistantSound Distance="1200" Sound="WitM_Rocket_ShotDistant" />
+    </DistantSounds>
+    <Volume>1.04</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_Shot_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_Shot_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_Shot_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_Shot_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_Shot_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_RocketMid_ShotDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3350</MaxDistance>
+    <Volume>1.04</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_RocketMid_ShotDistant_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_RocketMid_ShotDistant_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_RocketMid_ShotDistant_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_RocketMid_ShotDistant_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_RocketMid_ShotDistant_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Rocket_ShotDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3350</MaxDistance>
+    <Volume>1.18</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_6.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_7.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_8.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_9.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Rocket_ShotDistant_10.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Rocket_Flight</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>400</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.658</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Loop>Audio\WitM\WitM_Rocket_Flight_1.wav</Loop>
+      </Wave>
+      <Wave Type="D3">
+        <Loop>Audio\WitM\WitM_Rocket_Flight_2.wav</Loop>
+      </Wave>
+      <Wave Type="D3">
+        <Loop>Audio\WitM\WitM_Rocket_Flight_3.wav</Loop>
+      </Wave>
+      <Wave Type="D3">
+        <Loop>Audio\WitM\WitM_Rocket_Flight_4.wav</Loop>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_BombRelease_Shot</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>150</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.206</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_BombRelease_Shot_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_BombRelease_Shot_2.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Hit_AP20mm</SubtypeId>
+    </Id>
+    <Category>IMP_PLAY</Category>
+    <MaxDistance>250</MaxDistance>
+    <PitchVariation>20</PitchVariation>
+    <PreventSynchronization>2</PreventSynchronization>
+    <Volume>0.706</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mm_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mm_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mm_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mm_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mm_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mm_6.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mm_7.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mm_8.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Hit_AP20mmGround</SubtypeId>
+    </Id>
+    <Category>IMP_PLAY</Category>
+    <MaxDistance>250</MaxDistance>
+    <PitchVariation>20</PitchVariation>
+    <PreventSynchronization>2</PreventSynchronization>
+    <Volume>1.29</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mmGround_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mmGround_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mmGround_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mmGround_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mmGround_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mmGround_6.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mmGround_7.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP20mmGround_8.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Hit_AP37mm</SubtypeId>
+    </Id>
+    <Category>IMP_PLAY</Category>
+    <MaxDistance>500</MaxDistance>
+    <PitchVariation>20</PitchVariation>
+    <PreventSynchronization>2</PreventSynchronization>
+    <Volume>0.667</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mm_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mm_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mm_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mm_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mm_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mm_6.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mm_7.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mm_8.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Hit_AP37mmGround</SubtypeId>
+    </Id>
+    <Category>IMP_PLAY</Category>
+    <MaxDistance>500</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <PreventSynchronization>2</PreventSynchronization>
+    <Volume>0.963</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mmGround_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mmGround_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_AP37mmGround_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Flyby_Shell</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>250</MaxDistance>
+    <PitchVariation>30</PitchVariation>
+    <PreventSynchronization>2</PreventSynchronization>
+    <Volume>0.945</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_6.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_7.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_8.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_9.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Flyby_Shell_10.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>

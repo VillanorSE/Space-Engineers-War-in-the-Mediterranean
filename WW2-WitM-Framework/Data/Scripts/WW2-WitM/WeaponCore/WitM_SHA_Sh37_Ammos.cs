@@ -203,7 +203,7 @@ namespace Scripts
 					NoSound = true, // the hit sound is the burst: heard even off screen
 					ParticleScale = 1,
 					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -299,7 +299,7 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+				TravelSound = "WitM_Flyby_Shell",
 				HitSound = "WitM_Burst_37mm", //HitSound = "ArcImpMetalMetalCat0",
 				//ShotSound = "WepRifleShot",
 				ShieldHitSound = "",
@@ -531,7 +531,7 @@ namespace Scripts
 			 },
 			AmmoAudio = new AmmoAudioDef
 			 {
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+				TravelSound = "WitM_Flyby_Shell",
 				HitSound = "WitM_Burst_37mm", //HitSound = "ArcImpMetalMetalCat0",
 				//ShotSound = "WepRifleShot",
 				ShieldHitSound = "",

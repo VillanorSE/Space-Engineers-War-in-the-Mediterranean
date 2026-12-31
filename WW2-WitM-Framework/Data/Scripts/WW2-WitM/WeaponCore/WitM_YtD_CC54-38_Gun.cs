@@ -122,7 +122,7 @@ namespace Scripts {
                     FiringSound = "WitM_54mm_Shot", // "WepShipGatlingShot", "AWG100mmShot",
                     FiringSoundPerShot = true,
                     ReloadSound = "", //"LoadSound",
-                    NoAmmoSound = "ArcWepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                 },
                 Graphics = new HardPointParticleDef
                 {

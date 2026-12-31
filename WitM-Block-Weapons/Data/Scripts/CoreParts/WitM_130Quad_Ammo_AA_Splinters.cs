@@ -172,7 +172,7 @@ namespace Scripts
                     NoSound = false,
                     ParticleScale = 0.5f,
                     CustomParticle = "WitM_Explosion_130mm_AA",
-                    CustomSound = "FlakExplosion",
+                    CustomSound = "None",
                 }, 
             },
             Ewar = new EwarDef

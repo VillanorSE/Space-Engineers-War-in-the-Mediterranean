@@ -143,7 +143,7 @@ namespace Scripts
                     NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 0.90f,
                     CustomParticle = "WitM_Explosion_Bomb_Small",
-                    CustomSound = "ArcWepSmallWarheadExpl",
+                    CustomSound = "None",
                     Shape = Round,
                 },
             },
@@ -308,7 +308,7 @@ namespace Scripts
                     NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 1.10f,
                     CustomParticle = "WitM_Explosion_Bomb_Medium",
-                    CustomSound = "ArcWepLrgWarheadExpl",
+                    CustomSound = "None",
                     Shape = Diamond,
                 },
             },
@@ -635,7 +635,7 @@ namespace Scripts
                     NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 0.85f,
                     CustomParticle = "WitM_Explosion_Bomb_Small",
-                    CustomSound = "ArcWepSmallWarheadExpl",
+                    CustomSound = "None",
                     Shape = Round,
                 },
             },
@@ -800,7 +800,7 @@ namespace Scripts
                     NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 1.35f,
                     CustomParticle = "WitM_Explosion_Bomb_Large",
-                    CustomSound = "ArcWepLrgWarheadExpl",
+                    CustomSound = "None",
                     Shape = Round,
                 },
             },
@@ -1127,7 +1127,7 @@ namespace Scripts
                     NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 0.90f,
                     CustomParticle = "WitM_Explosion_Bomb_Medium",
-                    CustomSound = "ArcWepLrgWarheadExpl",
+                    CustomSound = "None",
                     Shape = Round,
                 },
             },

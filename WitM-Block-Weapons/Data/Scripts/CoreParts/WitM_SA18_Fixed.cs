@@ -128,7 +128,7 @@ namespace Scripts {
                     FiringSound = "WitM_SA18_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "", //"LoadSound",
-                    NoAmmoSound = "ArcWepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                 },
                 Graphics = new HardPointParticleDef
                 {
