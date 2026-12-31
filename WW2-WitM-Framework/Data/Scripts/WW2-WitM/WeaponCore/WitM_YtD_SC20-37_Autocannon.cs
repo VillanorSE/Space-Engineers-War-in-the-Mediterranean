@@ -143,7 +143,7 @@ namespace Scripts {
                     
                     Effect1 = new ParticleDef
                     {
-                        Name = "WitM_HMG_Flash",
+                        Name = "WitM_20mm_Flash",
                         Color = Color(red: 100, green: 150, blue: 100, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -153,7 +153,7 @@ namespace Scripts {
                             Restart = false,
                             MaxDistance = 1000,
                             MaxDuration = 0,
-                            Scale = 1.5f,
+                            Scale = 1f,
                         },
                     },
                     /*Effect2 = new ParticleDef

@@ -2,7 +2,7 @@
 // Also the SC75-40 and the 75 mm aircraft cannon (flame with a spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
 // The bigger tank guns, howitzers and recoilless guns keep their pack's tracer; only their trail line gets the soft fade (TrailOnly).
 // Their other rounds and splinters keep their look; a trail line among them gets the picture of the soft smoke.
-// Three of them also have WitM's muzzle flash (Flashes).
+// Those of 7.5 to 20 mm and the single 40 mm Bofors also have WitM's muzzle flash (Flashes), and two bigger guns the jets of their muzzle brake (Brakes).
 // Looks only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
 using VRageMath;
@@ -146,7 +146,10 @@ namespace Scripts
             if (gun.HardPoint.PartName == null || gun.Ammos == null || gun.HardPoint.DefinitionPriority > 0) // WitM's own version of a pack gun
                 return 0;
             if (TrailOnly.Contains(gun.HardPoint.PartName) && !IsAircraft75(gun))
+            {
+                AddBrakeJets(gun);
                 return ChangeTrails(gun);
+            }
             if (!Guns.TryGetValue(gun.HardPoint.PartName, out size) && !IsAircraft75(gun))
                 return 0;
             if (IsAircraft75(gun))
@@ -170,27 +173,88 @@ namespace Scripts
             return count;
         }
 
-        // Pack guns with our muzzle flash, drawn as on our own gun of that calibre: its scale. Every name here must also be in Guns above.
-        private static readonly Dictionary<string, KeyValuePair<string, float>> Flashes = new Dictionary<string, KeyValuePair<string, float>>
+        private struct Flash
         {
-            { "M2 Turret FA", new KeyValuePair<string, float>("WitM_HMG_Flash", 1f) },
-            { "20mm Oerlikon Single", new KeyValuePair<string, float>("WitM_HMG_Flash", 1.5f) },
-            { "40mm Bofors Single", new KeyValuePair<string, float>("WitM_37mm_Flash", 0.8f) },
+            internal readonly string Name;
+            internal readonly float Offset; // m along the barrel part's own Z axis, from the pack's muzzle point to the end of the barrel
+            internal readonly float Scale;
+
+            internal Flash(string name, float offset = 0f, float scale = 1f)
+            {
+                Name = name;
+                Offset = offset;
+                Scale = scale;
+            }
+        }
+
+        // Pack guns of 7.5 to 20 mm, and the single 40 mm Bofors, with our muzzle flash. Every name here must also be in Guns above.
+        // Star and Side are for a flash hider or muzzle brake with openings all round or on both sides.
+        private static readonly Dictionary<string, Flash> Flashes = new Dictionary<string, Flash>
+        {
+            { "M1910 Maxim Machine Gun", new Flash("WitM_MG_Flash") },
+            { "MG6-35 Light Machine Gun", new Flash("WitM_MG_Flash", -0.08f) },
+            { "MG6-35 Light Machine Gun [Ball Mounted]", new Flash("WitM_MG_Flash") },
+            { "MG6-35 Light Machine Gun [Mounted]", new Flash("WitM_MG_Flash") },
+
+            { "12.7mm DSHK_2BU", new Flash("WitM_HMG_Star_Flash", 0.06f) },
+            { "13mm Quad Hotchkiss", new Flash("WitM_HMG_Flash", 0.15f) },
+            { "13mm Quad Hotchkiss Small", new Flash("WitM_HMG_Flash", 0.15f) },
+            { "13mm Twin Hotchkiss", new Flash("WitM_HMG_Flash", 0.08f) },
+            { "50Cal", new Flash("WitM_HMG_Flash") },
+            { "M2 Turret FA", new Flash("WitM_HMG_Flash", 0.12f) },
+            { "M2 Turret FA SG", new Flash("WitM_HMG_Flash", 0.12f) },
+            { "MG14-56 Heavy Machine Gun", new Flash("WitM_HMG_Side_Flash") },
+
+            { "20mm Autocannon", new Flash("WitM_20mm_Flash") },
+            { "20mm Oerlikon Dual", new Flash("WitM_20mm_Flash", 0.11f) },
+            { "20mm Oerlikon Dual Small", new Flash("WitM_20mm_Flash", 0.11f) },
+            { "20mm Oerlikon Single", new Flash("WitM_20mm_Flash", 0.12f) },
+            { "20mm Oerlikon Single Small", new Flash("WitM_20mm_Flash", 0.12f) },
+            { "20mm Oerlikon Static", new Flash("WitM_20mm_Flash", 0.1f) },
+            { "2Cm Flak 38", new Flash("WitM_20mm_Star_Flash") },
+            { "2cm Flakvierling Remodel", new Flash("WitM_20mm_Star_Flash", 0.08f) },
+            { "LATIR 20-40", new Flash("WitM_20mm_Side_Flash") },
+            { "SC20-39 Automatic Turret", new Flash("WitM_20mm_Flash") },
+            { "Wing Embedded 20mm Autocannon", new Flash("WitM_20mm_Flash") },
+
+            { "40mm Bofors Single", new Flash("WitM_37mm_Flash", 0.15f, 0.8f) },
         };
+
+        // Bigger guns with side openings in their muzzle brake keep their pack's flash and get jets to both sides beside it. Names of TrailOnly.
+        private static readonly Dictionary<string, string> Brakes = new Dictionary<string, string>
+        {
+            { "57mm Aircraft Cannon", "WitM_57mm_Brake_Flash" },
+            { "KwK36 88mm Rifled Gun", "WitM_88mm_Brake_Flash" },
+        };
+
+        private const string EjectsCases = "50Cal"; // its second effect
+
+        private static ParticleDef Effect(string name, float offset, float scale)
+        {
+            return new ParticleDef
+            {
+                Name = name,
+                Color = new Vector4(1f, 1f, 1f, 1f),
+                Offset = new Vector3D(0, 0, offset),
+                Extras = new ParticleOptionDef { MaxDistance = 1200, Scale = scale, },
+            };
+        }
 
         private static void ChangeFlash(WeaponDefinition gun)
         {
-            KeyValuePair<string, float> flash;
+            Flash flash;
             if (!Flashes.TryGetValue(gun.HardPoint.PartName, out flash))
                 return;
-            gun.HardPoint.Graphics.Effect1 = new ParticleDef
-            {
-                Name = flash.Key,
-                Color = new Vector4(1f, 1f, 1f, 1f),
-                Offset = gun.HardPoint.Graphics.Effect1.Offset,
-                Extras = new ParticleOptionDef { MaxDistance = 1200, Scale = flash.Value, },
-            };
-            gun.HardPoint.Graphics.Effect2 = new ParticleDef { Name = "" }; // the pack's extra smoke; null would count as an effect
+            gun.HardPoint.Graphics.Effect1 = Effect(flash.Name, flash.Offset, flash.Scale);
+            if (gun.HardPoint.PartName != EjectsCases)
+                gun.HardPoint.Graphics.Effect2 = new ParticleDef { Name = "" }; // the pack's extra smoke or flash; null would count as an effect
+        }
+
+        private static void AddBrakeJets(WeaponDefinition gun)
+        {
+            string jets;
+            if (Brakes.TryGetValue(gun.HardPoint.PartName, out jets))
+                gun.HardPoint.Graphics.Effect2 = Effect(jets, 0f, 1f);
         }
 
         private static HashSet<string> Splinters(WeaponDefinition gun)
