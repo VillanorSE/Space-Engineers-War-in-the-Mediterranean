@@ -195,6 +195,9 @@ namespace Scripts
             { "SC20-39 Automatic Turret", "WitM_20mm_Shot" }, // Yakobe's guns that played the game's own rifle or large calibre shot: our sounds of their ammo or size
             { "CC30-34 Tank Gun", "WitM_SA18_Shot" },
             { "SC105-34 Support Howitzer", "WitM_105mm_Fire" },
+            { "RC60-43 Recoilless Rifle", "WitM_RC60_Fire" },
+            { "SC47-15 Tank Gun", "WitM_SA18_Shot" }, // the pack's is all mechanism
+            { "SC75-40 QF Support Gun", "WitM_SC75_Fire" }, // made from the pack's own
             { "SC175-54 Heavy Howitzer", "WitM_FA15cm_Fire" },
         };
         private const string Twin15 = "WitM_FA15cmTwin_Fire";
