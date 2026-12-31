@@ -5,6 +5,7 @@
 // Fletcher Armaments' 5-inch guns load the WitM Heavy Shell instead of that pack's own shells,
 // and its 20 mm Oerlikons fire the WitM 20 mm rounds (WitM_Oerlikon.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
+// Yakobe's M1910 Maxim fires the WitM MG rounds (WitM_Maxim.cs).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -279,7 +280,10 @@ namespace Scripts
                     var oerlikon = Parts.IsOerlikon(gun);
                     if (oerlikon)
                         Parts.ChangeOerlikon(gun);
-                    var load = UseOurMagazine(gun) || oerlikon;
+                    var maxim = Parts.IsMaxim(gun);
+                    if (maxim)
+                        Parts.ChangeMaxim(gun);
+                    var load = UseOurMagazine(gun) || oerlikon || maxim;
                     if (!spread && !power && !tube && !load)
                         continue;
                     if (load)
