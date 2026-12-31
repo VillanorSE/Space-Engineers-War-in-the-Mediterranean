@@ -51,11 +51,14 @@ namespace Scripts
         internal static readonly Vector4 HmgRed = new Vector4(33.79f, 10.76f, 4.95f, 1f);
         internal static readonly Vector4 Yellow20mm = new Vector4(30.5f, 28.6f, 5.6f, 1f);
         internal static readonly Vector4 White20mm = new Vector4(28.2f, 28.2f, 28.2f, 1f);
-        internal static readonly Vector4 Yellow37mm = new Vector4(22.1f, 20.7f, 4.1f, 1f);
-        internal static readonly Vector4 White37mm = new Vector4(20.4f, 20.4f, 20.4f, 1f);
+        internal static readonly Vector4 Yellow37mm = new Vector4(15.8f, 14.8f, 2.9f, 1f);
+        internal static readonly Vector4 White37mm = new Vector4(14.6f, 14.6f, 14.6f, 1f);
         internal static readonly Vector4 TankAmber = new Vector4(26.4f, 22.7f, 17.2f, 1f);  // 30 to 47 mm
         internal static readonly Vector4 TankOrange = new Vector4(28f, 17.5f, 10.5f, 1f);   // 47 mm canister, the hue of the 75 mm's
         internal static readonly Vector4 TankAmber75mm = new Vector4(8f, 6.9f, 5.2f, 1f); // mortars too
+        // 37 to 45 mm automatic guns: as wide for their calibre as the 20 mm. Smaller guns are DesiredSpeed / 40 long. From about
+        // 300 m on the game draws every calibre equally wide, so only the length still tells this one from a 20 mm.
+        internal const float Width37mm = 0.42f, SpeedToLength37mm = 1 / 30f;
         // Tank guns: length and width in meters.
         internal const float TankLength = 5f, TankWidth = 0.2f;     // 30 to 47 mm AP
         internal const float TankLengthHE = 6f, TankWidthHE = 0.25f;
@@ -75,7 +78,7 @@ namespace Scripts
             UseColorFade = true,
         };
         // Tells a 37 mm AA tracer from a 20 mm one. It starts at the end of the tracer.
-        internal static AdvBillboardsDef Smoke37mm(TrajectoryDef path) { return WitM_SoftTrail(path, 2, 10, new Vector4(0.35f, 0.35f, 0.35f, 0.5f), 0.12f, 0f, path.DesiredSpeed / 40f); }
+        internal static AdvBillboardsDef Smoke37mm(TrajectoryDef path) { return WitM_SoftTrail(path, 2, 10, new Vector4(0.35f, 0.35f, 0.35f, 0.5f), 0.17f, 0f, path.DesiredSpeed * SpeedToLength37mm); }
         // =====================================
 
         // Mike Dude's spiral: 16 pictures of one burning round, and each tick shows one of them at random. Each has a slight
@@ -116,7 +119,7 @@ namespace Scripts
                 Tracer = new TracerBaseDef
                 {
                     Enable = true,
-                    Length = length, // DesiredSpeed / 40, but tank guns have their own
+                    Length = length, // DesiredSpeed / 40, but 37 mm and tank guns have their own
                     Width = width,
                     Color = color,
                     FactionColor = DontUse,

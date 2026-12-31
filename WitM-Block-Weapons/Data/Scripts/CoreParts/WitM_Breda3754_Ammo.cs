@@ -167,7 +167,7 @@ namespace Scripts
                     },
                 },
                 Particles = WitM_TracerParticles("WitM_TracerSparks37mm", "", 1f, 1f, 2000, false), // EndOfLife plays the burst
-                Lines = WitM_TracerLines(20f, 0.3f, Yellow37mm),
+                Lines = WitM_TracerLines(800f * SpeedToLength37mm, Width37mm, Yellow37mm),
                 AdvancedLines = Smoke37mm(Path(speed: 800f, reach: 3500f)),
             },
             AmmoAudio = new AmmoAudioDef
@@ -314,7 +314,7 @@ namespace Scripts
                     },
                 },
                 Particles = WitM_TracerParticles("WitM_TracerSparks37mmAP", "WitM_37mm_Hit", 1f, 1f, 3000),
-                Lines = WitM_TracerLines(20.5f, 0.3f, White37mm),
+                Lines = WitM_TracerLines(820f * SpeedToLength37mm, Width37mm, White37mm),
                 AdvancedLines = Smoke37mm(Path(speed: 820f, reach: 3500f)),
             },
             AmmoAudio = new AmmoAudioDef

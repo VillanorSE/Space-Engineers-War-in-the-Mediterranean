@@ -255,7 +255,7 @@ namespace Scripts
                     sparks = ap ? "WitM_TracerSparks20mmAP" : "WitM_TracerSparks20mm";
                     break;
                 case Size.Mm37:
-                    lines = Parts.WitM_TracerLines(length, 0.3f, ap ? Parts.White37mm : Parts.Yellow37mm);
+                    lines = Parts.WitM_TracerLines(ammo.Trajectory.DesiredSpeed * Parts.SpeedToLength37mm, Parts.Width37mm, ap ? Parts.White37mm : Parts.Yellow37mm);
                     smoke = Parts.Smoke37mm(ammo.Trajectory);
                     sparks = ap ? "WitM_TracerSparks37mmAP" : "WitM_TracerSparks37mm";
                     break;
