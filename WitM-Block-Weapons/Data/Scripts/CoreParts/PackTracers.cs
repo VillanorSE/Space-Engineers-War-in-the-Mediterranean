@@ -2,6 +2,7 @@
 // Also the SC75-40 and the 75 mm aircraft cannon (flame with a spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
 // The bigger tank guns, howitzers and recoilless guns keep their pack's tracer; only their trail line gets the soft fade (TrailOnly).
 // Their other rounds and splinters keep their look; a trail line among them gets the picture of the soft smoke.
+// Three of them also have WitM's muzzle flash (Flashes).
 // Looks only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
 using VRageMath;
@@ -165,7 +166,31 @@ namespace Scripts
                 Look(ammo, size, second);
                 count++;
             }
+            ChangeFlash(gun);
             return count;
+        }
+
+        // Pack guns with our muzzle flash, drawn as on our own gun of that calibre: its scale. Every name here must also be in Guns above.
+        private static readonly Dictionary<string, KeyValuePair<string, float>> Flashes = new Dictionary<string, KeyValuePair<string, float>>
+        {
+            { "M2 Turret FA", new KeyValuePair<string, float>("WitM_HMG_Flash", 1f) },
+            { "20mm Oerlikon Single", new KeyValuePair<string, float>("WitM_HMG_Flash", 1.5f) },
+            { "40mm Bofors Single", new KeyValuePair<string, float>("WitM_37mm_Flash", 0.8f) },
+        };
+
+        private static void ChangeFlash(WeaponDefinition gun)
+        {
+            KeyValuePair<string, float> flash;
+            if (!Flashes.TryGetValue(gun.HardPoint.PartName, out flash))
+                return;
+            gun.HardPoint.Graphics.Effect1 = new ParticleDef
+            {
+                Name = flash.Key,
+                Color = new Vector4(1f, 1f, 1f, 1f),
+                Offset = gun.HardPoint.Graphics.Effect1.Offset,
+                Extras = new ParticleOptionDef { MaxDistance = 1200, Scale = flash.Value, },
+            };
+            gun.HardPoint.Graphics.Effect2 = new ParticleDef { Name = "" }; // the pack's extra smoke; null would count as an effect
         }
 
         private static HashSet<string> Splinters(WeaponDefinition gun)
