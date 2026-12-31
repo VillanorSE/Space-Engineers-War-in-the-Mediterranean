@@ -4,7 +4,7 @@
 // The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 57 mm, two of 75 mm, the SA46 and the mortars their tracers and hits, the other tank guns their trails (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
-// Consty's fixed 12.7 mm fires as our own does (WingGun). Yakobe's Maxim sounds as our 7.7 mm does (Maxim). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
+// Consty's fixed 12.7 mm fires as our own does (WingGun). Yakobe's machine guns sound as ours of their ammo do (Loops). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -243,13 +243,20 @@ namespace Scripts
             gun.HardPoint.Audio.FireSoundEndDelay = 0;
         }
 
-        // Our 7.7 mm shots, in a loop at the Maxim's own rate: 550 a minute, which WeaponCore makes 600.
-        private const string Maxim = "M1910 Maxim Machine Gun";
+        // Yakobe's machine guns: our 7.7 mm or 12.7 mm shots, in a loop at each gun's own rate. The loops are made for these rates (GUNS in design/gun-sounds/mg-loops/tools/build_loops.py in se-mod-production).
+        private static readonly Dictionary<string, string> Loops = new Dictionary<string, string>
+        {
+            { "M1910 Maxim Machine Gun", "WitM_MG77Maxim_Loop" },
+            { "MG6-35 Light Machine Gun", "WitM_MG635_Loop" },
+            { "MG6-35 Light Machine Gun [Mounted]", "WitM_MG635_Loop" },
+            { "MG6-35 Light Machine Gun [Ball Mounted]", "WitM_MG635_Loop" },
+            { "MG14-56 Heavy Machine Gun", "WitM_MG1456_Loop" },
+        };
 
-        private static void SoundAsOurMg(WeaponDefinition gun)
+        private static void SoundAsOurs(WeaponDefinition gun, string loop)
         {
             gun.HardPoint.Ui.RateOfFire = false; // a loop can't follow the slider
-            gun.HardPoint.Audio.FiringSound = "WitM_MG77Maxim_Loop";
+            gun.HardPoint.Audio.FiringSound = loop;
             gun.HardPoint.Audio.FiringSoundPerShot = false;
             gun.HardPoint.Audio.FireSoundEndDelay = 0;
         }
@@ -408,14 +415,15 @@ namespace Scripts
                         salvo = false;
                     }
                     var wing = gun.HardPoint.PartName == WingGun;
-                    var maxim = gun.HardPoint.PartName == Maxim;
+                    string loop = null;
+                    var looped = gun.HardPoint.PartName != null && Loops.TryGetValue(gun.HardPoint.PartName, out loop);
                     var hotchkiss = gun.HardPoint.PartName != null && gun.Ammos != null && gun.HardPoint.PartName.Contains(Hotchkiss);
-                    if (!spread && !power && !tube && tracers == 0 && !named && !hits && !wing && !maxim && !hotchkiss)
+                    if (!spread && !power && !tube && tracers == 0 && !named && !hits && !wing && !looped && !hotchkiss)
                         continue;
                     if (wing)
                         AsOurHmg(gun);
-                    if (maxim)
-                        SoundAsOurMg(gun);
+                    if (looped)
+                        SoundAsOurs(gun, loop);
                     if (hotchkiss)
                         ChangeHotchkiss(gun);
                     if (hits)
