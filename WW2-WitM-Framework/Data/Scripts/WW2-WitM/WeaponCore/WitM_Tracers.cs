@@ -53,15 +53,15 @@ namespace Scripts
         internal static readonly Vector4 White20mm = new Vector4(28.2f, 28.2f, 28.2f, 1f);
         internal static readonly Vector4 Yellow37mm = new Vector4(15.8f, 14.8f, 2.9f, 1f);
         internal static readonly Vector4 White37mm = new Vector4(14.6f, 14.6f, 14.6f, 1f);
-        internal static readonly Vector4 TankAmber = new Vector4(26.4f, 22.7f, 17.2f, 1f);  // 30 to 47 mm
-        internal static readonly Vector4 TankOrange = new Vector4(28f, 17.5f, 10.5f, 1f);   // 47 mm canister, the hue of the 75 mm's
+        internal static readonly Vector4 TankAmber = new Vector4(15.3f, 13.2f, 10f, 1f);  // 30 to 47 mm
+        internal static readonly Vector4 TankOrange = new Vector4(16f, 10f, 6f, 1f);   // 47 mm canister, the hue of the 75 mm's
         internal static readonly Vector4 TankAmber75mm = new Vector4(8f, 6.9f, 5.2f, 1f); // mortars too
         // 37 to 45 mm automatic guns: as wide for their calibre as the 20 mm. Smaller guns are DesiredSpeed / 40 long. From about
         // 300 m on the game draws every calibre equally wide, so only the length still tells this one from a 20 mm.
         internal const float Width37mm = 0.42f, SpeedToLength37mm = 1 / 30f;
         // Tank guns: length and width in meters.
-        internal const float TankLength = 5f, TankWidth = 0.2f;     // 30 to 47 mm AP
-        internal const float TankLengthHE = 6f, TankWidthHE = 0.25f;
+        internal const float TankLength = 5f, TankWidth = 0.35f;     // 30 to 47 mm AP
+        internal const float TankLengthHE = 6f, TankWidthHE = 0.42f;
         // Gray smoke, see SMOKE TRAILS below: how long it lasts in 1/60 s, how wide it is in meters. Red, green, blue, opacity.
         // Behind tank shells it starts at the nose: the tracer fades out toward its end, and smoke from there would leave a gap.
         internal static AdvBillboardsDef TankSmokeHE(TrajectoryDef path, bool fadeIn = true, float back = 0.4f) { return WitM_SoftTrail(path, 2, 30, new Vector4(0.48f, 0.48f, 0.48f, 0.8f), 0.4f, 0.2f, back, fadeIn); }
