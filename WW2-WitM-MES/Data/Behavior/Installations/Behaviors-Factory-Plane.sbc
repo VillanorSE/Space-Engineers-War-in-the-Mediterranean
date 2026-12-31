@@ -2,9 +2,8 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
     <EntityComponents>
 
-<!-- [Triggers:WW2-Trigger-ProjectorBuild-Factory] is intentional on every Behavior below: both
-     Factory shells have a LargeProjector ("Factory - Projector") that builds valuable large
-     blocks after a cargo plane's delivery succeeds. Do not remove it. -->
+<!-- The factory projector is off with no projection (owner 2026-12-30, so Concealment can hide the factory):
+     WW2-Trigger-ProjectorBuild-Factory builds nothing until a prefab has a projection again. -->
 
 <!-- Gray Factory Behaviors -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
