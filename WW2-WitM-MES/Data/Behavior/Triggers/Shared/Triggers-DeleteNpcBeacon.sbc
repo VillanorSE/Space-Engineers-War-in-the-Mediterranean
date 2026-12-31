@@ -2,7 +2,7 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 	<EntityComponents>
 
-<!-- Delete NPC beacon blocks (owner 2026-12-28). Removes WitM_NpcBeaconLarge and WitM_NpcBeaconSmall when an NPC is
+<!-- Delete NPC beacon blocks (owner 2026-12-28). Removes the three NPC beacons when an NPC is
      compromised, captured, sunk, shot down, or disabled so Torch Essentials cleanup (notype Beacon) sweeps dead NPC grids.
      Never targets regular player beacons (LargeBlockBeacon / SmallBlockBeacon). -->
 
@@ -16,6 +16,7 @@
 			[RazeBlocksOfType:true]
 			[RazeBlocksTypes:MyObjectBuilder_Beacon/WitM_NpcBeaconLarge]
 			[RazeBlocksTypes:MyObjectBuilder_Beacon/WitM_NpcBeaconSmall]
+			[RazeBlocksTypes:MyObjectBuilder_Beacon/WitM_NpcBeaconSiteLarge]
 			</Description>
 		</EntityComponent>
 
