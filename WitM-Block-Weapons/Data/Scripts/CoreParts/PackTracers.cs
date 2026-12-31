@@ -194,7 +194,7 @@ namespace Scripts
         }
 
         // Pack guns of 7.5 to 20 mm, and the single 40 mm Bofors, with our muzzle flash. Every name here must also be in Guns above.
-        // Star and Side are for a flash hider or muzzle brake with openings all round or on both sides.
+        // Star and Side are for a flash hider or muzzle brake with openings all round or on both sides; Clean is a smooth, narrow flame.
         private static readonly Dictionary<string, Flash> Flashes = new Dictionary<string, Flash>
         {
             { "M1910 Maxim Machine Gun", new Flash("WitM_MG_Flash") },
@@ -206,27 +206,27 @@ namespace Scripts
             { "13mm Quad Hotchkiss", new Flash("WitM_HMG_Flash", 0.15f) },
             { "13mm Quad Hotchkiss Small", new Flash("WitM_HMG_Flash", 0.15f) },
             { "13mm Twin Hotchkiss", new Flash("WitM_HMG_Flash", 0.08f) },
-            { "50Cal", new Flash("WitM_HMG_Flash") },
-            { "M2 Turret FA", new Flash("WitM_HMG_Flash", 0.12f) },
-            { "M2 Turret FA SG", new Flash("WitM_HMG_Flash", 0.12f) },
+            { "50Cal", new Flash("WitM_HMG_Clean_Flash") },
+            { "M2 Turret FA", new Flash("WitM_HMG_Clean_Flash", 0.12f) },
+            { "M2 Turret FA SG", new Flash("WitM_HMG_Clean_Flash", 0.12f) },
             { "MG14-56 Heavy Machine Gun", new Flash("WitM_HMG_Side_Flash") },
 
-            { "20mm Autocannon", new Flash("WitM_20mm_Flash") },
-            { "20mm Oerlikon Dual", new Flash("WitM_20mm_Flash", 0.11f) },
-            { "20mm Oerlikon Dual Small", new Flash("WitM_20mm_Flash", 0.11f) },
-            { "20mm Oerlikon Single", new Flash("WitM_20mm_Flash", 0.12f) },
-            { "20mm Oerlikon Single Small", new Flash("WitM_20mm_Flash", 0.12f) },
-            { "20mm Oerlikon Static", new Flash("WitM_20mm_Flash", 0.1f) },
+            { "20mm Autocannon", new Flash("WitM_20mm_Clean_Flash") },
+            { "20mm Oerlikon Dual", new Flash("WitM_20mm_Clean_Flash", 0.11f) },
+            { "20mm Oerlikon Dual Small", new Flash("WitM_20mm_Clean_Flash", 0.11f) },
+            { "20mm Oerlikon Single", new Flash("WitM_20mm_Clean_Flash", 0.12f) },
+            { "20mm Oerlikon Single Small", new Flash("WitM_20mm_Clean_Flash", 0.12f) },
+            { "20mm Oerlikon Static", new Flash("WitM_20mm_Clean_Flash", 0.1f) },
             { "2Cm Flak 38", new Flash("WitM_20mm_Star_Flash") },
             { "2cm Flakvierling Remodel", new Flash("WitM_20mm_Star_Flash", 0.08f) },
             { "LATIR 20-40", new Flash("WitM_20mm_Side_Flash") },
             { "SC20-39 Automatic Turret", new Flash("WitM_20mm_Flash") },
-            { "Wing Embedded 20mm Autocannon", new Flash("WitM_20mm_Flash") },
+            { "Wing Embedded 20mm Autocannon", new Flash("WitM_20mm_Clean_Flash") },
 
             { "40mm Bofors Single", new Flash("WitM_37mm_Flash", 0.15f, 0.8f) },
         };
 
-        // Bigger guns with side openings in their muzzle brake keep their pack's flash and get jets to both sides beside it.
+        // Bigger guns with side openings in their muzzle brake keep their pack's flash and get a fire cloud to both sides beside it.
         private static readonly Dictionary<string, string> Brakes = new Dictionary<string, string>
         {
             { "57mm Aircraft Cannon", "WitM_57mm_Brake_Flash" },
