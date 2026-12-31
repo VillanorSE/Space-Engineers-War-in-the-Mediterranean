@@ -27,11 +27,12 @@ namespace WW2WitM.Supply
         [ProtoMember(9)] public bool HadThrusters;
         [ProtoMember(10)] public bool HadHangarPlane;
         [ProtoMember(11)] public bool NpcSeen;            // an NPC faction owned it, or the NPC it was part of
-        [ProtoMember(12)] public bool PlayerTouched;      // a player owned part of it once: never removed again
+        [ProtoMember(12)] public bool PlayerTouched;      // old saves only (any player block, ever): counts just for a Player-WW2-* vehicle
         [ProtoMember(13)] public bool Disabled;           // PlaneCrash or GroundDisable said so (GroundDisable forgets at a restart)
         [ProtoMember(14)] public long Parent;             // the grid it broke off
         [ProtoMember(15)] public double HelmGoneSince = -1;   // a Golo without Remote Control or gyros
         [ProtoMember(16)] public double LastPlayerHit;    // a player last damaged it
+        [ProtoMember(17)] public bool Taken;              // a parked vehicle a player took: theirs for good
 
         public string Group, Prefab;                      // not saved
         public double LastPass, LeaveSent;                // not saved
@@ -48,8 +49,11 @@ namespace WW2WitM.Supply
     // home once no player has damaged them for a while. Server only.
     // The unit judged and removed is a whole vehicle: every grid joined by rotors, hinges, pistons or wheels. MES can write its
     // spawn data to each of them (a Golo and a truck are 5 grids), so one wheel must never be judged by itself.
-    // A unit is only ever removed when an NPC faction was seen owning it, and it is left alone when
-    //   - a player owns, once owned, or built any block of it (also after the player lost it or logged off);
+    // A unit is only ever removed when an NPC faction was seen owning it. It is a player's, and left alone, while
+    //   - players are its big owner: they own at least as many of its blocks as NPCs do, counted over the whole unit;
+    //   - it carries a beacon, working or broken, that a player owns or built (our WitM_NpcBeacon* don't count);
+    //   - it is a parked vehicle (Player-WW2-*) that a player drove or flew away, or sat in (for good).
+    // One block of a player's, or repairs, save nothing. It is also left alone when
     //   - it is joined to a player's grid (connector, landing gear), or a player's grid stands in or on it;
     //   - a player sits in it, or was in range within the last QuietSeconds;
     //   - it is a permanent site, an active contract target, or named [NPC-IGNORE];
@@ -107,12 +111,15 @@ namespace WW2WitM.Supply
             GroundVehicle, Plane,
         }
 
-        private enum Owner { Nobody, Npc, Player }
+        [Flags]
+        private enum Owner { Nobody = 0, Npc = 1, Player = 2 }
 
         private static NpcCleanupSession instance;
         private readonly Dictionary<long, NpcCleanupEntry> entries = new Dictionary<long, NpcCleanupEntry>();
         private readonly Dictionary<long, IMyCubeGrid> splitHooked = new Dictionary<long, IMyCubeGrid>();
         private readonly Dictionary<long, Owner> owners = new Dictionary<long, Owner>();   // one pass
+        private readonly Dictionary<long, bool> held = new Dictionary<long, bool>();       // HeldByPlayer, one pass
+        private readonly List<IMyCubeGrid> heldUnit = new List<IMyCubeGrid>();
         private readonly HashSet<long> contractIds = new HashSet<long>();
         private readonly HashSet<long> leftoverIds = new HashSet<long>();
         private readonly HashSet<string> siteNames = new HashSet<string>();
@@ -156,7 +163,15 @@ namespace WW2WitM.Supply
             double now = Now();
             return "seen " + (now - e.FirstSeen).ToString("0") + " s ago, dead for " + (e.DeadSince < 0 ? "-" : (now - e.DeadSince).ToString("0"))
                 + ", quiet for " + (now - e.LastNear).ToString("0") + ", still for " + (now - e.MoveTime).ToString("0") + ", npc=" + e.NpcSeen
-                + " player=" + e.PlayerTouched + " home=" + e.GoingHome + " disabled=" + e.Disabled + " parent=" + e.Parent + " group=" + e.Group + " prefab=" + e.Prefab;
+                + " taken=" + e.Taken + " oldflag=" + e.PlayerTouched + " home=" + e.GoingHome + " disabled=" + e.Disabled + " parent=" + e.Parent + " group=" + e.Group + " prefab=" + e.Prefab;
+        }
+
+        // Tests: the flag an old save carries.
+        public static void TestOldFlag(long id)
+        {
+            NpcCleanupEntry e;
+            if (instance != null && instance.entries.TryGetValue(id, out e))
+                e.PlayerTouched = true;
         }
 
         // Server: a player's weapon hit this grid (Scoreboard).
@@ -225,6 +240,7 @@ namespace WW2WitM.Supply
             double now = Now();
             int removedGrids = 0, removedUnits = 0;
             owners.Clear();
+            held.Clear();
             visited.Clear();
             RefreshContractIds();
             RefreshPlayers();
@@ -311,33 +327,41 @@ namespace WW2WitM.Supply
                     return null;
             }
 
-            bool npc = false, player = false;
+            var owned = Owner.Nobody;
             foreach (var g in unit)
-            {
-                var o = OwnerOf(g);
-                npc |= o == Owner.Npc;
-                player |= o == Owner.Player || Touched(g);
-            }
+                owned |= OwnerOf(g);
+            bool players = (owned & Owner.Player) != 0 && PlayerMajority(unit);
+            bool taken = false;
             foreach (var g in unit)
             {
                 var e = EntryFor(g, now);
-                e.NpcSeen |= npc;
-                e.PlayerTouched |= player;
+                e.NpcSeen |= (owned & Owner.Npc) != 0 && !players;   // a player's grid with a salvaged NPC block is not ours
                 string group, prefab;
                 Identify(g, out group, out prefab);   // a new record has no names yet
+                taken |= Taken(g);
             }
             var entry = entries[main.EntityId];
-            if (entry.PlayerTouched || !entry.NpcSeen)
+            if (!entry.NpcSeen)
                 return main;
 
             kind = Classify(main, entry);
             if (kind == NpcKind.None)
                 return main;
 
-            if (StartsWith(entry.Prefab, "Player-WW2-") && TakenByPlayer(main, entry))
+            if (!taken && StartsWith(entry.Prefab, "Player-WW2-") && TakenByPlayer(main, entry))
             {
                 foreach (var g in unit)
-                    entries[g.EntityId].PlayerTouched = true;
+                    entries[g.EntityId].Taken = true;
+                taken = true;
+            }
+            if (taken || players)
+            {
+                // If they lose it again, its timers start afresh.
+                foreach (var g in unit)
+                {
+                    entries[g.EntityId].DeadSince = -1;
+                    entries[g.EntityId].LastNear = now;
+                }
                 return main;
             }
 
@@ -349,7 +373,7 @@ namespace WW2WitM.Supply
                     entry.DeadSince = -1;
                     return main;
                 }
-                if (OwnerOf(g) == Owner.Player || Touched(g))
+                if (Taken(g) || (OwnerOf(g) & Owner.Player) != 0 && HeldByPlayer(g))
                 {
                     entry.LastNear = now;
                     return main;
@@ -372,13 +396,7 @@ namespace WW2WitM.Supply
                 return main;
 
             // The slow checks, only for a unit about to go.
-            if (HasPlayerBlock(unit))
-            {
-                foreach (var g in unit)
-                    entries[g.EntityId].PlayerTouched = true;
-                return main;
-            }
-            if (PlayerSeated(joined) || PlayerGridTouches(unit))
+            if (AnyHeldByPlayer(joined) || PlayerSeated(joined) || PlayerGridTouches(unit))
             {
                 entry.LastNear = now;
                 return main;
@@ -407,7 +425,7 @@ namespace WW2WitM.Supply
                 entry.HelmGoneSince = now;
             bool gone = entry.HelmGoneSince >= 0 && now - entry.HelmGoneSince >= GoloHelmGoneSeconds
                 || why != null && entry.DeadSince >= 0 && now - startedAt >= StartGraceSeconds;
-            if (!gone || beacons.Count == 0 || HasPlayerBlock(unit) || PlayerSeated(joined))
+            if (!gone || beacons.Count == 0 || AnyHeldByPlayer(unit) || PlayerSeated(joined))
                 return;
             foreach (var b in beacons)
                 b.CubeGrid.RazeBlock(b.Position);
@@ -464,11 +482,11 @@ namespace WW2WitM.Supply
             {
                 NpcCleanupEntry from;
                 if (!isServer || original == null || split == null || !Alive(split) || entries.ContainsKey(split.EntityId)
-                    || !entries.TryGetValue(original.EntityId, out from) || !from.NpcSeen || from.PlayerTouched)
+                    || !entries.TryGetValue(original.EntityId, out from) || !from.NpcSeen)
                     return;
-                owners.Clear();
-                if (OwnerOf(original) == Owner.Player || OwnerOf(split) == Owner.Player)
-                    return;
+                held.Clear();
+                if (HeldByPlayer(original) || HeldByPlayer(split))
+                    return;   // what breaks off a player's grid is theirs
                 var e = EntryFor(split, Now());
                 e.NpcSeen = true;
                 e.DeadSince = e.FirstSeen;
@@ -686,7 +704,7 @@ namespace WW2WitM.Supply
                     continue;
                 string otherGroup, prefab;
                 Identify(g, out otherGroup, out prefab);
-                if (otherGroup == group && StartsWith(prefab, "Player-WW2-") && OwnerOf(g) != Owner.Player && !Touched(g))
+                if (otherGroup == group && StartsWith(prefab, "Player-WW2-") && !HeldByPlayer(g))
                     return true;
             }
             return false;
@@ -694,8 +712,8 @@ namespace WW2WitM.Supply
 
         // ---------------- players ----------------
 
-        // For the contract scripts too: a player owns, once owned or built part of the vehicle, is joined to it, sits in it, or has a
-        // grid standing in or on it.
+        // For the contract scripts too: a player's grid (see the class comment) is part of it or joined to it, a player sits in it,
+        // or a player's grid stands in or on it.
         public static bool PlayerHolds(IMyCubeGrid grid)
         {
             if (instance == null || grid == null)
@@ -703,23 +721,85 @@ namespace WW2WitM.Supply
             var s = instance;
             var list = new List<IMyCubeGrid>();
             s.owners.Clear();
+            s.held.Clear();
             FillGroup(grid, GridLinkTypeEnum.Physical, list);
-            foreach (var g in list)
-                if (s.OwnerOf(g) == Owner.Player || s.Touched(g))
-                    return true;
-            if (s.PlayerSeated(list))
+            if (s.AnyHeldByPlayer(list) || s.PlayerSeated(list))
                 return true;
             FillGroup(grid, GridLinkTypeEnum.Mechanical, list);
-            return s.HasPlayerBlock(list) || s.PlayerGridTouches(list);
+            return s.PlayerGridTouches(list);
         }
 
-        private bool Touched(IMyCubeGrid grid)
+        // A parked vehicle a player took. Old saves flagged any player block: that stays good for Player-WW2-* only, because the
+        // save can't tell a vehicle somebody sat in or moved a little from one somebody only welded on.
+        private bool Taken(IMyCubeGrid grid)
         {
             NpcCleanupEntry e;
-            return entries.TryGetValue(grid.EntityId, out e) && e.PlayerTouched;
+            if (!entries.TryGetValue(grid.EntityId, out e))
+                return false;
+            if (!e.Taken && e.PlayerTouched)
+            {
+                string group, prefab;
+                Identify(grid, out group, out prefab);
+                e.Taken = StartsWith(prefab, "Player-WW2-");
+            }
+            return e.Taken;
         }
 
-        // Player if anyone but an NPC faction's member owns any block of the grid (a deleted player's blocks count too).
+        // The whole vehicle this grid is part of is a player's: taken, majority owned, or with a player's beacon.
+        private bool HeldByPlayer(IMyCubeGrid grid)
+        {
+            bool result;
+            if (held.TryGetValue(grid.EntityId, out result))
+                return result;
+            FillGroup(grid, GridLinkTypeEnum.Mechanical, heldUnit);
+            result = false;
+            foreach (var g in heldUnit)
+                result |= Taken(g);
+            result = result || PlayerMajority(heldUnit) || PlayerBeacon(heldUnit);
+            foreach (var g in heldUnit)
+                held[g.EntityId] = result;
+            return result;
+        }
+
+        private bool AnyHeldByPlayer(List<IMyCubeGrid> list)
+        {
+            foreach (var g in list)
+                if (HeldByPlayer(g))
+                    return true;
+            return false;
+        }
+
+        // Players own at least as many of its blocks as NPCs do (ties are the players').
+        private static bool PlayerMajority(List<IMyCubeGrid> list)
+        {
+            int player = 0, npc = 0;
+            foreach (var g in list)
+                foreach (var b in ((MyCubeGrid)g).GetFatBlocks())
+                {
+                    var kind = KindOf(b.OwnerId);
+                    if (kind == Owner.Player)
+                        player++;
+                    else if (kind == Owner.Npc)
+                        npc++;
+                }
+            return player > 0 && player >= npc;
+        }
+
+        private static bool PlayerBeacon(List<IMyCubeGrid> list)
+        {
+            foreach (var g in list)
+                foreach (var b in ((MyCubeGrid)g).GetFatBlocks())
+                {
+                    if (!(b is IMyBeacon) || b.BlockDefinition.Id.SubtypeName.StartsWith("WitM_NpcBeacon", StringComparison.Ordinal))
+                        continue;
+                    long builder = ((IMyCubeBlock)b).SlimBlock.BuiltBy;
+                    if (KindOf(b.OwnerId) == Owner.Player || builder != 0 && MyAPIGateway.Players.TryGetSteamId(builder) != 0)
+                        return true;
+                }
+            return false;
+        }
+
+        // Which sides own blocks of the grid (a deleted player's blocks count as a player's).
         private Owner OwnerOf(IMyCubeGrid grid)
         {
             Owner result;
@@ -727,16 +807,11 @@ namespace WW2WitM.Supply
                 return result;
             result = Owner.Nobody;
             foreach (var id in grid.BigOwners)
-                result = Worst(result, KindOf(id));
+                result |= KindOf(id);
             foreach (var id in grid.SmallOwners)
-                result = Worst(result, KindOf(id));
+                result |= KindOf(id);
             owners[grid.EntityId] = result;
             return result;
-        }
-
-        private static Owner Worst(Owner a, Owner b)
-        {
-            return a > b ? a : b;
         }
 
         private static Owner KindOf(long identity)
@@ -747,26 +822,6 @@ namespace WW2WitM.Supply
                 return Owner.Player;
             var faction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(identity);
             return faction != null && !faction.AcceptHumans ? Owner.Npc : Owner.Player;
-        }
-
-        // Block by block: armour has no owner, so a player's repairs only show in who built it, and the grid's own list of owners can
-        // miss a block (npc_cleanup_players.txt, 'mixed').
-        private bool HasPlayerBlock(List<IMyCubeGrid> list)
-        {
-            bool found = false;
-            foreach (var g in list)
-            {
-                blockBuf.Clear();
-                g.GetBlocks(blockBuf, b =>
-                {
-                    found = found || KindOf(b.OwnerId) == Owner.Player
-                        || b.BuiltBy != 0 && MyAPIGateway.Players.TryGetSteamId(b.BuiltBy) != 0;
-                    return false;
-                });
-                if (found)
-                    return true;
-            }
-            return false;
         }
 
         // The vehicles standing in hangars, garages, factories and depot bays are there to be taken: one a player sits in, or that is
@@ -797,7 +852,7 @@ namespace WW2WitM.Supply
             foreach (var e in MyAPIGateway.Entities.GetTopMostEntitiesInBox(ref box))
             {
                 var g = e as IMyCubeGrid;
-                if (g != null && Alive(g) && !list.Contains(g) && (OwnerOf(g) == Owner.Player || Touched(g)))
+                if (g != null && Alive(g) && !list.Contains(g) && HeldByPlayer(g))
                     return true;
             }
             return false;
