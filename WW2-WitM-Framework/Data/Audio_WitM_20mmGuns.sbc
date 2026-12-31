@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- Our 20 mm sound for the 20 to 28 mm guns of Fletcher Armaments, 2844434226, Consty's Aircraft Pack - Ordnance, 2881339118, and Yakobe's Machinations, 3431829641. It replaces those mods' under the
-     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production. -->
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -9,10 +10,11 @@
       <SubtypeId>20mmOerlikon_Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_20mm_Far_Oerlikon" />
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_20mm_Mid_Oerlikon" />
+      <DistantSound Distance="700" Sound="WitM_20mm_Far_Oerlikon" />
     </DistantSounds>
     <Volume>0.603</Volume>
     <Waves>
@@ -60,10 +62,11 @@
       <SubtypeId>Type98Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_20mm_Far_Type96" />
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_20mm_Mid_Type96" />
+      <DistantSound Distance="700" Sound="WitM_20mm_Far_Type96" />
     </DistantSounds>
     <Volume>0.843</Volume>
     <Waves>
@@ -111,10 +114,11 @@
       <SubtypeId>2CmFlakFire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_20mm_Far_Flak" />
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_20mm_Mid_Flak" />
+      <DistantSound Distance="700" Sound="WitM_20mm_Far_Flak" />
     </DistantSounds>
     <Volume>0.801</Volume>
     <Waves>
@@ -162,10 +166,11 @@
       <SubtypeId>28mmShot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_20mm_Far_28mm" />
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_20mm_Mid_28mm" />
+      <DistantSound Distance="700" Sound="WitM_20mm_Far_28mm" />
     </DistantSounds>
     <Volume>0.843</Volume>
     <Waves>
@@ -213,10 +218,11 @@
       <SubtypeId>Wing20mmShot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_20mm_Far_Wing" />
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_20mm_Mid_Wing" />
+      <DistantSound Distance="700" Sound="WitM_20mm_Far_Wing" />
     </DistantSounds>
     <Volume>0.66</Volume>
     <Waves>
@@ -264,10 +270,11 @@
       <SubtypeId>YtD20mmShot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_20mm_Far_LATIR" />
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_20mm_Mid_LATIR" />
+      <DistantSound Distance="700" Sound="WitM_20mm_Far_LATIR" />
     </DistantSounds>
     <Volume>0.843</Volume>
     <Waves>
@@ -312,12 +319,60 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_Mid_Oerlikon</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.401</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_8.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_9.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_10.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_11.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_12.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_20mm_Far_Oerlikon</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.478</Volume>
+    <Volume>0.275</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_1.wav</Start>
@@ -354,6 +409,54 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_12.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_Mid_Type96</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.561</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_8.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_9.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_10.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_11.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_12.wav</Start>
       </Wave>
     </Waves>
   </Sound>
@@ -363,9 +466,9 @@
       <SubtypeId>WitM_20mm_Far_Type96</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.668</Volume>
+    <Volume>0.384</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_1.wav</Start>
@@ -402,6 +505,54 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_12.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_Mid_Flak</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.533</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_8.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_9.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_10.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_11.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_12.wav</Start>
       </Wave>
     </Waves>
   </Sound>
@@ -411,9 +562,9 @@
       <SubtypeId>WitM_20mm_Far_Flak</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.635</Volume>
+    <Volume>0.365</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_1.wav</Start>
@@ -450,6 +601,54 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_12.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_Mid_28mm</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.561</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_8.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_9.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_10.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_11.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_12.wav</Start>
       </Wave>
     </Waves>
   </Sound>
@@ -459,9 +658,9 @@
       <SubtypeId>WitM_20mm_Far_28mm</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.668</Volume>
+    <Volume>0.384</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_1.wav</Start>
@@ -498,6 +697,54 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_12.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_Mid_Wing</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.439</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_8.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_9.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_10.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_11.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_12.wav</Start>
       </Wave>
     </Waves>
   </Sound>
@@ -507,9 +754,9 @@
       <SubtypeId>WitM_20mm_Far_Wing</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.523</Volume>
+    <Volume>0.301</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_1.wav</Start>
@@ -552,12 +799,60 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_Mid_LATIR</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.561</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_8.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_9.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_10.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_11.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_20mm\WitM_20mm_Mid_12.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_20mm_Far_LATIR</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.668</Volume>
+    <Volume>0.384</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_20mm\WitM_20mm_Far_1.wav</Start>

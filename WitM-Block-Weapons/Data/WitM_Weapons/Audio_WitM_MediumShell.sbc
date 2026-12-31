@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
-<!-- The 75 and 76 mm guns. Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production; where the files come from: NOTES.md there. -->
+<!-- The 75 and 76 mm guns. Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production; where the files come from: NOTES.md there.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -8,9 +9,10 @@
       <SubtypeId>WitM_F34_Shot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4300</MaxDistance>
+    <MaxDistance>4500</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="250" Sound="WitM_F34_ShotMid" />
       <DistantSound Distance="1000" Sound="WitM_F34_ShotDistant" />
     </DistantSounds>
     <Volume>2.09</Volume>
@@ -26,12 +28,30 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_F34_ShotMid</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4500</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <Volume>1.84</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_F34_ShotMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_F34_ShotMid_2.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_F34_ShotDistant</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4300</MaxDistance>
+    <MaxDistance>4500</MaxDistance>
     <PitchVariation>70</PitchVariation>
-    <Volume>1.92</Volume>
+    <Volume>1.36</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_F34_ShotDistant_1.xwm</Start>
@@ -47,9 +67,10 @@
       <SubtypeId>WitM_M3_Shot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4300</MaxDistance>
+    <MaxDistance>4500</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="250" Sound="WitM_M3_ShotMid" />
       <DistantSound Distance="1000" Sound="WitM_M3_ShotDistant" />
     </DistantSounds>
     <Volume>2.02</Volume>
@@ -65,12 +86,30 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_M3_ShotMid</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4500</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <Volume>1.78</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_F34_ShotMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_F34_ShotMid_2.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_M3_ShotDistant</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4300</MaxDistance>
+    <MaxDistance>4500</MaxDistance>
     <PitchVariation>70</PitchVariation>
-    <Volume>1.85</Volume>
+    <Volume>1.32</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_F34_ShotDistant_1.xwm</Start>

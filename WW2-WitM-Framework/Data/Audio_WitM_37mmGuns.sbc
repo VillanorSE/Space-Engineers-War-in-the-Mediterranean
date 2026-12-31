@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- Our 37 mm sound for the 37 to 40 mm guns of Fletcher Armaments, 2844434226 and Terran Titans - WW2 Weapons Pack, 3043566172. It replaces those mods' under the
-     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production. -->
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -9,9 +10,10 @@
       <SubtypeId>37mmFire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3700</MaxDistance>
+    <MaxDistance>3750</MaxDistance>
     <PitchVariation>90</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Flak" />
       <DistantSound Distance="800" Sound="WitM_37mm_Far_Flak" />
     </DistantSounds>
     <Volume>1.21</Volume>
@@ -48,9 +50,10 @@
       <SubtypeId>AAGenericHeavyShot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3700</MaxDistance>
+    <MaxDistance>3750</MaxDistance>
     <PitchVariation>90</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Bofors" />
       <DistantSound Distance="800" Sound="WitM_37mm_Far_Bofors" />
     </DistantSounds>
     <Volume>1.63</Volume>
@@ -87,9 +90,10 @@
       <SubtypeId>WitM_Mle1935_Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3700</MaxDistance>
+    <MaxDistance>3750</MaxDistance>
     <PitchVariation>90</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Mle1935" />
       <DistantSound Distance="800" Sound="WitM_37mm_Far_Mle1935" />
     </DistantSounds>
     <Volume>1.78</Volume>
@@ -126,9 +130,10 @@
       <SubtypeId>TT_40mmBofor</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3700</MaxDistance>
+    <MaxDistance>3750</MaxDistance>
     <PitchVariation>90</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_37mm_Mid_Titans" />
       <DistantSound Distance="800" Sound="WitM_37mm_Far_Titans" />
     </DistantSounds>
     <Volume>2.53</Volume>
@@ -162,12 +167,48 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_37mm_Mid_Flak</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3750</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.69</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_37mm_Far_Flak</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3700</MaxDistance>
+    <MaxDistance>3750</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.709</Volume>
+    <Volume>0.473</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_37mm\WitM_37mm_Far_1.wav</Start>
@@ -192,6 +233,42 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM_37mm\WitM_37mm_Far_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_37mm_Mid_Bofors</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3750</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.929</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_8.wav</Start>
       </Wave>
     </Waves>
   </Sound>
@@ -201,9 +278,9 @@
       <SubtypeId>WitM_37mm_Far_Bofors</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3700</MaxDistance>
+    <MaxDistance>3750</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.949</Volume>
+    <Volume>0.638</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_37mm\WitM_37mm_Far_1.wav</Start>
@@ -228,6 +305,42 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM_37mm\WitM_37mm_Far_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_37mm_Mid_Mle1935</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3750</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>1.01</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_8.wav</Start>
       </Wave>
     </Waves>
   </Sound>
@@ -237,9 +350,9 @@
       <SubtypeId>WitM_37mm_Far_Mle1935</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3700</MaxDistance>
+    <MaxDistance>3750</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>1.04</Volume>
+    <Volume>0.696</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_37mm\WitM_37mm_Far_1.wav</Start>
@@ -270,12 +383,48 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_37mm_Mid_Titans</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3750</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>1.44</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_37mm\WitM_37mm_Mid_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_37mm_Far_Titans</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3700</MaxDistance>
+    <MaxDistance>3750</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>1.47</Volume>
+    <Volume>0.99</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_37mm\WitM_37mm_Far_1.wav</Start>

@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
-<!-- The 20 mm guns. Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production; where the files come from: NOTES.md there. -->
+<!-- The 20 mm guns. Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production; where the files come from: NOTES.md there.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -8,10 +9,11 @@
       <SubtypeId>WitM_20mm_Shot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_20mm_ShotDistant" />
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_20mm_ShotMid" />
+      <DistantSound Distance="700" Sound="WitM_20mm_ShotDistant" />
     </DistantSounds>
     <Volume>0.843</Volume>
     <Waves>
@@ -56,12 +58,60 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mm_ShotMid</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>0.678</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_6.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_7.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_8.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_9.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_10.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_11.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mm_ShotMid_12.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_20mm_ShotDistant</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>3350</MaxDistance>
+    <MaxDistance>3500</MaxDistance>
     <PitchVariation>15</PitchVariation>
-    <Volume>0.728</Volume>
+    <Volume>0.386</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_20mm_ShotDistant_1.xwm</Start>

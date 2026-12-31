@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- Our 28 cm twin sound for the 28 cm L/50 guns of Terran Titans - WW2 Weapons Pack, 3043566172. It replaces those mods' under the
-     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production. -->
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -9,10 +10,11 @@
       <SubtypeId>WitM_TT28cmTwin_Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>5400</MaxDistance>
+    <MaxDistance>6000</MaxDistance>
     <PitchVariation>40</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="1000" Sound="WitM_28cm_Far_Twin" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_28cm_Mid_Twin" />
+      <DistantSound Distance="2000" Sound="WitM_28cm_Far_Twin" />
     </DistantSounds>
     <Volume>2.26</Volume>
     <Waves>
@@ -39,12 +41,42 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_28cm_Mid_Twin</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>6000</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <Volume>1.89</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_28cmPair\WitM_28cmPair_Mid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_28cmPair\WitM_28cmPair_Mid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_28cmPair\WitM_28cmPair_Mid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_28cmPair\WitM_28cmPair_Mid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_28cmPair\WitM_28cmPair_Mid_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_28cmPair\WitM_28cmPair_Mid_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_28cm_Far_Twin</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>5400</MaxDistance>
+    <MaxDistance>6000</MaxDistance>
     <PitchVariation>40</PitchVariation>
-    <Volume>1.72</Volume>
+    <Volume>0.87</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_28cmPair\WitM_28cmPair_Far_1.xwm</Start>

@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
-<!-- The 130 mm quad, one sound a salvo. Built by design/gun-sounds/cannons/tools/build_130mm.py in se-mod-production; where the files come from: NOTES.md there. -->
+<!-- The 130 mm quad, one sound a salvo. Built by design/gun-sounds/cannons/tools/build_130mm.py in se-mod-production; where the files come from: NOTES.md there.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -8,9 +9,10 @@
       <SubtypeId>WitM_130mm_Shot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4850</MaxDistance>
+    <MaxDistance>4950</MaxDistance>
     <PitchVariation>40</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_130mm_ShotMid" />
       <DistantSound Distance="1500" Sound="WitM_130mm_ShotDistant" />
     </DistantSounds>
     <Volume>3.41</Volume>
@@ -38,12 +40,42 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_130mm_ShotMid</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4950</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <Volume>2.76</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_130mm_ShotDistant</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4850</MaxDistance>
+    <MaxDistance>4950</MaxDistance>
     <PitchVariation>40</PitchVariation>
-    <Volume>1.34</Volume>
+    <Volume>1.31</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_130mm_ShotDistant_1.xwm</Start>

@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- Our 90 mm sound for the 90 mm guns of Fletcher Armaments, 2844434226. It replaces those mods' under the
-     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production. -->
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -9,9 +10,10 @@
       <SubtypeId>WitM_OTO90_Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4800</MaxDistance>
+    <MaxDistance>5300</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="250" Sound="WitM_90mm_Mid_OTO" />
       <DistantSound Distance="1000" Sound="WitM_90mm_Far_OTO" />
     </DistantSounds>
     <Volume>1.23</Volume>
@@ -30,12 +32,33 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_90mm_Mid_OTO</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>5300</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <Volume>0.824</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_90mm\WitM_90mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_90mm\WitM_90mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_90mm\WitM_90mm_Mid_3.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_90mm_Far_OTO</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4800</MaxDistance>
+    <MaxDistance>5300</MaxDistance>
     <PitchVariation>70</PitchVariation>
-    <Volume>0.767</Volume>
+    <Volume>0.479</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_90mm\WitM_90mm_Far_1.wav</Start>

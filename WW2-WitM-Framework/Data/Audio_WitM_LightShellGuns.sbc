@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- Our light shell sound for the 37 and 45 mm guns of Fletcher Armaments, 2844434226 and KONTAKT Ground Systems, 2930049835. It replaces those mods' under the
-     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production. -->
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -9,10 +10,11 @@
       <SubtypeId>WitM_FA37mmTwin_Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4050</MaxDistance>
+    <MaxDistance>4100</MaxDistance>
     <PitchVariation>80</PitchVariation>
     <Loopable>true</Loopable>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="250" Sound="WitM_LightShell_Mid_Mle1933" />
       <DistantSound Distance="1000" Sound="WitM_LightShell_Far_Mle1933" />
     </DistantSounds>
     <Volume>2.32</Volume>
@@ -49,9 +51,10 @@
       <SubtypeId>ArcWepShip_KGS_20K_Shot_Close</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4050</MaxDistance>
+    <MaxDistance>4100</MaxDistance>
     <PitchVariation>80</PitchVariation>
     <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="250" Sound="WitM_LightShell_Mid_KGS45" />
       <DistantSound Distance="1000" Sound="WitM_LightShell_Far_KGS45" />
     </DistantSounds>
     <Volume>2.35</Volume>
@@ -79,13 +82,50 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_LightShell_Mid_Mle1933</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4100</MaxDistance>
+    <PitchVariation>80</PitchVariation>
+    <Loopable>true</Loopable>
+    <Volume>1.53</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Loop>Audio\WitM_LightShell\WitM_LightShell_Silent_1.wav</Loop>
+        <End>Audio\WitM_LightShell\WitM_LightShell_Mid_1.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Loop>Audio\WitM_LightShell\WitM_LightShell_Silent_2.wav</Loop>
+        <End>Audio\WitM_LightShell\WitM_LightShell_Mid_2.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Loop>Audio\WitM_LightShell\WitM_LightShell_Silent_1.wav</Loop>
+        <End>Audio\WitM_LightShell\WitM_LightShell_Mid_3.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Loop>Audio\WitM_LightShell\WitM_LightShell_Silent_2.wav</Loop>
+        <End>Audio\WitM_LightShell\WitM_LightShell_Mid_4.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Loop>Audio\WitM_LightShell\WitM_LightShell_Silent_1.wav</Loop>
+        <End>Audio\WitM_LightShell\WitM_LightShell_Mid_5.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Loop>Audio\WitM_LightShell\WitM_LightShell_Silent_2.wav</Loop>
+        <End>Audio\WitM_LightShell\WitM_LightShell_Mid_6.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_LightShell_Far_Mle1933</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4050</MaxDistance>
+    <MaxDistance>4100</MaxDistance>
     <PitchVariation>80</PitchVariation>
     <Loopable>true</Loopable>
-    <Volume>1.04</Volume>
+    <Volume>1.01</Volume>
     <Waves>
       <Wave Type="D3">
         <Loop>Audio\WitM_LightShell\WitM_LightShell_Silent_1.wav</Loop>
@@ -116,12 +156,42 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_LightShell_Mid_KGS45</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4100</MaxDistance>
+    <PitchVariation>80</PitchVariation>
+    <Volume>1.55</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_LightShell\WitM_LightShell_Mid_6.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_LightShell_Far_KGS45</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4050</MaxDistance>
+    <MaxDistance>4100</MaxDistance>
     <PitchVariation>80</PitchVariation>
-    <Volume>1.05</Volume>
+    <Volume>1.02</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_LightShell\WitM_LightShell_Far_1.wav</Start>

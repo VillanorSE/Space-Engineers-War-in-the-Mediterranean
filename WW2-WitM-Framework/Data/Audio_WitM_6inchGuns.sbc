@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- Our 6 inch sound for the 6 inch guns of Fletcher Armaments, 2844434226. It replaces those mods' under the
-     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production. -->
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -9,10 +10,11 @@
       <SubtypeId>WitM_FA6inchSalvo_Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>5150</MaxDistance>
+    <MaxDistance>5100</MaxDistance>
     <PitchVariation>50</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="1000" Sound="WitM_6inch_Far_Salvo" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_6inch_Mid_Salvo" />
+      <DistantSound Distance="1800" Sound="WitM_6inch_Far_Salvo" />
     </DistantSounds>
     <Volume>4.2</Volume>
     <Waves>
@@ -33,10 +35,11 @@
       <SubtypeId>WitM_FA6inch_Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>5150</MaxDistance>
+    <MaxDistance>5100</MaxDistance>
     <PitchVariation>50</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="1000" Sound="WitM_6inch_Far_Single" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_6inch_Mid_Single" />
+      <DistantSound Distance="1800" Sound="WitM_6inch_Far_Single" />
     </DistantSounds>
     <Volume>3.15</Volume>
     <Waves>
@@ -54,12 +57,33 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_6inch_Mid_Salvo</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>5100</MaxDistance>
+    <PitchVariation>50</PitchVariation>
+    <Volume>3.7</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_6inch\WitM_6inch_Mid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_6inch\WitM_6inch_Mid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_6inch\WitM_6inch_Mid_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_6inch_Far_Salvo</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>5150</MaxDistance>
+    <MaxDistance>5100</MaxDistance>
     <PitchVariation>50</PitchVariation>
-    <Volume>1.09</Volume>
+    <Volume>1.34</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_6inch\WitM_6inch_Far_1.xwm</Start>
@@ -75,12 +99,33 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_6inch_Mid_Single</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>5100</MaxDistance>
+    <PitchVariation>50</PitchVariation>
+    <Volume>2.78</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_6inch\WitM_6inch_Mid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_6inch\WitM_6inch_Mid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_6inch\WitM_6inch_Mid_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_6inch_Far_Single</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>5150</MaxDistance>
+    <MaxDistance>5100</MaxDistance>
     <PitchVariation>50</PitchVariation>
-    <Volume>0.821</Volume>
+    <Volume>1</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_6inch\WitM_6inch_Far_1.xwm</Start>

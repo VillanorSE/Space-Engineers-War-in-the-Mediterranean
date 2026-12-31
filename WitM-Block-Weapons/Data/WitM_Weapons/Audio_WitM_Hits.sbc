@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
-<!-- WitM hits, shell bursts and explosions. Built by design/gun-sounds/hits-explosions/tools in se-mod-production; where each file comes from: NOTES.md there. -->
+<!-- WitM hits, shell bursts and explosions. Built by design/gun-sounds/hits-explosions/tools in se-mod-production; where each file comes from: NOTES.md there.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -144,13 +145,14 @@
       <SubtypeId>WitM_Burst_20mm</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>1800</MaxDistance>
+    <MaxDistance>2800</MaxDistance>
     <PitchVariation>120</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="400" Sound="WitM_Burst_20mmDistant" />
+      <DistantSound DistanceCrossfade="150" Distance="250" Sound="WitM_Burst_20mmMid" />
+      <DistantSound Distance="600" Sound="WitM_Burst_20mmDistant" />
     </DistantSounds>
     <Volume>1.35</Volume>
     <Waves>
@@ -174,15 +176,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Burst_20mmDistant</SubtypeId>
+      <SubtypeId>WitM_Burst_20mmMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>1800</MaxDistance>
+    <MaxDistance>2800</MaxDistance>
     <PitchVariation>120</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>0.969</Volume>
+    <Volume>1.13</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_20mmMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_20mmMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_20mmMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_20mmMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_20mmMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Burst_20mmDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>2800</MaxDistance>
+    <PitchVariation>120</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.364</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_20mmDistant_1.xwm</Start>
@@ -199,9 +231,6 @@
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_20mmDistant_5.xwm</Start>
       </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Burst_20mmDistant_6.xwm</Start>
-      </Wave>
     </Waves>
   </Sound>
   <Sound>
@@ -210,13 +239,14 @@
       <SubtypeId>WitM_Burst_37mm</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>2200</MaxDistance>
+    <MaxDistance>2650</MaxDistance>
     <PitchVariation>90</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="400" Sound="WitM_Burst_37mmDistant" />
+      <DistantSound DistanceCrossfade="150" Distance="250" Sound="WitM_Burst_37mmMid" />
+      <DistantSound Distance="800" Sound="WitM_Burst_37mmDistant" />
     </DistantSounds>
     <Volume>1.53</Volume>
     <Waves>
@@ -240,15 +270,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Burst_37mmDistant</SubtypeId>
+      <SubtypeId>WitM_Burst_37mmMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>2200</MaxDistance>
+    <MaxDistance>2650</MaxDistance>
     <PitchVariation>90</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>0.79</Volume>
+    <Volume>1.54</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_37mmMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_37mmMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_37mmMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_37mmMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_37mmMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Burst_37mmDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>2650</MaxDistance>
+    <PitchVariation>90</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.492</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_37mmDistant_1.xwm</Start>
@@ -273,13 +333,14 @@
       <SubtypeId>WitM_Burst_Flak</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>3750</MaxDistance>
+    <MaxDistance>4300</MaxDistance>
     <PitchVariation>90</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_Burst_FlakDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Burst_FlakMid" />
+      <DistantSound Distance="1200" Sound="WitM_Burst_FlakDistant" />
     </DistantSounds>
     <Volume>2.79</Volume>
     <Waves>
@@ -303,15 +364,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Burst_FlakDistant</SubtypeId>
+      <SubtypeId>WitM_Burst_FlakMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>3750</MaxDistance>
+    <MaxDistance>4300</MaxDistance>
     <PitchVariation>90</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.64</Volume>
+    <Volume>2.27</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_FlakMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_FlakMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_FlakMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_FlakMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Burst_FlakMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Burst_FlakDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>4300</MaxDistance>
+    <PitchVariation>90</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.744</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Burst_FlakDistant_1.xwm</Start>
@@ -336,13 +427,14 @@
       <SubtypeId>WitM_Hit_130mm</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4300</MaxDistance>
+    <MaxDistance>4700</MaxDistance>
     <PitchVariation>80</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="700" Sound="WitM_Hit_130mmDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Hit_130mmMid" />
+      <DistantSound Distance="1200" Sound="WitM_Hit_130mmDistant" />
     </DistantSounds>
     <Volume>2.34</Volume>
     <Waves>
@@ -366,15 +458,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Hit_130mmDistant</SubtypeId>
+      <SubtypeId>WitM_Hit_130mmMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4300</MaxDistance>
+    <MaxDistance>4700</MaxDistance>
     <PitchVariation>80</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.23</Volume>
+    <Volume>1.79</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_130mmMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_130mmMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_130mmMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_130mmMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Hit_130mmMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Hit_130mmDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>4700</MaxDistance>
+    <PitchVariation>80</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.713</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Hit_130mmDistant_1.xwm</Start>
@@ -399,13 +521,14 @@
       <SubtypeId>WitM_Blast_155mm</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4900</MaxDistance>
+    <MaxDistance>5450</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="750" Sound="WitM_Blast_155mmDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_155mmMid" />
+      <DistantSound Distance="1400" Sound="WitM_Blast_155mmDistant" />
     </DistantSounds>
     <Volume>1.92</Volume>
     <Waves>
@@ -432,13 +555,14 @@
       <SubtypeId>WitM_Blast_155mmGround</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4900</MaxDistance>
+    <MaxDistance>5450</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="750" Sound="WitM_Blast_155mmGroundDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_155mmGroundMid" />
+      <DistantSound Distance="1400" Sound="WitM_Blast_155mmGroundDistant" />
     </DistantSounds>
     <Volume>1.92</Volume>
     <Waves>
@@ -465,13 +589,14 @@
       <SubtypeId>WitM_Blast_155mmWater</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4900</MaxDistance>
+    <MaxDistance>5450</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="750" Sound="WitM_Blast_155mmWaterDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_155mmWaterMid" />
+      <DistantSound Distance="1400" Sound="WitM_Blast_155mmWaterDistant" />
     </DistantSounds>
     <Volume>1.9</Volume>
     <Waves>
@@ -495,15 +620,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_155mmDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_155mmMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4900</MaxDistance>
+    <MaxDistance>5450</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.18</Volume>
+    <Volume>1.53</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_155mmDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>5450</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.706</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_155mmDistant_1.xwm</Start>
@@ -525,15 +680,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_155mmGroundDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_155mmGroundMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4900</MaxDistance>
+    <MaxDistance>5450</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.18</Volume>
+    <Volume>1.54</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmGroundMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmGroundMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmGroundMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmGroundMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmGroundMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_155mmGroundDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>5450</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.707</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_155mmGroundDistant_1.xwm</Start>
@@ -555,15 +740,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_155mmWaterDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_155mmWaterMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4900</MaxDistance>
+    <MaxDistance>5450</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.17</Volume>
+    <Volume>1.54</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmWaterMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmWaterMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmWaterMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmWaterMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_155mmWaterMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_155mmWaterDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>5450</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.699</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_155mmWaterDistant_1.xwm</Start>
@@ -588,13 +803,14 @@
       <SubtypeId>WitM_Blast_203mm</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>5350</MaxDistance>
+    <MaxDistance>5850</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="800" Sound="WitM_Blast_203mmDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_203mmMid" />
+      <DistantSound Distance="1500" Sound="WitM_Blast_203mmDistant" />
     </DistantSounds>
     <Volume>3.12</Volume>
     <Waves>
@@ -621,13 +837,14 @@
       <SubtypeId>WitM_Blast_203mmGround</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>5350</MaxDistance>
+    <MaxDistance>5850</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="800" Sound="WitM_Blast_203mmGroundDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_203mmGroundMid" />
+      <DistantSound Distance="1500" Sound="WitM_Blast_203mmGroundDistant" />
     </DistantSounds>
     <Volume>3.11</Volume>
     <Waves>
@@ -654,13 +871,14 @@
       <SubtypeId>WitM_Blast_203mmWater</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>5350</MaxDistance>
+    <MaxDistance>5850</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="800" Sound="WitM_Blast_203mmWaterDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_203mmWaterMid" />
+      <DistantSound Distance="1500" Sound="WitM_Blast_203mmWaterDistant" />
     </DistantSounds>
     <Volume>3.07</Volume>
     <Waves>
@@ -684,15 +902,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_203mmDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_203mmMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>5350</MaxDistance>
+    <MaxDistance>5850</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.61</Volume>
+    <Volume>2.14</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_203mmDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>5850</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.947</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_203mmDistant_1.xwm</Start>
@@ -714,15 +962,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_203mmGroundDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_203mmGroundMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>5350</MaxDistance>
+    <MaxDistance>5850</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.61</Volume>
+    <Volume>2.14</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmGroundMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmGroundMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmGroundMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmGroundMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmGroundMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_203mmGroundDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>5850</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.944</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_203mmGroundDistant_1.xwm</Start>
@@ -744,15 +1022,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_203mmWaterDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_203mmWaterMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>5350</MaxDistance>
+    <MaxDistance>5850</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.59</Volume>
+    <Volume>2.13</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmWaterMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmWaterMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmWaterMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmWaterMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_203mmWaterMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_203mmWaterDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>5850</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.947</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_203mmWaterDistant_1.xwm</Start>
@@ -777,13 +1085,14 @@
       <SubtypeId>WitM_Blast_305mm</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="850" Sound="WitM_Blast_305mmDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_305mmMid" />
+      <DistantSound Distance="1800" Sound="WitM_Blast_305mmDistant" />
     </DistantSounds>
     <Volume>2.19</Volume>
     <Waves>
@@ -810,13 +1119,14 @@
       <SubtypeId>WitM_Blast_305mmGround</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="850" Sound="WitM_Blast_305mmGroundDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_305mmGroundMid" />
+      <DistantSound Distance="1800" Sound="WitM_Blast_305mmGroundDistant" />
     </DistantSounds>
     <Volume>2.19</Volume>
     <Waves>
@@ -843,13 +1153,14 @@
       <SubtypeId>WitM_Blast_305mmWater</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="850" Sound="WitM_Blast_305mmWaterDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_305mmWaterMid" />
+      <DistantSound Distance="1800" Sound="WitM_Blast_305mmWaterDistant" />
     </DistantSounds>
     <Volume>2.14</Volume>
     <Waves>
@@ -873,15 +1184,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_305mmDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_305mmMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.28</Volume>
+    <Volume>1.52</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_305mmDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>6500</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.807</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_305mmDistant_1.xwm</Start>
@@ -903,15 +1244,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_305mmGroundDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_305mmGroundMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.28</Volume>
+    <Volume>1.53</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmGroundMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmGroundMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmGroundMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmGroundMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmGroundMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_305mmGroundDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>6500</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.81</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_305mmGroundDistant_1.xwm</Start>
@@ -933,15 +1304,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_305mmWaterDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_305mmWaterMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6500</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.26</Volume>
+    <Volume>1.52</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmWaterMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmWaterMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmWaterMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmWaterMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_305mmWaterMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_305mmWaterDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>6500</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.814</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_305mmWaterDistant_1.xwm</Start>
@@ -966,13 +1367,14 @@
       <SubtypeId>WitM_Blast_460mm</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>7000</MaxDistance>
+    <MaxDistance>7450</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="900" Sound="WitM_Blast_460mmDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_460mmMid" />
+      <DistantSound Distance="2000" Sound="WitM_Blast_460mmDistant" />
     </DistantSounds>
     <Volume>1.97</Volume>
     <Waves>
@@ -993,13 +1395,14 @@
       <SubtypeId>WitM_Blast_460mmGround</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>7000</MaxDistance>
+    <MaxDistance>7450</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="900" Sound="WitM_Blast_460mmGroundDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_460mmGroundMid" />
+      <DistantSound Distance="2000" Sound="WitM_Blast_460mmGroundDistant" />
     </DistantSounds>
     <Volume>2.18</Volume>
     <Waves>
@@ -1020,13 +1423,14 @@
       <SubtypeId>WitM_Blast_460mmWater</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>7000</MaxDistance>
+    <MaxDistance>7450</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="900" Sound="WitM_Blast_460mmWaterDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_460mmWaterMid" />
+      <DistantSound Distance="2000" Sound="WitM_Blast_460mmWaterDistant" />
     </DistantSounds>
     <Volume>2.46</Volume>
     <Waves>
@@ -1044,15 +1448,39 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_460mmDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_460mmMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>7000</MaxDistance>
+    <MaxDistance>7450</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.47</Volume>
+    <Volume>1.75</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmMid_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_460mmDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>7450</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>1.16</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_460mmDistant_1.xwm</Start>
@@ -1068,15 +1496,39 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_460mmGroundDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_460mmGroundMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>7000</MaxDistance>
+    <MaxDistance>7450</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.47</Volume>
+    <Volume>1.75</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmGroundMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmGroundMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmGroundMid_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_460mmGroundDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>7450</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>1.16</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_460mmGroundDistant_1.xwm</Start>
@@ -1092,15 +1544,39 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_460mmWaterDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_460mmWaterMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>7000</MaxDistance>
+    <MaxDistance>7450</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.46</Volume>
+    <Volume>1.77</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmWaterMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmWaterMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_460mmWaterMid_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_460mmWaterDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>7450</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>1.16</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_460mmWaterDistant_1.xwm</Start>
@@ -1119,13 +1595,14 @@
       <SubtypeId>WitM_Blast_Medium</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4200</MaxDistance>
+    <MaxDistance>4600</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="700" Sound="WitM_Blast_MediumDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_MediumMid" />
+      <DistantSound Distance="1200" Sound="WitM_Blast_MediumDistant" />
     </DistantSounds>
     <Volume>2.22</Volume>
     <Waves>
@@ -1149,15 +1626,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_MediumDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_MediumMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>4200</MaxDistance>
+    <MaxDistance>4600</MaxDistance>
     <PitchVariation>70</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.29</Volume>
+    <Volume>2.02</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_MediumMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_MediumMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_MediumMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_MediumMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_MediumMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_MediumDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>4600</MaxDistance>
+    <PitchVariation>70</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>0.843</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_MediumDistant_1.xwm</Start>
@@ -1183,13 +1690,14 @@
       <SubtypeId>WitM_Blast_Large</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6600</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="900" Sound="WitM_Blast_LargeDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_LargeMid" />
+      <DistantSound Distance="1800" Sound="WitM_Blast_LargeDistant" />
     </DistantSounds>
     <Volume>2.7</Volume>
     <Waves>
@@ -1216,13 +1724,14 @@
       <SubtypeId>WitM_Blast_LargeGround</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6600</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="900" Sound="WitM_Blast_LargeGroundDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_LargeGroundMid" />
+      <DistantSound Distance="1800" Sound="WitM_Blast_LargeGroundDistant" />
     </DistantSounds>
     <Volume>2.7</Volume>
     <Waves>
@@ -1249,13 +1758,14 @@
       <SubtypeId>WitM_Blast_LargeWater</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6600</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
     <DistantSounds>
-      <DistantSound Distance="900" Sound="WitM_Blast_LargeWaterDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_Blast_LargeWaterMid" />
+      <DistantSound Distance="1800" Sound="WitM_Blast_LargeWaterDistant" />
     </DistantSounds>
     <Volume>2.69</Volume>
     <Waves>
@@ -1279,15 +1789,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_LargeDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_LargeMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6600</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.7</Volume>
+    <Volume>2.41</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_LargeDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>6600</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>1.04</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_LargeDistant_1.xwm</Start>
@@ -1309,15 +1849,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_LargeGroundDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_LargeGroundMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6600</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.7</Volume>
+    <Volume>2.41</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeGroundMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeGroundMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeGroundMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeGroundMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeGroundMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_LargeGroundDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>6600</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>1.03</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_LargeGroundDistant_1.xwm</Start>
@@ -1339,15 +1909,45 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Blast_LargeWaterDistant</SubtypeId>
+      <SubtypeId>WitM_Blast_LargeWaterMid</SubtypeId>
     </Id>
     <Category>WEP_EXPL</Category>
-    <MaxDistance>6000</MaxDistance>
+    <MaxDistance>6600</MaxDistance>
     <PitchVariation>60</PitchVariation>
     <PreventSynchronization>5</PreventSynchronization>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>25</DynamicMusicAmount>
-    <Volume>1.7</Volume>
+    <Volume>2.41</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeWaterMid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeWaterMid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeWaterMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeWaterMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Blast_LargeWaterMid_5.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Blast_LargeWaterDistant</SubtypeId>
+    </Id>
+    <Category>WEP_EXPL</Category>
+    <MaxDistance>6600</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <PreventSynchronization>5</PreventSynchronization>
+    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+    <DynamicMusicAmount>25</DynamicMusicAmount>
+    <Volume>1.04</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_Blast_LargeWaterDistant_1.xwm</Start>

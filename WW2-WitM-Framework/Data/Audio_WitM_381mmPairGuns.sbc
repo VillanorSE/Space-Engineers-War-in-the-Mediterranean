@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- Our 381 mm twin sound for the 381 mm twin guns of Fletcher Armaments, 2844434226. It replaces those mods' under the
-     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production. -->
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
   <Sound>
@@ -9,10 +10,11 @@
       <SubtypeId>WitM_FA381mmTwin_Fire</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>5700</MaxDistance>
+    <MaxDistance>6100</MaxDistance>
     <PitchVariation>40</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="1000" Sound="WitM_381mm_Far_Twin" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_381mm_Mid_Twin" />
+      <DistantSound Distance="2000" Sound="WitM_381mm_Far_Twin" />
     </DistantSounds>
     <Volume>3.08</Volume>
     <Waves>
@@ -39,12 +41,42 @@
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_381mm_Mid_Twin</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>6100</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <Volume>2.5</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_381mmPair\WitM_381mmPair_Mid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_381mmPair\WitM_381mmPair_Mid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_381mmPair\WitM_381mmPair_Mid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_381mmPair\WitM_381mmPair_Mid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_381mmPair\WitM_381mmPair_Mid_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_381mmPair\WitM_381mmPair_Mid_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_381mm_Far_Twin</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>5700</MaxDistance>
+    <MaxDistance>6100</MaxDistance>
     <PitchVariation>40</PitchVariation>
-    <Volume>1.56</Volume>
+    <Volume>1.03</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM_381mmPair\WitM_381mmPair_Far_1.xwm</Start>
