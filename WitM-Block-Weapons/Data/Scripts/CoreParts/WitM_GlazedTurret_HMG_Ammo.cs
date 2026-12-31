@@ -136,7 +136,7 @@ namespace Scripts
                         },
                     },
                 },
-                Particles = WitM_TracerParticles("WitM_TracerSparksHMG", "WitM_HMG_Tracer_Hit", 0.3f, 0.4f, 2000),
+                Particles = WitM_TracerParticles("WitM_TracerSparksHMG", "WitM_HMG_Tracer_Hit", 0.65f, 0.6f, 2000),
                 Lines = WitM_TracerLines(19f, 0.15f, HmgRed),
             },
             AmmoAudio = new AmmoAudioDef

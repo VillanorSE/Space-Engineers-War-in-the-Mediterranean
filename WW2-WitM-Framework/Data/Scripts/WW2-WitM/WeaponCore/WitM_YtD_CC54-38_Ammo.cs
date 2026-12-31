@@ -303,7 +303,7 @@ namespace Scripts
 						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
 						Extras = new ParticleOptionDef
 						{
-							Scale = 0.25f,
+							Scale = 0.5f,
 							HitPlayChance = 1f,
 						},
 					},

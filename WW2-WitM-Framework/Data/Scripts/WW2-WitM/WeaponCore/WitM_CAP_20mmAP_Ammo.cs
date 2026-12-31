@@ -347,7 +347,7 @@ namespace Scripts
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
                         {
-                            Scale = 0.4f,
+                            Scale = 0.8f,
                             MaxDistance = 3000,
                             HitPlayChance = 1f,
                         },

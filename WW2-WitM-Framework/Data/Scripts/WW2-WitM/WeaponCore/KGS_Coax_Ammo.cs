@@ -281,7 +281,7 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = WitM_TracerParticles("WitM_TracerSparksMG", "WitM_MG_Hit", 0.4f, 0.75f, 2000),
+				Particles = WitM_TracerParticles("WitM_TracerSparksMG", "WitM_MG_Hit", 0.8f, 0.75f, 2000),
 				Lines = WitM_TracerLines(18.25f, 0.1f, MgAmber),
 			},
 			AmmoAudio = new AmmoAudioDef
@@ -299,7 +299,7 @@ namespace Scripts
 		};
 
         private AmmoDef WitM_KGS_762_MG_Ball => WitM_Ball(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg);
-        private AmmoDef WitM_KGS_762_MG_Incendiary => WitM_Incendiary(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg, 0.3f);
+        private AmmoDef WitM_KGS_762_MG_Incendiary => WitM_Incendiary(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg, 0.6f);
         private AmmoDef WitM_KGS_762_MG_Tracers => WitM_AllTracer(WitM_KGS_762_MG);
     }
 }

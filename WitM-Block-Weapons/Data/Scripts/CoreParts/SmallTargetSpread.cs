@@ -4,6 +4,7 @@
 // The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 47 mm, two of 75 mm and the mortars their tracers, the other tank guns their trails (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
+// Consty's fixed 12.7 mm fires as our own does (WingGun).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -225,6 +226,23 @@ namespace Scripts
         // WeaponCore starts the loop with each salvo and ends it 1 tick later, and the end rings out over the next salvo.
         private static readonly HashSet<string> Looped = new HashSet<string> { "WitM_FA37mmTwin_Fire", "WitM_FA3inchTwin_Fire" };
 
+        // Consty's 12.7 mm fires 900 a minute and slows down when hot, which a firing loop can't follow. It gets the rate, heat and sound of our Fixed HMG (WitM_FixedHMG.cs).
+        private const string WingGun = "50Cal";
+
+        private static void AsOurHmg(WeaponDefinition gun)
+        {
+            gun.HardPoint.Ui.RateOfFire = false;
+            gun.HardPoint.Loading.RateOfFire = 600;
+            gun.HardPoint.Loading.HeatPerShot = 52;
+            gun.HardPoint.Loading.MaxHeat = 3000;
+            gun.HardPoint.Loading.Cooldown = 0.4f;
+            gun.HardPoint.Loading.HeatSinkRate = 225;
+            gun.HardPoint.Loading.DegradeRof = false;
+            gun.HardPoint.Audio.FiringSound = "WitM_HMG_Loop";
+            gun.HardPoint.Audio.FiringSoundPerShot = false;
+            gun.HardPoint.Audio.FireSoundEndDelay = 0;
+        }
+
         // Small grid blocks that share a gun's name.
         private static readonly HashSet<string> SmallBlocks = new HashSet<string>
         {
@@ -362,8 +380,11 @@ namespace Scripts
                         sound = Single15;
                         salvo = false;
                     }
-                    if (!spread && !power && !tube && tracers == 0 && !named && !hits)
+                    var wing = gun.HardPoint.PartName == WingGun;
+                    if (!spread && !power && !tube && tracers == 0 && !named && !hits && !wing)
                         continue;
+                    if (wing)
+                        AsOurHmg(gun);
                     if (hits)
                         NavalShells.ChangeHits(gun, size);
                     if (named)

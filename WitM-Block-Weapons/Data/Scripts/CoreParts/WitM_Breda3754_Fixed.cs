@@ -166,20 +166,6 @@ namespace Scripts
                             Scale = 0.8f,
                         },
                     },
-                    Effect2 = new ParticleDef
-                    {
-                        Name = "Smoke_Autocannon",
-                        Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: 0.25),
-                        Extras = new ParticleOptionDef
-                        {
-                            Loop = false,
-                            Restart = false,
-                            MaxDistance = 800,
-                            MaxDuration = 0.2f,
-                            Scale = 0.4f,
-                        },
-                    },
                 },
             },
             Ammos = new[]
