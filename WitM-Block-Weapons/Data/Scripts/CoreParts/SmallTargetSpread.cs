@@ -4,7 +4,7 @@
 // The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 57 mm, two of 75 mm, the SA46 and the mortars their tracers and hits, the other tank guns their trails (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
-// Consty's fixed 12.7 mm fires as our own does (WingGun). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
+// Consty's fixed 12.7 mm fires as our own does (WingGun). Yakobe's Maxim sounds as our 7.7 mm does (Maxim). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -243,6 +243,17 @@ namespace Scripts
             gun.HardPoint.Audio.FireSoundEndDelay = 0;
         }
 
+        // Our 7.7 mm shots, in a loop at the Maxim's own rate: 550 a minute, which WeaponCore makes 600.
+        private const string Maxim = "M1910 Maxim Machine Gun";
+
+        private static void SoundAsOurMg(WeaponDefinition gun)
+        {
+            gun.HardPoint.Ui.RateOfFire = false; // a loop can't follow the slider
+            gun.HardPoint.Audio.FiringSound = "WitM_MG77Maxim_Loop";
+            gun.HardPoint.Audio.FiringSoundPerShot = false;
+            gun.HardPoint.Audio.FireSoundEndDelay = 0;
+        }
+
         // The quad fires two barrels at a time. With one sound a barrel, both started in the same tick and combed. Now one loop holds both, 22 to 38 ms apart (design/gun-sounds/mg-loops in se-mod-production).
         private const string QuadHotchkiss = "13mm Quad Hotchkiss"; // the small grid's has more behind it
         private const string Hotchkiss = "Hotchkiss";
@@ -397,11 +408,14 @@ namespace Scripts
                         salvo = false;
                     }
                     var wing = gun.HardPoint.PartName == WingGun;
+                    var maxim = gun.HardPoint.PartName == Maxim;
                     var hotchkiss = gun.HardPoint.PartName != null && gun.Ammos != null && gun.HardPoint.PartName.Contains(Hotchkiss);
-                    if (!spread && !power && !tube && tracers == 0 && !named && !hits && !wing && !hotchkiss)
+                    if (!spread && !power && !tube && tracers == 0 && !named && !hits && !wing && !maxim && !hotchkiss)
                         continue;
                     if (wing)
                         AsOurHmg(gun);
+                    if (maxim)
+                        SoundAsOurMg(gun);
                     if (hotchkiss)
                         ChangeHotchkiss(gun);
                     if (hits)

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Far sounds for guns of other mods, half a second after the flash. They replace those mods' own under the same names, so
+<!-- Far sounds for guns of other mods, 1 s after the flash. They replace those mods' own under the same names, so
      WW2-WitM-Framework must load after them (above them on the mod screen). All are made from recordings of those mods.
      Built by design/gun-sounds/other-mods/tools in se-mod-production. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
@@ -13,7 +13,7 @@
     <Category>WEP_SHIP</Category>
     <MaxDistance>4950</MaxDistance>
     <PitchVariation>60</PitchVariation>
-    <Volume>0.596</Volume>
+    <Volume>0.593</Volume>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>5</DynamicMusicAmount>
     <Loopable>false</Loopable>
@@ -44,7 +44,7 @@
     <Category>WEP_SHIP</Category>
     <MaxDistance>5650</MaxDistance>
     <PitchVariation>50</PitchVariation>
-    <Volume>0.621</Volume>
+    <Volume>0.617</Volume>
     <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
     <DynamicMusicAmount>5</DynamicMusicAmount>
     <Loopable>false</Loopable>
@@ -125,47 +125,6 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM_Far\BBShotFar_5.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <!-- Yakobe's Machinations, 3431829641 -->
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>YtDMaximShot</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>100</MaxDistance>
-    <PitchVariation>60</PitchVariation>
-    <PreventSynchronization>0</PreventSynchronization>
-    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
-    <DynamicMusicAmount>3</DynamicMusicAmount>
-    <Volume>2</Volume>
-    <DistantSounds>
-      <DistantSound DistanceCrossfade="25" Distance="75" Sound="YtDMaximShotQuiet" />
-    </DistantSounds>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\YtDMaximShot_1.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <!-- Yakobe's Machinations, 3431829641 -->
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>YtDMaximShotQuiet</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>300</MaxDistance>
-    <PitchVariation>60</PitchVariation>
-    <PreventSynchronization>0</PreventSynchronization>
-    <DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
-    <DynamicMusicAmount>3</DynamicMusicAmount>
-    <Volume>1</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM_Far\YtDMaximShotQuiet_1.xwm</Start>
       </Wave>
     </Waves>
   </Sound>
