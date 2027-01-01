@@ -153,19 +153,19 @@ namespace Scripts {
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "ArcWepLargeCalibreShot", // vanilla stand-in, ours: WitM_130mm_Shot // Audio for firing.
-                    FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
+                    FiringSound = "WitM_130mm_Shot", // Audio for firing.
+                    FiringSoundPerShot = false, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
                     ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
                     NoAmmoSound = "",
-                    HardPointRotationSound = "WepTurretGatlingRotate", // Audio played when turret is moving.
-                    BarrelRotationSound = "WepShipGatlingRotation",
-                    FireSoundEndDelay = 120, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    HardPointRotationSound = "", // Audio played when turret is moving.
+                    BarrelRotationSound = "",
+                    FireSoundEndDelay = 290, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
                     FireSoundNoBurst = true, // Don't stop firing sound from looping when delaying after burst.
                 },
                 Graphics = new HardPointParticleDef {
 
                     Effect1 = new ParticleDef {
-                        Name = "Muzzle_MediumCaliber", // Smoke_LargeGunShot
+                        Name = "WitM_130mm_Flash",
                         Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -173,8 +173,8 @@ namespace Scripts {
                             Loop = false,
                             Restart = false,
                             MaxDistance = 1500,
-                            MaxDuration = 0.81f,
-                            Scale = 0.5f,
+                            MaxDuration = 0,
+                            Scale = 1f,
                         },
                     },
                     Effect2 = new ParticleDef {

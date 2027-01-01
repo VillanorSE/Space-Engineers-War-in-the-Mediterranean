@@ -119,10 +119,10 @@ namespace Scripts {
                 },
                 Audio = new HardPointAudioDef {
                     PreFiringSound = "",
-                    FiringSound = "AWG6pdrShot", // "WepShipGatlingShot", "AWG100mmShot",
+                    FiringSound = "WitM_54mm_Shot", // "WepShipGatlingShot", "AWG100mmShot",
                     FiringSoundPerShot = true,
                     ReloadSound = "", //"LoadSound",
-                    NoAmmoSound = "ArcWepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                 },
                 Graphics = new HardPointParticleDef
                 {
@@ -144,7 +144,7 @@ namespace Scripts {
                     },
                     Effect2 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_MediumCalibre",
+                        Name = "WitM_130mm_Flash",
                         Color = Color(red: 10, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -152,9 +152,9 @@ namespace Scripts {
                         {
                             Loop = false,
                             Restart = false,
-                            MaxDistance = 100,
-                            MaxDuration = 0.3f,
-                            Scale = 0.3f,
+                            MaxDistance = 1200,
+                            MaxDuration = 0,
+                            Scale = 0.7f,
                         },
                     },
                     
@@ -162,7 +162,7 @@ namespace Scripts {
             },
             Ammos = new [] {
                 YtD_CC54_AP, YtD_CC54_Secondary,
-				YtD_CC54_Canister, YtD_CC30_Shrapnel,
+				YtD_CC54_Canister, WitM_Pellet54(YtD_CC30_Shrapnel),
 				// YtD_Smoke_Medium,
             },
             Animations = YtD_CC5438_Animation,

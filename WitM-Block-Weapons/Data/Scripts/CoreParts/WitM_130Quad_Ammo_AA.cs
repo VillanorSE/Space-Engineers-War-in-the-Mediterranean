@@ -190,7 +190,7 @@ namespace Scripts
                     NoSound = false,
                     ParticleScale = 1f,
                     CustomParticle = WitM_130BurstAA,
-                    CustomSound = "ArcWepSmallMissileExpl",
+                    CustomSound = "WitM_Burst_Flak",
                 }, 
             },
             Ewar = new EwarDef
@@ -298,11 +298,12 @@ namespace Scripts
                 ModelName = "",
                 VisualProbability = 1f,
                 ShieldHitDraw = true,
-                Lines = NavalShells.Lines(NavalShells.Dual, true),
+                Lines = NavalShells.Lines(NavalShells.Dual, true, true),
+                AdvancedLines = NavalShells.SmokeTrail(NavalShells.Dual, Path(speed: 840f, reach: 4200f)),
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "WitM_Flyby_130mm", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
                 HitSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",

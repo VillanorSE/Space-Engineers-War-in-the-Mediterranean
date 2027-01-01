@@ -170,10 +170,10 @@ namespace Scripts
                     ArmOnlyOnHit = false,
                     MinArmingTime = 0,
                     NoVisuals = false,
-                    NoSound = false,
+                    NoSound = true, // the hit sound is the burst: heard even off screen
                     ParticleScale = 1f,
                     CustomParticle = WitM_130BurstSAP,
-                    CustomSound = "ArcWepSmallMissileExpl",
+                    CustomSound = "None",
                 }, 
             },
             Ewar = new EwarDef
@@ -281,17 +281,19 @@ namespace Scripts
                 ModelName = "",
                 VisualProbability = 1f,
                 ShieldHitDraw = true,
-                Lines = NavalShells.Lines(NavalShells.Dual, true),
+                Particles = WitM_TracerParticles("", "", 1f, 1f, 3000), // no hit effect; points the EndOfLife burst along the shot
+                Lines = NavalShells.Lines(NavalShells.Dual, true, colour: NavalShells.SAP),
+                AdvancedLines = NavalShells.SmokeTrail(NavalShells.Dual, Path(speed: 760f, reach: 4200f)),
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-                HitSound = "",
+                TravelSound = "WitM_Flyby_130mm", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                HitSound = "WitM_Hit_130mm",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
                 VoxelHitSound = "",
                 FloatingHitSound = "",
-                HitPlayChance = 0.5f,
+                HitPlayChance = 1f,
                 HitPlayShield = true,
             },
             Ejection = new EjectionDef // Optional Component, allows generation of Particle or Item (Typically magazine), on firing, to simulate Tank shell ejection

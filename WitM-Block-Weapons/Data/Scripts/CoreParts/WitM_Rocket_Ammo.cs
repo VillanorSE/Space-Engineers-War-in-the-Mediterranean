@@ -130,11 +130,9 @@ namespace Scripts
                     Falloff = Curve,
                     ArmOnlyOnHit = true,
                     MinArmingTime = 12,
-                    NoVisuals = false,
-                    NoSound = false,
-                    ParticleScale = 0.70f,
-                    CustomParticle = "Explosion_Warhead_15",
-                    CustomSound = "ArcWepSmallWarheadExpl",
+                    NoVisuals = true, // the hit effect is the burst: WeaponCore draws none here on the bomber's own grid
+                    NoSound = true, // the hit sound is the burst: heard even off screen
+                    CustomSound = "None",
                     Shape = Round,
                 },
             },
@@ -172,10 +170,7 @@ namespace Scripts
                             Scale = 0.2f,
                         },
                     },
-                    Hit = new ParticleDef
-                    {
-                        Name = "",
-                    },
+                    Hit = WitM_BurstOnHit(0.80f),
                 },
                 Lines = new LineDef
                 {
@@ -191,8 +186,8 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "",
-                HitSound = "",
+                TravelSound = "WitM_Rocket_Flight",
+                HitSound = "WitM_Blast_Medium",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",

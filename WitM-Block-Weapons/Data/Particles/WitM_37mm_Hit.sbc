@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <Definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ParticleEffects>
+    <!-- Solid shot of 37 to 45 mm automatic guns: white as its tracer. Tank guns: WitM_Tank_Hit. -->
     <ParticleEffect xsi:type="ParticleEffect">
       <Id Type="MyObjectBuilder_ParticleEffect" Subtype="WitM_37mm_Hit" />
       <ParticleId>2078065801</ParticleId>
@@ -8,7 +9,7 @@
       <Preload>0</Preload>
       <LowRes>false</LowRes>
       <Loop>false</Loop>
-      <DurationMin>3</DurationMin>
+      <DurationMin>0.3</DurationMin>
       <DurationMax>0</DurationMax>
       <Version>0</Version>
       <ParticleGenerations>
@@ -38,8 +39,8 @@
                         <Time>0</Time>
                         <ValueVector4>
                           <X>1</X>
-<Y>0.2567</Y>
-<Z>0.0082</Z>
+                          <Y>1</Y>
+                          <Z>1</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -48,8 +49,8 @@
                         <Time>0.162449762</Time>
                         <ValueVector4>
                           <X>1</X>
-<Y>0.2567</Y>
-<Z>0.0082</Z>
+                          <Y>1</Y>
+                          <Z>1</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -58,8 +59,8 @@
                         <Time>0.616204143</Time>
                         <ValueVector4>
                           <X>0.4</X>
-<Y>0.1027</Y>
-<Z>0.0033</Z>
+                          <Y>0.4</Y>
+                          <Z>0.4</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -87,22 +88,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>2811</ValueFloat>
+                        <ValueFloat>1170</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>2811</ValueFloat>
+                        <ValueFloat>1170</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>2811</ValueFloat>
+                        <ValueFloat>1170</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>2811</ValueFloat>
+                        <ValueFloat>1170</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -227,22 +228,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>0.012</ValueFloat>
+                        <ValueFloat>0.024</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>0.012</ValueFloat>
+                        <ValueFloat>0.024</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>0.012</ValueFloat>
+                        <ValueFloat>0.024</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>0.012</ValueFloat>
+                        <ValueFloat>0.024</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -369,7 +370,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>20</ValueFloat>
+                  <ValueFloat>14</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -421,7 +422,7 @@
               <ValueFloat>10</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Radius var" Type="Float">
-              <ValueFloat>1</ValueFloat>
+              <ValueFloat>0</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Rotation velocity collision multiplier" Type="Float">
               <ValueFloat>1</ValueFloat>
@@ -466,8 +467,8 @@
                         <Time>0</Time>
                         <ValueVector4>
                           <X>10</X>
-<Y>2.5671</Y>
-<Z>0.0817</Z>
+                          <Y>10</Y>
+                          <Z>10</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -476,8 +477,8 @@
                         <Time>0.4172107</Time>
                         <ValueVector4>
                           <X>10</X>
-<Y>2.5671</Y>
-<Z>0.0817</Z>
+                          <Y>10</Y>
+                          <Z>10</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -486,8 +487,8 @@
                         <Time>0.7530472</Time>
                         <ValueVector4>
                           <X>10</X>
-<Y>2.5671</Y>
-<Z>0.0817</Z>
+                          <Y>10</Y>
+                          <Z>10</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -515,17 +516,17 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>1504</ValueFloat>
+                        <ValueFloat>626</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.2467146</Time>
-                        <ValueFloat>1504</ValueFloat>
+                        <ValueFloat>626</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.5567555</Time>
-                        <ValueFloat>1504</ValueFloat>
+                        <ValueFloat>626</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
@@ -655,22 +656,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>0.12</ValueFloat>
+                        <ValueFloat>0.18</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>0.12</ValueFloat>
+                        <ValueFloat>0.18</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>0.12</ValueFloat>
+                        <ValueFloat>0.18</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>0.12</ValueFloat>
+                        <ValueFloat>0.18</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -1339,6 +1340,16 @@
                         <Value2D />
                       </Key>
                       <Key>
+                        <Time>0.579958319</Time>
+                        <ValueVector4>
+                          <X>0.1</X>
+                          <Y>0.1</Y>
+                          <Z>0.1</Z>
+                          <W>0.25</W>
+                        </ValueVector4>
+                        <Value2D />
+                      </Key>
+                      <Key>
                         <Time>1</Time>
                         <ValueVector4>
                           <X>0</X>
@@ -1511,12 +1522,12 @@
                       </Key>
                       <Key>
                         <Time>0.9937312</Time>
-                        <ValueFloat>3.6</ValueFloat>
+                        <ValueFloat>2.8</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>3.6</ValueFloat>
+                        <ValueFloat>2.8</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -1695,7 +1706,7 @@
               <ValueFloat>3</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Radius var" Type="Float">
-              <ValueFloat>1</ValueFloat>
+              <ValueFloat>0</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Rotation velocity collision multiplier" Type="Float">
               <ValueFloat>1</ValueFloat>
@@ -1929,22 +1940,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>0.05</ValueFloat>
+                        <ValueFloat>0.06</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>0.05</ValueFloat>
+                        <ValueFloat>0.06</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>0.05</ValueFloat>
+                        <ValueFloat>0.06</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>0.05</ValueFloat>
+                        <ValueFloat>0.06</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -2071,7 +2082,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>80</ValueFloat>
+                  <ValueFloat>16</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -2123,7 +2134,7 @@
               <ValueFloat>100</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Radius var" Type="Float">
-              <ValueFloat>0.2</ValueFloat>
+              <ValueFloat>0</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Rotation velocity collision multiplier" Type="Float">
               <ValueFloat>1</ValueFloat>
@@ -2167,9 +2178,9 @@
                       <Key>
                         <Time>0</Time>
                         <ValueVector4>
-                          <X>100</X>
-                          <Y>10</Y>
-                          <Z>10</Z>
+                          <X>40</X>
+                          <Y>40</Y>
+                          <Z>40</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -2177,9 +2188,9 @@
                       <Key>
                         <Time>0.424116373</Time>
                         <ValueVector4>
-                          <X>100</X>
-                          <Y>10</Y>
-                          <Z>10</Z>
+                          <X>40</X>
+                          <Y>40</Y>
+                          <Z>40</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -2187,9 +2198,9 @@
                       <Key>
                         <Time>0.675480843</Time>
                         <ValueVector4>
-                          <X>1000</X>
-                          <Y>500</Y>
-                          <Z>100</Z>
+                          <X>400</X>
+                          <Y>400</Y>
+                          <Z>400</Z>
                           <W>0</W>
                         </ValueVector4>
                         <Value2D />
@@ -2248,9 +2259,9 @@
                 <Key>
                   <Time>0</Time>
                   <ValueVector3>
-                    <X>2</X>
-                    <Y>2</Y>
-                    <Z>2</Z>
+                    <X>0</X>
+                    <Y>0</Y>
+                    <Z>0</Z>
                   </ValueVector3>
                   <Value2D />
                 </Key>
@@ -2362,17 +2373,17 @@
                       </Key>
                       <Key>
                         <Time>0.008209836</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <ValueFloat>0.6</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.631727934</Time>
-                        <ValueFloat>5</ValueFloat>
+                        <ValueFloat>2.2</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>5</ValueFloat>
+                        <ValueFloat>2.2</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -2426,7 +2437,7 @@
               <ValueVector3>
                 <X>0</X>
                 <Y>0</Y>
-                <Z>2</Z>
+                <Z>0.4</Z>
               </ValueVector3>
             </Property>
             <Property AnimationType="Const" Name="Rotation velocity var" Type="Float">
@@ -2785,22 +2796,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>0.084</ValueFloat>
+                        <ValueFloat>0.168</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>0.084</ValueFloat>
+                        <ValueFloat>0.168</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>0.084</ValueFloat>
+                        <ValueFloat>0.168</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>0.084</ValueFloat>
+                        <ValueFloat>0.168</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -2927,7 +2938,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>4</ValueFloat>
+                  <ValueFloat>3</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -2979,7 +2990,7 @@
               <ValueFloat>1</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Radius var" Type="Float">
-              <ValueFloat>1</ValueFloat>
+              <ValueFloat>0</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Rotation velocity collision multiplier" Type="Float">
               <ValueFloat>1</ValueFloat>

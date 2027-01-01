@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!-- Our 75 mm SC75-40 sound for the 75 mm SC75-40 guns of Yakobe's Machinations, 3431829641. It replaces those mods' under the
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_SC75_Fire</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4300</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_SC75_Mid" />
+      <DistantSound DistanceCrossfade="400" Distance="700" Sound="WitM_SC75_Far" />
+    </DistantSounds>
+    <Volume>4.23</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Shot_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Shot_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Shot_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_SC75_Mid</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4300</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <Volume>4.79</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Mid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Mid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Mid_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_SC75_Far</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4300</MaxDistance>
+    <PitchVariation>60</PitchVariation>
+    <Volume>3.03</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Far_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Far_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_SC75\WitM_SC75_Far_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>

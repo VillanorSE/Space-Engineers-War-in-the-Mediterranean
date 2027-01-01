@@ -1,0 +1,344 @@
+<?xml version="1.0"?>
+<!-- Our 57 mm sound for the 57 mm guns of KONTAKT Ground Systems, 2930049835, Fletcher Armaments, 2844434226, and Consty's Aircraft Pack - Ordnance, 2881339118. It replaces those mods' under the
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>KGS_57mm_Shot</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>90</PitchVariation>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_57mm_Mid_Bofors" />
+      <DistantSound DistanceCrossfade="500" Distance="800" Sound="WitM_57mm_Far_Bofors" />
+    </DistantSounds>
+    <Volume>3.57</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_FA57mmTwin_Fire</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>90</PitchVariation>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_57mm_Mid_Twin" />
+      <DistantSound DistanceCrossfade="500" Distance="800" Sound="WitM_57mm_Far_Twin" />
+    </DistantSounds>
+    <Volume>2.35</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>CAP_57mmShot</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>90</PitchVariation>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="200" Sound="WitM_57mm_Mid_Aircraft" />
+      <DistantSound DistanceCrossfade="500" Distance="800" Sound="WitM_57mm_Far_Aircraft" />
+    </DistantSounds>
+    <Volume>3.57</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Shot_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_57mm_Mid_Bofors</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>2.73</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_57mm_Far_Bofors</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>2.07</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_57mm_Mid_Twin</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>1.8</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_57mm_Far_Twin</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>1.36</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_57mm_Mid_Aircraft</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>2.73</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Mid_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_57mm_Far_Aircraft</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3950</MaxDistance>
+    <PitchVariation>15</PitchVariation>
+    <Volume>2.07</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_1.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_2.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_3.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_4.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_5.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_6.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_7.wav</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_57mm\WitM_57mm_Far_8.wav</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>

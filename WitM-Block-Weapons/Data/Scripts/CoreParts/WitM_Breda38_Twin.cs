@@ -15,7 +15,7 @@ namespace Scripts
     {
         // Twin Breda 38 hull ball mount (M13/40), WitM_Breda38_BallMount. Set up as YtD's MG6-35 ball mount
         // (3431829641 YtD_Lmg_Mounted.cs YtD_LMG_Ball_Mounted): vanilla turret type, GatlingTurretBase1/2 subparts.
-        // Two guns at 350 rpm each, firing alternately (owner 2026-11-06); MG6-35 round, 200 m AI range.
+        // Two guns at 400 rpm each, both firing at once; MG6-35 round, 200 m AI range.
         WeaponDefinition WitM_Breda38_Twin => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
@@ -75,7 +75,7 @@ namespace Scripts
                 ScanTrackOnly = false,
 
                 Ui = new UiDef {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -108,9 +108,9 @@ namespace Scripts
                     Debug = false,
                 },
                 Loading = new LoadingDef {
-                    RateOfFire = 800, // 2 x 400 rpm, one barrel per shot, alternating
+                    RateOfFire = 400, // each barrel; both fire at once
                     BarrelSpinRate = 0,
-                    BarrelsPerShot = 1,
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     MagsToLoad = 1,
@@ -124,28 +124,28 @@ namespace Scripts
                     Cooldown = 0.4f, // fires again about 8 s after overheating
                     HeatSinkRate = 225,
                     DegradeRof = false,
-                    ShotsInBurst = 50, // 25 per gun, then the same pause as a reload
+                    ShotsInBurst = 25, // from each barrel, then the same pause as a reload
                     DelayAfterBurst = 240,
                     FireFull = false,
                 },
                 Audio = new HardPointAudioDef {
                     PreFiringSound = "",
-                    FiringSound = "WitM_Breda38_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_Breda38_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
-                    NoAmmoSound = "ArcWepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                 },
                 Graphics = new HardPointParticleDef {
                     Effect1 = new ParticleDef {
-                        Name = "Muzzle_Flash_Ironsights", // YtD
+                        Name = "WitM_MG_Flash",
                         Color = Color(red: 180, green: 160, blue: 100, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0f),
                         Extras = new ParticleOptionDef {
                             Loop = false,
                             Restart = false,
-                            MaxDistance = 300,
-                            MaxDuration = 240,
-                            Scale = 0.75f,
+                            MaxDistance = 600,
+                            MaxDuration = 0,
+                            Scale = 1f,
                         },
                     },
                 },

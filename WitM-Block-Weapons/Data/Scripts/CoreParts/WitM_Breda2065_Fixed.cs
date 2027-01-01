@@ -174,10 +174,10 @@ namespace Scripts {
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "ArcWepShipAutocannonShot", // vanilla stand-in, ours: WitM_Breda2065_Shot // Audio for firing.
+                    FiringSound = "WitM_20mm_Shot", // Audio for firing.
                     FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
                     ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
-                    NoAmmoSound = "WepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "", // Audio played when turret is moving.
                     BarrelRotationSound = "",
                     FireSoundEndDelay = 45, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
@@ -187,7 +187,7 @@ namespace Scripts {
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Autocannon", // SubtypeId of muzzle particle effect.
+                        Name = "WitM_20mm_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1), // Deprecated, set color in particle sbc.
                         Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
                         Extras = new ParticleOptionDef
@@ -217,7 +217,7 @@ namespace Scripts {
             },
             Ammos = new[] {
                 YtD_SC20_AP_ammo, YtD_SC20_AP_Plain, // the SC20-37's rounds (WitM_YtD_SC20-37_Ammo.cs): fed by WitM_Ammo_20mm
-				YtD_SC20_HE_ammo, YtD_SC20_HE_Plain, YtD_CC30_Secondary,
+				YtD_SC20_HE_ammo, YtD_SC20_HE_Plain, WitM_20mm_Fragment,
                 //AmmoType2, // Must list all primary, shrapnel, and pattern ammos.
             },
             //Animations = Weapon75_Animation,

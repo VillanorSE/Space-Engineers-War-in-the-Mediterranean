@@ -202,8 +202,8 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 1,
-                    CustomParticle = "MaterialHit_Metal_GatlingGun", // Particle SubtypeID, from your Particle SBC
-                    CustomSound = "WepShipGatlingImpMetal", // SubtypeID from your Audio SBC, not a filename
+                    CustomParticle = "WitM_Incendiary_Hit", // Particle SubtypeID, from your Particle SBC
+                    CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
             },
@@ -342,12 +342,13 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "MaterialHit_Metal_GatlingGun",
+                        Name = "WitM_20mm_Ball_Hit",
                         ApplyToShield = true,
-                        Offset = Vector(x: 0, y: 0, z: 0),
+                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
                         {
-                            Scale = 1,
+                            Scale = 0.8f,
+                            MaxDistance = 3000,
                             HitPlayChance = 1f,
                         },
                     },
@@ -396,20 +397,7 @@ namespace Scripts
                             ColorVariance = Random(start: 0f, end: 0f)
                         }
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] {
-                            "Smoke_Trail", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 3, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 0, green: 0, blue: 1, alpha: 0.4f),
-                        Back = false,
-                        CustomWidth = 0.2f,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
+                    Trail = WitM_Wisp(WispTicks20mm), // as the plain rounds of the Breda 20/65
                     OffsetEffect = new OffsetEffectDef
                     {
                         MaxOffset = 0,// 0 offset value disables this effect
@@ -420,13 +408,14 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-                HitSound = "WepShipGatlingImpMetal",
+                TravelSound = "",
+                HitSound = "WitM_Hit_AP20mm",
+                WaterHitSound = "WitM_Hit_BulletWater",
                 ShotSound = "",
-                ShieldHitSound = "WepShipGatlingImpMetal",
-                PlayerHitSound = "WepShipGatlingImpMetal",
-                VoxelHitSound = "WepShipGatlingImpMetal",
-                FloatingHitSound = "WepShipGatlingImpMetal",
+                ShieldHitSound = "",
+                PlayerHitSound = "",
+                VoxelHitSound = "WitM_Hit_AP20mmGround",
+                FloatingHitSound = "",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
             },

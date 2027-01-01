@@ -188,8 +188,8 @@ namespace Scripts
                     MinArmingTime = 0, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
                     NoVisuals = false,
                     NoSound = true,
-                    ParticleScale = 0.5f,
-                    CustomParticle = "Explosion_AmmunitionTiny", // Particle SubtypeID, from your Particle SBC
+                    ParticleScale = 1,
+                    CustomParticle = "WitM_20mm_HE_Hit", // Particle SubtypeID, from your Particle SBC
                     CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
@@ -316,104 +316,19 @@ namespace Scripts
                         },
                     },
                 },
-                Particles = new AmmoParticleDef
-                {
-                    Ammo = new ParticleDef
-                    {
-                        Name = "", //ShipWelderArc
-                        Offset = Vector(x: 0, y: 0, z: 0),
-                        Extras = new ParticleOptionDef
-                        {
-                            Scale = 1,
-                        },
-                    },
-                    Hit = new ParticleDef
-                    {
-                        Name = "",
-                        ApplyToShield = true,
-                        Offset = Vector(x: 0, y: 0, z: 0),
-                        Extras = new ParticleOptionDef
-                        {
-                            Scale = 0.5f,
-                            HitPlayChance = 1f,
-                        },
-                    },
-                    Eject = new ParticleDef
-                    {
-                        Name = "",
-                        ApplyToShield = true,
-                        Offset = Vector(x: 0, y: 0, z: 0),
-                        Extras = new ParticleOptionDef
-                        {
-                            Scale = 1,
-                            HitPlayChance = 1f,
-                        },
-                    },
-                },
-                Lines = new LineDef
-                {
-                    ColorVariance = Random(start: 0.75f, end: 2f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 8f, //
-                        Width = 0.06f, //
-                        Color = Color(red: 10f, green: 3f, blue: 2f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-                        VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-                        VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-                        Textures = new[] {// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-                            "ProjectileTrailLine", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal, // Normal, Cycle, Chaos, Wave
-                        Segmentation = new SegmentDef
-                        {
-                            Enable = false, // If true Tracer TextureMode is ignored
-                            Textures = new[] {
-                                "", // Please always have this Line set, if this Section is enabled.
-                            },
-                            SegmentLength = 0f, // Uses the values below.
-                            SegmentGap = 0f, // Uses Tracer textures and values
-                            Speed = 1f, // meters per second
-                            Color = Color(red: 1, green: 2, blue: 2.5f, alpha: 1),
-                            WidthMultiplier = 1f,
-                            Reverse = false, 
-                            UseLineVariance = true,
-                            WidthVariance = Random(start: 0f, end: 0f),
-                            ColorVariance = Random(start: 0f, end: 0f)
-                        }
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] {
-                            "Smoke_Trail", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 3, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 0, green: 0, blue: 1, alpha: 0.3f),
-                        Back = false,
-                        CustomWidth = 0.5f,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
-                    OffsetEffect = new OffsetEffectDef
-                    {
-                        MaxOffset = 0,// 0 offset value disables this effect
-                        MinLength = 0.2f,
-                        MaxLength = 3,
-                    },
-                },
+                // The belt's tracer. Its red is the 12.7 mm tracer's, as this one was already red
+                Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "", 1f, 1f, 3000), // EndOfLife plays the burst
+                Lines = WitM_TracerLines(16.25f, Width20mmPlane, Yellow20mmPlane),
             },
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-                HitSound = "ImpMetalMetalCat3",
+                HitSound = "WitM_Burst_20mm",
                 ShotSound = "",
-                ShieldHitSound = "ImpMetalMetalCat3",
-                PlayerHitSound = "ImpMetalMetalCat3",
-                VoxelHitSound = "ImpMetalMetalCat3",
-                FloatingHitSound = "ImpMetalMetalCat3",
+                ShieldHitSound = "",
+                PlayerHitSound = "",
+                VoxelHitSound = "",
+                FloatingHitSound = "",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
             },

@@ -202,8 +202,8 @@ namespace Scripts
 					NoVisuals = false,
 					NoSound = false,
 					ParticleScale = 1,
-					CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -373,7 +373,7 @@ namespace Scripts
 						Enable = true,
 						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
 						Textures = new[] {
-							"WeaponLaser", // Please always have this Line set, if this Section is enabled.
+							"WitM_SmokeTrail", // Please always have this Line set, if this Section is enabled.
 						},
 						TextureMode = Normal,
 						DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
@@ -394,12 +394,13 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
-				ShotSound = "WepRifleShot",
+				TravelSound = "WitM_Flyby_Shell",
+				HitSound = "WitM_Hit_AP37mm",
+				WaterHitSound = "WitM_Hit_BulletWater",
+				ShotSound = "",
 				ShieldHitSound = "",
 				PlayerHitSound = "",
-				VoxelHitSound = "",
+				VoxelHitSound = "WitM_Hit_AP37mmGround",
 				FloatingHitSound = "",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
@@ -567,7 +568,7 @@ namespace Scripts
 					 NoVisuals = false,
 					 NoSound = true,
 					 ParticleScale = 0.1f,
-					 CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
+					 CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					 CustomSound = "", // SubtypeID from your Audio SBC, not a filename
 					 Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
 				 }, 
@@ -706,7 +707,7 @@ namespace Scripts
 						 Enable = true,
 						 Length = 5f, //
 						 Width = 0.1f, //
-						 Color = Color(red: 60, green: 10, blue: 15, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
+						 Color = Color(red: 20, green: 14.6f, blue: 8, alpha: 1), // amber, as SplinterAmber in WitM_Tracers.cs; the pack's 60, 10, 15 glowed magenta. RBG 255 is Neon Glowing, 100 is Quite Bright.
 						 FactionColor = DontUse, // DontUse, Foreground, Background.
 						 VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
 						 VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
@@ -945,7 +946,7 @@ namespace Scripts
 					 NoVisuals = false,
 					 NoSound = true,
 					 ParticleScale = 0.1f,
-					 CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
+					 CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					 CustomSound = "", // SubtypeID from your Audio SBC, not a filename
 					 Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
 				 }, 
@@ -1098,9 +1099,9 @@ namespace Scripts
 			 },
 			AmmoAudio = new AmmoAudioDef
 			 {
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat0", //HitSound = "ArcImpMetalMetalCat0",
-				ShotSound = "WepRifleShot",
+				TravelSound = "WitM_Flyby_Shell",
+				HitSound = "WitM_Burst_37mm",
+				ShotSound = "",
 				ShieldHitSound = "",
 				PlayerHitSound = "",
 				VoxelHitSound = "",
@@ -1284,8 +1285,8 @@ namespace Scripts
 					NoVisuals = false,
 					NoSound = false,
 					ParticleScale = 1,
-					CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -1455,7 +1456,7 @@ namespace Scripts
 						Enable = true,
 						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
 						Textures = new[] {
-							"WeaponLaser", // Please always have this Line set, if this Section is enabled.
+							"WitM_SmokeTrail", // Please always have this Line set, if this Section is enabled.
 						},
 						TextureMode = Normal,
 						DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
@@ -1476,12 +1477,13 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound",
-				HitSound = "ArcImpMetalMetalCat0",
-				ShieldHitSound = "",
-				PlayerHitSound = "",
-				VoxelHitSound = "",
-				FloatingHitSound = "",
+				TravelSound = "",
+				HitSound = "WitM_Hit_BulletMetal",
+				WaterHitSound = "WitM_Hit_BulletWater",
+				ShieldHitSound = "WitM_Hit_Bullet",
+				PlayerHitSound = "WitM_Hit_Bullet",
+				VoxelHitSound = "WitM_Hit_BulletDirt",
+				FloatingHitSound = "WitM_Hit_Bullet",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
 			},
@@ -1648,7 +1650,7 @@ namespace Scripts
 					 NoVisuals = false,
 					 NoSound = true,
 					 ParticleScale = 1,
-					 CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
+					 CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
 					 CustomSound = "", // SubtypeID from your Audio SBC, not a filename
 					 Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				 }, 
@@ -1787,7 +1789,7 @@ namespace Scripts
 						 Enable = true,
 						 Length = 5f, //
 						 Width = 0.1f, //
-						 Color = Color(red: 60, green: 10, blue: 15, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
+						 Color = Color(red: 20, green: 14.6f, blue: 8, alpha: 1), // amber, as SplinterAmber in WitM_Tracers.cs; the pack's 60, 10, 15 glowed magenta. RBG 255 is Neon Glowing, 100 is Quite Bright.
 						 FactionColor = DontUse, // DontUse, Foreground, Background.
 						 VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
 						 VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
@@ -1814,22 +1816,7 @@ namespace Scripts
 							 ColorVariance = Random(start: 0f, end: 0f)
 						 }
 					 },
-					 Trail = new TrailDef
-					 {
-						 Enable = false,
-						 AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-						 Textures = new[] {
-							 "WeaponLaser", // Please always have this Line set, if this Section is enabled.
-						 },
-						 TextureMode = Normal,
-						 DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-						 Color = Color(red: 10, green: 10, blue: 10f, alpha: 1),
-						 FactionColor = DontUse, // DontUse, Foreground, Background.
-						 Back = false,
-						 CustomWidth = 0,
-						 UseWidthVariance = false,
-						 UseColorFade = true,
-					 },
+					 Trail = PelletSmoke,
 					 OffsetEffect = new OffsetEffectDef
 					 {
 						 MaxOffset = 0,// 0 offset value disables this effect

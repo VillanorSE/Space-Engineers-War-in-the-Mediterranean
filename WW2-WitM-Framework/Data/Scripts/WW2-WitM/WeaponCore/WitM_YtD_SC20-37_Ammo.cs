@@ -200,11 +200,11 @@ namespace Scripts
 					//.Exponential drops off exponentially.  Does not scale to max radius
 					ArmOnlyOnHit = false, // Detonation only is available, After it hits something, when this is true. IE, if shot down, it won't explode.
 					MinArmingTime = 100, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
-					NoVisuals = false,
+					NoVisuals = true,
 					NoSound = true,
 					ParticleScale = 1,
 					CustomParticle = "Smoke_Autocannon", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -512,114 +512,19 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = new AmmoParticleDef
-				{
-					Ammo = new ParticleDef
-					{
-						Name = "",
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 1f,
-						},
-					},
-					Hit = new ParticleDef
-					{
-						Name = "AWGClass1APSparks",//"Muzzle_Flash_MediumCalibre",
-						ApplyToShield = true,
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 0.2f,
-							HitPlayChance = 1f,
-						},
-					},
-					Eject = new ParticleDef
-					{
-						Name = "",
-						ApplyToShield = true,
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 1,
-							HitPlayChance = 1f,
-						},
-					},
-				},
-				Lines = new LineDef
-				{
-					ColorVariance = Random(start: 5f, end: 2f), // multiply the color by random values within range.
-					WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-					DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
-
-					Tracer = new TracerBaseDef
-					{
-						Enable = true,
-						Length = 0.1f, //
-						Width = 0.05f, //
-						Color = Color(red: 15, green: 80, blue: 20f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-						FactionColor = DontUse, // DontUse, Foreground, Background.
-						VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-						VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-						Textures = new[] { // WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-							"ProjectileTrailLine", // Please always have this Line set, if this Section is enabled.
-						},
-						TextureMode = Normal, // Normal, Cycle, Chaos, Wave
-						Segmentation = new SegmentDef
-						{
-							Enable = false, // If true Tracer TextureMode is ignored
-							Textures = new[] {
-								"", // Please always have this Line set, if this Section is enabled.
-							},
-							SegmentLength = 0f, // Uses the values below.
-							SegmentGap = 0f, // Uses Tracer textures and values
-							Speed = 1f, // meters per second
-							Color = Color(red: 1, green: 10, blue: 2.5f, alpha: 1),
-							FactionColor = DontUse, // DontUse, Foreground, Background.
-							WidthMultiplier = 1f,
-							Reverse = false, 
-							UseLineVariance = true,
-							WidthVariance = Random(start: 0f, end: 0f),
-							ColorVariance = Random(start: 5f, end: 0f)
-						}
-					},
-					Trail = new TrailDef // General tracer settings
-					{
-						Enable = true,
-						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-						Textures = new[] {
-							"WeaponLaser", // Please always have this Line set, if this Section is enabled.
-						},
-						TextureMode = Normal,
-						DecayTime = 2, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-						Color = Color(red: 20, green: 10, blue: 5, alpha: 1),
-						FactionColor = DontUse, // DontUse, Foreground, Background.
-						Back = false,
-						CustomWidth = 0,
-						UseWidthVariance = false,
-						UseColorFade = true,
-					},
-					OffsetEffect = new OffsetEffectDef // Tracer lengths
-					{
-						MaxOffset = 0, // 0 offset value disables this effect
-						MinLength = 0.075f,
-						MaxLength = 0.2f,
-					},
-				},
+				Particles = WitM_TracerParticles("WitM_TracerSparks20mmAP", "WitM_20mm_Hit", 0.8f, 0.75f, 3000),
+				Lines = WitM_TracerLines(21f, 0.22f, White20mm),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
+				TravelSound = "",
+				HitSound = "WitM_Hit_AP20mm",
+				WaterHitSound = "WitM_Hit_BulletWater",
 				ShotSound = "",
-				ShieldHitSound = "ArcImpMetalMetalCat0",
-				PlayerHitSound = "ArcImpMetalMetalCat0",
-				VoxelHitSound = "ArcImpMetalMetalCat0",
-				FloatingHitSound = "ArcImpMetalMetalCat0",
+				ShieldHitSound = "",
+				PlayerHitSound = "",
+				VoxelHitSound = "WitM_Hit_AP20mmGround",
+				FloatingHitSound = "",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
 			},
@@ -788,8 +693,8 @@ namespace Scripts
 					NoVisuals = false,
 					NoSound = true,
 					ParticleScale = 1,
-					CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomParticle = "WitM_20mm_HE_Hit", // Particle SubtypeID, from your Particle SBC
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -840,114 +745,18 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = new AmmoParticleDef
-				{
-					Ammo = new ParticleDef
-					{
-						Name = "",
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 1f,
-						},
-					},
-					Hit = new ParticleDef
-					{
-						Name = "AWGClass1APSparks",//"Muzzle_Flash_MediumCalibre",
-						ApplyToShield = true,
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 0.2f,
-							HitPlayChance = 1f,
-						},
-					},
-					Eject = new ParticleDef
-					{
-						Name = "",
-						ApplyToShield = true,
-						Offset = Vector(x: 0, y: 0, z: 0),
-						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
-						Extras = new ParticleOptionDef
-						{
-							Scale = 1,
-							HitPlayChance = 1f,
-						},
-					},
-				},
-				Lines = new LineDef
-				{
-					ColorVariance = Random(start: 5f, end: 2f), // multiply the color by random values within range.
-					WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-					DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
-
-					Tracer = new TracerBaseDef
-					{
-						Enable = true,
-						Length = 0.1f, //
-						Width = 0.05f, //
-						Color = Color(red: 15, green: 80, blue: 20f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-						FactionColor = DontUse, // DontUse, Foreground, Background.
-						VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-						VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-						Textures = new[] { // WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-							"ProjectileTrailLine", // Please always have this Line set, if this Section is enabled.
-						},
-						TextureMode = Normal, // Normal, Cycle, Chaos, Wave
-						Segmentation = new SegmentDef
-						{
-							Enable = false, // If true Tracer TextureMode is ignored
-							Textures = new[] {
-								"", // Please always have this Line set, if this Section is enabled.
-							},
-							SegmentLength = 0f, // Uses the values below.
-							SegmentGap = 0f, // Uses Tracer textures and values
-							Speed = 1f, // meters per second
-							Color = Color(red: 1, green: 10, blue: 2.5f, alpha: 1),
-							FactionColor = DontUse, // DontUse, Foreground, Background.
-							WidthMultiplier = 1f,
-							Reverse = false, 
-							UseLineVariance = true,
-							WidthVariance = Random(start: 0f, end: 0f),
-							ColorVariance = Random(start: 5f, end: 0f)
-						}
-					},
-					Trail = new TrailDef // General tracer settings
-					{
-						Enable = true,
-						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-						Textures = new[] {
-							"WeaponLaser", // Please always have this Line set, if this Section is enabled.
-						},
-						TextureMode = Normal,
-						DecayTime = 2, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-						Color = Color(red: 20, green: 10, blue: 5, alpha: 1),
-						FactionColor = DontUse, // DontUse, Foreground, Background.
-						Back = false,
-						CustomWidth = 0,
-						UseWidthVariance = false,
-						UseColorFade = true,
-					},
-					OffsetEffect = new OffsetEffectDef // Tracer lengths
-					{
-						MaxOffset = 0, // 0 offset value disables this effect
-						MinLength = 0.075f,
-						MaxLength = 0.2f,
-					},
-				},
+				Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "", 1f, 1f, 3000), // EndOfLife plays the burst
+				Lines = WitM_TracerLines(21f, 0.22f, Yellow20mm),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
+				TravelSound = "",
+				HitSound = "WitM_Burst_20mm", //HitSound = "ArcImpMetalMetalCat0",
 				ShotSound = "",
-				ShieldHitSound = "ArcImpMetalMetalCat0",
-				PlayerHitSound = "ArcImpMetalMetalCat0",
-				VoxelHitSound = "ArcImpMetalMetalCat0",
-				FloatingHitSound = "ArcImpMetalMetalCat0",
+				ShieldHitSound = "",
+				PlayerHitSound = "",
+				VoxelHitSound = "",
+				FloatingHitSound = "",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
 			},

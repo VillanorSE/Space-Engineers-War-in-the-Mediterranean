@@ -200,7 +200,7 @@ namespace Scripts
                     NoSound = false,
                     ParticleScale = 1,
                     CustomParticle = "KGS_HESH_Explosion", // Particle SubtypeID, from your Particle SBC
-                    CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+                    CustomSound = "WitM_Burst_37mm", // SubtypeID from your Audio SBC, not a filename
                     Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
             },
@@ -377,71 +377,12 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = new LineDef
-                {
-                    ColorVariance = Random(start: 0.75f, end: 2f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-                    DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
-
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 10f, //
-                        Width = 0.1f, //
-                        Color = Color(red: 40, green: 35, blue: 19f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-                        VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-                            "ProjectileTrailLine", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal, // Normal, Cycle, Chaos, Wave
-                        Segmentation = new SegmentDef
-                        {
-                            Enable = false, // If true Tracer TextureMode is ignored
-                            Textures = new[] {
-                                "", // Please always have this Line set, if this Section is enabled.
-                            },
-                            SegmentLength = 0f, // Uses the values below.
-                            SegmentGap = 0f, // Uses Tracer textures and values
-                            Speed = 1f, // meters per second
-                            Color = Color(red: 1, green: 2, blue: 2.5f, alpha: 1),
-                            FactionColor = DontUse, // DontUse, Foreground, Background.
-                            WidthMultiplier = 1f,
-                            Reverse = false, 
-                            UseLineVariance = true,
-                            WidthVariance = Random(start: 0f, end: 0f),
-                            ColorVariance = Random(start: 0f, end: 0f)
-                        }
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {
-                            "WeaponLaser", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 20, green: 10, blue: 5, alpha: 1),
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
-                    OffsetEffect = new OffsetEffectDef
-                    {
-                        MaxOffset = 0,// 0 offset value disables this effect
-                        MinLength = 0.2f,
-                        MaxLength = 3,
-                    },
-                },
+                Lines = WitM_ShellLines(ShellLength(KGS_F34_APHE_Velocity, false), 0.4f, TankAmber75mm),
+                AdvancedLines = TankSmoke75mmAP(Path(speed: KGS_F34_APHE_Velocity, reach: 20000f)),
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "WitM_Flyby_130mm", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
                 HitSound = "ArcWepShip_KGS_Hit_APFSDS",
                 ShotSound = "",
                 ShieldHitSound = "",
@@ -454,11 +395,14 @@ namespace Scripts
             Ejection = new EjectionDef // Optional Component, allows generation of Particle or Item (Typically magazine), on firing, to simulate Tank shell ejection
             {
                 Type = Item, // Particle or Item (Inventory Component)
-                Speed = -5f, // Speed inventory is ejected from in dummy direction
+                Speed = 0.01f, // WeaponCore throws nothing at 0 or less, so the variance below does it. "Breech" points at the muzzle: less than 0 is backwards
+                SpeedVariance = Random(start: -5.5f, end: -4f),
+                DirectionVariance = Random(start: -0.08f, end: 0.08f),
+                RotationVariance = Random(start: -4f, end: 4f),
                 SpawnChance = 1f, // chance of triggering effect (0 - 1)
                 CompDef = new ComponentDef
                 {
-                    ItemName = "KGS_Type_3_APFSDS_Shell_Casing", //InventoryComponent name
+                    ItemName = "WitM_ShellCase", // InventoryComponent name: Components-ShellCase.sbc, too big to pick up
                     ItemLifeTime = 3600, // how long item should exist in world
                     Delay = 40, // delay in ticks after shot before ejected
                 }
@@ -1210,7 +1154,7 @@ namespace Scripts
                     NoSound = false,
                     ParticleScale = 1,
                     CustomParticle = "KGS_HE_Explosion", // Particle SubtypeID, from your Particle SBC
-                    CustomSound = "", // SubtypeID from your Audio SBC, not a filename
+                    CustomSound = "WitM_Burst_37mm",
                     Shape = Round, // Round or Diamond shape.  Diamond is more performance friendly.
                 }, 
             },
@@ -1563,71 +1507,12 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = new LineDef
-                {
-                    ColorVariance = Random(start: 0.75f, end: 2f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-                    DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
-
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = true,
-                        Length = 10f, //
-                        Width = 0.1f, //
-                        Color = Color(red: 40, green: 10, blue: 5, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-                        VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
-                            "ProjectileTrailLine", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal, // Normal, Cycle, Chaos, Wave
-                        Segmentation = new SegmentDef
-                        {
-                            Enable = false, // If true Tracer TextureMode is ignored
-                            Textures = new[] {
-                                "", // Please always have this Line set, if this Section is enabled.
-                            },
-                            SegmentLength = 0f, // Uses the values below.
-                            SegmentGap = 0f, // Uses Tracer textures and values
-                            Speed = 1f, // meters per second
-                            Color = Color(red: 1, green: 2, blue: 2.5f, alpha: 1),
-                            FactionColor = DontUse, // DontUse, Foreground, Background.
-                            WidthMultiplier = 1f,
-                            Reverse = false, 
-                            UseLineVariance = true,
-                            WidthVariance = Random(start: 0f, end: 0f),
-                            ColorVariance = Random(start: 0f, end: 0f)
-                        }
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {
-                            "WeaponLaser", // Please always have this Line set, if this Section is enabled.
-                        },
-                        TextureMode = Normal,
-                        DecayTime = 10, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
-                        Color = Color(red: 20, green: 5, blue: 2.5f, alpha: 1),
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
-                    OffsetEffect = new OffsetEffectDef
-                    {
-                        MaxOffset = 0,// 0 offset value disables this effect
-                        MinLength = 0.2f,
-                        MaxLength = 3,
-                    },
-                },
+                Lines = WitM_ShellLines(ShellLength(KGS_F34_HE_Velocity, true), 0.4f, TankAmber75mm),
+                AdvancedLines = TankSmokeHE(Path(speed: KGS_F34_HE_Velocity, reach: 20000f)),
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "WitM_Flyby_130mm", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
                 HitSound = "ArcWepShip_KGS_Hit_APFSDS",
                 ShotSound = "",
                 ShieldHitSound = "",
@@ -1640,11 +1525,14 @@ namespace Scripts
             Ejection = new EjectionDef // Optional Component, allows generation of Particle or Item (Typically magazine), on firing, to simulate Tank shell ejection
             {
                 Type = Item, // Particle or Item (Inventory Component)
-                Speed = -5f, // Speed inventory is ejected from in dummy direction
+                Speed = 0.01f, // WeaponCore throws nothing at 0 or less, so the variance below does it. "Breech" points at the muzzle: less than 0 is backwards
+                SpeedVariance = Random(start: -5.5f, end: -4f),
+                DirectionVariance = Random(start: -0.08f, end: 0.08f),
+                RotationVariance = Random(start: -4f, end: 4f),
                 SpawnChance = 1f, // chance of triggering effect (0 - 1)
                 CompDef = new ComponentDef
                 {
-                    ItemName = "KGS_Type_3_APFSDS_Shell_Casing", //InventoryComponent name
+                    ItemName = "WitM_ShellCase", // InventoryComponent name: Components-ShellCase.sbc, too big to pick up
                     ItemLifeTime = 3600, // how long item should exist in world
                     Delay = 40, // delay in ticks after shot before ejected
                 }
@@ -2530,7 +2418,7 @@ namespace Scripts
                         Enable = true,
                         AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
                         Textures = new[] {
-                            "WeaponLaser", // Please always have this Line set, if this Section is enabled.
+                            "WitM_SmokeTrail", // Please always have this Line set, if this Section is enabled.
                         },
                         TextureMode = Normal,
                         DecayTime = 32, // In Ticks. 1 = 1 Additional Tracer generated per motion, 33 is 33 lines drawn per projectile. Keep this number low.
@@ -2551,7 +2439,7 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "WitM_Flyby_130mm", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
                 HitSound = "",
                 ShotSound = "",
                 ShieldHitSound = "",

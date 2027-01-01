@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!-- Our 15 cm SK C/28 sound for the 15 cm SK C/28 guns of Fletcher Armaments, 2844434226. It replaces those mods' under the
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_FA15cmPair_Fire</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4850</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_15cmPair_Mid" />
+      <DistantSound DistanceCrossfade="1100" Distance="1800" Sound="WitM_15cmPair_Far" />
+    </DistantSounds>
+    <Volume>4.47</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Shot_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Shot_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Shot_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Shot_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Shot_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Shot_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_15cmPair_Mid</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4850</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <Volume>4.96</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Mid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Mid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Mid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Mid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Mid_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Mid_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_15cmPair_Far</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4850</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <Volume>3.14</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Far_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Far_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Far_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Far_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Far_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_15cmPair\WitM_15cmPair_Far_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>

@@ -74,7 +74,7 @@ namespace Scripts
 
                 Ui = new UiDef
                 {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -145,20 +145,20 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_HMG_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_HMG_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
-                    NoAmmoSound = "WepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 40,
+                    FireSoundEndDelay = 0,
                     FireSoundNoBurst = true,
                 },
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Ironsights",
+                        Name = "WitM_HMG_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -167,7 +167,7 @@ namespace Scripts
                             Restart = false,
                             MaxDistance = 1000,
                             MaxDuration = 0,
-                            Scale = 0.85f,
+                            Scale = 1f,
                         },
                     },
                 },
@@ -235,7 +235,7 @@ namespace Scripts
 
                 Ui = new UiDef
                 {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -306,20 +306,20 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_HMG_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_HMG_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
-                    NoAmmoSound = "WepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 40,
+                    FireSoundEndDelay = 0,
                     FireSoundNoBurst = true,
                 },
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Ironsights",
+                        Name = "WitM_HMG_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -328,7 +328,7 @@ namespace Scripts
                             Restart = false,
                             MaxDistance = 1000,
                             MaxDuration = 0,
-                            Scale = 0.85f,
+                            Scale = 1f,
                         },
                     },
                 },

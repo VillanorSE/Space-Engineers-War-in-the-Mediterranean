@@ -69,7 +69,7 @@ namespace Scripts
                 CanShootSubmerged = false,
 
                 Ui = new UiDef {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -101,14 +101,14 @@ namespace Scripts
                     HeatSinkRate = 225,
                 },
                 Audio = new HardPointAudioDef {
-                    FiringSound = "WitM_MG77_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_MG77_Loop",
+                    FiringSoundPerShot = false,
                 },
                 Graphics = new HardPointParticleDef {
                     Effect1 = new ParticleDef {
-                        Name = "KGS_RWS_MuzzleFlash",
+                        Name = "WitM_MG_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: -0.25f),
+                        Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef {
                             MaxDistance = 1000,
                             Scale = 1f,

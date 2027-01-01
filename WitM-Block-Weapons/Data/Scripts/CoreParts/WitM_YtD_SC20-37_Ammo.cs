@@ -188,11 +188,11 @@ namespace Scripts
 					//.Exponential drops off exponentially.  Does not scale to max radius
 					ArmOnlyOnHit = false, // Detonation only is available, After it hits something, when this is true. IE, if shot down, it won't explode.
 					MinArmingTime = 100, // In ticks, before the Ammo is allowed to explode, detonate or similar; This affects shrapnel spawning.
-					NoVisuals = false,
+					NoVisuals = true,
 					NoSound = true,
 					ParticleScale = 1,
 					CustomParticle = "Smoke_Autocannon", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -500,18 +500,19 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "WitM_20mm_Hit", 0.8f, 0.5f, 3000),
-				Lines = WitM_TracerLines(21f, 0.22f, 0.018f, Color(red: 15.69f, green: 31.67f, blue: 7.7f, alpha: 1f), WaveCalm, 0),
+				Particles = WitM_TracerParticles("WitM_TracerSparks20mmAP", "WitM_20mm_Hit", 0.8f, 0.75f, 3000),
+				Lines = WitM_TracerLines(21f, 0.22f, White20mm),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
+				TravelSound = "",
+				HitSound = "WitM_Hit_AP20mm",
+				WaterHitSound = "WitM_Hit_BulletWater",
 				ShotSound = "",
-				ShieldHitSound = "ArcImpMetalMetalCat0",
-				PlayerHitSound = "ArcImpMetalMetalCat0",
-				VoxelHitSound = "ArcImpMetalMetalCat0",
-				FloatingHitSound = "ArcImpMetalMetalCat0",
+				ShieldHitSound = "",
+				PlayerHitSound = "",
+				VoxelHitSound = "WitM_Hit_AP20mmGround",
+				FloatingHitSound = "",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
 			},
@@ -668,8 +669,8 @@ namespace Scripts
 					NoVisuals = false,
 					NoSound = true,
 					ParticleScale = 1,
-					CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomParticle = "WitM_20mm_HE_Hit", // Particle SubtypeID, from your Particle SBC
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -720,18 +721,18 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "WitM_20mm_Hit", 0.8f, 0.5f, 3000),
-				Lines = WitM_TracerLines(21f, 0.22f, 0.018f, Color(red: 15.69f, green: 31.67f, blue: 7.7f, alpha: 1f), WaveCalm, 0),
+				Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "", 1f, 1f, 3000), // EndOfLife plays the burst
+				Lines = WitM_TracerLines(21f, 0.22f, Yellow20mm),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "ArcMediumShellFlightSound", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
-				HitSound = "ImpMetalMetalCat3", //HitSound = "ArcImpMetalMetalCat0",
+				TravelSound = "",
+				HitSound = "WitM_Burst_20mm", //HitSound = "ArcImpMetalMetalCat0",
 				ShotSound = "",
-				ShieldHitSound = "ArcImpMetalMetalCat0",
-				PlayerHitSound = "ArcImpMetalMetalCat0",
-				VoxelHitSound = "ArcImpMetalMetalCat0",
-				FloatingHitSound = "ArcImpMetalMetalCat0",
+				ShieldHitSound = "",
+				PlayerHitSound = "",
+				VoxelHitSound = "",
+				FloatingHitSound = "",
 				HitPlayChance = 1f,
 				HitPlayShield = true,
 			},

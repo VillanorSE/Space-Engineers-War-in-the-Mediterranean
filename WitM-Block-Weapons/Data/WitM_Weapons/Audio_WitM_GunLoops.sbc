@@ -1,0 +1,676 @@
+<?xml version="1.0"?>
+<!-- Machine gun firing sounds, one loop per burst. Built by design/gun-sounds/mg-loops/tools in se-mod-production; sources: NOTES.md there. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG77_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="300" Sound="WitM_MG77_LoopDistant" />
+    </DistantSounds>
+    <Volume>0.896</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG77_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.307</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG77Maxim_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="300" Sound="WitM_MG77Maxim_LoopDistant" />
+    </DistantSounds>
+    <Volume>0.925</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Maxim_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Maxim_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Maxim_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Maxim_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Maxim_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Maxim_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Maxim_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Maxim_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Maxim_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Maxim_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Maxim_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Maxim_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG77Maxim_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.271</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Maxim_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Maxim_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Maxim_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Maxim_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Maxim_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Maxim_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Maxim_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Maxim_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Maxim_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Maxim_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Maxim_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Maxim_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG635_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="300" Sound="WitM_MG635_LoopDistant" />
+    </DistantSounds>
+    <Volume>0.932</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG635_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG635_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG635_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG635_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG635_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG635_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG635_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG635_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG635_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG635_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG635_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG635_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG635_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3500</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.291</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG635_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG635_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG635_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG635_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG635_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG635_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG635_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG635_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG635_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG635_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG635_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG635_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG77Twin_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>2950</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="300" Sound="WitM_MG77Twin_LoopDistant" />
+    </DistantSounds>
+    <Volume>1.4</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Twin_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Twin_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Twin_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Twin_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Twin_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Twin_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Twin_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Twin_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Twin_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Twin_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Twin_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Twin_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG77Twin_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>2950</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.462</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Twin_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Twin_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Twin_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Twin_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Twin_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Twin_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Twin_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Twin_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Twin_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG77Twin_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG77Twin_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG77Twin_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Breda38_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3050</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="100" Distance="350" Sound="WitM_Breda38_LoopDistant" />
+    </DistantSounds>
+    <Volume>1.82</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Breda38_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_Breda38_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_Breda38_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Breda38_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_Breda38_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_Breda38_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Breda38_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_Breda38_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_Breda38_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Breda38_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_Breda38_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_Breda38_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_Breda38_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3050</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.588</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Breda38_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_Breda38_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_Breda38_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Breda38_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_Breda38_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_Breda38_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Breda38_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_Breda38_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_Breda38_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_Breda38_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_Breda38_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_Breda38_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_HMG_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3800</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="450" Sound="WitM_HMG_LoopDistant" />
+    </DistantSounds>
+    <Volume>1.17</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMG_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMG_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMG_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMG_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMG_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMG_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMG_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMG_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMG_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMG_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMG_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMG_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_HMG_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3800</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.396</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMG_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMG_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMG_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMG_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMG_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMG_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMG_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMG_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMG_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMG_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMG_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMG_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG1456_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3800</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="450" Sound="WitM_MG1456_LoopDistant" />
+    </DistantSounds>
+    <Volume>1.209</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG1456_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG1456_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG1456_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG1456_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG1456_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG1456_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG1456_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG1456_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG1456_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG1456_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG1456_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG1456_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_MG1456_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3800</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.453</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG1456_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG1456_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG1456_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG1456_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG1456_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG1456_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG1456_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG1456_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG1456_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_MG1456_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_MG1456_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_MG1456_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_HMGTwin_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3300</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="450" Sound="WitM_HMGTwin_LoopDistant" />
+    </DistantSounds>
+    <Volume>1.73</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGTwin_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGTwin_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGTwin_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGTwin_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGTwin_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGTwin_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGTwin_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGTwin_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGTwin_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGTwin_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGTwin_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGTwin_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_HMGTwin_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3300</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.529</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGTwin_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGTwin_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGTwin_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGTwin_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGTwin_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGTwin_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGTwin_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGTwin_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGTwin_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGTwin_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGTwin_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGTwin_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_HMGQuad_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3400</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="150" Distance="450" Sound="WitM_HMGQuad_LoopDistant" />
+    </DistantSounds>
+    <Volume>1.73</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGQuad_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGQuad_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGQuad_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGQuad_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGQuad_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGQuad_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGQuad_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGQuad_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGQuad_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGQuad_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGQuad_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGQuad_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_HMGQuad_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3400</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>0.64</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGQuad_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGQuad_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGQuad_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGQuad_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGQuad_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGQuad_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGQuad_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGQuad_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGQuad_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_HMGQuad_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_HMGQuad_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_HMGQuad_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mmTwin_Loop</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3200</MaxDistance>
+    <Loopable>true</Loopable>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="200" Distance="600" Sound="WitM_20mmTwin_LoopDistant" />
+    </DistantSounds>
+    <Volume>1.82</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mmTwin_Loop_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_20mmTwin_Loop_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_20mmTwin_Loop_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mmTwin_Loop_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_20mmTwin_Loop_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_20mmTwin_Loop_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mmTwin_Loop_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_20mmTwin_Loop_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_20mmTwin_Loop_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mmTwin_Loop_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_20mmTwin_Loop_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_20mmTwin_Loop_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_20mmTwin_LoopDistant</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>3200</MaxDistance>
+    <Loopable>true</Loopable>
+    <Volume>1.67</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mmTwin_LoopDistant_1_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_20mmTwin_LoopDistant_1_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_20mmTwin_LoopDistant_1_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mmTwin_LoopDistant_2_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_20mmTwin_LoopDistant_2_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_20mmTwin_LoopDistant_2_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mmTwin_LoopDistant_3_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_20mmTwin_LoopDistant_3_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_20mmTwin_LoopDistant_3_End.wav</End>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_20mmTwin_LoopDistant_4_Start.wav</Start>
+        <Loop>Audio\WitM\WitM_20mmTwin_LoopDistant_4_Loop.wav</Loop>
+        <End>Audio\WitM\WitM_20mmTwin_LoopDistant_4_End.wav</End>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>

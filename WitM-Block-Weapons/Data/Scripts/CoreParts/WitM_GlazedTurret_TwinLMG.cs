@@ -1,6 +1,6 @@
 // Twin glazed plane turret LMG: WitM_GlazedTurret_TwinLMG_{Centered,Even}{,_Tall}, two MAC 1934 7.5 mm guns, one
 // slot each, on one GatlingTurretBase2 subpart (muzzle_projectile_1 right, _2 left). Same as two WitM_GlazedTurret_LMG:
-// 1800 rpm alternating, double heat capacity and cooling, double ammo, same ammo.
+// 900 rpm, both barrels at once, double heat capacity and cooling, double ammo, same ammo.
 // HardWare.Offset.y = -0.0310 from measured Z bounds. Elevation -10..+60: the guns fill the dome slots.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -101,7 +101,7 @@ namespace Scripts
 
                 Ui = new UiDef
                 {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -145,8 +145,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1800, // 2 x 900 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 900, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,
@@ -172,10 +172,10 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_MG77_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_MG77Twin_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
-                    NoAmmoSound = "WepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
                     FireSoundEndDelay = 0,
@@ -185,7 +185,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Ironsights",
+                        Name = "WitM_MG_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -194,7 +194,7 @@ namespace Scripts
                             Restart = false,
                             MaxDistance = 600,
                             MaxDuration = 0,
-                            Scale = 0.75f,
+                            Scale = 1f,
                         },
                     },
                 },

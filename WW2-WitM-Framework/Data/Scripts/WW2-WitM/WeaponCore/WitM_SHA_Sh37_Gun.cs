@@ -60,7 +60,7 @@ namespace Scripts {
                 DelayCeaseFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
 
                 Ui = new UiDef {
-                    RateOfFire = true,
+                    RateOfFire = false,
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -118,10 +118,10 @@ namespace Scripts {
                 },
                 Audio = new HardPointAudioDef {
 					PreFiringSound = "",
-                    FiringSound = "AWG2pdrShot", // "WepShipGatlingShot",
+                    FiringSound = "WitM_Sh37_Shot", // "WepShipGatlingShot",
                     FiringSoundPerShot = true,
                     ReloadSound = "", //"LoadSound",
-                    NoAmmoSound = "ArcWepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                 },
                 Graphics = new HardPointParticleDef
                 {
@@ -143,7 +143,7 @@ namespace Scripts {
                     },
                     Effect2 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_MediumCalibre",
+                        Name = "WitM_37mm_Flash",
                         Color = Color(red: 10, green: 10, blue: 10, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: -0.1),
 
@@ -151,9 +151,9 @@ namespace Scripts {
                         {
                             Loop = false,
                             Restart = false,
-                            MaxDistance = 70,
-                            MaxDuration = 0.075f,
-                            Scale = 0.1f,
+                            MaxDistance = 1200,
+                            MaxDuration = 0,
+                            Scale = 0.8f,
                         },
                     },
                     
@@ -161,7 +161,7 @@ namespace Scripts {
             },
             Ammos = new [] {
                 YtD_Sh37_APHE,
-				YtD_Sh37_HE, YtD_CC30_Secondary,
+				YtD_Sh37_HE, WitM_20mm_Fragment,
             },
             //Animations = ,
             // Don't edit below this line

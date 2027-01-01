@@ -144,7 +144,7 @@ namespace Scripts
                     FiringSound = "WitM_Breda3754_Shot",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
-                    NoAmmoSound = "ArcWepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
                     FireSoundEndDelay = 60,
@@ -154,7 +154,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_MediumCalibre",
+                        Name = "WitM_37mm_Flash",
                         Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0.25),
                         Extras = new ParticleOptionDef
@@ -163,21 +163,7 @@ namespace Scripts
                             Restart = false,
                             MaxDistance = 1200,
                             MaxDuration = 0,
-                            Scale = 0.55f,
-                        },
-                    },
-                    Effect2 = new ParticleDef
-                    {
-                        Name = "Smoke_Autocannon",
-                        Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
-                        Offset = Vector(x: 0, y: 0, z: 0.25),
-                        Extras = new ParticleOptionDef
-                        {
-                            Loop = false,
-                            Restart = false,
-                            MaxDistance = 800,
-                            MaxDuration = 0.2f,
-                            Scale = 0.4f,
+                            Scale = 0.8f,
                         },
                     },
                 },

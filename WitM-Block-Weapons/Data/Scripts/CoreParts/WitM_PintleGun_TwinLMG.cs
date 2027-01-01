@@ -1,6 +1,6 @@
 // Twin open pintle LMG: WitM_PintleGun_TwinLMG_{Low,High}, two MAC 1934 7.5 mm guns on a central
 // carriage (GatlingTurretBase1 carriage, GatlingTurretBase2 cradle + guns). Same as two WitM_PintleGun_LMG:
-// 1800 rpm alternating, double heat capacity and cooling, double ammo, same ammo.
+// 900 rpm, both barrels at once, double heat capacity and cooling, double ammo, same ammo.
 // HardWare.Offset.y from measured _Gun.mwm bounds: -0.0125 (Low and High). Low stops at +60.
 using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
@@ -74,7 +74,7 @@ namespace Scripts
 
                 Ui = new UiDef
                 {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -118,8 +118,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1800, // 2 x 900 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 900, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,
@@ -145,10 +145,10 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_MG77_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_MG77Twin_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
-                    NoAmmoSound = "WepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
                     FireSoundEndDelay = 0,
@@ -158,7 +158,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Ironsights",
+                        Name = "WitM_MG_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -167,7 +167,7 @@ namespace Scripts
                             Restart = false,
                             MaxDistance = 600,
                             MaxDuration = 0,
-                            Scale = 0.75f,
+                            Scale = 1f,
                         },
                     },
                 },
@@ -236,7 +236,7 @@ namespace Scripts
 
                 Ui = new UiDef
                 {
-                    RateOfFire = true,
+                    RateOfFire = false, // the firing sound is a loop at the full rate
                     DamageModifier = false,
                     ToggleGuidance = false,
                     EnableOverload = false,
@@ -280,8 +280,8 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1800, // 2 x 900 rpm, one barrel per shot, alternating
-                    BarrelsPerShot = 1,
+                    RateOfFire = 900, // each barrel; both fire at once
+                    BarrelsPerShot = 2,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
                     ReloadTime = 240,
@@ -307,10 +307,10 @@ namespace Scripts
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WitM_MG77_Shot",
-                    FiringSoundPerShot = true,
+                    FiringSound = "WitM_MG77Twin_Loop",
+                    FiringSoundPerShot = false,
                     ReloadSound = "",
-                    NoAmmoSound = "WepShipGatlingNoAmmo",
+                    NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
                     FireSoundEndDelay = 0,
@@ -320,7 +320,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_Ironsights",
+                        Name = "WitM_MG_Flash",
                         Color = Color(red: 0, green: 0, blue: 0, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -329,7 +329,7 @@ namespace Scripts
                             Restart = false,
                             MaxDistance = 600,
                             MaxDuration = 0,
-                            Scale = 0.75f,
+                            Scale = 1f,
                         },
                     },
                 },

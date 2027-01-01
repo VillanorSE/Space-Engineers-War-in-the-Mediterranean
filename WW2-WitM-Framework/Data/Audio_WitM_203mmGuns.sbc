@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!-- Our 203 mm twin sound for the 203 mm Model 1929 guns of Fletcher Armaments, 2844434226. It replaces those mods' under the
+     same names, so WW2-WitM-Framework must load after them (above them on the mod screen). Built by design/gun-sounds/cannons/tools/build_autocannons.py in se-mod-production.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<Sounds>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_FA203mmTwin_Fire</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>5050</MaxDistance>
+    <PitchVariation>50</PitchVariation>
+    <DistantSounds>
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_203mm_Mid_Twin" />
+      <DistantSound DistanceCrossfade="1200" Distance="2000" Sound="WitM_203mm_Far_Twin" />
+    </DistantSounds>
+    <Volume>5.19</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Shot_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Shot_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Shot_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_203mm_Mid_Twin</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>5050</MaxDistance>
+    <PitchVariation>50</PitchVariation>
+    <Volume>5.5</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Mid_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Mid_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Mid_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_203mm_Far_Twin</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>5050</MaxDistance>
+    <PitchVariation>50</PitchVariation>
+    <Volume>3.9</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Far_1.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Far_2.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM_203mm\WitM_203mm_Far_3.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+</Sounds>
+</Definitions>

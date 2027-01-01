@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <!-- The empty case that the M3 75 mm and the F-34 throw out. Only for show: its volume, 100,000 m3, fits no inventory, so nobody can pick it up in survival. Creative ignores volume.
+       ShellCaseItem.cs gives it the model of the KGS pack's shell case; the one here is only for a world without that pack. -->
+  <Components>
+    <Component>
+      <Id>
+        <TypeId>Component</TypeId>
+        <SubtypeId>WitM_ShellCase</SubtypeId>
+      </Id>
+      <DisplayName>Empty Shell Case</DisplayName>
+      <Icon>Textures\GUI\Icons\AstronautBackpack.dds</Icon>
+      <Size>
+        <X>0.1</X>
+        <Y>0.1</Y>
+        <Z>0.1</Z>
+      </Size>
+      <Mass>1</Mass>
+      <Volume>100000000</Volume>
+      <Model>Models\Components\Cartridge.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <CanSpawnFromScreen>false</CanSpawnFromScreen>
+      <MaxIntegrity>40</MaxIntegrity>
+      <DropProbability>0</DropProbability>
+      <Health>40</Health>
+      <MinimalPricePerUnit>-1</MinimalPricePerUnit>
+      <CanPlayerOrder>false</CanPlayerOrder>
+    </Component>
+  </Components>
+</Definitions>

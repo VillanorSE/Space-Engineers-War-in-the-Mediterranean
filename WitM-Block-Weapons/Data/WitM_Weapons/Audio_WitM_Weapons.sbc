@@ -1,463 +1,69 @@
 <?xml version="1.0"?>
-<!-- WitM gun firing sounds, one file per shot. Built by design/gun-sounds/all-guns/tools in se-mod-production; sources and licences: NOTES.md there. -->
+<!-- The 130 mm quad, one sound a salvo. Built by design/gun-sounds/cannons/tools/build_130mm.py in se-mod-production; where the files come from: NOTES.md there.
+     Its distant sounds: design/gun-sounds/distant/tools/build_distant.py there. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 <Sounds>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_MG77_Shot</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>900</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <DistantSounds>
-      <DistantSound Distance="300" Sound="WitM_MG77_ShotDistant" />
-    </DistantSounds>
-    <Volume>0.95</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_Shot_1.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_Shot_2.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_Shot_3.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_Shot_4.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_Shot_5.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_Shot_6.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_Shot_7.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_Shot_8.wav</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_MG77_ShotDistant</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>900</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <Volume>0.56</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_ShotDistant_1.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_ShotDistant_2.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_ShotDistant_3.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_ShotDistant_4.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_ShotDistant_5.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_ShotDistant_6.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_ShotDistant_7.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_MG77_ShotDistant_8.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Breda38_Shot</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>1050</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <DistantSounds>
-      <DistantSound Distance="350" Sound="WitM_Breda38_ShotDistant" />
-    </DistantSounds>
-    <Volume>1</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_Shot_1.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_Shot_2.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_Shot_3.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_Shot_4.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_Shot_5.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_Shot_6.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_Shot_7.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_Shot_8.wav</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Breda38_ShotDistant</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>1050</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <Volume>0.52</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_ShotDistant_1.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_ShotDistant_2.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_ShotDistant_3.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_ShotDistant_4.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_ShotDistant_5.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_ShotDistant_6.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_ShotDistant_7.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda38_ShotDistant_8.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_HMG_Shot</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>1350</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <DistantSounds>
-      <DistantSound Distance="450" Sound="WitM_HMG_ShotDistant" />
-    </DistantSounds>
-    <Volume>1.2</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_Shot_1.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_Shot_2.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_Shot_3.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_Shot_4.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_Shot_5.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_Shot_6.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_Shot_7.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_Shot_8.wav</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_HMG_ShotDistant</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>1350</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <Volume>0.69</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_ShotDistant_1.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_ShotDistant_2.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_ShotDistant_3.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_ShotDistant_4.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_ShotDistant_5.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_ShotDistant_6.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_ShotDistant_7.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_HMG_ShotDistant_8.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Breda2065_Shot</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>1800</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <DistantSounds>
-      <DistantSound Distance="600" Sound="WitM_Breda2065_ShotDistant" />
-    </DistantSounds>
-    <Volume>1.3</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_Shot_1.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_Shot_2.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_Shot_3.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_Shot_4.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_Shot_5.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_Shot_6.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_Shot_7.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_Shot_8.wav</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Breda2065_ShotDistant</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>1800</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <Volume>0.69</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_ShotDistant_1.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_ShotDistant_2.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_ShotDistant_3.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_ShotDistant_4.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_ShotDistant_5.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_ShotDistant_6.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_ShotDistant_7.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda2065_ShotDistant_8.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Breda3754_Shot</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>2400</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <DistantSounds>
-      <DistantSound Distance="800" Sound="WitM_Breda3754_ShotDistant" />
-    </DistantSounds>
-    <Volume>5</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_Shot_1.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_Shot_2.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_Shot_3.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_Shot_4.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_Shot_5.wav</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_Breda3754_ShotDistant</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>2400</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <Volume>2.43</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_ShotDistant_1.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_ShotDistant_2.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_ShotDistant_3.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_ShotDistant_4.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_Breda3754_ShotDistant_5.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_SA18_Shot</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>2700</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <DistantSounds>
-      <DistantSound Distance="900" Sound="WitM_SA18_ShotDistant" />
-    </DistantSounds>
-    <Volume>1.3</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_Shot_1.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_Shot_2.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_Shot_3.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_Shot_4.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_Shot_5.wav</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_Shot_6.wav</Start>
-      </Wave>
-    </Waves>
-  </Sound>
-  <Sound>
-    <Id>
-      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-      <SubtypeId>WitM_SA18_ShotDistant</SubtypeId>
-    </Id>
-    <Category>SHOT</Category>
-    <MaxDistance>2700</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <Volume>0.48</Volume>
-    <Waves>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_ShotDistant_1.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_ShotDistant_2.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_ShotDistant_3.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_ShotDistant_4.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_ShotDistant_5.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_SA18_ShotDistant_6.xwm</Start>
-      </Wave>
-    </Waves>
-  </Sound>
   <Sound>
     <Id>
       <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
       <SubtypeId>WitM_130mm_Shot</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4500</MaxDistance>
-    <PitchVariation>15</PitchVariation>
+    <MaxDistance>4750</MaxDistance>
+    <PitchVariation>40</PitchVariation>
     <DistantSounds>
-      <DistantSound Distance="1500" Sound="WitM_130mm_ShotDistant" />
+      <DistantSound DistanceCrossfade="200" Distance="300" Sound="WitM_130mm_ShotMid" />
+      <DistantSound DistanceCrossfade="900" Distance="1500" Sound="WitM_130mm_ShotDistant" />
     </DistantSounds>
-    <Volume>1.6</Volume>
+    <Volume>4.82</Volume>
     <Waves>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_Shot_1.wav</Start>
+        <Start>Audio\WitM\WitM_130mm_Shot_1.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_Shot_2.wav</Start>
+        <Start>Audio\WitM\WitM_130mm_Shot_2.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_Shot_3.wav</Start>
+        <Start>Audio\WitM\WitM_130mm_Shot_3.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_Shot_4.wav</Start>
+        <Start>Audio\WitM\WitM_130mm_Shot_4.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_Shot_5.wav</Start>
+        <Start>Audio\WitM\WitM_130mm_Shot_5.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_Shot_6.wav</Start>
+        <Start>Audio\WitM\WitM_130mm_Shot_6.xwm</Start>
+      </Wave>
+    </Waves>
+  </Sound>
+  <Sound>
+    <Id>
+      <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+      <SubtypeId>WitM_130mm_ShotMid</SubtypeId>
+    </Id>
+    <Category>SHOT</Category>
+    <MaxDistance>4750</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <Volume>4.75</Volume>
+    <Waves>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_1.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_Shot_7.wav</Start>
+        <Start>Audio\WitM\WitM_130mm_ShotMid_2.xwm</Start>
       </Wave>
       <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_Shot_8.wav</Start>
+        <Start>Audio\WitM\WitM_130mm_ShotMid_3.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_4.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_5.xwm</Start>
+      </Wave>
+      <Wave Type="D3">
+        <Start>Audio\WitM\WitM_130mm_ShotMid_6.xwm</Start>
       </Wave>
     </Waves>
   </Sound>
@@ -467,9 +73,9 @@
       <SubtypeId>WitM_130mm_ShotDistant</SubtypeId>
     </Id>
     <Category>SHOT</Category>
-    <MaxDistance>4500</MaxDistance>
-    <PitchVariation>15</PitchVariation>
-    <Volume>0.72</Volume>
+    <MaxDistance>4750</MaxDistance>
+    <PitchVariation>40</PitchVariation>
+    <Volume>3.13</Volume>
     <Waves>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_130mm_ShotDistant_1.xwm</Start>
@@ -488,12 +94,6 @@
       </Wave>
       <Wave Type="D3">
         <Start>Audio\WitM\WitM_130mm_ShotDistant_6.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_ShotDistant_7.xwm</Start>
-      </Wave>
-      <Wave Type="D3">
-        <Start>Audio\WitM\WitM_130mm_ShotDistant_8.xwm</Start>
       </Wave>
     </Waves>
   </Sound>

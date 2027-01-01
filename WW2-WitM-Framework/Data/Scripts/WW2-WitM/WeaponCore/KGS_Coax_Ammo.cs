@@ -190,8 +190,8 @@ namespace Scripts
 					NoVisuals = false,
 					NoSound = true,
 					ParticleScale = 1,
-					CustomParticle = "Muzzle_Flash_MediumCalibre", // Particle SubtypeID, from your Particle SBC
-					CustomSound = "soundName", // SubtypeID from your Audio SBC, not a filename
+					CustomParticle = "WitM_Muzzle_37mm", // Particle SubtypeID, from your Particle SBC
+					CustomSound = "None", // SubtypeID from your Audio SBC, not a filename
 					Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
 				},
 			},
@@ -281,24 +281,25 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = WitM_TracerParticles("", "WitM_MG_Hit", 1f, 0.2f, 2000),
-				Lines = WitM_TracerLines(18.25f, 0.1f, 0.008f, Color(red: 21.16f, green: 15.88f, blue: 5.34f, alpha: 1f), WaveAll, 0),
+				Particles = WitM_TracerParticles("WitM_TracerSparksMG", "WitM_MG_Hit", 0.8f, 0.75f, 2000),
+				Lines = WitM_TracerLines(18.25f, 0.1f, MgAmber),
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
 				TravelSound = "",
-				HitSound = "ArcImpMetalMetalCat0",
-				ShieldHitSound = "",
-				PlayerHitSound = "",
-				VoxelHitSound = "",
-				FloatingHitSound = "",
-				HitPlayChance = 1f,
+				HitSound = "WitM_Hit_BulletMetal",
+				ShieldHitSound = "WitM_Hit_Bullet",
+				PlayerHitSound = "WitM_Hit_Bullet",
+				VoxelHitSound = "WitM_Hit_BulletDirt",
+				FloatingHitSound = "WitM_Hit_Bullet",
+				WaterHitSound = "WitM_Hit_BulletWater",
+				HitPlayChance = 0.5f,
 				HitPlayShield = true,
 			},
 		};
 
-        private AmmoDef WitM_KGS_762_MG_Ball => WitM_Ball(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksGun);
-        private AmmoDef WitM_KGS_762_MG_Incendiary => WitM_Incendiary(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksGun);
+        private AmmoDef WitM_KGS_762_MG_Ball => WitM_Ball(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg);
+        private AmmoDef WitM_KGS_762_MG_Incendiary => WitM_Incendiary(WitM_KGS_762_MG, 0.8f, 0.03f, WispTicksMg, 0.6f);
         private AmmoDef WitM_KGS_762_MG_Tracers => WitM_AllTracer(WitM_KGS_762_MG);
     }
 }

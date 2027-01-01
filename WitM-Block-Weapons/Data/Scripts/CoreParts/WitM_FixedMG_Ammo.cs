@@ -138,13 +138,18 @@ namespace Scripts
                         },
                     },
                 },
-                Particles = WitM_TracerParticles("", "WitM_MG_Hit", 1f, 0.2f, 2000),
-                Lines = WitM_TracerLines(18.25f, 0.1f, 0.008f, Color(red: 21.16f, green: 15.88f, blue: 5.34f, alpha: 1f), WaveAll, 0),
+                Particles = WitM_TracerParticles("WitM_TracerSparksMG", "WitM_MG_Hit", 0.8f, 0.75f, 2000),
+                Lines = WitM_TracerLines(18.25f, 0.1f, MgAmber),
             },
             AmmoAudio = new AmmoAudioDef
             {
-                HitSound = "ArcImpMetalMetalCat0",
-                HitPlayChance = 1f,
+                HitSound = "WitM_Hit_BulletMetal",
+                ShieldHitSound = "WitM_Hit_Bullet",
+                PlayerHitSound = "WitM_Hit_Bullet",
+                VoxelHitSound = "WitM_Hit_BulletDirt",
+                FloatingHitSound = "WitM_Hit_Bullet",
+                WaterHitSound = "WitM_Hit_BulletWater",
+                HitPlayChance = 0.5f,
                 HitPlayShield = true,
             },
         };
