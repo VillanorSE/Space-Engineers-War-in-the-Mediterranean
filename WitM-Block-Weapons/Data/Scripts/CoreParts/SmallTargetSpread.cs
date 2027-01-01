@@ -5,6 +5,7 @@
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
 // Consty's fixed 12.7 mm fires as our own does (WingGun). Yakobe's machine guns sound as ours of their ammo do (Loops). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
+// Tank guns of 60 mm and up have one sound for a shell flying past (PackHits.cs, TankGuns).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -413,6 +414,7 @@ namespace Scripts
                     var power = gun.HardPoint.HardWare.IdlePower > TokenPower && FiresRealAmmo(gun);
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
                     var tracers = PackTracers.Change(gun);
+                    var passing = PackHits.ChangePassing(gun);
                     var size = 0;
                     var hits = gun.HardPoint.PartName != null && gun.Ammos != null && NavalShells.OnlyHits.TryGetValue(gun.HardPoint.PartName, out size);
                     string sound = null;
@@ -428,7 +430,7 @@ namespace Scripts
                     string loop = null;
                     var looped = gun.HardPoint.PartName != null && Loops.TryGetValue(gun.HardPoint.PartName, out loop);
                     var hotchkiss = gun.HardPoint.PartName != null && gun.Ammos != null && gun.HardPoint.PartName.Contains(Hotchkiss);
-                    if (!spread && !power && !tube && tracers == 0 && !named && !hits && !wing && !looped && !hotchkiss)
+                    if (!spread && !power && !tube && tracers == 0 && !passing && !named && !hits && !wing && !looped && !hotchkiss)
                         continue;
                     if (wing)
                         AsOurHmg(gun);

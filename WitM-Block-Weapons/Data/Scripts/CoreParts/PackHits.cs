@@ -1,6 +1,8 @@
 // The hits of the Workshop's guns: sparks, ricochets, bursts and their sounds as those of WitM's own rounds of that calibre. Damage stays the pack's.
 // Fletcher's armour-piercing rounds had no hit at all, and his others a burst that was silent off screen. PackTracers.cs applies this to every round it gives a tracer.
+using System.Collections.Generic;
 using VRageMath;
+using static Scripts.Structure;
 using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef;
 
@@ -101,15 +103,58 @@ namespace Scripts
                 case PackTracers.Size.Mm57:
                     ammo.AmmoAudio.TravelSound = "";
                     break;
-                case PackTracers.Size.Mm60:
-                    ammo.AmmoAudio.TravelSound = ammo.AmmoMagazine == "Energy" ? "" : "WitM_Flyby_Shell"; // splinters: none
-                    break;
-                case PackTracers.Size.Mm105:
-                case PackTracers.Size.Mm120:
                 case PackTracers.Size.Mm165:
-                    ammo.AmmoAudio.TravelSound = ammo.AmmoMagazine == "Energy" ? "" : "WitM_Flyby_130mm";
+                    ammo.AmmoAudio.TravelSound = ammo.AmmoMagazine == "Energy" ? "" : Passing; // splinters: none
                     break;
             }
+        }
+
+        // Kharak's shell sound by Mike Dude, GV-Server-Mods, with permission: his pick for all tank guns of 60 mm and up (2026-12-31). The M3 and the F-34 have it in their own files.
+        private const string Passing = "WitM_Flyby_130mm";
+
+        private static readonly HashSet<string> TankGuns = new HashSet<string>
+        {
+            "60mm HVMS Gun",
+            "CC77-42 Tank Gun",
+            "CC84-42 Tank Gun",
+            "CC84-42[B] Tank Gun",
+            "CC84-55 Tank Gun",
+            "CC84-55[b] Tank Gun",
+            "KwK36 88mm Rifled Gun",
+            "CC90-43 Tank Gun",
+            "CC90-49 Tank Gun",
+            "CC90-51 Lightweight Tank Gun",
+            "D-10T2S 100mm Rifled Gun",
+            "CN105 F1 Tank Cannon",
+            "L7A1 105mm Rifled Gun",
+            "M68 105mm Rifled Gun",
+            "CC107-99 Special Tank Gun",
+            "L30A1 120mm Rifled Gun",
+            "M360E1 120mm Advanced Tank Gun",
+            "QF L1A1 120mm Gun",
+            "Rh120 L/44 120mm Smoothbore Gun",
+            "Rh120 L/55 120mm Smoothbore Gun",
+            "Rh130 L/51 120mm Smoothbore Gun",
+            "SA46 120mm Gun",
+            "CC122-45 Tank Gun",
+            "CC122-78 Tank Gun",
+            "2A46M 125mm Smoothbore Gun",
+            "2A82 125mm Smoothbore Gun",
+            "CC127-44 Tank Gun",
+            "CC127-55 Tank Gun",
+            "1R85T 140mm Smoothbore Gun",
+            "M162 152mm Gun/Launcher",
+        };
+
+        // On every shell, not on splinters, missiles or canister, which bursts at the muzzle.
+        internal static bool ChangePassing(WeaponDefinition gun)
+        {
+            if (gun.HardPoint.PartName == null || gun.Ammos == null || !TankGuns.Contains(gun.HardPoint.PartName))
+                return false;
+            foreach (var ammo in gun.Ammos)
+                if (ammo.AmmoMagazine != "Energy" && ammo.Trajectory.MaxTrajectory >= 50f && !ammo.AmmoRound.Contains("ATGM"))
+                    ammo.AmmoAudio.TravelSound = Passing;
+            return true;
         }
 
         private static void Bullets(AmmoDef ammo, string effect, float scale, float chance)

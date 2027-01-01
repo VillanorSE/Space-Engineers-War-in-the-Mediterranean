@@ -354,7 +354,7 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "WitM_Flyby_130mm", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
                 HitSound = "ArcWepShip_KGS_Hit_APFSDS",
                 ShotSound = "",
                 ShieldHitSound = "",
@@ -899,7 +899,7 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "WitM_Flyby_130mm", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
                 HitSound = "ArcWepShip_KGS_Hit_APFSDS",
                 ShotSound = "",
                 ShieldHitSound = "",
