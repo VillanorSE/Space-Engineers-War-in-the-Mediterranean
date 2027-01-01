@@ -201,8 +201,10 @@ namespace Scripts
             { "SC75-40 QF Support Gun", "WitM_SC75_Fire" }, // made from the pack's own
             { "SC175-54 Heavy Howitzer", "WitM_FA15cm_Fire" },
             { "L9A2 Demolition Howitzer", "WitM_FA15cm_Fire" }, // the pack's rang on for 7 s
-            { "QF L1A1 120mm Gun", "AWGAnsaldoShot" }, // the sound of the other tank guns of 60 to 127 mm
-            { "60mm HVMS Gun", "AWGAnsaldoShot" },
+            { "QF L1A1 120mm Gun", "AWGAnsaldoShot" }, // the sound of the other tank guns of 84 to 127 mm
+            { "60mm HVMS Gun", "WitM_60mm_Fire" }, // a sound for each size (Mike Dude, 2027-01-01)
+            { "CN105 F1 Tank Cannon", "WitM_105mmTank_Fire" },
+            { "57 mm/60 1950", "WitM_FA57mmTwin_Fire" }, // AAGenericHeavyShot is the 40 mm Bofors'
         };
         private const string Twin15 = "WitM_FA15cmTwin_Fire";
         private const string Single15 = "WitM_FA15cm_Fire";
