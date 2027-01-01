@@ -4,7 +4,7 @@
 // The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 57 mm, two of 75 mm, four of 105 to 165 mm and the mortars their tracers and hits, the other tank guns their trails (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
-// Consty's fixed 12.7 mm fires as our own does (WingGun). Yakobe's machine guns sound as ours of their ammo do (Loops). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
+// Consty's fixed 12.7 mm fires as our own does (WingGun). Yakobe's machine guns sound as ours of their ammo do, and Fletcher's twin Oerlikons as two guns (Loops). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
 // Tank guns of 60 mm and up have one sound for a shell flying past (PackHits.cs, TankGuns), and Yakobe's big HE rounds our explosions (Explosions).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
@@ -264,6 +264,9 @@ namespace Scripts
             { "MG6-35 Light Machine Gun [Mounted]", "WitM_MG635_Loop" },
             { "MG6-35 Light Machine Gun [Ball Mounted]", "WitM_MG635_Loop" },
             { "MG14-56 Heavy Machine Gun", "WitM_MG1456_Loop" },
+            // Fletcher's twins: with one sound a barrel, both started in the same tick and sounded hollow
+            { "20mm Oerlikon Dual", "WitM_20mmTwin_Loop" },
+            { "20mm Oerlikon Dual Small", "WitM_20mmTwin_Loop" },
         };
 
         private static void SoundAsOurs(WeaponDefinition gun, string loop)
