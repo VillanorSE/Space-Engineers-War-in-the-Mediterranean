@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Industrial Component costs for the vanilla refineries, the Industrial Assembler, and the Speed and Yield modules (large grid only), on the full vanilla lists.
+<!-- Industrial Component costs for the Industrial Assembler and the Speed and Yield modules (large grid only), on the full vanilla lists.
      Tech components sit second in each list, below the functional line (se-mod-production#124; checked by tools/check_component_order.py). -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <CubeBlocks>
@@ -34,37 +34,7 @@
       <CriticalComponent Subtype="Motor" Index="0" />
     </Definition>
 
-    <!-- Refinery, Industrial Refinery, Industrial Assembler - +4 Industrial Components each -->
-    <Definition xsi:type="RefineryDefinition">
-      <Id Type="MyObjectBuilder_Refinery" Subtype="LargeRefinery" />
-      <Components>
-        <Component Subtype="SteelPlate" Count="1100" />
-        <Component Subtype="PrototechMachinery" Count="4" />
-        <Component Subtype="Construction" Count="40" />
-        <Component Subtype="LargeTube" Count="20" />
-        <Component Subtype="Motor" Count="16" />
-        <Component Subtype="MetalGrid" Count="20" />
-        <Component Subtype="Computer" Count="20" />
-        <Component Subtype="SteelPlate" Count="100" />
-      </Components>
-      <CriticalComponent Subtype="Computer" Index="0" />
-    </Definition>
-
-    <Definition xsi:type="RefineryDefinition">
-      <Id Type="MyObjectBuilder_Refinery" Subtype="LargeRefineryIndustrial" />
-      <Components>
-        <Component Subtype="SteelPlate" Count="1100" />
-        <Component Subtype="PrototechMachinery" Count="4" />
-        <Component Subtype="Construction" Count="40" />
-        <Component Subtype="LargeTube" Count="20" />
-        <Component Subtype="Motor" Count="16" />
-        <Component Subtype="MetalGrid" Count="20" />
-        <Component Subtype="Computer" Count="20" />
-        <Component Subtype="SteelPlate" Count="100" />
-      </Components>
-      <CriticalComponent Subtype="Computer" Index="0" />
-    </Definition>
-
+    <!-- Industrial Assembler - +4 Industrial Components. The refineries keep their vanilla cost (owner, 2026-12-30). -->
     <Definition xsi:type="AssemblerDefinition">
       <Id Type="MyObjectBuilder_Assembler" Subtype="LargeAssemblerIndustrial" />
       <Components>
