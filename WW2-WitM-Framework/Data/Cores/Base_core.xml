@@ -11,8 +11,10 @@
   <MaxPCU>25000</MaxPCU>
   <MaxBackupCores>1</MaxBackupCores>
   <MaxPerPlayer>2</MaxPerPlayer>
-  <MaxPerFaction>2</MaxPerFaction>
-  <FactionPlayersNeededPerCore>-1</FactionPlayersNeededPerCore>
+  <!-- Per faction: 1 per 2 members (rounded down), at least 2, at most 5 -->
+  <MaxPerFaction>5</MaxPerFaction>
+  <MinPerFaction>2</MinPerFaction>
+  <FactionPlayersNeededPerCore>2</FactionPlayersNeededPerCore>
   <MinPlayers>-1</MinPlayers>
   <MaxPlayers>-1</MaxPlayers>
   <SpeedBoostEnabled>false</SpeedBoostEnabled>
@@ -276,7 +278,7 @@
   <BlockLimits>
     <Name>Static Drills</Name>
     <BlockGroups>StaticDrills</BlockGroups>
-    <MaxCount>3</MaxCount>
+    <MaxCount>2</MaxCount>
     <CrossConnectorPunishment>false</CrossConnectorPunishment>
     <PunishByNoFlyZone>true</PunishByNoFlyZone>
     <IsCriticalLimit>false</IsCriticalLimit>

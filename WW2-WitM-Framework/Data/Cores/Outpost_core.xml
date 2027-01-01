@@ -11,8 +11,10 @@
   <MaxPCU>6000</MaxPCU>
   <MaxBackupCores>1</MaxBackupCores>
   <MaxPerPlayer>2</MaxPerPlayer>
+  <!-- Per faction: 1 per 2 members (rounded down), at least 2, at most 8 -->
   <MaxPerFaction>8</MaxPerFaction>
-  <FactionPlayersNeededPerCore>-1</FactionPlayersNeededPerCore>
+  <MinPerFaction>2</MinPerFaction>
+  <FactionPlayersNeededPerCore>2</FactionPlayersNeededPerCore>
   <MinPlayers>-1</MinPlayers>
   <MaxPlayers>-1</MaxPlayers>
   <SpeedBoostEnabled>false</SpeedBoostEnabled>
