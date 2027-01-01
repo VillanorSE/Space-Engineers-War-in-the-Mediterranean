@@ -342,7 +342,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "WitM_20mm_Hit",
+                        Name = "WitM_20mm_Ball_Hit",
                         ApplyToShield = true,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef

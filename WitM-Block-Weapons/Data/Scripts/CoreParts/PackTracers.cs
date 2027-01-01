@@ -182,7 +182,7 @@ namespace Scripts
                 PackHits.Change(ammo, size, second);
                 count++;
                 if (ammo.AmmoGraphics.Lines.Tracer.Enable)
-                    Look(ammo, size, second, Planes.Contains(gun.HardPoint.PartName));
+                    Look(ammo, size, second, Planes.Contains(gun.HardPoint.PartName), size == Size.Mm37 && gun.HardPoint.PartName.Contains("Bofors"));
                 else // a belt's round without tracer
                     Parts.WitM_SoftPicture(ammo);
             }
@@ -204,7 +204,7 @@ namespace Scripts
             }
         }
 
-        // Pack guns of 7.5 to 20 mm, the single 40 mm Bofors, the HVMS and the L1A1, with our muzzle flash. Every name here must also be in Guns above.
+        // Pack guns of 7.5 to 40 mm, the HVMS and the L1A1, with our muzzle flash. The dark, thick smoke of Fletcher's on 37 and 40 mm guns is gone with it. Every name here must also be in Guns above.
         // Star and Side are for a flash hider or muzzle brake with openings all round or on both sides; Clean is a smooth, narrow flame.
         private static readonly Dictionary<string, Flash> Flashes = new Dictionary<string, Flash>
         {
@@ -234,7 +234,21 @@ namespace Scripts
             { "SC20-39 Automatic Turret", new Flash("WitM_20mm_Flash") },
             { "Wing Embedded 20mm Autocannon", new Flash("WitM_20mm_Clean_Flash") },
 
+            { "37mm Flak", new Flash("WitM_37mm_Flash", 0.08f, 0.8f) },
+            { "37mm Flak Single", new Flash("WitM_37mm_Flash", 0.08f, 0.8f) },
+            { "37mm MLE 1933 Remodel", new Flash("WitM_37mm_Flash", 0.09f, 0.8f) },
+            { "37mm MLE 1935 ACAD Remodel", new Flash("WitM_37mm_Flash", 0.06f, 0.8f) },
+            { "37mm Quad 70k", new Flash("WitM_37mm_Flash", 0.11f, 0.8f) },
+            { "40mm Bofors Quad G2", new Flash("WitM_37mm_Flash", 0.08f, 0.8f) },
+            { "40mm Bofors Quad G3", new Flash("WitM_37mm_Flash", 0.08f, 0.8f) },
+            { "40mm Bofors Quad G4", new Flash("WitM_37mm_Flash", 0.08f, 0.8f) },
             { "40mm Bofors Single", new Flash("WitM_37mm_Flash", 0.15f, 0.8f) },
+            { "40mm Bofors Single Static", new Flash("WitM_37mm_Flash", 0.08f, 0.8f) },
+            { "40mm Bofors Twin", new Flash("WitM_37mm_Flash", 0.16f, 0.8f) },
+            { "40mm L/60 Bofors Quad", new Flash("WitM_37mm_Flash", 0.08f, 0.8f) },
+            { "40MM Quad Bofors", new Flash("WitM_37mm_Flash", 0.26f, 0.8f) },
+            { "QF4 Pom Pom Remodel", new Flash("WitM_37mm_Flash", 0.11f, 0.7f) },
+
             { "60mm HVMS Gun", new Flash("WitM_75mm_Flash", 0f, 0.45f) },
             { "QF L1A1 120mm Gun", new Flash("WitM_75mm_Flash", 0f, 0.7f) },
         };
@@ -342,7 +356,7 @@ namespace Scripts
             return new Vector4(color.X * scale, color.Y * scale, color.Z * scale, color.W);
         }
 
-        private static void Look(AmmoDef ammo, Size size, bool second, bool plane)
+        private static void Look(AmmoDef ammo, Size size, bool second, bool plane, bool bofors40)
         {
             var round = ammo.AmmoRound.Replace("CAP_", "");
             var ap = round.Contains("AP"); // one without AP in its name is HE
@@ -366,8 +380,9 @@ namespace Scripts
                     sparks = ap ? "WitM_TracerSparks20mmAP" : "WitM_TracerSparks20mm";
                     break;
                 case Size.Mm37:
-                    lines = Parts.WitM_TracerLines(ammo.Trajectory.DesiredSpeed * Parts.SpeedToLength37mm, Parts.Width37mm, ap ? Parts.White37mm : Parts.Yellow37mm);
-                    smoke = Parts.Smoke37mm(ammo.Trajectory);
+                    length = bofors40 ? Parts.LengthBofors40mm : ammo.Trajectory.DesiredSpeed * Parts.SpeedToLength37mm;
+                    lines = Parts.WitM_TracerLines(length, Parts.Width37mm, ap ? Parts.White37mm : Parts.Yellow37mm);
+                    smoke = Parts.Smoke37mm(ammo.Trajectory, length);
                     sparks = ap ? "WitM_TracerSparks37mmAP" : "WitM_TracerSparks37mm";
                     break;
                 case Size.Mm57:

@@ -64,7 +64,7 @@ namespace Scripts
         internal static readonly Vector4 TankAmber120mmHE = new Vector4(18f, 15.5f, 11.7f, 1f);
         // 37 to 45 mm automatic guns: as wide for their calibre as the 20 mm. Smaller guns are DesiredSpeed / 40 long. From about
         // 300 m on the game draws every calibre equally wide, so only the length still tells this one from a 20 mm.
-        internal const float Width37mm = 0.42f, SpeedToLength37mm = 1 / 30f;
+        internal const float Width37mm = 0.42f, SpeedToLength37mm = 1 / 30f, LengthBofors40mm = 19f; // the 40 mm Bofors: as long as the slower 40 mm aircraft cannon's (Mike Dude, 2027-01-01)
         // Tank guns: length and width in meters.
         internal const float TankLength = 5f, TankWidth = 0.35f;     // 30 to 47 mm AP
         internal const float TankLengthHE = 6f, TankWidthHE = 0.42f;
@@ -84,7 +84,7 @@ namespace Scripts
             UseColorFade = true,
         };
         // Tells a 37 mm AA tracer from a 20 mm one. It starts at the end of the tracer.
-        internal static AdvBillboardsDef Smoke37mm(TrajectoryDef path) { return WitM_SoftTrail(path, 2, 10, new Vector4(0.35f, 0.35f, 0.35f, 0.5f), 0.17f, 0f, path.DesiredSpeed * SpeedToLength37mm); }
+        internal static AdvBillboardsDef Smoke37mm(TrajectoryDef path, float length = 0f) { return WitM_SoftTrail(path, 2, 10, new Vector4(0.35f, 0.35f, 0.35f, 0.5f), 0.17f, 0f, length > 0f ? length : path.DesiredSpeed * SpeedToLength37mm); }
         // =====================================
 
         // Mike Dude's spiral: 16 pictures of one burning round, and each tick shows one of them at random. Each has a slight
@@ -190,7 +190,7 @@ namespace Scripts
             trails.Add(piece);
         }
 
-        // The pellets of canister rounds: a cloud of 60 to 250 thin, dim lines, and the sparks of a rifle bullet where they hit. Few of them sound, or they would crowd out the guns.
+        // The pellets of canister rounds: a cloud of 60 to 250 thin, dim lines, and small sparks without a ricochet where they hit. Few of them sound, or they would crowd out the guns.
         internal static AmmoDef WitM_Pellet(AmmoDef ammo)
         {
             ammo.AmmoGraphics.Lines.Tracer.Length = 1.5f;
@@ -199,7 +199,7 @@ namespace Scripts
             ammo.AmmoGraphics.Lines.Trail = PelletSmoke;
             ammo.AmmoGraphics.Particles.Hit = new ParticleDef
             {
-                Name = "WitM_MG_Hit",
+                Name = "WitM_Pellet_Hit",
                 Offset = Vector3D.MaxValue, // along the shot
                 Extras = new ParticleOptionDef { Scale = 0.8f, HitPlayChance = 0.4f, MaxDistance = 1000, },
             };
@@ -209,13 +209,12 @@ namespace Scripts
             return ammo;
         }
 
-        // The CC54-38's canister (Mike Dude, 2026-12-31): brighter streaks with a hit of their own, and pellets that string out on the way and stop at 270 to 420 m, not all at one distance.
+        // The CC54-38's canister (Mike Dude, 2026-12-31): brighter streaks, and pellets that string out on the way and stop at 270 to 420 m, not all at one distance.
         internal static AmmoDef WitM_Pellet54(AmmoDef ammo)
         {
             ammo = WitM_Pellet(ammo);
             ammo.AmmoGraphics.Lines.Tracer.Width = 0.04f;
             ammo.AmmoGraphics.Lines.Tracer.Color = TankAmber75mm;
-            ammo.AmmoGraphics.Particles.Hit.Name = "WitM_Pellet_Hit";
             ammo.Trajectory.SpeedVariance = new Randomize { Start = -30f, End = 30f };
             ammo.Trajectory.RangeVariance = new Randomize { Start = -75f, End = 75f };
             return ammo;
@@ -321,6 +320,8 @@ namespace Scripts
             ammo.Pattern = new PatternDef();
             ammo.AmmoGraphics.Lines = WitM_PlainLines(length, width, wispTicks);
             ammo.AmmoGraphics.Particles.Ammo = new ParticleDef();
+            if (ammo.AmmoGraphics.Particles.Hit.Name == "WitM_20mm_Hit")
+                ammo.AmmoGraphics.Particles.Hit.Name = "WitM_20mm_Ball_Hit"; // only a tracer leaves a bright ricochet
             return ammo;
         }
 

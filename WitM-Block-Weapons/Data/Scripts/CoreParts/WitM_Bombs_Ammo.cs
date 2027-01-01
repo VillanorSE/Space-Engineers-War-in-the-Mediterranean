@@ -33,7 +33,7 @@ namespace Scripts
 {
     partial class Parts
     {
-        // WeaponCore draws a burst only if the bomb is within 200 m of the view as it ends. Look back a moment later and there would be no smoke.
+        // WeaponCore draws an explosion only if the bomb is within 200 m of the view as it ends. Look back a moment later and there would be no smoke.
         // This line is too short to be drawn, but with AlwaysDraw the bomb counts as on screen all the way down.
         private static LineDef WitM_BurstOffScreen => new LineDef
         {
@@ -46,6 +46,15 @@ namespace Scripts
                 TextureMode = Normal,
                 AlwaysDraw = true,
             },
+        };
+
+        // The explosion of a round that stops at its first hit. As the hit effect it shows with the hit sound, on any ground or grid.
+        // The same explosion on EndOfLife with ArmOnlyOnHit is not drawn when the bomb lands on a part of its own grid.
+        private static ParticleDef WitM_BurstOnHit(float scale) => new ParticleDef
+        {
+            Name = "WitM_Explosion_Large",
+            ApplyToShield = true,
+            Extras = new ParticleOptionDef { Scale = scale, HitPlayChance = 1f, MaxDistance = 5000 },
         };
 
         private AmmoDef WitM_Bomb_250_HE => new AmmoDef
@@ -154,10 +163,8 @@ namespace Scripts
                     Falloff = Curve,
                     ArmOnlyOnHit = true,
                     MinArmingTime = 30,
-                    NoVisuals = false,
+                    NoVisuals = true, // the hit effect is the burst: WeaponCore draws none here on the bomber's own grid
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 1.00f,
-                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Round,
                 },
@@ -182,10 +189,7 @@ namespace Scripts
                 ShieldHitDraw = false,
                 Particles = new AmmoParticleDef
                 {
-                    Hit = new ParticleDef
-                    {
-                        Name = "",
-                    },
+                    Hit = WitM_BurstOnHit(1.00f),
                 },
                 Lines = WitM_BurstOffScreen,
             },
@@ -309,10 +313,8 @@ namespace Scripts
                     Falloff = Curve,
                     ArmOnlyOnHit = true,
                     MinArmingTime = 30,
-                    NoVisuals = false,
+                    NoVisuals = true, // the hit effect is the burst: WeaponCore draws none here on the bomber's own grid
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 2.00f,
-                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Diamond,
                 },
@@ -337,10 +339,7 @@ namespace Scripts
                 ShieldHitDraw = false,
                 Particles = new AmmoParticleDef
                 {
-                    Hit = new ParticleDef
-                    {
-                        Name = "",
-                    },
+                    Hit = WitM_BurstOnHit(2.00f),
                 },
                 Lines = WitM_BurstOffScreen,
             },
@@ -781,10 +780,8 @@ namespace Scripts
                     Falloff = Curve,
                     ArmOnlyOnHit = true,
                     MinArmingTime = 30,
-                    NoVisuals = false,
+                    NoVisuals = true, // the hit effect is the burst: WeaponCore draws none here on the bomber's own grid
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 2.80f,
-                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Round,
                 },
@@ -809,10 +806,7 @@ namespace Scripts
                 ShieldHitDraw = false,
                 Particles = new AmmoParticleDef
                 {
-                    Hit = new ParticleDef
-                    {
-                        Name = "",
-                    },
+                    Hit = WitM_BurstOnHit(2.80f),
                 },
                 Lines = WitM_BurstOffScreen,
             },
