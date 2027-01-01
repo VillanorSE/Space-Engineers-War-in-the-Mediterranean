@@ -10,6 +10,7 @@
 // and its 20 mm Oerlikons fire the WitM 20 mm rounds (WitM_Oerlikon.cs).
 // Yakobe's M1910 Maxim fires the WitM MG rounds (WitM_Maxim.cs).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
+// And every large-grid gun turret of every pack may target players: Characters is added to its threat list when the pack left it out.
 using System;
 using System.Collections.Generic;
 using Sandbox.ModAPI;
@@ -321,6 +322,7 @@ namespace Scripts
         private int _shells;
         private int _tracers;
         private int _loads;
+        private int _players;
 
         public override void LoadData()
         {
@@ -341,6 +343,7 @@ namespace Scripts
             MyLog.Default.WriteLine("WitM naval shells: arc and look set on " + _shells + " shells");
             MyLog.Default.WriteLine("WitM tracers: set on " + _tracers + " rounds of other mods");
             MyLog.Default.WriteLine("WitM shells: loaded by " + _loads + " guns of other mods");
+            MyLog.Default.WriteLine("WitM player targeting: Characters added to " + _players + " turrets of other mods");
         }
 
         protected override void UnloadData()
@@ -411,6 +414,42 @@ namespace Scripts
             return changed;
         }
 
+        // Gun turrets (not torpedo tubes, not small-grid-only) that track ships but not people get Characters,
+        // so WeaponCore shows the Biologicals switch on them and NPC turrets can shoot players.
+        private static bool AddCharacters(WeaponDefinition gun, bool tube)
+        {
+            var threats = gun.Targeting.Threats;
+            if (tube || threats == null || !gun.HardPoint.Ai.TurretAttached)
+                return false;
+            if (gun.HardPoint.HardWare.Type != WeaponDefinition.HardPointDef.HardwareDef.HardwareType.BlockWeapon)
+                return false;
+            var grids = false;
+            foreach (var threat in threats)
+            {
+                if (threat == WeaponDefinition.TargetingDef.Threat.Characters)
+                    return false;
+                grids |= threat == WeaponDefinition.TargetingDef.Threat.Grids;
+            }
+            if (!grids || IsSmallOnly(gun))
+                return false;
+            var more = new WeaponDefinition.TargetingDef.Threat[threats.Length + 1];
+            for (var i = 0; i < threats.Length; i++)
+                more[i] = threats[i];
+            more[threats.Length] = WeaponDefinition.TargetingDef.Threat.Characters;
+            gun.Targeting.Threats = more;
+            return true;
+        }
+
+        private static bool IsSmallOnly(WeaponDefinition gun)
+        {
+            var mounts = gun.Assignments.MountPoints;
+            if (mounts == null || mounts.Length == 0)
+                return false;
+            foreach (var mount in mounts)
+                if (mount.SubtypeId != null && !SmallBlocks.Contains(mount.SubtypeId) && !mount.SubtypeId.EndsWith("Small"))
+                    return false;
+            return true;
+        }
         private void OnDefinitions(object message)
         {
             var data = message as byte[];
@@ -475,7 +514,10 @@ namespace Scripts
                     if (maxim)
                         Parts.ChangeMaxim(gun);
                     var load = UseOurMagazine(gun) || oerlikon || maxim;
-                    if (!spread && !power && !tube && tracers == 0 && !splinters && !passing && !explosions && !named && !hits && !wing && !looped && !hotchkiss && !load)
+                    var players = AddCharacters(gun, tube);
+                    if (players)
+                        _players++;
+                    if (!spread && !power && !tube && tracers == 0 && !splinters && !passing && !explosions && !named && !hits && !wing && !looped && !hotchkiss && !load && !players)
                         continue;
                     if (load)
                         _loads++;

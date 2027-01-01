@@ -2,7 +2,7 @@
 // (Data/WitM_Weapons/CubeBlocks_WitM_130Quad.sbc); model from se-mod-production tools/130mm-quad. Based on the naval guns
 // pack's 5-inch Mark 12 part (workshop 2844434226). Train 12 deg/s, elevation 6 deg/s, -10..+75 (HISTORICAL_FACT,
 // NavWeaps). Fires both guns of a pair per shot, both pairs, then reloads: about 10 rounds a minute per gun (real 10-12).
-// Grids as threats covers ships and aircraft (owner 2026-11-18); the AA HE round bursts into 360 deg splinters on hit
+// Grids as threats covers ships and aircraft (owner 2026-11-18); Characters added 2027-01-01 so players can be targeted; the AA HE round bursts into 360 deg splinters on hit
 // or at the end of its flight. Range 2800 m,
 // between the pack's 5-inch (2700) and 138.6 mm (3000) in design/weapon-ranges.csv.
 using static Scripts.Structure;
@@ -47,7 +47,7 @@ namespace Scripts {
             Targeting = new TargetingDef
             {
                 Threats = new[] {
-                    Grids, Projectiles, // Types of threat to engage: Grids, Projectiles, Characters, Meteors, Neutrals
+                    Grids, Projectiles, Characters, // Types of threat to engage: Grids, Projectiles, Characters, Meteors, Neutrals
                 },
                 SubSystems = new[] {
                     Thrust, Utility, Offense, Power, Production, Any, // Subsystem targeting priority: Offense, Utility, Power, Production, Thrust, Jumping, Steering, Any
