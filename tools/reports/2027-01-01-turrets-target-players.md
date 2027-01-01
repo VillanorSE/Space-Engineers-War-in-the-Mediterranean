@@ -18,16 +18,29 @@
 - `WitM_130Quad_Mle1932.cs`: `Characters` added in the file itself.
 - Prefabs and local blueprints: the saved "off" flipped to "on" on turret blocks only (same byte length).
 
-## Numbers (`python tools/check_turret_players.py --rule --blueprints <local blueprints>`)
-| | before | after |
-|---|---|---|
-| Turret blocks in prefabs (76 prefabs with turrets) | 499 | 499 |
-| Able to target players | 129 | 499 |
-| Blocked by the definition | 367 | 0 |
-| Saved off | 3 | 0 |
-| Turret subtypes used, definition without Characters | 23 | 0 (added at load) |
-| Matching local blueprints (20): turret blocks / able to target | 282 / 79 | 282 / 282 |
-| Saved switches flipped | | 573 (370 in prefabs, 203 in blueprints) |
+## Big guns: able to, but switched off (owner's decision)
+Guns of 203 mm and up keep `Characters` in their definition, so the switch shows, but it is saved **off** in every prefab
+and in the matching NPC and Player blueprints. Calibre from the Fletcher definitions (workshop 2844434226):
+`203mm50MLE`, `203mm50NRF`, `OTO203mm53Model1929`, `380mm45MLE`, `OTO381mm`. The next largest in use are 152 mm.
+A block with no saved value counts as **on** in WeaponCore (default true), so "off" has to be written in the block. Every
+big gun in these prefabs already had an explicit "off", with the current save version (34), so restoring it is enough.
+A big gun added to an NPC later, or built fresh, starts **on** until someone switches it off and saves the prefab.
 
+## Numbers (rebased on origin/main 49fbe2f)
+| | small guns switched on | big guns off |
+|---|---|---|
+| 41 prefabs (NPC-WW2 and Player-WW2) | 340 | 30 |
+| 20 local blueprints | 189 | 14 |
+
+`python tools/check_turret_players.py --rule --blueprints <local blueprints>` now lists 44 "saved_off" blocks: those are
+the big guns, as intended. No turret is blocked by its definition.
+
+Checked: `setk --compile WitM-Block-Weapons` passes; the changed prefabs and blueprints parse as XML, keep their length,
+BOM and line endings, and differ from origin/main (blueprints: from the backup) only in that saved switch.
 Blueprint backup: `%APPDATA%\SpaceEngineers\Blueprints\local-backup-2027-01-01\` (20 folders, original `bp.sbc`).
-Not tested in game or compiled: the C# change follows the file's existing patterns but no build tool exists for it here.
+Not tested in game.
+
+## Copying into the main folder
+`NPC-WW2-` Aquila, Bearn, La_Malouine, Littorio, Strasbourg and Zara differ there from origin/main: they lack the
+`GyroOverride` / `TargetAngularVelocity` lines. Copying the whole file would bring those lines back; change only the saved
+switches in those six.
