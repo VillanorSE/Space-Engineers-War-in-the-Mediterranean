@@ -101,6 +101,7 @@ namespace Scripts
                 case PackTracers.Size.Mm20:
                 case PackTracers.Size.Mm37:
                 case PackTracers.Size.Mm57:
+                case PackTracers.Size.Mortar100: // the game's looping one cut off hard as the bomb left (Mike Dude, 2027-01-01)
                     ammo.AmmoAudio.TravelSound = "";
                     break;
                 case PackTracers.Size.Mm165:

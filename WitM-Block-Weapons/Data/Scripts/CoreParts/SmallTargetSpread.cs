@@ -413,6 +413,7 @@ namespace Scripts
                         && _factors.TryGetValue(gun.HardPoint.PartName, out factor);
                     var power = gun.HardPoint.HardWare.IdlePower > TokenPower && FiresRealAmmo(gun);
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
+                    var splinters = Parts.WitM_AmberSplinters(gun.Ammos);
                     var tracers = PackTracers.Change(gun);
                     var passing = PackHits.ChangePassing(gun);
                     var explosions = PackHits.ChangeExplosions(gun);
@@ -431,7 +432,7 @@ namespace Scripts
                     string loop = null;
                     var looped = gun.HardPoint.PartName != null && Loops.TryGetValue(gun.HardPoint.PartName, out loop);
                     var hotchkiss = gun.HardPoint.PartName != null && gun.Ammos != null && gun.HardPoint.PartName.Contains(Hotchkiss);
-                    if (!spread && !power && !tube && tracers == 0 && !passing && !explosions && !named && !hits && !wing && !looped && !hotchkiss)
+                    if (!spread && !power && !tube && tracers == 0 && !splinters && !passing && !explosions && !named && !hits && !wing && !looped && !hotchkiss)
                         continue;
                     if (wing)
                         AsOurHmg(gun);

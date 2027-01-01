@@ -2,7 +2,7 @@
 // Also the two 57 mm guns, the 60 mm HVMS, the SC75-40, the 75 mm aircraft cannon, the CN105, the 120 mm SA46 and L1A1 and the 165 mm L9A2 (flame with a spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
 // The other big tank guns, howitzers and recoilless guns keep their pack's tracer; only their trail line gets the soft fade (TrailOnly).
 // Their other rounds and splinters keep their look; a trail line among them gets the picture of the soft smoke.
-// Those of 7.5 to 20 mm, the single 40 mm Bofors, the HVMS and the L1A1 also have WitM's muzzle flash (Flashes), and two bigger guns the jets of their muzzle brake (Brakes).
+// Those of 7.5 to 20 mm, the 37 and 40 mm guns, the HVMS, the CN105, the 120 mm guns and the 10 cm mortar also have WitM's muzzle flash (Flashes), and two bigger guns the jets of their muzzle brake (Brakes).
 // Looks and sounds only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
 using VRageMath;
@@ -204,11 +204,12 @@ namespace Scripts
             }
         }
 
-        // Pack guns of 7.5 to 40 mm, the HVMS and the L1A1, with our muzzle flash. The dark, thick smoke of Fletcher's on 37 and 40 mm guns is gone with it. Every name here must also be in Guns above.
+        // Pack guns of 7.5 to 40 mm, the HVMS, the CN105, the 120 mm guns and the 10 cm mortar, with our muzzle flash. The dark, thick smoke of Fletcher's on 37 and 40 mm guns is gone with it. Every name here must also be in Guns above.
+        // Scale stays 1 but for the 37 and 75 mm ones: the others are streaks, whose length grows with its square, so that at 1.4 they start behind the gun.
         // Star and Side are for a flash hider or muzzle brake with openings all round or on both sides; Clean is a smooth, narrow flame.
         private static readonly Dictionary<string, Flash> Flashes = new Dictionary<string, Flash>
         {
-            { "M1910 Maxim Machine Gun", new Flash("WitM_MG_Flash", 0f, 1.4f) },
+            { "M1910 Maxim Machine Gun", new Flash("WitM_MG_Flash") },
             { "MG6-35 Light Machine Gun", new Flash("WitM_MG_Flash", -0.08f) },
             { "MG6-35 Light Machine Gun [Ball Mounted]", new Flash("WitM_MG_Flash") },
             { "MG6-35 Light Machine Gun [Mounted]", new Flash("WitM_MG_Flash") },
@@ -251,6 +252,9 @@ namespace Scripts
 
             { "60mm HVMS Gun", new Flash("WitM_75mm_Flash", 0f, 0.45f) },
             { "QF L1A1 120mm Gun", new Flash("WitM_75mm_Flash", 0f, 0.7f) },
+            { "CN105 F1 Tank Cannon", new Flash("WitM_105mm_Flash", 0.06f) },
+            { "SA46 120mm Gun", new Flash("WitM_120mm_Brake_Flash", -0.35f) }, // its muzzle brake is open to both sides
+            { "ZM-10cm Mortar", new Flash("WitM_100mm_Mortar_Flash") },
         };
 
         // Bigger guns with side openings in their muzzle brake keep their pack's flash and get a fire cloud to both sides beside it.
@@ -388,7 +392,8 @@ namespace Scripts
                 case Size.Mm57:
                 case Size.Mm75: // as the M3 75 mm and the F-34
                     var he = !ap && round.Contains("HE");
-                    lines = Parts.WitM_ShellLines(he ? 7f : 10f, size == Size.Mm57 ? 0.35f : 0.4f, Parts.TankAmber75mm);
+                    length = Parts.ShellLength(ammo.Trajectory.DesiredSpeed, he);
+                    lines = Parts.WitM_ShellLines(length, size == Size.Mm57 ? 0.35f : 0.4f, Parts.TankAmber75mm);
                     smoke = he ? Parts.TankSmokeHE(ammo.Trajectory, !second) : Parts.TankSmoke75mmAP(ammo.Trajectory);
                     sparks = "";
                     break;
@@ -397,8 +402,9 @@ namespace Scripts
                 case Size.Mm120:
                 case Size.Mm165:
                     var shell = !ap && round.Contains("HE");
-                    lines = Parts.WitM_ShellLines(shell ? 7f : 10f, size == Size.Mm60 ? 0.35f : 0.5f, shell ? Parts.TankAmber120mmHE : Parts.TankAmber120mm);
-                    smoke = shell ? Parts.TankSmokeHE(ammo.Trajectory, back: 3.5f) : Parts.TankSmoke75mmAP(ammo.Trajectory); // thick smoke from the nose on hid the HE tracer
+                    length = Parts.ShellLength(ammo.Trajectory.DesiredSpeed, shell);
+                    lines = Parts.WitM_ShellLines(length, size == Size.Mm60 ? 0.45f : size == Size.Mm105 ? 0.5f : 0.55f, shell ? Parts.TankAmber120mmHE : Parts.TankAmber120mm);
+                    smoke = shell ? Parts.TankSmokeHE(ammo.Trajectory, back: length / 2f) : Parts.TankSmoke75mmAP(ammo.Trajectory); // thick smoke from the nose on hid the HE tracer
                     sparks = "";
                     break;
                 case Size.Mortar100:

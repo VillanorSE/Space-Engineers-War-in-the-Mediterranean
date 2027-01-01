@@ -53,7 +53,7 @@ namespace Scripts
         internal static readonly Vector4 White20mm = new Vector4(28.2f, 28.2f, 28.2f, 1f);
         internal static readonly Vector4 Yellow37mm = new Vector4(22.5f, 21.1f, 4.1f, 1f);
         internal static readonly Vector4 White37mm = new Vector4(20.8f, 20.8f, 20.8f, 1f);
-        internal static readonly Vector4 TankAmber = new Vector4(22f, 19f, 14.4f, 1f);    // 30 to 54 mm
+        internal static readonly Vector4 TankAmber = new Vector4(36f, 31.1f, 23.6f, 1f); // 30 to 54 mm; 22 was "way too low" (Mike Dude, 2027-01-01)
         // Guns of planes: seen from behind, where a tracer is at its smallest.
         internal static readonly Vector4 Yellow20mmPlane = new Vector4(36f, 33.8f, 6.6f, 1f);
         internal static readonly Vector4 White20mmPlane = new Vector4(33.3f, 33.3f, 33.3f, 1f);
@@ -65,7 +65,9 @@ namespace Scripts
         // 37 to 45 mm automatic guns: as wide for their calibre as the 20 mm. Smaller guns are DesiredSpeed / 40 long. From about
         // 300 m on the game draws every calibre equally wide, so only the length still tells this one from a 20 mm.
         internal const float Width37mm = 0.42f, SpeedToLength37mm = 1 / 30f, LengthBofors40mm = 19f; // the 40 mm Bofors: as long as the slower 40 mm aircraft cannon's (Mike Dude, 2027-01-01)
-        // Tank guns: length and width in meters.
+        // Shells of 57 mm and up: as long as they fly in 1/60 s, or a fast one is a short dash with gaps between two pictures. HE seven tenths of that. None is shorter than the M3's.
+        internal static float ShellLength(float speed, bool he) { return he ? System.Math.Max(7f, speed / 60f * 0.7f) : System.Math.Max(10f, speed / 60f); }
+        // Tank guns of 30 to 54 mm: length and width in meters.
         internal const float TankLength = 5f, TankWidth = 0.35f;     // 30 to 47 mm AP
         internal const float TankLengthHE = 6f, TankWidthHE = 0.42f;
         // Gray smoke, see SMOKE TRAILS below: how long it lasts in 1/60 s, how wide it is in meters. Red, green, blue, opacity.
@@ -219,6 +221,24 @@ namespace Scripts
             ammo.Trajectory.RangeVariance = new Randomize { Start = -75f, End = 75f };
             return ammo;
         }
+
+        // Yakobe's splinters are lines of 5 to 7 m in red with more blue than green, which glows magenta (60, 10, 15). Ours are in the amber of the tracers.
+        internal static bool WitM_AmberSplinters(AmmoDef[] ammos)
+        {
+            var changed = false;
+            if (ammos == null)
+                return false;
+            foreach (var ammo in ammos)
+            {
+                var color = ammo.AmmoGraphics.Lines.Tracer.Color;
+                if (ammo.AmmoMagazine != "Energy" || color.X <= 3f * color.Y || color.Z <= color.Y + 2f)
+                    continue;
+                ammo.AmmoGraphics.Lines.Tracer.Color = SplinterAmber;
+                changed = true;
+            }
+            return changed;
+        }
+        private static readonly Vector4 SplinterAmber = new Vector4(20f, 14.6f, 8f, 1f);
 
         // Splinters and other small rounds: their plain trail line keeps its colour, size and time, and gets the soft picture.
         internal static void WitM_SoftPicture(AmmoDef ammo)

@@ -707,7 +707,7 @@ namespace Scripts
 						 Enable = true,
 						 Length = 5f, //
 						 Width = 0.1f, //
-						 Color = Color(red: 60, green: 10, blue: 15, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
+						 Color = Color(red: 20, green: 14.6f, blue: 8, alpha: 1), // amber, as SplinterAmber in WitM_Tracers.cs; the pack's 60, 10, 15 glowed magenta. RBG 255 is Neon Glowing, 100 is Quite Bright.
 						 FactionColor = DontUse, // DontUse, Foreground, Background.
 						 VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
 						 VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
@@ -1789,7 +1789,7 @@ namespace Scripts
 						 Enable = true,
 						 Length = 5f, //
 						 Width = 0.1f, //
-						 Color = Color(red: 60, green: 10, blue: 15, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
+						 Color = Color(red: 20, green: 14.6f, blue: 8, alpha: 1), // amber, as SplinterAmber in WitM_Tracers.cs; the pack's 60, 10, 15 glowed magenta. RBG 255 is Neon Glowing, 100 is Quite Bright.
 						 FactionColor = DontUse, // DontUse, Foreground, Background.
 						 VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
 						 VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.

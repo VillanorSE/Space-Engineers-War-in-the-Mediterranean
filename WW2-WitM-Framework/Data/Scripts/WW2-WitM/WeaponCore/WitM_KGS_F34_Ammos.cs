@@ -377,7 +377,7 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = WitM_ShellLines(10f, 0.4f, TankAmber75mm),
+                Lines = WitM_ShellLines(ShellLength(KGS_F34_APHE_Velocity, false), 0.4f, TankAmber75mm),
                 AdvancedLines = TankSmoke75mmAP(Path(speed: KGS_F34_APHE_Velocity, reach: 20000f)),
             },
             AmmoAudio = new AmmoAudioDef
@@ -1507,7 +1507,7 @@ namespace Scripts
                         },
                     },
                 },
-                Lines = WitM_ShellLines(7f, 0.4f, TankAmber75mm),
+                Lines = WitM_ShellLines(ShellLength(KGS_F34_HE_Velocity, true), 0.4f, TankAmber75mm),
                 AdvancedLines = TankSmokeHE(Path(speed: KGS_F34_HE_Velocity, reach: 20000f)),
             },
             AmmoAudio = new AmmoAudioDef
