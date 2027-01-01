@@ -160,6 +160,7 @@ namespace Scripts
             var aircraft75 = IsAircraft75(gun);
             if (!aircraft75)
                 AddBrakeJets(gun);
+            DropStar(gun);
             if (TrailOnly.Contains(gun.HardPoint.PartName))
                 return ChangeTrails(gun);
             if (!Guns.TryGetValue(gun.HardPoint.PartName, out size))
@@ -292,6 +293,19 @@ namespace Scripts
             string jets;
             if (Brakes.TryGetValue(gun.HardPoint.PartName, out jets))
                 gun.HardPoint.Graphics.Effect2 = Effect(jets, 0f, 1f);
+        }
+
+        // Yakobe's big howitzers: a star of the game's Gatling gun beside the flame, shown after it (Mike Dude, 2027-01-01). The flame alone stays, seen as far as ours.
+        private static readonly HashSet<string> Stars = new HashSet<string> { "SC120-28 Support Howitzer", "SC175-54 Heavy Howitzer" };
+
+        private static void DropStar(WeaponDefinition gun)
+        {
+            if (!Stars.Contains(gun.HardPoint.PartName))
+                return;
+            var flame = gun.HardPoint.Graphics.Effect2;
+            flame.Extras.MaxDistance = 1200;
+            gun.HardPoint.Graphics.Effect1 = flame;
+            gun.HardPoint.Graphics.Effect2 = new ParticleDef { Name = "" };
         }
 
         private static HashSet<string> Splinters(WeaponDefinition gun)
