@@ -1,8 +1,8 @@
 // The Workshop's guns up to 47 mm: the same spiral tracers, colours and flying sparks as WitM's own guns (WitM_Tracers.cs), and the same hits and bursts (PackHits.cs).
-// Also the two 57 mm guns, the SC75-40, the 75 mm aircraft cannon and the 120 mm SA46 (flame with a spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
-// The bigger tank guns, howitzers and recoilless guns keep their pack's tracer; only their trail line gets the soft fade (TrailOnly).
+// Also the two 57 mm guns, the 60 mm HVMS, the SC75-40, the 75 mm aircraft cannon, the CN105, the 120 mm SA46 and L1A1 and the 165 mm L9A2 (flame with a spiral), the two mortars (glowing ball) and the NC228-60, the small grid's ship gun (burning shell).
+// The other big tank guns, howitzers and recoilless guns keep their pack's tracer; only their trail line gets the soft fade (TrailOnly).
 // Their other rounds and splinters keep their look; a trail line among them gets the picture of the soft smoke.
-// Those of 7.5 to 20 mm and the single 40 mm Bofors also have WitM's muzzle flash (Flashes), and two bigger guns the jets of their muzzle brake (Brakes).
+// Those of 7.5 to 20 mm, the single 40 mm Bofors, the HVMS and the L1A1 also have WitM's muzzle flash (Flashes), and two bigger guns the jets of their muzzle brake (Brakes).
 // Looks and sounds only. SmallTargetSpread.cs applies this. The other ship guns are in NavalShells.cs.
 using System.Collections.Generic;
 using VRageMath;
@@ -16,7 +16,7 @@ namespace Scripts
 {
     internal static class PackTracers
     {
-        internal enum Size { Mg, Hmg, Mm20, Mm37, Tank, Mm57, Mm75, Mm120, Mortar100, Mortar228, Ship }
+        internal enum Size { Mg, Hmg, Mm20, Mm37, Tank, Mm57, Mm60, Mm75, Mm105, Mm120, Mm165, Mortar100, Mortar228, Ship }
 
         // The gun's PartName in its pack.
         private static readonly Dictionary<string, Size> Guns = new Dictionary<string, Size>
@@ -81,11 +81,21 @@ namespace Scripts
             { "57mm Aircraft Cannon", Size.Mm57 }, // the 75 mm one has the same name: IsAircraft75
             { "Bofors L/70 57mm", Size.Mm57 },
             { "SC75-40 QF Support Gun", Size.Mm75 },
-            { "SA46 120mm Gun", Size.Mm120 },
+            { "60mm HVMS Gun", Size.Mm60 },
+            { "CN105 F1 Tank Cannon", Size.Mm105 },
+            { "QF L1A1 120mm Gun", Size.Mm105 },
+            { "SA46 120mm Gun", Size.Mm120 }, // as Mm105, but it keeps the explosion of its pack
+            { "L9A2 Demolition Howitzer", Size.Mm165 },
             { "ZM-10cm Mortar", Size.Mortar100 },
             { "SC228-42 Heavy Mortar", Size.Mortar228 },
             { "NC228-60 Naval Gun", Size.Ship },
         };
+
+        // 20 mm guns of planes: a brighter, wider tracer, as on the FC.20.
+        private static readonly HashSet<string> Planes = new HashSet<string> { "20mm Autocannon", "Wing Embedded 20mm Autocannon" };
+
+        // Guns that share a magazine with smoke shells, which keep their look and hit.
+        private static bool HasSmoke(Size size) { return size == Size.Mm60 || size == Size.Mm75 || size == Size.Mm105 || size == Size.Mm120 || size == Size.Mm165; }
 
         // Over 47 mm, with the tracer of their pack: only the trail line changes.
         private static readonly HashSet<string> TrailOnly = new HashSet<string>
@@ -162,8 +172,9 @@ namespace Scripts
             foreach (var ammo in gun.Ammos)
             {
                 var second = ammo.AmmoRound == SecondStage || ammo.AmmoRound == SecondStage57;
+                PackHits.Travel(ammo, size);
                 if (!second && (splinters.Contains(ammo.AmmoRound) || ammo.AmmoMagazine == "Energy") || ammo.AmmoRound.Contains("Flare")
-                    || size == Size.Mm75 && ammo.AmmoRound.Contains("Smoke"))
+                    || HasSmoke(size) && ammo.AmmoRound.Contains("Smoke"))
                 {
                     Parts.WitM_SoftPicture(ammo);
                     continue;
@@ -171,7 +182,7 @@ namespace Scripts
                 PackHits.Change(ammo, size, second);
                 count++;
                 if (ammo.AmmoGraphics.Lines.Tracer.Enable)
-                    Look(ammo, size, second);
+                    Look(ammo, size, second, Planes.Contains(gun.HardPoint.PartName));
                 else // a belt's round without tracer
                     Parts.WitM_SoftPicture(ammo);
             }
@@ -193,11 +204,11 @@ namespace Scripts
             }
         }
 
-        // Pack guns of 7.5 to 20 mm, and the single 40 mm Bofors, with our muzzle flash. Every name here must also be in Guns above.
+        // Pack guns of 7.5 to 20 mm, the single 40 mm Bofors, the HVMS and the L1A1, with our muzzle flash. Every name here must also be in Guns above.
         // Star and Side are for a flash hider or muzzle brake with openings all round or on both sides; Clean is a smooth, narrow flame.
         private static readonly Dictionary<string, Flash> Flashes = new Dictionary<string, Flash>
         {
-            { "M1910 Maxim Machine Gun", new Flash("WitM_MG_Flash") },
+            { "M1910 Maxim Machine Gun", new Flash("WitM_MG_Flash", 0f, 1.4f) },
             { "MG6-35 Light Machine Gun", new Flash("WitM_MG_Flash", -0.08f) },
             { "MG6-35 Light Machine Gun [Ball Mounted]", new Flash("WitM_MG_Flash") },
             { "MG6-35 Light Machine Gun [Mounted]", new Flash("WitM_MG_Flash") },
@@ -224,6 +235,8 @@ namespace Scripts
             { "Wing Embedded 20mm Autocannon", new Flash("WitM_20mm_Clean_Flash") },
 
             { "40mm Bofors Single", new Flash("WitM_37mm_Flash", 0.15f, 0.8f) },
+            { "60mm HVMS Gun", new Flash("WitM_75mm_Flash", 0f, 0.45f) },
+            { "QF L1A1 120mm Gun", new Flash("WitM_75mm_Flash", 0f, 0.7f) },
         };
 
         // Bigger guns with side openings in their muzzle brake keep their pack's flash and get a fire cloud to both sides beside it.
@@ -329,7 +342,7 @@ namespace Scripts
             return new Vector4(color.X * scale, color.Y * scale, color.Z * scale, color.W);
         }
 
-        private static void Look(AmmoDef ammo, Size size, bool second)
+        private static void Look(AmmoDef ammo, Size size, bool second, bool plane)
         {
             var round = ammo.AmmoRound.Replace("CAP_", "");
             var ap = round.Contains("AP"); // one without AP in its name is HE
@@ -348,7 +361,8 @@ namespace Scripts
                     sparks = "WitM_TracerSparksHMG";
                     break;
                 case Size.Mm20:
-                    lines = Parts.WitM_TracerLines(length, 0.22f, ap ? Parts.White20mm : Parts.Yellow20mm);
+                    lines = plane ? Parts.WitM_TracerLines(length, Parts.Width20mmPlane, ap ? Parts.White20mmPlane : Parts.Yellow20mmPlane)
+                        : Parts.WitM_TracerLines(length, Parts.Width20mm, ap ? Parts.White20mm : Parts.Yellow20mm);
                     sparks = ap ? "WitM_TracerSparks20mmAP" : "WitM_TracerSparks20mm";
                     break;
                 case Size.Mm37:
@@ -358,10 +372,18 @@ namespace Scripts
                     break;
                 case Size.Mm57:
                 case Size.Mm75: // as the M3 75 mm and the F-34
-                case Size.Mm120:
                     var he = !ap && round.Contains("HE");
-                    lines = Parts.WitM_ShellLines(he ? 7f : 10f, size == Size.Mm57 ? 0.35f : size == Size.Mm75 ? 0.4f : 0.5f, Parts.TankAmber75mm);
+                    lines = Parts.WitM_ShellLines(he ? 7f : 10f, size == Size.Mm57 ? 0.35f : 0.4f, Parts.TankAmber75mm);
                     smoke = he ? Parts.TankSmokeHE(ammo.Trajectory, !second) : Parts.TankSmoke75mmAP(ammo.Trajectory);
+                    sparks = "";
+                    break;
+                case Size.Mm60:
+                case Size.Mm105:
+                case Size.Mm120:
+                case Size.Mm165:
+                    var shell = !ap && round.Contains("HE");
+                    lines = Parts.WitM_ShellLines(shell ? 7f : 10f, size == Size.Mm60 ? 0.35f : 0.5f, shell ? Parts.TankAmber120mmHE : Parts.TankAmber120mm);
+                    smoke = shell ? Parts.TankSmokeHE(ammo.Trajectory, back: 3.5f) : Parts.TankSmoke75mmAP(ammo.Trajectory); // thick smoke from the nose on hid the HE tracer
                     sparks = "";
                     break;
                 case Size.Mortar100:

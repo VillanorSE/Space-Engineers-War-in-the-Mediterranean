@@ -51,11 +51,17 @@ namespace Scripts
         internal static readonly Vector4 HmgRed = new Vector4(33.79f, 10.76f, 4.95f, 1f);
         internal static readonly Vector4 Yellow20mm = new Vector4(30.5f, 28.6f, 5.6f, 1f);
         internal static readonly Vector4 White20mm = new Vector4(28.2f, 28.2f, 28.2f, 1f);
-        internal static readonly Vector4 Yellow37mm = new Vector4(15.8f, 14.8f, 2.9f, 1f);
-        internal static readonly Vector4 White37mm = new Vector4(14.6f, 14.6f, 14.6f, 1f);
-        internal static readonly Vector4 TankAmber = new Vector4(15.3f, 13.2f, 10f, 1f);  // 30 to 47 mm
+        internal static readonly Vector4 Yellow37mm = new Vector4(22.5f, 21.1f, 4.1f, 1f);
+        internal static readonly Vector4 White37mm = new Vector4(20.8f, 20.8f, 20.8f, 1f);
+        internal static readonly Vector4 TankAmber = new Vector4(22f, 19f, 14.4f, 1f);    // 30 to 54 mm
+        // Guns of planes: seen from behind, where a tracer is at its smallest.
+        internal static readonly Vector4 Yellow20mmPlane = new Vector4(36f, 33.8f, 6.6f, 1f);
+        internal static readonly Vector4 White20mmPlane = new Vector4(33.3f, 33.3f, 33.3f, 1f);
+        internal const float Width20mm = 0.22f, Width20mmPlane = 0.32f;
         internal static readonly Vector4 PelletGlow = new Vector4(4f, 3f, 2f, 1f);
         internal static readonly Vector4 TankAmber75mm = new Vector4(8f, 6.9f, 5.2f, 1f); // mortars too
+        internal static readonly Vector4 TankAmber120mm = new Vector4(15f, 12.9f, 9.8f, 1f); // 60 mm HVMS and 105 to 165 mm guns
+        internal static readonly Vector4 TankAmber120mmHE = new Vector4(18f, 15.5f, 11.7f, 1f);
         // 37 to 45 mm automatic guns: as wide for their calibre as the 20 mm. Smaller guns are DesiredSpeed / 40 long. From about
         // 300 m on the game draws every calibre equally wide, so only the length still tells this one from a 20 mm.
         internal const float Width37mm = 0.42f, SpeedToLength37mm = 1 / 30f;
@@ -200,6 +206,18 @@ namespace Scripts
             ammo.AmmoAudio.HitSound = "WitM_Hit_BulletMetal";
             ammo.AmmoAudio.VoxelHitSound = "WitM_Hit_BulletDirt";
             ammo.AmmoAudio.HitPlayChance = 0.1f;
+            return ammo;
+        }
+
+        // The CC54-38's canister (Mike Dude, 2026-12-31): brighter streaks with a hit of their own, and pellets that string out on the way and stop at 270 to 420 m, not all at one distance.
+        internal static AmmoDef WitM_Pellet54(AmmoDef ammo)
+        {
+            ammo = WitM_Pellet(ammo);
+            ammo.AmmoGraphics.Lines.Tracer.Width = 0.04f;
+            ammo.AmmoGraphics.Lines.Tracer.Color = TankAmber75mm;
+            ammo.AmmoGraphics.Particles.Hit.Name = "WitM_Pellet_Hit";
+            ammo.Trajectory.SpeedVariance = new Randomize { Start = -30f, End = 30f };
+            ammo.Trajectory.RangeVariance = new Randomize { Start = -75f, End = 75f };
             return ammo;
         }
 

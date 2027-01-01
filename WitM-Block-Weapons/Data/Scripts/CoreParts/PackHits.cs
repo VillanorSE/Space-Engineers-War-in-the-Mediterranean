@@ -33,21 +33,36 @@ namespace Scripts
                 case PackTracers.Size.Mm37:
                 case PackTracers.Size.Tank:
                     if (ap)
-                        Hit(ammo, "WitM_37mm_Hit", 1f, 1f, solid);
+                        Hit(ammo, size == PackTracers.Size.Tank ? "WitM_Tank_Hit" : "WitM_37mm_Hit", 1f, 1f, solid); // each in the colour of its tracer
                     else if (!ammo.AmmoRound.Contains("Canister"))
                         Hit(ammo, "WitM_Explosion_37mm", 0.2f, 1f, Burst37);
                     break;
                 case PackTracers.Size.Mm57:
                     if (ap)
-                        Hit(ammo, "WitM_37mm_Hit", 1.25f, 1f, solid);
+                        Hit(ammo, "WitM_Tank_Hit", 1.25f, 1f, solid);
                     else if (airBurst || ammo.AmmoRound.Contains("VT"))
                         AirBurst(ammo);
                     else
                         Hit(ammo, "WitM_Explosion_37mm", 0.3f, 1f, Burst37);
                     break;
+                case PackTracers.Size.Mm60:
+                    if (ap)
+                        Hit(ammo, "WitM_Tank_Hit", 1.25f, 1f, solid);
+                    else
+                        Hit(ammo, "WitM_Explosion_37mm", 0.35f, 1f, Burst37);
+                    break;
+                case PackTracers.Size.Mm105:
+                    if (ap)
+                        Hit(ammo, "WitM_Tank_Hit", 1.6f, 1f, solid);
+                    else
+                        Explosion(ammo, "WitM_Explosion_Shell", ammo.AmmoRound.Contains("HEAT") ? 0.8f : 1.2f, Burst120, false);
+                    break;
+                case PackTracers.Size.Mm165:
+                    Explosion(ammo, "WitM_Explosion_Large", 0.85f, "WitM_Blast_155mm", true);
+                    break;
                 case PackTracers.Size.Mm120:
                     if (ap)
-                        Hit(ammo, "WitM_37mm_Hit", 1.6f, 1f, solid);
+                        Hit(ammo, "WitM_Tank_Hit", 1.6f, 1f, solid);
                     else
                     {
                         Sounds(ammo, Burst120, "", "", 1f); // the pack's explosion is as big as it should be
@@ -66,6 +81,35 @@ namespace Scripts
             Effect(ammo, effect, scale, chance, 3000);
             var burst = sound == Burst20 || sound == Burst37;
             Sounds(ammo, sound, burst ? "" : sound + "Ground", burst ? "" : "WitM_Hit_BulletWater", 1f);
+        }
+
+        private static void Explosion(AmmoDef ammo, string effect, float scale, string sound, bool grounds)
+        {
+            Effect(ammo, effect, scale, 1f, 3000);
+            Sounds(ammo, sound, grounds ? sound + "Ground" : "", grounds ? sound + "Water" : "", 1f);
+        }
+
+        // The sound of a round flying past. Automatic guns have none: each would take a sound slot (Mike Dude, 2026-12-31). Yakobe's pack gives nearly every round the game's own looping one.
+        internal static void Travel(AmmoDef ammo, PackTracers.Size size)
+        {
+            switch (size)
+            {
+                case PackTracers.Size.Mg:
+                case PackTracers.Size.Hmg:
+                case PackTracers.Size.Mm20:
+                case PackTracers.Size.Mm37:
+                case PackTracers.Size.Mm57:
+                    ammo.AmmoAudio.TravelSound = "";
+                    break;
+                case PackTracers.Size.Mm60:
+                    ammo.AmmoAudio.TravelSound = ammo.AmmoMagazine == "Energy" ? "" : "WitM_Flyby_Shell"; // splinters: none
+                    break;
+                case PackTracers.Size.Mm105:
+                case PackTracers.Size.Mm120:
+                case PackTracers.Size.Mm165:
+                    ammo.AmmoAudio.TravelSound = ammo.AmmoMagazine == "Energy" ? "" : "WitM_Flyby_130mm";
+                    break;
+            }
         }
 
         private static void Bullets(AmmoDef ammo, string effect, float scale, float chance)

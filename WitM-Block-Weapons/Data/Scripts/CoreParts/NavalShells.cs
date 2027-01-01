@@ -180,9 +180,34 @@ namespace Scripts
                     ammo.AmmoGraphics.Lines.Tracer.TextureMode = Texture.Normal;
                 }
                 ammo.AmmoGraphics.Particles.Ammo = new ParticleDef();
+                if (!LaterParts.Contains(gun.HardPoint.PartName))
+                    OurExplosion(ammo);
                 count++;
             }
             return count;
+        }
+
+        // Explosions of the game become Kharak's, by Mike Dude with permission, at the same size. Not yet on the guns that wait for phase 2 of #102.
+        private static readonly HashSet<string> LaterParts = new HashSet<string>
+        {
+            "12 Inch Mark 8",
+            "14 Inch MK 12",
+            "16 Inch 45 Mark 1",
+            "16 Inch 50 Mark 7",
+            "16 Inch 50 Mark 7 NRF",
+            "16 Inch Gun Redux",
+            "18Inch48Triple",
+            "OTO 381mm",
+        };
+
+        private static void OurExplosion(AmmoDef ammo)
+        {
+            var end = ammo.AreaOfDamage.EndOfLife;
+            var size = end.CustomParticle == "Explosion_AmmunitionLarge" ? 2.1f : end.CustomParticle == "Explosion_AmmunitionMedium" ? 1f : 0f;
+            if (!end.Enable || size == 0f)
+                return;
+            ammo.AreaOfDamage.EndOfLife.CustomParticle = "WitM_Explosion_Large";
+            ammo.AreaOfDamage.EndOfLife.ParticleScale = end.ParticleScale * size;
         }
 
         private static HashSet<string> Splinters(WeaponDefinition gun)

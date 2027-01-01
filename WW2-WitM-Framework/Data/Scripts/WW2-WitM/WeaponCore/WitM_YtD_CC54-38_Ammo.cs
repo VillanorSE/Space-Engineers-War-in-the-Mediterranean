@@ -297,7 +297,7 @@ namespace Scripts
 					Ammo = new ParticleDef { Name = "WitM_TracerSparksShell", Extras = new ParticleOptionDef { Scale = 1f, }, },
 					Hit = new ParticleDef
 					{
-						Name = "WitM_37mm_Hit",
+						Name = "WitM_Tank_Hit",
 						ApplyToShield = true,
 						Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue), // along the shot
 						DisableCameraCulling = true, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it

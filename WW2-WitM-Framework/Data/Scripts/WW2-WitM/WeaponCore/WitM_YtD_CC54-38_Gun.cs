@@ -162,7 +162,7 @@ namespace Scripts {
             },
             Ammos = new [] {
                 YtD_CC54_AP, YtD_CC54_Secondary,
-				YtD_CC54_Canister, WitM_Pellet(YtD_CC30_Shrapnel),
+				YtD_CC54_Canister, WitM_Pellet54(YtD_CC30_Shrapnel),
 				// YtD_Smoke_Medium,
             },
             Animations = YtD_CC5438_Animation,

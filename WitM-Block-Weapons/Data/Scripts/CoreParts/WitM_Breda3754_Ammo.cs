@@ -172,7 +172,7 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "WitM_Flyby_Shell",
+                TravelSound = "",
                 HitSound = "WitM_Burst_37mm",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
@@ -319,7 +319,7 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "WitM_Flyby_Shell",
+                TravelSound = "",
                 HitSound = "WitM_Hit_AP37mm",
                 WaterHitSound = "WitM_Hit_BulletWater",
                 VoxelHitSound = "WitM_Hit_AP37mmGround",

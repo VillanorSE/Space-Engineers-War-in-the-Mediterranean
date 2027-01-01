@@ -1,6 +1,6 @@
 // Aerial bomb WeaponCore ammo definitions (Stage 2 owner-approved War Thunder-scaled table):
 // 250 lb HE, 500 lb HE/AP, 1000 lb HE/AP, plus matching shrapnel fragment definitions.
-// Vanilla SE explosion particles and sounds only; DamageVoxels = false so runways are not cratered.
+// Explosions from Kharak by Mike Dude, GV-Server-Mods, with permission (WitM_Explosion_Large); DamageVoxels = false so runways are not cratered.
 // WC applies EndOfLife only to a grid the round's path touches, so a ground hit gets no area damage.
 // Ground splash comes from the shrapnel: an upward half dome, each piece bursts on a grid hit and fades with distance.
 // Large light armor, direct hit: 250 lb hurts 3x3x1 but breaks nothing, 500 lb breaks 5 or more of 3x3x1, 1,000 lb all 3x3x1 and hurts the ring and the layer below.
@@ -33,6 +33,21 @@ namespace Scripts
 {
     partial class Parts
     {
+        // WeaponCore draws a burst only if the round is on screen as it ends, and a bomb falls out of the pilot's view: one heard it and saw nothing.
+        // This line is too short to be drawn, but with AlwaysDraw the bomb counts as on screen all the way down.
+        private static LineDef WitM_BurstOffScreen => new LineDef
+        {
+            Tracer = new TracerBaseDef
+            {
+                Enable = true,
+                Length = 0.05f,
+                Width = 0.01f,
+                Textures = new[] { "ProjectileTrailLine" },
+                TextureMode = Normal,
+                AlwaysDraw = true,
+            },
+        };
+
         private AmmoDef WitM_Bomb_250_HE => new AmmoDef
         {
             AmmoMagazine = "WitM_Ammo_Bomb",
@@ -141,8 +156,8 @@ namespace Scripts
                     MinArmingTime = 30,
                     NoVisuals = false,
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 0.90f,
-                    CustomParticle = "WitM_Explosion_Bomb_Small",
+                    ParticleScale = 1.00f,
+                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Round,
                 },
@@ -172,17 +187,7 @@ namespace Scripts
                         Name = "",
                     },
                 },
-                Lines = new LineDef
-                {
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = false,
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = false,
-                    },
-                },
+                Lines = WitM_BurstOffScreen,
             },
             AmmoAudio = new AmmoAudioDef
             {
@@ -306,8 +311,8 @@ namespace Scripts
                     MinArmingTime = 30,
                     NoVisuals = false,
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 1.10f,
-                    CustomParticle = "WitM_Explosion_Bomb_Medium",
+                    ParticleScale = 2.00f,
+                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Diamond,
                 },
@@ -337,17 +342,7 @@ namespace Scripts
                         Name = "",
                     },
                 },
-                Lines = new LineDef
-                {
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = false,
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = false,
-                    },
-                },
+                Lines = WitM_BurstOffScreen,
             },
             AmmoAudio = new AmmoAudioDef
             {
@@ -633,8 +628,8 @@ namespace Scripts
                     MinArmingTime = 30,
                     NoVisuals = false,
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 0.85f,
-                    CustomParticle = "WitM_Explosion_Bomb_Small",
+                    ParticleScale = 0.95f,
+                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Round,
                 },
@@ -664,17 +659,7 @@ namespace Scripts
                         Name = "",
                     },
                 },
-                Lines = new LineDef
-                {
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = false,
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = false,
-                    },
-                },
+                Lines = WitM_BurstOffScreen,
             },
             AmmoAudio = new AmmoAudioDef
             {
@@ -798,8 +783,8 @@ namespace Scripts
                     MinArmingTime = 30,
                     NoVisuals = false,
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 1.35f,
-                    CustomParticle = "WitM_Explosion_Bomb_Large",
+                    ParticleScale = 2.80f,
+                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Round,
                 },
@@ -829,27 +814,17 @@ namespace Scripts
                         Name = "",
                     },
                 },
-                Lines = new LineDef
-                {
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = false,
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = false,
-                    },
-                },
+                Lines = WitM_BurstOffScreen,
             },
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "",
-                HitSound = "WitM_Blast_Large",
+                HitSound = "WitM_Blast_460mm",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
-                VoxelHitSound = "WitM_Blast_LargeGround",
-                WaterHitSound = "WitM_Blast_LargeWater",
+                VoxelHitSound = "WitM_Blast_460mmGround",
+                WaterHitSound = "WitM_Blast_460mmWater",
                 FloatingHitSound = "",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
@@ -1125,8 +1100,8 @@ namespace Scripts
                     MinArmingTime = 30,
                     NoVisuals = false,
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 0.90f,
-                    CustomParticle = "WitM_Explosion_Bomb_Medium",
+                    ParticleScale = 1.70f,
+                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Round,
                 },
@@ -1156,27 +1131,17 @@ namespace Scripts
                         Name = "",
                     },
                 },
-                Lines = new LineDef
-                {
-                    Tracer = new TracerBaseDef
-                    {
-                        Enable = false,
-                    },
-                    Trail = new TrailDef
-                    {
-                        Enable = false,
-                    },
-                },
+                Lines = WitM_BurstOffScreen,
             },
             AmmoAudio = new AmmoAudioDef
             {
                 TravelSound = "",
-                HitSound = "WitM_Blast_Large",
+                HitSound = "WitM_Blast_460mm",
                 ShotSound = "",
                 ShieldHitSound = "",
                 PlayerHitSound = "",
-                VoxelHitSound = "WitM_Blast_LargeGround",
-                WaterHitSound = "WitM_Blast_LargeWater",
+                VoxelHitSound = "WitM_Blast_460mmGround",
+                WaterHitSound = "WitM_Blast_460mmWater",
                 FloatingHitSound = "",
                 HitPlayChance = 1f,
                 HitPlayShield = true,

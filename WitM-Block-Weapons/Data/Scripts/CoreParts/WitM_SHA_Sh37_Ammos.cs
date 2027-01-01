@@ -293,7 +293,7 @@ namespace Scripts
 						},
 					},
 				},
-				Particles = WitM_TracerParticles("WitM_TracerSparksShell", "WitM_37mm_Hit", 1f, 1f, 3000),
+				Particles = WitM_TracerParticles("WitM_TracerSparksShell", "WitM_Tank_Hit", 1f, 1f, 3000),
 				Lines = WitM_TankLines(TankLength, TankWidth, TankAmber),
 				AdvancedLines = TankSmokeAP(Path(speed: 480f, reach: 7500f)),
 			},

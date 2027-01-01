@@ -132,8 +132,8 @@ namespace Scripts
                     MinArmingTime = 12,
                     NoVisuals = false,
                     NoSound = true, // the hit sound is the burst: heard even off screen
-                    ParticleScale = 0.70f,
-                    CustomParticle = "WitM_Explosion_Bomb_Small",
+                    ParticleScale = 0.80f,
+                    CustomParticle = "WitM_Explosion_Large",
                     CustomSound = "None",
                     Shape = Round,
                 },

@@ -1,7 +1,7 @@
 // Ship gun spread: the Workshop's large grid guns scatter two to three times as wide at every target.
 // Takes the definitions the gun packs send to WeaponCore, raises DeviateShotAngle and sends them on with a higher priority.
 // Small grid versions of the same guns scatter wider at small grid targets only.
-// The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 57 mm, two of 75 mm, the SA46 and the mortars their tracers and hits, the other tank guns their trails (PackTracers.cs).
+// The big guns' shells also get their arc and their look here (NavalShells.cs), and guns up to 57 mm, two of 75 mm, four of 105 to 165 mm and the mortars their tracers and hits, the other tank guns their trails (PackTracers.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
 // Some guns of Fletcher and Terran Titans get a sound name of their own (Sounds), and those with several barrels one sound a salvo (Salvos).
 // Consty's fixed 12.7 mm fires as our own does (WingGun). Yakobe's machine guns sound as ours of their ammo do (Loops). Fletcher's quad Hotchkiss has a firing loop, and the bullets of all his Hotchkiss drop (Hotchkiss).
@@ -199,6 +199,9 @@ namespace Scripts
             { "SC47-15 Tank Gun", "WitM_SA18_Shot" }, // the pack's is all mechanism
             { "SC75-40 QF Support Gun", "WitM_SC75_Fire" }, // made from the pack's own
             { "SC175-54 Heavy Howitzer", "WitM_FA15cm_Fire" },
+            { "L9A2 Demolition Howitzer", "WitM_FA15cm_Fire" }, // the pack's rang on for 7 s
+            { "QF L1A1 120mm Gun", "AWGAnsaldoShot" }, // the sound of the other tank guns of 60 to 127 mm
+            { "60mm HVMS Gun", "AWGAnsaldoShot" },
         };
         private const string Twin15 = "WitM_FA15cmTwin_Fire";
         private const string Single15 = "WitM_FA15cm_Fire";

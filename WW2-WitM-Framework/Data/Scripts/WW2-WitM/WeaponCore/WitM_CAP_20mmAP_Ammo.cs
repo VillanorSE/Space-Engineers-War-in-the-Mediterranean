@@ -342,7 +342,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "WitM_HMG_Hit",
+                        Name = "WitM_20mm_Hit",
                         ApplyToShield = true,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
@@ -408,7 +408,7 @@ namespace Scripts
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "WitM_Flyby_Shell",
+                TravelSound = "",
                 HitSound = "WitM_Hit_AP20mm",
                 WaterHitSound = "WitM_Hit_BulletWater",
                 ShotSound = "",

@@ -318,7 +318,7 @@ namespace Scripts
                 },
                 // The belt's tracer. Its red is the 12.7 mm tracer's, as this one was already red
                 Particles = WitM_TracerParticles("WitM_TracerSparks20mm", "", 1f, 1f, 3000), // EndOfLife plays the burst
-                Lines = WitM_TracerLines(16.25f, 0.22f, Yellow20mm),
+                Lines = WitM_TracerLines(16.25f, Width20mmPlane, Yellow20mmPlane),
             },
             AmmoAudio = new AmmoAudioDef
             {
