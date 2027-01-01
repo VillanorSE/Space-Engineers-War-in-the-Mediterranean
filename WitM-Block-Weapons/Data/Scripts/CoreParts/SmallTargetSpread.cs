@@ -2,7 +2,10 @@
 // Takes the definitions the gun packs send to WeaponCore, raises DeviateShotAngle and sends them on with a higher priority.
 // Small grid versions of the same guns scatter wider at small grid targets only.
 // The big guns' shells also get their arc and their look here (NavalShells.cs).
+// Fletcher Armaments' 5-inch guns load the WitM Heavy Shell instead of that pack's own shells,
+// and its 20 mm Oerlikons fire the WitM 20 mm rounds (WitM_Oerlikon.cs).
 // Also: every gun that fires real ammunition draws a token 1 kW, enough to stop it on a grid without power.
+// Yakobe's M1910 Maxim fires the WitM MG rounds (WitM_Maxim.cs).
 // And Terran Titans' Mk 15 torpedo launchers fire the WitM torpedo (WitM_ShipTorpedo.cs).
 using System;
 using System.Collections.Generic;
@@ -24,6 +27,13 @@ namespace Scripts
         private const float MediumAA = 3f;
         private const float DualPurpose = 2f;
         private const float MainGun = 3f;
+
+        // The pack's magazine, and the WitM one its guns load instead. Rounds, damage and reload stay the pack's.
+        private static readonly Dictionary<string, string> OurMagazine = new Dictionary<string, string>
+        {
+            { "5InchShell", "WitM_Ammo_Heavy" },
+            { "FR_5InchShell", "WitM_Ammo_Heavy" },
+        };
 
         private const float TokenPower = 0.001f; // MW; WeaponCore never goes lower
 
@@ -155,6 +165,7 @@ namespace Scripts
         private bool _sending;
         private int _power;
         private int _shells;
+        private int _loads;
 
         public override void LoadData()
         {
@@ -173,6 +184,7 @@ namespace Scripts
             MyLog.Default.WriteLine("WitM ship gun spread: set on " + _done.Count + " of " + _factors.Count + " guns");
             MyLog.Default.WriteLine("WitM gun power: 1 kW set on " + _power + " guns of other mods");
             MyLog.Default.WriteLine("WitM naval shells: arc and look set on " + _shells + " shells");
+            MyLog.Default.WriteLine("WitM shells: loaded by " + _loads + " guns of other mods");
         }
 
         protected override void UnloadData()
@@ -211,6 +223,23 @@ namespace Scripts
             return real;
         }
 
+        // Splinters too: WeaponCore lets a gun take every magazine named in its list.
+        private static bool UseOurMagazine(WeaponDefinition gun)
+        {
+            var changed = false;
+            if (gun.Ammos == null)
+                return false;
+            foreach (var ammo in gun.Ammos)
+            {
+                string ours;
+                if (ammo.AmmoMagazine == null || !OurMagazine.TryGetValue(ammo.AmmoMagazine, out ours))
+                    continue;
+                ammo.AmmoMagazine = ours;
+                changed = true;
+            }
+            return changed;
+        }
+
         private void OnDefinitions(object message)
         {
             var data = message as byte[];
@@ -247,8 +276,18 @@ namespace Scripts
                         && _factors.TryGetValue(gun.HardPoint.PartName, out factor);
                     var power = gun.HardPoint.HardWare.IdlePower > TokenPower && FiresRealAmmo(gun);
                     var tube = Parts.IsShipTube(gun.HardPoint.PartName);
-                    if (!spread && !power && !tube)
+                    OldAmmoSwap.Remember(gun);
+                    var oerlikon = Parts.IsOerlikon(gun);
+                    if (oerlikon)
+                        Parts.ChangeOerlikon(gun);
+                    var maxim = Parts.IsMaxim(gun);
+                    if (maxim)
+                        Parts.ChangeMaxim(gun);
+                    var load = UseOurMagazine(gun) || oerlikon || maxim;
+                    if (!spread && !power && !tube && !load)
                         continue;
+                    if (load)
+                        _loads++;
                     if (tube)
                         Parts.ChangeShipTube(gun, ModContext.ModPath);
                     if (spread)
@@ -268,6 +307,7 @@ namespace Scripts
                         _power++;
                     }
                     gun.HardPoint.DefinitionPriority++;
+                    OldAmmoSwap.Remember(gun);
                     guns.Add(gun);
                 }
                 return guns.Count == 0 ? null : MyAPIGateway.Utilities.SerializeToBinary(new ContainerDefinition { WeaponDefs = guns.ToArray() });

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fletcher Armaments 20 mm Oerlikons take the WitM 20 mm Belt (WitM-Block-Weapons, WitM_Oerlikon.cs): the old drum gets a new name
+     and its recipe is hidden here and unlisted in BlueprintClasses-NoVanillaGuns.sbc. Block descriptions: AmmoDescriptions.xml. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <AmmoMagazines>
+    <AmmoMagazine xsi:type="AmmoMagazineDefinition">
+      <Id Type="MyObjectBuilder_AmmoMagazine" Subtype="20mmDrum" />
+      <DisplayName>Old 20 mm Oerlikon Drum (unused)</DisplayName>
+      <Description>The Oerlikons take the 20 mm Belt.</Description>
+    </AmmoMagazine>
+  </AmmoMagazines>
+  <Blueprints>
+    <Blueprint xsi:type="BlueprintDefinition">
+      <Id Type="BlueprintDefinition" Subtype="20mmDrum" />
+      <Public>false</Public>
+    </Blueprint>
+  </Blueprints>
+</Definitions>
