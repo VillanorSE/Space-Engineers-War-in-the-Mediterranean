@@ -159,7 +159,7 @@ namespace WW2WitM.WarMenu
         public static bool TerritoriesOn = true;
         public static int TerritoryStyle = 3;
         private const string TerritoryFile = "map-territories.txt";
-        // Names under core icons and friendly arrows (button and N on the map). Off: they show while the mouse is over one.
+        // Names under core icons and friendly arrows (button and N on the map). Off: never, but one shows while the mouse is over it.
         public static bool CoreNamesOn = true;
         private const string NamesFile = "map-core-names.txt";
         private static WarMap instance;
@@ -199,6 +199,7 @@ namespace WW2WitM.WarMenu
                 Encounters.Unload();
             }
             ContractsPanel.Shared.Reset();
+            MapLcd.Reset();
             WarScorePanel.Shared.Reset();
             WarPlanet.Reset();
             Spain.Clear();
@@ -306,7 +307,7 @@ namespace WW2WitM.WarMenu
                 Say("The map now opens with " + KeyName() + ".");
             }
             else
-                Say("Press " + KeyName() + " to open the map. To change the key: /map key <name>, for example /map key M or /map key F10. T or the Territories button shows or hides territories; N or the Core names button shows or hides core and player names; /map style 1-3 changes how territories look.");
+                Say("Press " + KeyName() + " to open the map. To change the key: /map key <name>, for example /map key M or /map key F10. T or the Territories button shows or hides territories; N or the Core names button shows or hides core and player names; names appear when you zoom in, or point at an icon; /map style 1-3 changes how territories look.");
         }
 
         private static void Say(string text)
@@ -539,29 +540,6 @@ namespace WW2WitM.WarMenu
             return Math.Abs(lat) > LatLimitRadians;
         }
 
-        // Where a marker's name goes (the centre of its top edge) so that it covers no icon or earlier name: under the icon,
-        // else above, right or left of it, else further down. taken holds the icons and names so far.
-        public static Vector2 PlaceName(List<RectangleF> taken, Vector2 at, float icon, Vector2 name)
-        {
-            var spots = new[]
-            {
-                new Vector2(0, icon * 0.5f), new Vector2(0, -icon * 0.5f - name.Y),
-                new Vector2((icon + name.X) * 0.5f, -name.Y * 0.5f), new Vector2(-(icon + name.X) * 0.5f, -name.Y * 0.5f),
-                new Vector2(0, icon * 0.5f + name.Y), new Vector2(0, -icon * 0.5f - name.Y * 2),
-            };
-            var chosen = at + spots[0];
-            foreach (var spot in spots)
-            {
-                var box = new RectangleF(at.X + spot.X - name.X * 0.5f, at.Y + spot.Y, name.X, name.Y);
-                if (taken.Exists(o => o.X < box.X + box.Width && box.X < o.X + o.Width && o.Y < box.Y + box.Height && box.Y < o.Y + o.Height))
-                    continue;
-                chosen = at + spot;
-                break;
-            }
-            taken.Add(new RectangleF(chosen.X - name.X * 0.5f, chosen.Y, name.X, name.Y));
-            return chosen;
-        }
-
         // Moves an icon left until it isn't on top of another (a port and an airfield at one town: side by side).
         public static Vector2 PlaceIcon(List<RectangleF> taken, List<Vector2> placed, Vector2 at, float icon)
         {
@@ -609,10 +587,27 @@ namespace WW2WitM.WarMenu
                 : side == "Own" ? new Color(242, 177, 56) : Color.White;
         }
 
-        // The full-screen map: own cores orange, Buddy Up allies' blue (the LCD keeps SideColor).
+        // The map and the map LCDs: own cores orange, Buddy Up allies' blue.
         public static Color ScreenColor(string side)
         {
             return side == "Own" ? new Color(255, 140, 26) : side == "Friend" ? new Color(70, 160, 255) : SideColor(side);
+        }
+
+        // Names are plain letters: light ones on sea and dark land, dark ones of the same hue on sand and snow. Allies' light
+        // ones are a lighter blue than their icons, to read over deep water.
+        public static Color NameColor(string side, bool onLight)
+        {
+            if (onLight)
+                return side == "Friend" ? new Color(0, 30, 90) : side == "Own" ? new Color(80, 32, 0) : new Color(18, 22, 14);
+            return side == "Friend" ? new Color(155, 210, 255) : side == "Own" ? ScreenColor(side) : Color.White;
+        }
+
+        // Which way an arrow points on the screen: from one map position (0..1) towards another; size is the map's in pixels.
+        public static float Heading(Vector2D from, Vector2D to, Vector2 size)
+        {
+            double dx = to.X - from.X;
+            dx -= Math.Round(dx);   // across the left and right edges
+            return (float)Math.Atan2(dx * size.X, -(to.Y - from.Y) * size.Y);
         }
     }
 
@@ -629,6 +624,8 @@ namespace WW2WitM.WarMenu
         // Zoom: 1.25x per wheel notch, 8 notches up to about 6x (1.25^8 = 5.96).
         private const int ZoomLevels = 8;
         private const float ZoomStep = 1.25f;
+        // Names are written from this zoom level on (1.25^3 = about 2x); below it, only under the mouse.
+        private static int NameZoomLevel = 3;
         // The map is drawn in tiles of the texture, so a zoomed map's sprites stay near the screen (the game sends sprite
         // positions as half-precision numbers, which get coarse far off screen).
         private const int TilesX = 8, TilesY = 4;
@@ -645,7 +642,9 @@ namespace WW2WitM.WarMenu
         private readonly DateTime opened = DateTime.UtcNow;
         // The Territories and Core names buttons below the map (pixels), set in OnDraw and read when the mouse is clicked.
         private RectangleF button, namesButton;
-        // Names left out while core names are off, with where their icons are: HoverNames shows the ones under the mouse.
+        private readonly List<MapName> labels = new List<MapName>();
+        private readonly HashSet<string> named = new HashSet<string>(), namedAtPole = new HashSet<string>();
+        // Names left out, with where their icons are: HoverNames shows the ones under the mouse.
         private readonly List<MapMarker> hidden = new List<MapMarker>();
         private readonly List<Vector2> hiddenAt = new List<Vector2>();
         // The tabs in the title bar: 0 Map, 1 Contracts, 2 War Score, 3 Settings, 4 Start Here.
@@ -946,15 +945,15 @@ namespace WW2WitM.WarMenu
                 var from = WarMap.Project(world);
                 var at = PlaceMarker(from);
                 if (OnScreen(at, icon * 4))
-                    Arrow(m, at, Heading(from, WarMap.Project(new Vector3D(m.AheadX, m.AheadY, m.AheadZ)), size), icon, alpha);
+                    Arrow(m, at, WarMap.Heading(from, WarMap.Project(new Vector3D(m.AheadX, m.AheadY, m.AheadZ)), size), icon, alpha);
             }
-            Names(icon, text, alpha);
+            Names(named, icon, text, alpha, p => MapGround.Light(viewX + (p.X - mapCorner.X) / (mapSize.X * zoom), viewY + (p.Y - mapCorner.Y) / (mapSize.Y * zoom)));
             if (body == null)
                 return;
 
             var ahead = pos + body.WorldMatrix.Forward * 100;
             var next = WarMap.Project(ahead);
-            float turn = Heading(here, next, size);
+            float turn = WarMap.Heading(here, next, size);
             Sprite(PlayerTexture, mine, new Vector2(icon * 0.7f, icon), Crimson * alpha, turn);
 
             bool north;
@@ -1160,7 +1159,7 @@ namespace WW2WitM.WarMenu
                     hidden.RemoveAt(i);
                     hiddenAt.RemoveAt(i);
                 }
-            Names(icon, text, alpha);
+            Names(namedAtPole, icon, text, alpha, null);
             if (!WarMap.ProjectPole(pos, north, out p))
                 return;
             float turn = WarMap.ProjectPole(ahead, north, out n) ? (float)Math.Atan2(n.X - p.X, -(n.Y - p.Y)) : 0;
@@ -1173,14 +1172,6 @@ namespace WW2WitM.WarMenu
             taken.Clear();
             shown.Clear();
             spots.Clear();
-        }
-
-        // Which way an arrow points on the screen: from one map position (0..1) towards another.
-        private static float Heading(Vector2D from, Vector2D to, Vector2 size)
-        {
-            double dx = to.X - from.X;
-            dx -= Math.Round(dx);   // across the left and right edges
-            return (float)Math.Atan2(dx * size.X, -(to.Y - from.Y) * size.Y);
         }
 
         // A friendly player: the viewer's own arrow, smaller and blue. Never moved aside: it is where the player is.
@@ -1205,37 +1196,35 @@ namespace WW2WitM.WarMenu
             Sprite(Icon(m.Kind), at, new Vector2(icon), WarMap.ScreenColor(m.Side) * alpha, 0);
         }
 
-        private void Names(float icon, float text, float alpha)
+        // Names from NameZoomLevel on, plain text, as MapNames chooses them; the rest wait for the mouse (HoverNames).
+        private void Names(HashSet<string> kept, float icon, float text, float alpha, Func<Vector2, bool> light)
         {
+            labels.Clear();
             for (int i = 0; i < shown.Count; i++)
             {
                 var m = shown[i];
-                if (!WarMap.CoreNamesOn && (m.Side == "Own" || m.Side == "Friend"))
+                bool off = !WarMap.CoreNamesOn && (m.Side == "Own" || m.Side == "Friend");
+                if (off || zoomLevel < NameZoomLevel)
                 {
                     hidden.Add(m);
                     hiddenAt.Add(spots[i]);
                     continue;
                 }
-                // One name for a port and an airfield of the same town.
-                bool said = false;
-                for (int j = 0; j < i && !said; j++)
-                    said = shown[j].Name == m.Name && Vector2.Distance(spots[j], spots[i]) < icon * 3;
-                if (said)
-                    continue;
                 measure.Clear().Append(m.Name);
-                // The extra width keeps two names side by side from reading as one.
-                var at = WarMap.PlaceName(taken, spots[i], icon, MyScreenSpaceText.MeasurePixels(Font, measure, text) + new Vector2(text * 20, 0));
-                Text(m.Name, at, text, NameColor(m.Side) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
+                labels.Add(new MapName { Marker = m, Icon = spots[i], Size = MyScreenSpaceText.MeasurePixels(Font, measure, text) });
             }
+            MapNames.Choose(labels, taken, icon, new RectangleF(mapCorner.X, mapCorner.Y, mapSize.X, mapSize.Y), kept, light);
+            foreach (var n in labels)
+                if (n.Show)
+                    MyScreenSpaceText.DrawPixels(Font, n.Marker.Name, n.At, text, WarMap.NameColor(n.Marker.Side, n.OnLight) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
+                else
+                {
+                    hidden.Add(n.Marker);
+                    hiddenAt.Add(n.Icon);
+                }
         }
 
-        // Allies' names are a lighter blue than their icons, to read over deep water.
-        private static Color NameColor(string side)
-        {
-            return side == "Friend" ? new Color(155, 210, 255) : side == "Own" ? WarMap.ScreenColor(side) : Color.White;
-        }
-
-        // With core names off: the names of the icon under the mouse, one under the other with those of any icons stacked
+        // Names not written on the map: those of the icon under the mouse, one under the other with those of any icons stacked
         // with it, drawn last so nothing covers them.
         private void HoverNames(Vector2 corner, Vector2 size, float icon, float text, float alpha)
         {
@@ -1254,6 +1243,10 @@ namespace WW2WitM.WarMenu
                     if (!found.Contains(i) && Vector2.Distance(hiddenAt[i], hiddenAt[found[k]]) <= icon * 1.35f)
                         found.Add(i);
             found.Sort();
+            // A port and an airfield of one town: its name once.
+            for (int k = found.Count - 1; k > 0; k--)
+                if (found.GetRange(0, k).Exists(i => hidden[i].Name == hidden[found[k]].Name))
+                    found.RemoveAt(k);
             float width = 0, high = 0, top = float.MaxValue, bottom = float.MinValue, x = 0;
             foreach (int i in found)
             {
@@ -1273,7 +1266,7 @@ namespace WW2WitM.WarMenu
             var at = new Vector2(MathHelper.Clamp(x - panel.X * 0.5f, corner.X, corner.X + size.X - panel.X), y);
             Box(at, panel, Navy * alpha);
             for (int k = 0; k < found.Count; k++)
-                Text(hidden[found[k]].Name, at + new Vector2(panel.X * 0.5f, text * 4 + high * k), text, NameColor(hidden[found[k]].Side) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
+                Text(hidden[found[k]].Name, at + new Vector2(panel.X * 0.5f, text * 4 + high * k), text, WarMap.NameColor(hidden[found[k]].Side, false) * alpha, MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP);
         }
 
         // Two rows, each entry as wide as its words. Above: what the icons are. Below: whose colour is whose.

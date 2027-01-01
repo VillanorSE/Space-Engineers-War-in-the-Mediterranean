@@ -51,6 +51,7 @@ namespace WW2WitM.ShipControl
         const double BrakeFullMps = 5;    // full braking thrust at or above this speed, less below
         const double BrakeDoneMps = 0.2;  // below this the dampeners finish the stop
         const double BrakeRamp = 1;       // thrust change per second at Stop
+        const double DockYaw = 0.05;      // rad/s, docking mode out of the water
         const double MouseFull = 10;      // mouse movement per tick that asks for the full turn rate
         const double MouseSmooth = 0.15;  // share of the newest movement per tick: a mouse moves in jerks
         const int MouseSteps = 20;        // steps from zero to the full rate: each new gyro value restarts the game's ramp
@@ -66,7 +67,9 @@ namespace WW2WitM.ShipControl
         public string Text = Marker;      // throttle lines, for the script's screens
         public string Notes = "";         // the script's own lines (leveling, warnings)
         public int State;                 // -1 reverse, 0 stop, 1..4 quarters
-        public bool Dock;
+        // Docking mode (ShipHandling keeps it): A/D slide sideways with the side thrusters, Q/E turn slowly on the spot.
+        public bool Dock { get { return ShipHandling.ShipHandlingSession.Docking(Grid.EntityId); } }
+        bool dockShown;
         public double Yaw;
         double heldYaw, mouse;
         public int Stepped;               // throttle changes the pilot has yet to hear
@@ -125,9 +128,27 @@ namespace WW2WitM.ShipControl
             if (!Active || Helm == null) return true;
 
             // Turning, every tick; the script samples it.
-            double turn = Pilot == 0 || Dock ? 0 : adOn ? Helm.MoveIndicator.X * settings.YawRate : MouseTurn() * settings.YawRate;
+            bool dock = Dock;
+            if (dock != dockShown) { dockShown = dock; dirty = true; }
+            double rate = 0, gain = 0, turn = 0;
+            if (Pilot != 0)
+            {
+                turn = dock ? MathHelper.Clamp(Helm.RollIndicator, -1f, 1f) : adOn ? Helm.MoveIndicator.X : 0;
+                if (!adOn) turn = MathHelper.Clamp(turn + MouseTurn(), -1.0, 1.0);
+            }
             if (adOn || Pilot == 0) mouse = 0;
-            Yaw = Approach(Yaw, turn, settings.YawRamp / 60.0);
+            // In the water the speed, the ship core and docking mode set the rate (ShipHandling/ShipTurning.cs).
+            if ((Pilot != 0 || Yaw != 0) && ShipHandling.ShipHandlingSession.TurnLimit(Grid, out rate, out gain))
+            {
+                rate = Math.Min(rate, settings.YawRate);
+                gain = Math.Min(gain, settings.YawRamp);
+            }
+            else
+            {
+                rate = dock ? Math.Min(DockYaw, settings.YawRate) : settings.YawRate;
+                gain = settings.YawRamp;
+            }
+            Yaw = Approach(Yaw, turn * rate, (turn * Yaw <= 0 && Yaw != 0 ? settings.YawRamp : gain) / 60.0);
 
             if ((tick + phase) % StepTicks != 0) return true;
             PickHelm(session);
@@ -158,11 +179,18 @@ namespace WW2WitM.ShipControl
                 case "stop": SetState(0); break;
                 case "full": SetState(4); break;
                 case "reverse": SetState(-1); break;
-                case "dock": Dock = !Dock; dirty = true; break;
-                case "dock_on": Dock = true; dirty = true; break;
-                case "dock_off": Dock = false; dirty = true; break;
+                case "dock": SetDock(-1); break;
+                case "dock_on": SetDock(1); break;
+                case "dock_off": SetDock(0); break;
                 case "rescan": nextScan = 0; break;
             }
+        }
+
+        void SetDock(int way)
+        {
+            string answer = ShipHandling.ShipHandlingSession.SetDocking(Grid, way);
+            if (answer.Length > 0 && Pilot != 0) ShipHandling.ShipHandlingSession.Tell(Pilot, answer);
+            dirty = true;
         }
 
         // W or S tapped by the player at the helm. With their W/S throttle off, the keys are the game's own thrust.
@@ -404,7 +432,7 @@ namespace WW2WitM.ShipControl
             else sb.Append("\nThrust ").Append(Math.Round((State < 0 ? -rev : fwd) * 100)).Append('%');
             if (!wsOn) sb.Append("\nW/S THROTTLE OFF");
             if (!adOn) sb.Append("\nA/D TURNING OFF");
-            if (Dock) sb.Append("\nDOCKING: A/D strafe only");
+            if (Dock) sb.Append("\nDOCKING\nA/D slide, Q/E turn");
             if (lost) sb.Append("\n! Ship script off:\nno leveling");
             string text = sb.ToString();
             if (text == Text) return;

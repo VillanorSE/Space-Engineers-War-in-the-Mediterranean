@@ -180,10 +180,10 @@ namespace WW2WitM.Supply
             Log("bounty " + b.Number + ": " + target.Group + " spawned");
         }
 
-        // Asks MES for the target 100-400 m from its spot (planes 700 m up). Public for tests.
+        // Asks MES for the target 100-400 m from its spot (planes 1,200 m up: they start standing still and fall before they fly). Public for tests.
         public static bool SpawnAt(BountyTarget target, Vector3D spot)
         {
-            double height = target.Domain == BountyDomain.Air ? 700 : target.Domain == BountyDomain.Ground ? 2 : 0;
+            double height = target.Domain == BountyDomain.Air ? 1200 : target.Domain == BountyDomain.Ground ? 2 : 0;
             return Spawn(target.Group, spot, 100, 400, height, target.Domain == BountyDomain.Sea) > 0;
         }
 

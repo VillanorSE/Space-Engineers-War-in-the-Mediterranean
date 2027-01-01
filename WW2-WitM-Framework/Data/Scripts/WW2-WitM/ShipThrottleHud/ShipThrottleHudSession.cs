@@ -25,6 +25,7 @@ namespace WW2WitM.ShipThrottleHud
         const string Marker = "THROTTLE";
         static readonly Vector2D Origin = new Vector2D(-0.62, -0.40); // top left of the text, screen -1..1
         const double Scale = 0.8;
+        const string DockingAlone = "DOCKING\nMouse turns slowly";
 
         HudAPIv2 hud;
         HudAPIv2.HUDMessage msg;
@@ -103,7 +104,15 @@ namespace WW2WitM.ShipThrottleHud
                 seat = c;
                 FindSource(c.CubeGrid);
             }
-            if (sourcePb == null) { Hide(); return; }
+            bool docking = ShipHandling.ShipHandlingSession.Docking(c.CubeGrid.EntityId);
+            if (sourcePb == null)
+            {
+                // A ship without the script has no throttle to show, only docking mode.
+                if (!docking || msg == null) { Hide(); return; }
+                if (lastText != DockingAlone) { lastText = DockingAlone; text.Clear().Append(DockingAlone); }
+                msg.Visible = true;
+                return;
+            }
             if (sourcePb.Closed || !sourcePb.IsWorking) { sourcePb = null; source = null; Hide(); return; }
 
             if (tick % 120 == 0) sourcePb.Run("keys_mod"); // again after a recompile, which resets the script
@@ -127,6 +136,7 @@ namespace WW2WitM.ShipThrottleHud
             if (!t.StartsWith(Marker)) { sourcePb = null; source = null; Hide(); return; }
             // An old script can only leave A/D to the side thrusters by docking mode; the player chose A/D off, not docking.
             if (dockSent) t = t.Replace("DOCKING: A/D strafe only", "A/D TURNING OFF");
+            if (docking && !t.Contains("DOCKING")) t += "\n" + DockingAlone;
             if (t != lastText) { lastText = t; text.Clear().Append(t); }
             msg.Visible = true;
         }

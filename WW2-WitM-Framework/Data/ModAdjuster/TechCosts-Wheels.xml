@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Industrial Component costs for the small-grid 5x5 wheel suspensions (both mirror variants), on the full vanilla lists.
+<!-- Industrial Component costs for all 5x5 wheel suspensions, on the full vanilla lists: 2 on small grids, 4 on large grids.
      Tech components sit second in each list, below the functional line (se-mod-production#124; checked by tools/check_component_order.py). -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <CubeBlocks>
 
-    <!-- Small-grid 5x5 wheel suspension - +2 Industrial Components each -->
-    <Definition xsi:type="CubeBlockDefinition">
+    <Definition xsi:type="MotorSuspensionDefinition">
       <Id Type="MyObjectBuilder_MotorSuspension" Subtype="SmallSuspension5x5" />
       <Components>
         <Component Subtype="SteelPlate" Count="10" />
@@ -18,7 +17,7 @@
       <CriticalComponent Subtype="Motor" Index="0" />
     </Definition>
 
-    <Definition xsi:type="CubeBlockDefinition">
+    <Definition xsi:type="MotorSuspensionDefinition">
       <Id Type="MyObjectBuilder_MotorSuspension" Subtype="SmallSuspension5x5mirrored" />
       <Components>
         <Component Subtype="SteelPlate" Count="10" />
@@ -27,6 +26,196 @@
         <Component Subtype="SmallTube" Count="4" />
         <Component Subtype="Motor" Count="2" />
         <Component Subtype="SteelPlate" Count="6" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="OffroadSmallSuspension5x5" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="10" />
+        <Component Subtype="PrototechMachinery" Count="2" />
+        <Component Subtype="Construction" Count="12" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="SteelPlate" Count="6" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="OffroadSmallSuspension5x5mirrored" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="10" />
+        <Component Subtype="PrototechMachinery" Count="2" />
+        <Component Subtype="Construction" Count="12" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="SteelPlate" Count="6" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="SmallShortSuspension5x5" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="7" />
+        <Component Subtype="PrototechMachinery" Count="2" />
+        <Component Subtype="Construction" Count="10" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="SteelPlate" Count="3" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="SmallShortSuspension5x5mirrored" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="7" />
+        <Component Subtype="PrototechMachinery" Count="2" />
+        <Component Subtype="Construction" Count="10" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="SteelPlate" Count="3" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="OffroadSmallShortSuspension5x5" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="7" />
+        <Component Subtype="PrototechMachinery" Count="2" />
+        <Component Subtype="Construction" Count="10" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="SteelPlate" Count="3" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="OffroadSmallShortSuspension5x5mirrored" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="7" />
+        <Component Subtype="PrototechMachinery" Count="2" />
+        <Component Subtype="Construction" Count="10" />
+        <Component Subtype="SmallTube" Count="4" />
+        <Component Subtype="Motor" Count="2" />
+        <Component Subtype="SteelPlate" Count="3" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="Suspension5x5" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="40" />
+        <Component Subtype="PrototechMachinery" Count="4" />
+        <Component Subtype="Construction" Count="40" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="SmallTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="SteelPlate" Count="30" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="Suspension5x5mirrored" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="40" />
+        <Component Subtype="PrototechMachinery" Count="4" />
+        <Component Subtype="Construction" Count="40" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="SmallTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="SteelPlate" Count="30" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="OffroadSuspension5x5" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="40" />
+        <Component Subtype="PrototechMachinery" Count="4" />
+        <Component Subtype="Construction" Count="40" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="SmallTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="SteelPlate" Count="30" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="OffroadSuspension5x5mirrored" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="40" />
+        <Component Subtype="PrototechMachinery" Count="4" />
+        <Component Subtype="Construction" Count="40" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="SmallTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="SteelPlate" Count="30" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="ShortSuspension5x5" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="30" />
+        <Component Subtype="PrototechMachinery" Count="4" />
+        <Component Subtype="Construction" Count="30" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="SmallTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="SteelPlate" Count="15" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="ShortSuspension5x5mirrored" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="30" />
+        <Component Subtype="PrototechMachinery" Count="4" />
+        <Component Subtype="Construction" Count="30" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="SmallTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="SteelPlate" Count="15" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="OffroadShortSuspension5x5" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="30" />
+        <Component Subtype="PrototechMachinery" Count="4" />
+        <Component Subtype="Construction" Count="30" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="SmallTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="SteelPlate" Count="15" />
+      </Components>
+      <CriticalComponent Subtype="Motor" Index="0" />
+    </Definition>
+
+    <Definition xsi:type="MotorSuspensionDefinition">
+      <Id Type="MyObjectBuilder_MotorSuspension" Subtype="OffroadShortSuspension5x5mirrored" />
+      <Components>
+        <Component Subtype="SteelPlate" Count="30" />
+        <Component Subtype="PrototechMachinery" Count="4" />
+        <Component Subtype="Construction" Count="30" />
+        <Component Subtype="LargeTube" Count="20" />
+        <Component Subtype="SmallTube" Count="30" />
+        <Component Subtype="Motor" Count="20" />
+        <Component Subtype="SteelPlate" Count="15" />
       </Components>
       <CriticalComponent Subtype="Motor" Index="0" />
     </Definition>

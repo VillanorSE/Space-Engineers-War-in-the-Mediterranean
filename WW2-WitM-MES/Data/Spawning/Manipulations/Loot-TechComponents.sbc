@@ -1,22 +1,11 @@
 <?xml version="1.0"?>
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 
-<!-- Loot Profiles for the size-tiered salvage pools (see ContainerTypes-TechComponents.sbc),
-     each paired with a role-appropriate secondary pool: combat tiers (Small/Medium-Combat/
-     Large/Huge) mix in ammo (WW2-ContainerTypes-BasicAmmo-1/2/3, already built for
-     WW2-Loot-BasicContainers/-AmmoDepot but not previously used here), while the cargo variant
-     (Medium-Cargo, for CargoPlanes/CargoShips-Nautical) mixes in general components
-     (WW2-SmallCargo/WW2-MediumCargo, already built for Hangars/Factories but not previously used
-     on actual cargo grids despite ContainerTypes-BasicCargo.sbc's own header comment saying they
-     were meant for Cargo Planes).
-     Each tier's own salvage ContainerType is listed twice against the secondary pool's one
-     listing, so salvage stays the more likely of the two per claimed slot without the secondary
-     pool being vanishingly rare; MinBlocks/MaxBlocks raised to 2-3 (from the old flat 1) so both
-     kinds of content have a real chance of showing up together, not just one or the other.
-     Same additive-layer pattern as before - list before the SpawnGroup's own base loot profile. -->
-
+<!-- Loot profiles for the salvage pools in ContainerTypes-TechComponents.sbc. They run before a spawn group's base loot profile, which
+     skips boxes that already have loot. The game never reaches MaxBlocks unless it equals MinBlocks: 5-7 means 5 or 6 boxes. -->
 	<EntityComponents>
 
+		<!-- Combat planes: one box, salvage only (6-14 kg), so they fly the same. Small for fighters, Plane for the rest. -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -31,17 +20,43 @@
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/WitM_SmallCargo2x3x5]
 
 			[ContainerTypes:WW2-ContainerTypes-Loot-Small]
-			[ContainerTypes:WW2-ContainerTypes-Loot-Small]
-			[ContainerTypes:WW2-ContainerTypes-BasicAmmo-1]
 
-			[MinBlocks:2]
-			[MaxBlocks:3]
+			[MinBlocks:1]
+			[MaxBlocks:1]
 
 			</Description>
 		</EntityComponent>
 
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Plane</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockMediumContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/WitM_SmallCargo2x3x5]
+
+			[ContainerTypes:WW2-ContainerTypes-Loot-Medium]
+
+			[MinBlocks:1]
+			[MaxBlocks:1]
+
+			</Description>
+		</EntityComponent>
+
+		<!-- Corvettes -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -67,13 +82,62 @@
 			</Description>
 		</EntityComponent>
 
-		<!-- Cargo-flavored Medium tier: same salvage pool as combat Medium, but general
-		     components instead of ammo - CargoPlanes/CargoShips-Nautical use this instead of
-		     the combat WW2-Loot-Medium above. -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Destroyer</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockMediumContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+
+			[ContainerTypes:WW2-ContainerTypes-Loot-Destroyer]
+
+			[MinBlocks:2]
+			[MaxBlocks:2]
+
+			</Description>
+		</EntityComponent>
+
+		<!-- Cargo planes and convoy trucks (one box): salvage or components -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
 				<SubtypeId>WW2-Loot-Medium-Cargo</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockMediumContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockModularContainer]
+
+			[ContainerTypes:WW2-ContainerTypes-Loot-Medium]
+			[ContainerTypes:WW2-ContainerTypes-Loot-Medium]
+			[ContainerTypes:WW2-SmallCargo]
+			[ContainerTypes:WW2-MediumCargo]
+
+			[MinBlocks:2]
+			[MaxBlocks:4]
+
+			</Description>
+		</EntityComponent>
+
+		<!-- The same for the Golo, in more boxes -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Golo</SubtypeId>
 			</Id>
 			<Description>
 
@@ -90,12 +154,13 @@
 			[ContainerTypes:WW2-SmallCargo]
 			[ContainerTypes:WW2-MediumCargo]
 
-			[MinBlocks:2]
-			[MaxBlocks:4]
+			[MinBlocks:5]
+			[MaxBlocks:7]
 
 			</Description>
 		</EntityComponent>
 
+		<!-- Cruisers, then carriers and battleships: fixed salvage boxes, then 1-2 boxes of ammo -->
 		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 			<Id>
 				<TypeId>Inventory</TypeId>
@@ -110,14 +175,39 @@
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockCargoTerminal]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockBulkContainerB]
 
 			[ContainerTypes:WW2-ContainerTypes-Loot-Large]
-			[ContainerTypes:WW2-ContainerTypes-Loot-Large]
+
+			[MinBlocks:2]
+			[MaxBlocks:2]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Large-Ammo</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockMediumContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockCargoTerminal]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockBulkContainerB]
+
 			[ContainerTypes:WW2-ContainerTypes-BasicAmmo-2]
 			[ContainerTypes:WW2-ContainerTypes-BasicAmmo-3]
 
-			[MinBlocks:2]
-			[MaxBlocks:4]
+			[MinBlocks:1]
+			[MaxBlocks:3]
 
 			</Description>
 		</EntityComponent>
@@ -136,14 +226,58 @@
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
 			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockCargoTerminal]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockBulkContainerB]
 
 			[ContainerTypes:WW2-ContainerTypes-Loot-Huge]
-			[ContainerTypes:WW2-ContainerTypes-Loot-Huge]
-			[ContainerTypes:WW2-ContainerTypes-BasicAmmo-3]
-			[ContainerTypes:WW2-ContainerTypes-BasicAmmo-3]
 
 			[MinBlocks:3]
-			[MaxBlocks:5]
+			[MaxBlocks:3]
+
+			</Description>
+		</EntityComponent>
+
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Huge-Ammo</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockMediumContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/SmallBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockCargoTerminal]
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockBulkContainerB]
+
+			[ContainerTypes:WW2-ContainerTypes-BasicAmmo-3]
+
+			[MinBlocks:1]
+			[MaxBlocks:3]
+
+			</Description>
+		</EntityComponent>
+
+		<!-- Ammo depots: one box of ordnance; the rest is ammo (WW2-Loot-AmmoDepot) -->
+		<EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
+			<Id>
+				<TypeId>Inventory</TypeId>
+				<SubtypeId>WW2-Loot-Depot-Ordnance</SubtypeId>
+			</Id>
+			<Description>
+
+			[MES Loot]
+
+			[ContainerBlockTypes:MyObjectBuilder_CargoContainer/LargeBlockSmallContainer]
+
+			[ContainerTypes:WW2-ContainerTypes-Loot-Depot-Ordnance]
+
+			[MinBlocks:1]
+			[MaxBlocks:1]
 
 			</Description>
 		</EntityComponent>

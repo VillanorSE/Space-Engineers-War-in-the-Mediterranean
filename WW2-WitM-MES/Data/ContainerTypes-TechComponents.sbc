@@ -12,6 +12,8 @@
 
 	<ContainerTypes>
 
+		<!-- Live grids. The game never reaches the upper Count unless both are equal: 2-4 rolls 2 or 3. Every box holds wreckage and,
+		     from Medium up, ordnance (a torpedo needs 1); the tiny uranium weight makes it the third item in half the boxes. -->
 		<ContainerType CountMin="1" CountMax="1">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
@@ -19,7 +21,7 @@
 			</Id>
 			<Items>
 				<Item AmountMin="3" AmountMax="8">
-					<Frequency>0.5</Frequency>
+					<Frequency>1</Frequency>
 					<Id>
 						<TypeId>Ore</TypeId>
 						<SubtypeId>BattleWreckage</SubtypeId>
@@ -28,21 +30,21 @@
 			</Items>
 		</ContainerType>
 
-		<ContainerType CountMin="1" CountMax="1">
+		<ContainerType CountMin="2" CountMax="2">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
 				<SubtypeId>WW2-ContainerTypes-Loot-Medium</SubtypeId>
 			</Id>
 			<Items>
 				<Item AmountMin="5" AmountMax="12">
-					<Frequency>0.5</Frequency>
+					<Frequency>1</Frequency>
 					<Id>
 						<TypeId>Ore</TypeId>
 						<SubtypeId>BattleWreckage</SubtypeId>
 					</Id>
 				</Item>
 				<Item AmountMin="1" AmountMax="2">
-					<Frequency>0.25</Frequency>
+					<Frequency>1</Frequency>
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>SalvagedOrdnance</SubtypeId>
@@ -51,28 +53,53 @@
 			</Items>
 		</ContainerType>
 
-		<ContainerType CountMin="1" CountMax="1">
+		<!-- Always two boxes per destroyer: 6 ordnance on average (owner 2026-12-30), 4 to 8. -->
+		<ContainerType CountMin="2" CountMax="2">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-Loot-Destroyer</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="4" AmountMax="7">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Ore</TypeId>
+						<SubtypeId>BattleWreckage</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="2" AmountMax="4">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>SalvagedOrdnance</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+
+		<!-- Always two boxes per cruiser: about 20 wreckage, 8 ordnance, 1.2 uranium. -->
+		<ContainerType CountMin="2" CountMax="4">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
 				<SubtypeId>WW2-ContainerTypes-Loot-Large</SubtypeId>
 			</Id>
 			<Items>
-				<Item AmountMin="8" AmountMax="15">
-					<Frequency>0.5</Frequency>
+				<Item AmountMin="7" AmountMax="13">
+					<Frequency>1</Frequency>
 					<Id>
 						<TypeId>Ore</TypeId>
 						<SubtypeId>BattleWreckage</SubtypeId>
 					</Id>
 				</Item>
-				<Item AmountMin="1" AmountMax="3">
-					<Frequency>0.5</Frequency>
+				<Item AmountMin="3" AmountMax="5">
+					<Frequency>1</Frequency>
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>SalvagedOrdnance</SubtypeId>
 					</Id>
 				</Item>
-				<Item AmountMin="2" AmountMax="4">
-					<Frequency>0.3</Frequency>
+				<Item AmountMin="0.8" AmountMax="1.6">
+					<Frequency>0.001</Frequency>
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>Uranium</SubtypeId>
@@ -81,31 +108,49 @@
 			</Items>
 		</ContainerType>
 
-		<ContainerType CountMin="1" CountMax="1">
+		<!-- Always three boxes per carrier or battleship: about 50 wreckage, 12 ordnance, 4.5 uranium. -->
+		<ContainerType CountMin="3" CountMax="3">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
 				<SubtypeId>WW2-ContainerTypes-Loot-Huge</SubtypeId>
 			</Id>
 			<Items>
-				<Item AmountMin="10" AmountMax="20">
-					<Frequency>0.5</Frequency>
+				<Item AmountMin="12" AmountMax="22">
+					<Frequency>1</Frequency>
 					<Id>
 						<TypeId>Ore</TypeId>
 						<SubtypeId>BattleWreckage</SubtypeId>
 					</Id>
 				</Item>
-				<Item AmountMin="2" AmountMax="4">
-					<Frequency>0.75</Frequency>
+				<Item AmountMin="3" AmountMax="5">
+					<Frequency>1</Frequency>
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>SalvagedOrdnance</SubtypeId>
 					</Id>
 				</Item>
-				<Item AmountMin="4" AmountMax="8">
-					<Frequency>0.4</Frequency>
+				<Item AmountMin="1" AmountMax="2">
+					<Frequency>1</Frequency>
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>Uranium</SubtypeId>
+					</Id>
+				</Item>
+			</Items>
+		</ContainerType>
+
+		<!-- One box in each ammo depot. -->
+		<ContainerType CountMin="1" CountMax="1">
+			<Id>
+				<TypeId>ContainerTypeDefinition</TypeId>
+				<SubtypeId>WW2-ContainerTypes-Loot-Depot-Ordnance</SubtypeId>
+			</Id>
+			<Items>
+				<Item AmountMin="4" AmountMax="8">
+					<Frequency>1</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>SalvagedOrdnance</SubtypeId>
 					</Id>
 				</Item>
 			</Items>
@@ -275,8 +320,8 @@
 			</Items>
 		</ContainerType>
 
-		<!-- One container on every Golo or corvette wreck: always 10-20 Battle Wreckage, good for 3-6 Military Components (owner, 2026-12-26); otherwise the same mix as Wreck-Small. -->
-		<ContainerType CountMin="9" CountMax="10">
+		<!-- One container on every Golo or corvette wreck: always 10-20 Battle Wreckage, good for 3-6 Military Components (owner, 2026-12-26), and 1-3 Salvaged Ordnance; otherwise the same mix as Wreck-Small. -->
+		<ContainerType CountMin="10" CountMax="11">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
 				<SubtypeId>WW2-ContainerTypes-Loot-Wreck-Salvage</SubtypeId>
@@ -359,11 +404,18 @@
 						<SubtypeId>BattleWreckage</SubtypeId>
 					</Id>
 				</Item>
-				<Item AmountMin="1" AmountMax="3">
-					<Frequency>0.7</Frequency>
+				<Item AmountMin="1" AmountMax="2">
+					<Frequency>0.35</Frequency>
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>Uranium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="1" AmountMax="3">
+					<Frequency>500</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>SalvagedOrdnance</SubtypeId>
 					</Id>
 				</Item>
 				<Item AmountMin="10" AmountMax="50">
@@ -453,7 +505,7 @@
 			</Items>
 		</ContainerType>
 
-		<!-- One or two more containers on those wrecks: basic components, uranium (for Advanced Military Components) in about half. No wreckage. -->
+		<!-- One or two more containers on those wrecks: basic components, uranium (for Advanced Military Components) in about a quarter. No wreckage. -->
 		<ContainerType CountMin="8" CountMax="9">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
@@ -530,8 +582,8 @@
 						<SubtypeId>RadioCommunication</SubtypeId>
 					</Id>
 				</Item>
-				<Item AmountMin="1" AmountMax="3">
-					<Frequency>0.7</Frequency>
+				<Item AmountMin="1" AmountMax="2">
+					<Frequency>0.35</Frequency>
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>Uranium</SubtypeId>
@@ -624,8 +676,8 @@
 			</Items>
 		</ContainerType>
 
-		<!-- The same for destroyer wrecks (3-4 containers): more wreckage and uranium. -->
-		<ContainerType CountMin="9" CountMax="10">
+		<!-- The same for destroyer wrecks (3-4 containers): more wreckage, and 6 Salvaged Ordnance per wreck on average (owner 2026-12-30). -->
+		<ContainerType CountMin="10" CountMax="11">
 			<Id>
 				<TypeId>ContainerTypeDefinition</TypeId>
 				<SubtypeId>WW2-ContainerTypes-Loot-Wreck-Large</SubtypeId>
@@ -708,11 +760,18 @@
 						<SubtypeId>BattleWreckage</SubtypeId>
 					</Id>
 				</Item>
-				<Item AmountMin="2" AmountMax="5">
-					<Frequency>0.75</Frequency>
+				<Item AmountMin="1" AmountMax="2">
+					<Frequency>0.5</Frequency>
 					<Id>
 						<TypeId>Ingot</TypeId>
 						<SubtypeId>Uranium</SubtypeId>
+					</Id>
+				</Item>
+				<Item AmountMin="1.2" AmountMax="2.4">
+					<Frequency>500</Frequency>
+					<Id>
+						<TypeId>Ingot</TypeId>
+						<SubtypeId>SalvagedOrdnance</SubtypeId>
 					</Id>
 				</Item>
 				<Item AmountMin="10" AmountMax="50">

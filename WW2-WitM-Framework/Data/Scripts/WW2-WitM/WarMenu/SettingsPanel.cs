@@ -126,7 +126,8 @@ namespace WW2WitM.WarMenu
             foreach (var c in choices)
                 if (Inside(c.Rect, mouse))
                 {
-                    Send(c.Key, c.Value);
+                    if (c.Key == "dock") ShipHandling.ShipHandlingSession.AskDocking(c.Value == "1" ? 1 : 0); // the ship's, not saved
+                    else Send(c.Key, c.Value);
                     return false;
                 }
             if (!assist || freeMouse)
@@ -184,11 +185,10 @@ namespace WW2WitM.WarMenu
             float labelW = innerW * 0.24f, buttonH = rowH * 1.15f, gap = rowH * 0.3f;
             float bx = x + labelW, bw = (innerW - labelW - 2 * gap - pad) / 3f;
             float rowStep = buttonH + lineH * 1.6f + edge;
-            // Eight rows, the Ship Controls heading and the closing line must fit above the footer: else the hints go and the rows close up.
+            // Nine rows, the Ship Controls heading and the closing line must fit above the footer: else the rows close up and at last the hints go.
             float footerH = rowH * 1.7f, avail = area.Y + area.Height - footerH - y - (rowH + edge) - (edge + lineH * 1.5f);
-            showHints = avail >= rowStep * 8;
-            if (!showHints)
-                rowStep = Math.Max(buttonH + line * 3, avail / 8f);
+            rowStep = Math.Max(buttonH + line * 3, Math.Min(rowStep, avail / 9f));
+            showHints = rowStep >= buttonH + lineH * 1.45f;
             // The W/S and Mouse rows carry a checkbox under their label, so they never close up further than that.
             float checkH = lineH * 1.3f, checkRowStep = Math.Max(rowStep, buttonH + checkH + line * 2);
 
@@ -276,6 +276,15 @@ namespace WW2WitM.WarMenu
             Option(bx, y, bw, buttonH, "On", "shipad", "1", shipAd, true, line, mousePos, alpha);
             Option(bx + bw + gap, y, bw, buttonH, "Off", "shipad", "0", !shipAd, true, line, mousePos, alpha);
             Hint(bx, y + buttonH, lineH, shipAd ? "A and D turn the ship (ships with the Ship Control script)." : "The mouse turns the ship. A and D work as the game does: side thrust.", true, alpha);
+            y += rowStep;
+
+            // Docking mode belongs to the ship at hand: it is not saved, and it ends by itself.
+            int docking = ShipHandling.ShipHandlingSession.MyDocking();
+            Row(x, y, "Docking mode", buttonH, pad, alpha, docking >= 0);
+            Option(bx, y, bw, buttonH, "On", "dock", "1", docking == 1, docking >= 0, line, mousePos, alpha);
+            Option(bx + bw + gap, y, bw, buttonH, "Off", "dock", "0", docking != 1, docking >= 0, line, mousePos, alpha);
+            Hint(bx, y + buttonH, lineH, docking < 0 ? "For the ship you steer: take the helm first. Or type /dock at the helm."
+                : "Turn on the spot (Q/E or mouse) and slide with side propellers. Only below 4 m/s. Also: /dock, or dock on the script's toolbar.", docking >= 0, alpha);
             y += rowStep;
 
             // Always on.

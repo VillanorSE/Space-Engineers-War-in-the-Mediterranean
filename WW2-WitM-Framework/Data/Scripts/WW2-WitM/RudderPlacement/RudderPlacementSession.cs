@@ -11,15 +11,17 @@ using VRageMath;
 namespace WW2WitM.RudderPlacement
 {
     // Ship rudders only work where a rudder belongs (GAMEPLAY_DECISION, owner 2026-11-21): in the rear part of the hull
-    // (measured along the ship core's forward and up), in the water, and with open water behind or below them, so a rudder cannot be
-    // buried inside the hull for its turning force (a rudder is a gyro to SE; the Ship Control PB drives it).
+    // (measured along the ship core's forward and up), low on the hull, and with open space behind or below them, so a rudder cannot
+    // be buried inside the hull for its turning force (a rudder is a gyro to SE; the Ship Control PB drives it).
+    // Rudders work out of the water too: players need them to free a beached ship (owner 2026-12-30).
     // A rudder that fails is switched off and says why in its terminal info; it is switched on again once it passes,
     // unless the player switched it off. The check runs on every machine (for the terminal text); only the server
     // switches blocks.
     // Seats are not used: couches and desks face any way. Without a usable core everything is left on: no core on this
     // grid, cores that disagree, a core not upright, or more screw propellers pushing some other way than core forward
     // (the core is turned). A damaged or switched-off core still counts: its direction does not change.
-    // Forward screw propellers (water atmospheric thrusters whose wash points astern) follow the same rule (issue 132).
+    // Forward screw propellers (water atmospheric thrusters whose wash points astern) follow the same rule (issue 132),
+    // but must be in the water instead of low on the hull.
     // Reverse, sideways and TT maneuvering propellers are not checked.
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
     public class RudderPlacementSession : MySessionComponentBase
@@ -33,8 +35,11 @@ namespace WW2WitM.RudderPlacement
         const string OffVariable = "WitM-PlacementOff"; // saved with the world, so a reload still switches them back on
         const string CorePrefix = "WW2-Core-";
         const double SternFraction = 0.25; // rudder's aft end within the rear 25% of the hull length (owner 2026-12-01)
+        const double LowFraction = 1 / 3.0; // rudder's lower end within the lowest third of the ship's height (owner 2026-12-30)
+        const int LowLayers = 2;           // and always in the bottom layers of blocks, on however low a hull
         const int CheckTicks = 300;        // 5 s
-        const string Where = " work in the rear 25% of the hull (the ship core faces the bow), in the water, with open water behind or below.";
+        const string RudderWhere = "Rudders work in the rear 25% and the lowest third of the ship (the ship core faces the bow), with open space behind or below.";
+        const string ScrewWhere = "Forward propellers work in the rear 25% of the hull (the ship core faces the bow), in the water, with open water behind or below.";
 
         class Rudder
         {
@@ -202,12 +207,16 @@ namespace WW2WitM.RudderPlacement
             var grid = ship.Grid;
             Vector3I f, down;
             var notChecked = Reference(ship, out f, out down);
-            int lo = 0, len = 1;
+            int lo = 0, len = 1, keel = 0, height = 1;
             if (notChecked == null)
             {
                 int a = Vector3I.Dot(grid.Min, f), b = Vector3I.Dot(grid.Max, f);
                 lo = System.Math.Min(a, b);
                 len = System.Math.Abs(b - a) + 1;
+                a = -Vector3I.Dot(grid.Min, down);
+                b = -Vector3I.Dot(grid.Max, down);
+                keel = System.Math.Min(a, b);
+                height = System.Math.Abs(b - a) + 1;
             }
 
             foreach (var r in ship.Rudders)
@@ -221,7 +230,9 @@ namespace WW2WitM.RudderPlacement
                     int ra = Vector3I.Dot(block.Min, f), rb = Vector3I.Dot(block.Max, f);
                     double aft = (System.Math.Min(ra, rb) - lo + 0.5) / len; // 0 = stern, 1 = bow
                     if (aft > SternFraction) problem = "not at the stern";
-                    else if (WaterModAPI.Registered && !WaterModAPI.IsUnderwater(block.GetPosition())) problem = "not in the water";
+                    else if (!r.Screw && TooHigh(System.Math.Min(-Vector3I.Dot(block.Min, down), -Vector3I.Dot(block.Max, down)) - keel, height))
+                        problem = "too high on the hull";
+                    else if (r.Screw && WaterModAPI.Registered && !WaterModAPI.IsUnderwater(block.GetPosition())) problem = "not in the water";
                     else if (!Open(grid, block, -f) && !Open(grid, block, down)) problem = "enclosed by the hull";
                 }
 
@@ -241,6 +252,12 @@ namespace WW2WitM.RudderPlacement
                     offChanged |= offIds.Remove(block.EntityId);
                 }
             }
+        }
+
+        // layer: of the rudder's lower end, 0 = the ship's lowest; height: of the ship, in blocks.
+        public static bool TooHigh(int layer, int height)
+        {
+            return layer >= LowLayers && (layer + 0.5) / height > LowFraction;
         }
 
         // True when some cell of the block has no other block between it and the grid's edge in direction d.
@@ -273,7 +290,7 @@ namespace WW2WitM.RudderPlacement
             if (r.NotChecked != null) sb.Append('\n').Append(name).Append(" placement not checked: ").Append(r.NotChecked).Append(".\n");
             else if (r.Problem == null) sb.Append('\n').Append(name).Append(" placement: OK\n");
             else sb.Append('\n').Append(name).Append(" switched off: ").Append(r.Problem).Append(".\n")
-                .Append(r.Screw ? "Forward propellers" : "Rudders").Append(Where).Append('\n');
+                .Append(r.Screw ? ScrewWhere : RudderWhere).Append('\n');
         }
 
         protected override void UnloadData()
