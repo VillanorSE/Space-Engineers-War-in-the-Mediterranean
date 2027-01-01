@@ -157,6 +157,49 @@ namespace Scripts
             return true;
         }
 
+        // Yakobe's other big rounds that showed an explosion of the game: now Kharak's, by Mike Dude with permission. Their sounds and the rest stay the pack's.
+        // Sizes go by the calibre. The SA46 and the missiles keep the game's.
+        private static readonly Dictionary<string, KeyValuePair<string, float>> Explosions = new Dictionary<string, KeyValuePair<string, float>>
+        {
+            { "RA60-60 Multiple Rocket Launcher", Shell(0.5f) },
+            { "RA85-49 Multiple Rocket Launcher", Shell(1f) },
+            { "CA90-45 Coastal Turret", Shell(1f) },
+            { "CC90-49 Tank Gun", Shell(1f) },
+            { "ZM-10cm Mortar", Shell(1.2f) },
+            { "SC105-34 Support Howitzer", Shell(1.2f) },
+            { "RA120-46 Rocket Launcher", Shell(1.4f) },
+            { "SC120-80 Howitzer-Mortar", Shell(1.4f) },
+            { "CC122-45 Tank Gun", Shell(1.4f) },
+            { "CC122-78 Tank Gun", Shell(1.4f) },
+            { "SC175-54 Heavy Howitzer", Large(0.9f) },
+            { "SC228-42 Heavy Mortar", Large(1.1f) },
+        };
+
+        private static KeyValuePair<string, float> Shell(float scale) { return new KeyValuePair<string, float>("WitM_Explosion_Shell", scale); }
+        private static KeyValuePair<string, float> Large(float scale) { return new KeyValuePair<string, float>("WitM_Explosion_Large", scale); }
+
+        internal static bool ChangeExplosions(WeaponDefinition gun)
+        {
+            KeyValuePair<string, float> ours;
+            if (gun.HardPoint.PartName == null || gun.Ammos == null || !Explosions.TryGetValue(gun.HardPoint.PartName, out ours))
+                return false;
+            foreach (var ammo in gun.Ammos)
+            {
+                var hit = ammo.AmmoGraphics.Particles.Hit.Name;
+                if (hit != "Explosion_Warhead_15" && hit != "Explosion_LargeCaliberShell")
+                    continue;
+                var less = ammo.AmmoRound.Contains("HEAT") || ammo.AmmoRound.Contains("Shrapnel"); // a smaller charge
+                ammo.AmmoGraphics.Particles.Hit = Burst(ours.Key, less ? ours.Value * 2f / 3f : ours.Value);
+            }
+            return true;
+        }
+
+        // Shown where the round hits, also on one without an explosion of its own.
+        internal static ParticleDef Burst(string effect, float scale)
+        {
+            return new ParticleDef { Name = effect, Offset = AlongShot, Extras = new ParticleOptionDef { Scale = scale, HitPlayChance = 1f, MaxDistance = 3000, }, };
+        }
+
         private static void Bullets(AmmoDef ammo, string effect, float scale, float chance)
         {
             Effect(ammo, effect, scale, chance, 2000);

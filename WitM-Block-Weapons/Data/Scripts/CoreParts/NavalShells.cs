@@ -181,7 +181,7 @@ namespace Scripts
                 }
                 ammo.AmmoGraphics.Particles.Ammo = new ParticleDef();
                 if (!LaterParts.Contains(gun.HardPoint.PartName))
-                    OurExplosion(ammo);
+                    OurExplosion(ammo, size);
                 count++;
             }
             return count;
@@ -200,9 +200,23 @@ namespace Scripts
             "OTO 381mm",
         };
 
-        private static void OurExplosion(AmmoDef ammo)
+        // Where the pack shows nothing, by size as above: its shell has no effect at all, or one that no mod has.
+        private static readonly float[] BurstScale = { 0.6f, 0.75f, 1f, 1.47f };
+
+        private static void OurExplosion(AmmoDef ammo, int calibre)
         {
             var end = ammo.AreaOfDamage.EndOfLife;
+            if (!end.Enable && string.IsNullOrEmpty(ammo.AmmoGraphics.Particles.Hit.Name))
+            {
+                ammo.AmmoGraphics.Particles.Hit = PackHits.Burst("WitM_Explosion_Large", BurstScale[calibre]);
+                return;
+            }
+            if (end.Enable && end.CustomParticle == "SmallArtExplosionLight")
+            {
+                ammo.AreaOfDamage.EndOfLife.CustomParticle = "WitM_Explosion_Large";
+                ammo.AreaOfDamage.EndOfLife.ParticleScale = BurstScale[calibre];
+                return;
+            }
             var size = end.CustomParticle == "Explosion_AmmunitionLarge" ? 2.1f : end.CustomParticle == "Explosion_AmmunitionMedium" ? 1f : 0f;
             if (!end.Enable || size == 0f)
                 return;

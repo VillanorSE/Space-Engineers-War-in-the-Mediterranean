@@ -33,7 +33,7 @@ namespace Scripts
 {
     partial class Parts
     {
-        // WeaponCore draws a burst only if the round is on screen as it ends, and a bomb falls out of the pilot's view: one heard it and saw nothing.
+        // WeaponCore draws a burst only if the bomb is within 200 m of the view as it ends. Look back a moment later and there would be no smoke.
         // This line is too short to be drawn, but with AlwaysDraw the bomb counts as on screen all the way down.
         private static LineDef WitM_BurstOffScreen => new LineDef
         {
