@@ -12,13 +12,14 @@ using WW2WitM.WarNewsSystem;
 namespace WW2WitM.Supply
 {
     // Dynamic encounter pacing guard (MES v2.77.02 CustomApiConditions + RegisterSuccessfulSpawnAction).
-    // Applies to dynamic warships (SpawnConditions-Ships.sbc) and dynamic land installations / shallow wrecks
+    // Applies to dynamic warships (SpawnConditions-Ships.sbc), ambient planes (SpawnConditions-AmbientPlanes.sbc) and dynamic land installations / shallow wrecks
     // (SpawnConditions-Installations.sbc, SpawnConditions-Garages.sbc). Never touches static sites, defense,
     // offense, raids, escorts, cargo ships, or cleanup rules.
     public static class DynamicSpawnGuard
     {
         public const string ShipConditionName = "WitM_DynamicShipGate";
         public const string LandConditionName = "WitM_DynamicLandGate";
+        public const string PlaneConditionName = "WitM_AmbientPlaneGate";
 
         // Dynamic warship limits.
         public const int MaxActiveShipsNearPlayer = 2;
@@ -27,6 +28,16 @@ namespace WW2WitM.Supply
         public const double ShipAreaCooldownSeconds = 1200.0; // 20 min
         public const double ShipPlayerCooldownRadius = 8000.0;
         public const double ShipPlayerCooldownSeconds = 900.0; // 15 min
+
+        // Ambient combat plane limits (SpawnGroups-Planes-Ambient.sbc). A flight or pair is one group. Bounty, strike, retaliation,
+        // airfield and recon planes neither count nor are limited here.
+        public const int MaxActivePlaneGroupsNearPlayer = 1;
+        public const double PlaneCapRadius = 15000.0;
+        public const double PlaneAreaCooldownRadius = 20000.0;
+        public const double PlaneAreaCooldownSeconds = 1200.0; // 20 min
+        public const double PlanePlayerCooldownRadius = 8000.0;
+        public const double PlanePlayerCooldownSeconds = 1200.0; // 20 min
+        public const double PlaneMinPlayerDistance = 3000.0; // MES keeps the plane this far from the player it spawns for; this covers the others
 
         // Share of ambient warship and plane spawns that go to what the current War Level unlocked last. MES picks among the
         // groups a check lets through by Frequency (round(Frequency x 10) tickets each), and that cannot change with the War
@@ -130,12 +141,17 @@ namespace WW2WitM.Supply
 
         private static readonly List<SpawnRecord> recentShipSpawns = new List<SpawnRecord>();
         private static readonly List<SpawnRecord> recentLandSpawns = new List<SpawnRecord>();
+        private static readonly List<SpawnRecord> recentPlaneSpawns = new List<SpawnRecord>();
+        private static readonly List<SpawnRecord> refusedPlaneSpawns = new List<SpawnRecord>();
+        private static readonly Dictionary<long, double> planePlayerCooldowns = new Dictionary<long, double>();
         private static readonly Dictionary<long, double> shipPlayerCooldowns = new Dictionary<long, double>();
         private static readonly Dictionary<long, double> landPlayerCooldowns = new Dictionary<long, double>();
 
         private static readonly ShipScanCache shipCache = new ShipScanCache();
         private static readonly LandScanCache landCache = new LandScanCache();
+        private static readonly LandScanCache planeCache = new LandScanCache();
         private static readonly NewestRoll shipRoll = new NewestRoll();
+        private static readonly NewestRoll planeRoll = new NewestRoll();
         private static readonly List<IMyPlayer> playerBuf = new List<IMyPlayer>();
         private static readonly List<IMySlimBlock> blockBuf = new List<IMySlimBlock>();
         private static readonly List<IMyCubeGrid> groupBuf = new List<IMyCubeGrid>();
@@ -145,6 +161,7 @@ namespace WW2WitM.Supply
         private static bool spawnActionRegistered;
         private static Func<string, string, string, Vector3D, bool> shipCallback;
         private static Func<string, string, string, Vector3D, bool> landCallback;
+        private static Func<string, string, string, Vector3D, bool> planeCallback;
         private static Action<IMyCubeGrid> spawnCallback;
 
         public static void Register(MesApiLite mes)
@@ -153,8 +170,10 @@ namespace WW2WitM.Supply
                 return;
             shipCallback = CheckDynamicShip;
             landCallback = CheckDynamicLand;
+            planeCallback = CheckAmbientPlane;
             mes.RegisterCustomSpawnCondition(true, ShipConditionName, shipCallback);
             mes.RegisterCustomSpawnCondition(true, LandConditionName, landCallback);
+            mes.RegisterCustomSpawnCondition(true, PlaneConditionName, planeCallback);
             if (mes.HasSpawnApi)
             {
                 spawnCallback = OnSpawn;
@@ -162,7 +181,7 @@ namespace WW2WitM.Supply
                 spawnActionRegistered = true;
             }
             registered = true;
-            SupplySession.Log("registered dynamic spawn guards (" + ShipConditionName + ", " + LandConditionName + ")");
+            SupplySession.Log("registered dynamic spawn guards (" + ShipConditionName + ", " + LandConditionName + ", " + PlaneConditionName + ")");
         }
 
         public static void Unregister(MesApiLite mes)
@@ -175,6 +194,7 @@ namespace WW2WitM.Supply
                 {
                     mes.RegisterCustomSpawnCondition(false, ShipConditionName, shipCallback);
                     mes.RegisterCustomSpawnCondition(false, LandConditionName, landCallback);
+                    mes.RegisterCustomSpawnCondition(false, PlaneConditionName, planeCallback);
                 }
                 if (spawnActionRegistered && spawnCallback != null)
                     mes.RegisterSuccessfulSpawnAction(spawnCallback, false);
@@ -183,14 +203,20 @@ namespace WW2WitM.Supply
             spawnActionRegistered = false;
             shipCallback = null;
             landCallback = null;
+            planeCallback = null;
             spawnCallback = null;
             recentShipSpawns.Clear();
             recentLandSpawns.Clear();
             shipPlayerCooldowns.Clear();
             landPlayerCooldowns.Clear();
+            recentPlaneSpawns.Clear();
+            refusedPlaneSpawns.Clear();
+            planePlayerCooldowns.Clear();
             shipCache.Frame = -1;
             shipCache.CoordKey = null;
             shipRoll.Frame = -1;
+            planeRoll.Frame = -1;
+            planeCache.Frame = -1;
             landCache.Frame = -1;
             landCache.CoordKey = null;
         }
@@ -273,6 +299,98 @@ namespace WW2WitM.Supply
                 }
             }
             return hits / 96.0;
+        }
+
+        private static bool CheckAmbientPlane(string spawnGroup, string conditionId, string spawnType, Vector3D coords)
+        {
+            try
+            {
+                int frame = MyAPIGateway.Session != null ? MyAPIGateway.Session.GameplayFrameCounter : -1;
+                string key = QuantizeKey(coords);
+                if (planeCache.Frame != frame || planeCache.CoordKey != key)
+                {
+                    planeCache.Frame = frame;
+                    planeCache.CoordKey = key;
+                    planeCache.Blocked = PlaneBlocked(coords, WarNewsSession.Instance != null ? WarNewsSession.Now() : 0.0);
+                }
+                if (planeCache.Blocked)
+                    return false;
+                if (planeRoll.Frame != frame || planeRoll.CoordKey != key)
+                    Roll(planeRoll, frame, key);
+                // Condition names end in the War Level that unlocks the plane: -WL1 to -WL4.
+                return PassesRoll(planeRoll, conditionId[conditionId.Length - 1] - '0', 4);
+            }
+            catch (Exception e)
+            {
+                SupplySession.Log("DynamicSpawnGuard plane check failed: " + e.Message);
+                return false;
+            }
+        }
+
+        public static bool IsAmbientPlaneGroup(string group)
+        {
+            return group != null && group.StartsWith("NPC-WW2-Ambient-", StringComparison.Ordinal);
+        }
+
+        private static bool PlaneBlocked(Vector3D coords, double now)
+        {
+            PruneRecords(recentPlaneSpawns, now, PlaneAreaCooldownSeconds);
+            for (int i = 0; i < recentPlaneSpawns.Count; i++)
+                if (Vector3D.DistanceSquared(coords, recentPlaneSpawns[i].Pos) <= PlaneAreaCooldownRadius * PlaneAreaCooldownRadius)
+                    return true;
+
+            double last;
+            long playerId = NearestOnlinePlayer(coords, PlayerMatchRadius);
+            if (playerId != 0 && planePlayerCooldowns.TryGetValue(playerId, out last) && now >= last && now - last < PlanePlayerCooldownSeconds)
+                return true;
+
+            var sphere = new BoundingSphereD(coords, PlaneCapRadius);
+            var entities = MyAPIGateway.Entities.GetTopMostEntitiesInSphere(ref sphere);
+            if (entities == null)
+                return false;
+            // A flight is one group, so planes are counted per spawn group name (two flights of the same name count as one).
+            var alive = new HashSet<string>();
+            for (int i = 0; i < entities.Count; i++)
+            {
+                var grid = entities[i] as IMyCubeGrid;
+                if (grid == null || grid.MarkedForClose || grid.Closed || grid.IsStatic || grid.GridSizeEnum != MyCubeSize.Small)
+                    continue;
+                string group = SupplySites.SpawnGroupOf(grid);
+                if (!IsAmbientPlaneGroup(group) || alive.Contains(group) || !IsNpcMajorityOwned(grid)
+                    || PlaneCrash.IsDown(grid.EntityId) || !IsNpcAlive(grid))
+                    continue;
+                alive.Add(group);
+            }
+            return alive.Count >= MaxActivePlaneGroupsNearPlayer;
+        }
+
+        private static void OnPlaneSpawn(IMyCubeGrid grid, string group, Vector3D pos, double now)
+        {
+            // MES reports every plane of a flight; the first one decides for all.
+            if (IsDuplicateRecent(recentPlaneSpawns, pos, now, "", group))
+                return;
+            bool refused = IsDuplicateRecent(refusedPlaneSpawns, pos, now, "", group);
+            if (!refused)
+            {
+                refused = NearestOnlinePlayer(pos, PlaneMinPlayerDistance) != 0;
+                var record = new SpawnRecord { Pos = pos, Time = now, Faction = "", ShipClass = group };
+                PruneRecords(refusedPlaneSpawns, now, DedupSpawnSeconds);
+                (refused ? refusedPlaneSpawns : recentPlaneSpawns).Add(record);
+                if (!refused)
+                    StampNearbyPlayers(planePlayerCooldowns, pos, PlanePlayerCooldownRadius, now);
+                planeCache.Frame = -1;
+            }
+            if (!refused)
+                return;
+            // Another player is too close: take it away again, before it has done anything.
+            var parts = new List<IMyCubeGrid>();
+            MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical, parts);
+            MyAPIGateway.Utilities.InvokeOnGameThread(() =>
+            {
+                foreach (var part in parts)
+                    if (part != null && !part.Closed)
+                        part.Close();
+            });
         }
 
         private static bool CheckDynamicLand(string spawnGroup, string conditionId, string spawnType, Vector3D coords)
@@ -363,7 +481,7 @@ namespace WW2WitM.Supply
                         seenGrids.Add(groupBuf[j].EntityId);
                 groupBuf.Clear();
 
-                if (!IsWarshipAlive(grid))
+                if (!IsNpcAlive(grid))
                     continue;
 
                 shipCache.ActiveShipCount++;
@@ -447,6 +565,12 @@ namespace WW2WitM.Supply
 
                 double now = WarNewsSession.Instance != null ? WarNewsSession.Now() : 0.0;
                 Vector3D pos = grid.GetPosition();
+
+                if (IsAmbientPlaneGroup(group))
+                {
+                    OnPlaneSpawn(grid, group, pos, now);
+                    return;
+                }
 
                 ShipMeta meta;
                 if (DynamicWarships.TryGetValue(group, out meta))
@@ -543,9 +667,9 @@ namespace WW2WitM.Supply
                 || group.IndexOf("-Wreck-", StringComparison.Ordinal) >= 0;
         }
 
-        // A ship counts as alive while it has a working Remote Control AND at least one working thruster,
+        // A ship or plane counts as alive while it has a working Remote Control AND at least one working thruster,
         // gyro, gun, or weapon sorter. Triggers-Sinking.sbc turns all of those off when a ship sinks.
-        private static bool IsWarshipAlive(IMyCubeGrid grid)
+        private static bool IsNpcAlive(IMyCubeGrid grid)
         {
             bool hasRc = false;
             bool hasCombatOrMove = false;
