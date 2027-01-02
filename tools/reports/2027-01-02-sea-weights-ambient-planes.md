@@ -44,7 +44,7 @@ Every plane uses an existing prefab and its existing behavior.
 | War level | Gray | Green | Where |
 |---|---|---|---|
 | 1 | Re.2000 | MS.406 | land and water |
-| 2 | Re.2001, Ba.65, Ba.88 | D.520, Breguet 693 | land and water |
+| 2 | Re.2001, Ba.65, Ba.88, Ro.43 | D.520, Breguet 693, Loire 130 | land and water |
 | 3 | FC.20, S.79 bomber | Potez 630, MB.210, V-156-F bomber | land and water |
 | 3 | S.79 torpedo | V-156-F torpedo | water only (65% sea around the player) |
 | 4 | flights of Re.2000 and Re.2001, pairs of Ba.65 and Ba.88 | flights of MS.406 and D.520 | land and water |
@@ -53,9 +53,9 @@ WL5 adds no plane, so it uses WL4's shares. Shares over water (over land they ar
 
 | Unlocked at | WL1 | WL2 | WL3 | WL4 and WL5 |
 |---|---|---|---|---|
-| Level 1 | 100% | 80% | 24% Gray, 31% Green | 14% |
-| Level 2 (together) | | 20% | 56% Gray, 49% Green | 34% Gray, 23% Green |
-| Level 3 (together) | | | 20% | 34% Gray, 43% Green |
+| Level 1 | 100% | 80% | 19% Gray, 20% Green | 12% Gray, 10% Green |
+| Level 2 (together) | | 20% | 61% Gray, 60% Green | 39% Gray, 30% Green |
+| Level 3 (together) | | | 20% | 29% Gray, 40% Green |
 | Level 4 (together) | | | | 20% |
 
 **Limits**, all in one place next to the ship limits in `DynamicSpawnGuard.cs`:
@@ -73,7 +73,9 @@ home after 15 minutes. Downed planes are cleared like any other NPC plane.
 **Live server settings:** no change needed. MES tries this spawn type every 13 to 17 minutes per player. Ambient planes share
 that timer with the recon patrols and base strikes, and its limit of 2 within 20 km. So expect somewhat fewer recon patrols.
 
-**Left out on purpose:** the Ro.43 and Loire 130 floatplanes. Nothing spawns them today. Tell me if you want them in.
+**Floatplanes (added at your request):** the Ro.43 and Loire 130 use the same fighter behavior as the others, which holds them
+600 to 1,000 m above ground or sea, so they come over land and water. The Ro.43 has only its tail gun: it makes attack runs but
+does little damage. To keep older planes at least as common as the Green flights, all Green planes of levels 1 to 3 now have equal weight.
 
 ## 3. What was tested
 
@@ -83,6 +85,9 @@ that timer with the recon patrols and base strikes, and its limit of 2 within 20
   12 minutes and was never below 380 m above the ground.
 - Over water: a Green V-156-F torpedo plane spawned 1,900 m up and 5.1 km away. It flew 48 km and was never below 566 m.
 - A torpedo plane was refused over land 40 times out of 40. A second plane was refused 120 out of 120. Warships were still allowed.
+- Floatplanes, in a second run of 5 minutes, all 5 checks passed: a Ro.43 and a Loire 130 each spawned over land by the normal MES
+  rules and flew 20 km. The Ro.43 was never below 655 m and the Loire 130 never below 555 m. The Ro.43 also crossed the sea for
+  52 seconds; the Loire 130 stayed over land the whole time.
 - **The failed check:** the planes had not left after 12 minutes. The test server has no players, and MES's 3-minute
   rule needs at least one player online, far away. The 15-minute cleanup hadn't come due. I read both rules in the code but
   did not see either happen, so step 5 below checks it.
