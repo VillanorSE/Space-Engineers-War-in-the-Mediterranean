@@ -26,7 +26,6 @@
 			[MaxSpawnFromPlanetSurface:5000]
 			[PlanetRequiresAtmo:true]
 
-			[FalseSandboxVariables:WW2-WarLevel5]
 			[CustomApiConditions:WitM_DynamicShipGate]
 
 		</Description>
@@ -53,8 +52,6 @@
 
 			[MaxSpawnFromPlanetSurface:5000]
 			[PlanetRequiresAtmo:true]
-
-			[FalseSandboxVariables:WW2-WarLevel5]
 
 					[CheckCustomSandboxCounters:true]
 			[CustomSandboxCounters:WarLevel]
@@ -85,8 +82,6 @@
 			[MaxSpawnFromPlanetSurface:5000]
 			[PlanetRequiresAtmo:true]
 
-			[FalseSandboxVariables:WW2-WarLevel5]
-
 					[CheckCustomSandboxCounters:true]
 			[CustomSandboxCounters:WarLevel]
 			[CustomSandboxCountersTargets:2]
@@ -95,7 +90,7 @@
 </Description>
 	</EntityComponent>
 
-	<!-- War Level 5 destroyer pairs: WW2-WarLevel5 is set by War-Level-Points.sbc; the single destroyers and corvettes require it false. -->
+	<!-- War Level 5 destroyer pairs: WW2-WarLevel5 is set by War-Level-Points.sbc. Singles and corvettes keep spawning at War Level 5; DynamicSpawnGuard.cs holds the newest level at about 20%. -->
 <EntityComponent xsi:type="MyObjectBuilder_InventoryComponentDefinition">
 		<Id>
 			<TypeId>Inventory</TypeId>

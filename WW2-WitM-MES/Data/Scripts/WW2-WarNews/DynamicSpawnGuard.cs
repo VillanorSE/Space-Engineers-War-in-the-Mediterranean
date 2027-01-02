@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using VRage.Game;
 using VRage.Game.ModAPI;
 using VRage.ModAPI;
+using VRage.Utils;
 using VRageMath;
 using WW2WitM.WarNewsSystem;
 
@@ -26,6 +28,12 @@ namespace WW2WitM.Supply
         public const double ShipPlayerCooldownRadius = 8000.0;
         public const double ShipPlayerCooldownSeconds = 900.0; // 15 min
 
+        // Share of ambient warship and plane spawns that go to what the current War Level unlocked last. MES picks among the
+        // groups a check lets through by Frequency (round(Frequency x 10) tickets each), and that cannot change with the War
+        // Level, so each spawn check first rolls: this often only the newest level's groups pass, otherwise only the older ones.
+        // The Frequencies then only order the older groups (weaker = more common). War Level 1 has nothing older: no roll.
+        public const double NewestLevelShare = 0.20;
+
         // Dynamic land installation & shallow-wreck limits.
         public const int MaxActiveLandNearPlayer = 3;
         public const double LandCapRadius = 15000.0;
@@ -42,11 +50,13 @@ namespace WW2WitM.Supply
         {
             public string Faction;
             public string ShipClass;
+            public int Level;   // War Level that unlocks it
 
-            public ShipMeta(string faction, string shipClass)
+            public ShipMeta(string faction, string shipClass, int level)
             {
                 Faction = faction;
                 ShipClass = shipClass;
+                Level = level;
             }
         }
 
@@ -68,6 +78,15 @@ namespace WW2WitM.Supply
             public int ActiveShipCount;
         }
 
+        // One roll per MES spawn check (same frame and place), shared by every group that check looks at.
+        private class NewestRoll
+        {
+            public int Frame = -1;
+            public string CoordKey;
+            public int WarLevel;
+            public bool Newest;
+        }
+
         private class LandScanCache
         {
             public int Frame;
@@ -76,31 +95,31 @@ namespace WW2WitM.Supply
             public bool Blocked;
         }
 
-        // All 22 dynamic warship SpawnGroup SubtypeIds (SpawnGroups-Ships-{Destroyers,Cruisers,Carriers,Battleships}.sbc).
+        // All 20 dynamic warship SpawnGroup SubtypeIds (SpawnGroups-Ships-{Destroyers,Cruisers,Carriers,Battleships}.sbc).
         private static readonly Dictionary<string, ShipMeta> DynamicWarships = new Dictionary<string, ShipMeta>(StringComparer.Ordinal)
         {
             // Gray
-            { "NPC-WW2-Gabbiano", new ShipMeta("Gray", "Gabbiano") },
-            { "NPC-WW2-Spica", new ShipMeta("Gray", "Spica") },
-            { "NPC-WW2-Spica-Pair", new ShipMeta("Gray", "Spica") },
-            { "NPC-WW2-Francesco_Crispi", new ShipMeta("Gray", "Francesco_Crispi") },
-            { "NPC-WW2-Francesco_Crispi-Pair", new ShipMeta("Gray", "Francesco_Crispi") },
-            { "NPC-WW2-Comandante_Margottini", new ShipMeta("Gray", "Comandante_Margottini") },
-            { "NPC-WW2-Comandante_Margottini-Pair", new ShipMeta("Gray", "Comandante_Margottini") },
-            { "NPC-WW2-Trento", new ShipMeta("Gray", "Trento") },
-            { "NPC-WW2-Zara", new ShipMeta("Gray", "Zara") },
-            { "NPC-WW2-Aquila", new ShipMeta("Gray", "Aquila") },
-            { "NPC-WW2-Littorio", new ShipMeta("Gray", "Littorio") },
+            { "NPC-WW2-Gabbiano", new ShipMeta("Gray", "Gabbiano", 1) },
+            { "NPC-WW2-Spica", new ShipMeta("Gray", "Spica", 2) },
+            { "NPC-WW2-Spica-Pair", new ShipMeta("Gray", "Spica", 5) },
+            { "NPC-WW2-Francesco_Crispi", new ShipMeta("Gray", "Francesco_Crispi", 2) },
+            { "NPC-WW2-Francesco_Crispi-Pair", new ShipMeta("Gray", "Francesco_Crispi", 5) },
+            { "NPC-WW2-Comandante_Margottini", new ShipMeta("Gray", "Comandante_Margottini", 3) },
+            { "NPC-WW2-Comandante_Margottini-Pair", new ShipMeta("Gray", "Comandante_Margottini", 5) },
+            { "NPC-WW2-Trento", new ShipMeta("Gray", "Trento", 4) },
+            { "NPC-WW2-Zara", new ShipMeta("Gray", "Zara", 4) },
+            { "NPC-WW2-Aquila", new ShipMeta("Gray", "Aquila", 5) },
+            { "NPC-WW2-Littorio", new ShipMeta("Gray", "Littorio", 5) },
             // Green
-            { "NPC-WW2-La_Malouine", new ShipMeta("Green", "La_Malouine") },
-            { "NPC-WW2-Bougainville", new ShipMeta("Green", "Bougainville") },
-            { "NPC-WW2-Bougainville-Pair", new ShipMeta("Green", "Bougainville") },
-            { "NPC-WW2-Le_Triomphant", new ShipMeta("Green", "Le_Triomphant") },
-            { "NPC-WW2-Le_Triomphant-Pair", new ShipMeta("Green", "Le_Triomphant") },
-            { "NPC-WW2-Emile_Bertin", new ShipMeta("Green", "Emile_Bertin") },
-            { "NPC-WW2-Algerie", new ShipMeta("Green", "Algerie") },
-            { "NPC-WW2-Bearn", new ShipMeta("Green", "Bearn") },
-            { "NPC-WW2-Strasbourg", new ShipMeta("Green", "Strasbourg") },
+            { "NPC-WW2-La_Malouine", new ShipMeta("Green", "La_Malouine", 1) },
+            { "NPC-WW2-Bougainville", new ShipMeta("Green", "Bougainville", 2) },
+            { "NPC-WW2-Bougainville-Pair", new ShipMeta("Green", "Bougainville", 5) },
+            { "NPC-WW2-Le_Triomphant", new ShipMeta("Green", "Le_Triomphant", 3) },
+            { "NPC-WW2-Le_Triomphant-Pair", new ShipMeta("Green", "Le_Triomphant", 5) },
+            { "NPC-WW2-Emile_Bertin", new ShipMeta("Green", "Emile_Bertin", 4) },
+            { "NPC-WW2-Algerie", new ShipMeta("Green", "Algerie", 4) },
+            { "NPC-WW2-Bearn", new ShipMeta("Green", "Bearn", 5) },
+            { "NPC-WW2-Strasbourg", new ShipMeta("Green", "Strasbourg", 5) },
         };
 
         private static readonly string[] WarshipHullNames =
@@ -116,6 +135,7 @@ namespace WW2WitM.Supply
 
         private static readonly ShipScanCache shipCache = new ShipScanCache();
         private static readonly LandScanCache landCache = new LandScanCache();
+        private static readonly NewestRoll shipRoll = new NewestRoll();
         private static readonly List<IMyPlayer> playerBuf = new List<IMyPlayer>();
         private static readonly List<IMySlimBlock> blockBuf = new List<IMySlimBlock>();
         private static readonly List<IMyCubeGrid> groupBuf = new List<IMyCubeGrid>();
@@ -170,6 +190,7 @@ namespace WW2WitM.Supply
             landPlayerCooldowns.Clear();
             shipCache.Frame = -1;
             shipCache.CoordKey = null;
+            shipRoll.Frame = -1;
             landCache.Frame = -1;
             landCache.CoordKey = null;
         }
@@ -188,13 +209,70 @@ namespace WW2WitM.Supply
                 if (shipCache.AreaBlocked || shipCache.PlayerBlocked || shipCache.ActiveShipCount >= MaxActiveShipsNearPlayer)
                     return false;
 
-                return true;
+                ShipMeta meta;
+                if (!DynamicWarships.TryGetValue(spawnGroup, out meta))
+                    return true;
+                if (shipRoll.Frame != frame || shipRoll.CoordKey != key)
+                {
+                    Roll(shipRoll, frame, key);
+                    if (shipRoll.Newest && shipRoll.WarLevel > 1)
+                        shipRoll.Newest = WaterCoverage(coords) >= (shipRoll.WarLevel == 4 ? CruiserWaterCoverage : DestroyerWaterCoverage);
+                }
+                return PassesRoll(shipRoll, meta.Level, 5);
             }
             catch (Exception e)
             {
                 SupplySession.Log("DynamicSpawnGuard ship check failed: " + e.Message);
                 return true;
             }
+        }
+
+        private static void Roll(NewestRoll roll, int frame, string key)
+        {
+            int level;
+            if (!MyAPIGateway.Utilities.GetVariable("WarLevel", out level))
+                level = 1;
+            roll.Frame = frame;
+            roll.CoordKey = key;
+            roll.WarLevel = level;
+            roll.Newest = MyUtils.GetRandomDouble(0.0, 1.0) < NewestLevelShare;
+        }
+
+        // lastUnlock: the last War Level that unlocks anything of this kind.
+        private static bool PassesRoll(NewestRoll roll, int groupLevel, int lastUnlock)
+        {
+            int newest = Math.Min(roll.WarLevel, lastUnlock);
+            return newest <= 1 || (groupLevel >= newest) == roll.Newest;
+        }
+
+        // Where the newest ships need more open water than there is, the older ones spawn instead of nothing.
+        // Keep equal to [MinWaterCoverage] in SpawnConditions-Ships.sbc (Cruisers-WL4; Destroyers-WL2, -WL3, -Pair-WL5).
+        private const double CruiserWaterCoverage = 0.65;
+        private const double DestroyerWaterCoverage = 0.5;
+
+        // The same 96 points as MES World/EnvironmentEvaluation.cs WaterInSurroundingAreaRatio: 8 directions, every 1 km to 11 km.
+        private static double WaterCoverage(Vector3D coords)
+        {
+            var planet = MyGamePruningStructure.GetClosestPlanet(coords);
+            if (planet == null)
+                return 0;
+            Vector3D centre = planet.PositionComp.WorldAABB.Center;
+            double sea = planet.MinimumRadius * NpcCleanupSession.SeaRadius;
+            Vector3D up = Vector3D.Normalize(coords - centre);
+            MatrixD frame = MatrixD.CreateWorld(coords, Vector3D.CalculatePerpendicularVector(up), up);
+            int hits = 0;
+            for (int d = 0; d < 8; d++)
+            {
+                double angle = d * Math.PI / 4.0;
+                Vector3D dir = frame.Forward * Math.Cos(angle) + frame.Right * Math.Sin(angle);
+                for (int j = 0; j < 12; j++)
+                {
+                    Vector3D surface = planet.GetClosestSurfacePointGlobal(coords + dir * (j * 1000.0));
+                    if (Vector3D.DistanceSquared(surface, centre) < sea * sea)
+                        hits++;
+                }
+            }
+            return hits / 96.0;
         }
 
         private static bool CheckDynamicLand(string spawnGroup, string conditionId, string spawnType, Vector3D coords)
